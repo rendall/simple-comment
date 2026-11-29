@@ -85,7 +85,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
     - “Walk the token tree to extract visible textual content.” (4. Moderation — Proposed processing)
     - “Do not concatenate separate words across those boundaries.” (4. Moderation — Proposed processing)
 
-- [ ] C07 `[backend]` Add token-based link detection to `getCommentPublication` in `src/lib/comment-publication.ts`. Preserve the raw URL detector and moderator exceptions. Hold for either detector with one existing link reason. Handle a parser or token inspection exception per submission, retaining raw decisions and logging only a generic diagnostic. Verify token-only, raw-only, dual, neither, moderator, and exception cases in `src/tests/backend/comment-publication.test.ts`. Run `yarn test:backend --runInBand comment-publication`.
+- [x] C07 `[backend]` Add token-based link detection to `getCommentPublication` in `src/lib/comment-publication.ts`. Preserve the raw URL detector and moderator exceptions. Hold for either detector with one existing link reason. Handle a parser or token inspection exception per submission, retaining raw decisions and logging only a generic diagnostic. Verify token-only, raw-only, dual, neither, moderator, and exception cases in `src/tests/backend/comment-publication.test.ts`. Run `yarn test:backend --runInBand comment-publication`.
   - Depends on C02.
   - Trace:
     - “a positive existing raw URL check OR any generated link token is sufficient to trigger the existing link hold.” (4. Moderation — Proposed processing)

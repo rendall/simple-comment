@@ -1,4 +1,6 @@
 import isURL from "validator/lib/isURL"
+import { parseCommentMarkdown } from "./comment-markdown"
+import { containsCommentMarkdownLink } from "./comment-markdown-moderation"
 import {
   normalizeModerationText,
   readModerationTerms,
@@ -41,16 +43,30 @@ const containsModerationTerm = (text: string) => {
   return moderationTerms.some(term => normalized.includes(term))
 }
 
+const checkMarkdown = <T>(check: () => T): T | undefined => {
+  try {
+    return check()
+  } catch {
+    console.error("Markdown moderation analysis failed.")
+  }
+}
+
 export const getCommentPublication = (
   text: string,
   isModerator: boolean
 ): PublicationDecision => {
   if (isModerator) return { isApproved: true }
 
+  const hasRawLink = containsLink(text)
+  const hasRawTerm = containsModerationTerm(text)
+  const tokens = checkMarkdown(() => parseCommentMarkdown(text))
+  const hasMarkdownLink =
+    tokens && checkMarkdown(() => containsCommentMarkdownLink(tokens))
+
   const reasons: string[] = []
-  if (containsLink(text))
+  if (hasRawLink || hasMarkdownLink)
     reasons.push("This comment contains a link and requires review.")
-  if (containsModerationTerm(text))
+  if (hasRawTerm)
     reasons.push("This comment contains a word or phrase that requires review.")
 
   return reasons.length

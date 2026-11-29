@@ -21,3 +21,12 @@ export const extractCommentMarkdownText = (tokens: readonly Token[]) =>
     .filter(token => token.type === "inline")
     .map(token => extractInlineText(token.children ?? []))
     .join(" ")
+
+export const containsCommentMarkdownLink = (
+  tokens: readonly Token[]
+): boolean =>
+  tokens.some(
+    token =>
+      token.type === "link_open" ||
+      (token.children !== null && containsCommentMarkdownLink(token.children))
+  )
