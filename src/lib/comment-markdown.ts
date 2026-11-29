@@ -27,4 +27,12 @@ parser.normalizeLinkText = url => url
 
 export const parseCommentMarkdown = (source: string) => parser.parse(source, {})
 
-export const renderCommentMarkdown = (source: string) => parser.render(source)
+export const renderCommentMarkdown = (source: string) => {
+  const tokens = parseCommentMarkdown(source)
+  for (const token of tokens) {
+    if (token.type === "paragraph_open" || token.type === "list_item_open") {
+      token.attrSet("dir", "auto")
+    }
+  }
+  return parser.renderer.render(tokens, parser.options, {})
+}

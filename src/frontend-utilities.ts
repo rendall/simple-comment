@@ -259,10 +259,3 @@ export const idIconDataUrl = (userId: string) =>
     size: 8,
     scale: 6,
   })
-
-export const toParagraphs = (comment: string) =>
-  comment
-    .replace(/\n{2,}/g, "\n")
-    .split("\n")
-    .filter(line => line.length)
-    .map(line => line.trim())

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte"
   import { isRtl } from "../lib/shared-utilities"
+  import { renderCommentMarkdown } from "../lib/comment-markdown"
   import {
     longFormatDate,
     idIconDataUrl,
-    toParagraphs,
     shortFormatDate,
   } from "../frontend-utilities"
   import type { Comment, ServerResponseError, User } from "../lib/simple-comment-types"
@@ -82,6 +82,8 @@
 
   let canEdit: (comment: Comment) => boolean
   let canDelete: (comment: Comment) => boolean
+  $: markdownSource = comment?.dateDeleted ? null : comment?.text ?? null
+  $: renderedMarkdown = markdownSource === null ? "" : renderCommentMarkdown(markdownSource)
   $: isHeld = comment?.isApproved === false
   $: canApprove = isHeld && comment?.text !== null && currentUser?.isModerator
   $: canHide = comment && !comment.dateDeleted && !isHeld && comment.text !== null && currentUser?.isModerator
@@ -297,9 +299,9 @@
           {onCommentUpdated}
         />
       {:else}
-        {#each toParagraphs(comment.text) as paragraph}
-          <p dir="auto">{paragraph}</p>
-        {/each}
+        <div class="comment-markdown">
+          {@html renderedMarkdown}
+        </div>
       {/if}
       {#if isEnteringRemovalReason}
         <form on:submit|preventDefault={onRemove}>
