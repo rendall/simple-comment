@@ -35,7 +35,7 @@ A comment section should be part of your website, not someone else's platform.
 <table>
   <thead>
     <tr>
-      <th></th>
+      <th width="56"></th>
       <th>Feature</th>
       <th>What it offers</th>
     </tr>
