@@ -107,6 +107,7 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 | Guide                                                  | Description                                                           |
 | ------------------------------------------------------ | --------------------------------------------------------------------- |
 | [Installation and configuration](docs/INSTALLATION.md) | Deployment, environment variables, embedding and troubleshooting.     |
+| [Styling](docs/STYLING.md) | Customize the widget with CSS and understand the styling approach. |
 | [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)           | Set up a hosted database.                                             |
 | [Moderation](docs/MODERATION.md)                       | Automatic holds, review controls, private terms and upgrade guidance. |
 | [Comment formatting](docs/FORMATTING.md)               | Supported Markdown syntax and rendering behavior.                     |

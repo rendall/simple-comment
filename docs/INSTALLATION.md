@@ -80,6 +80,8 @@ The supplied stylesheet is a starting point. Add your own CSS after it to custom
 
 The source of the default stylesheet is [`src/scss/simple-comment-style.scss`](../src/scss/simple-comment-style.scss). If you prefer to customize that source instead of overriding its CSS, rebuild the frontend and publish the resulting stylesheet.
 
+For more detail, see the [styling guide](STYLING.md).
+
 ### Environment Contract (Backend/Functions Runtime)
 
 Required variables:
