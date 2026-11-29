@@ -98,7 +98,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
     - “retain any independently completed positive hold checks.” (4. Moderation — Failure policy)
     - “The extraction is a short-lived local variable in backend memory” (4. Moderation — Proposed processing)
 
-- [ ] C09 `[docs]` Document supported comment syntax, visible URLs, the original-text editor, and historical display behavior in `README.md`. Review the examples against the parser and link to the moderation guide for the hold policy.
+- [x] C09 `[docs]` Document supported comment syntax, visible URLs, the original-text editor, and historical display behavior in `README.md`. Review the examples against the parser and link to the moderation guide for the hold policy.
   - Depends on C03.
   - Trace:
     - “Update user/developer documentation with the supported syntax, absence of raw HTML and named links” (7. Acceptance criteria and tests)
