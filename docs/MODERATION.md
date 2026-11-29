@@ -4,7 +4,7 @@ Simple Comment checks new comments and edits in which the text changes. A link o
 
 ## Set up owner access
 
-1. Set `SIMPLE_COMMENT_MODERATOR_ID` and `SIMPLE_COMMENT_MODERATOR_PASSWORD` in the deployment configuration. Set `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` even if email notifications are disabled. Follow the [deployment setup instructions](../README.md#setup) for the rest of the deployment settings.
+1. Set `SIMPLE_COMMENT_MODERATOR_ID` and `SIMPLE_COMMENT_MODERATOR_PASSWORD` in the deployment configuration. Set `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` even if email notifications are disabled. Follow the [deployment setup instructions](INSTALLATION.md#setup) for the rest of the deployment settings.
 2. Open your site's `login.html` and sign in with the configured owner's credentials. Then open a discussion. On a held comment from another account, the owner can open the action menu to approve or remove it.
 3. If you want email alerts, configure a provider and the recipient list using the [notification guide](NOTIFICATIONS.md). Emails for held submissions or edits include the text, hold reason, comment ID, and parent ID. Use those details to find the comment in its discussion. Treat the email as private because it can contain unpublished text.
 
@@ -76,7 +76,7 @@ A missing or empty list leaves link filtering active. An unreadable or invalid f
 
 ## Formatting and automatic holds
 
-For each comment subject to automatic moderation, the server checks the original text and the text readers would see after [formatting](../README.md#formatting-comments). A literal term match in either form triggers the existing review process, even when formatting divides the word into several pieces.
+For each comment subject to automatic moderation, the server checks the original text and the text readers would see after [formatting](FORMATTING.md#formatting-comments). A literal term match in either form triggers the existing review process, even when formatting divides the word into several pieces.
 
 A link triggers the existing hold when the raw URL detector finds it or the Markdown parser recognizes it as a clickable link. The raw detector recognizes a broader range of URLs than the browser turns into links. Each comment gets one link reason even when both checks find a match.
 

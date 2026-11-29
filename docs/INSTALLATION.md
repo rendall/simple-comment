@@ -1,0 +1,124 @@
+# Installation
+
+## Setup
+
+_Simple Comment_ can be run on the same server as your website or on a separate, cross-domain server
+
+It is _necessary_ that _Simple Comment_ is served via _https:_
+
+Follow these instructions. If anything is unclear, please [create a new issue](https://github.com/rendall/simple-comment/issues/new)
+
+1. [Fork this repository](https://docs.github.com/en/get-started/quickstart/fork-a-repo) to your own account
+1. [Clone your fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo#cloning-your-forked-repository)
+1. Copy [`example.env`](../example.env) into the same, project root directory and rename it to be `.env`
+1. In `.env`, enter your own values for the required backend runtime variables (replace everything to the right of `=`):
+   - `DB_CONNECTION_STRING`
+   - `DATABASE_NAME`
+   - `JWT_SECRET`
+   - `ALLOW_ORIGIN`
+   - `SIMPLE_COMMENT_MODERATOR_ID`
+   - `SIMPLE_COMMENT_MODERATOR_PASSWORD`
+   - `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` (one administrator contact address, or a comma-separated list of notification recipients)
+   - Optional:
+   - `IS_CROSS_SITE` (`true` for direct requests from a different origin; otherwise `false`)
+1. sign up for a free MongoDB Atlas account
+   1. [Follow these instructions](MONGODB_ATLAS.md)
+   1. In `.env` add the proper `DB_CONNECTION_STRING`
+1. Sign up for a Netlify account, create a site, and connect your fork of the repository.
+   1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions, and make notification settings available to Builds as well as Functions when notifications are enabled.
+   1. Use your own secrets and credentials, not the sample values in `example.env`. Keep your local `.env` file out of Git and do not publish it on your website.
+   1. Configure the [frontend API URL](#configure-the-frontend-api-url) and, when needed, the cross-origin settings before deploying.
+1. Deploy Simple Comment on Netlify.
+1. Add Simple Comment to your website by following the [embedding instructions](#embed-the-widget).
+1. Verify that you can read and post comments from the actual website where the widget will run.
+1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
+
+### Configure the frontend API URL
+
+The JavaScript widget needs to know where the Simple Comment backend is hosted. Set `VITE_SIMPLE_COMMENT_API_URL` in the Netlify build environment before deploying, or in your local `.env` when building the frontend yourself.
+
+- **Same origin:** Use `/.netlify/functions` when the website serves the Simple Comment API at that path.
+- **Different origins:** Use an absolute URL, such as `https://your-comment-app.netlify.app/.netlify/functions`, when the website and API are hosted on different origins and the website does not proxy the API.
+
+Do not include a trailing slash. The widget adds endpoint paths such as `/topic` to this URL.
+
+The older variable `SIMPLE_COMMENT_API_URL`, shown in `example.env`, is also supported. If both variables are defined, `VITE_SIMPLE_COMMENT_API_URL` takes precedence. The value is embedded in the frontend at build time; rebuild and redeploy the widget when it changes. This URL is public configuration, not a secret.
+
+For direct requests to an API on another origin, set `IS_CROSS_SITE=true` in the backend environment and include the website's exact origin (for example, `https://blog.example.com`) in `ALLOW_ORIGIN`. Include the scheme and any non-default port. For same-origin deployments, leave `IS_CROSS_SITE` unset or set it to `false`. Browser restrictions on cross-site cookies can affect authentication, so verify posting and signing in on the actual website, not just on the Simple Comment deployment.
+
+### Embed the widget
+
+The frontend build produces a JavaScript module and a separate CSS stylesheet. If your website is served from the Simple Comment deployment, these files are already available at the paths below.
+
+If you host your website separately, obtain the frontend assets from your configured deployment or build them locally from your fork. For a local build, install dependencies and run the frontend build with the API URL configured as described above:
+
+```sh
+yarn install --frozen-lockfile
+yarn build:frontend
+```
+
+The generated frontend files are in `dist/`. Publish the widget's generated `js/` and `css/` directories, along with any generated `assets/` directory and other supporting assets they reference, on your website. Preserve their relative directory layout and use files from the same build. The JavaScript entry point may import other generated modules, so copying only `simple-comment.js` is not sufficient. You do not need to replace your website's HTML pages with the demonstration pages from `dist/`.
+
+For each page that should have a discussion, add the following stylesheet link in the HTML `<head>`:
+
+```html
+<link rel="stylesheet" href="/css/simple-comment-style.css">
+```
+
+Add the discussion container where you want the widget to appear, and load the JavaScript module in the page:
+
+```html
+<div id="simple-comment"></div>
+<script type="module" src="/js/simple-comment.js"></script>
+```
+
+These example URLs assume that the assets are served from the root of your website. Adapt the URLs if you publish the assets under a different directory. The script must be loaded as a module, not as a classic script.
+
+### Customize the appearance
+
+The supplied stylesheet is a starting point. Add your own CSS after it to customize the widget to match your website. Most of the supplied styles are scoped to the `.simple-comment` class.
+
+The source of the default stylesheet is [`src/scss/simple-comment-style.scss`](../src/scss/simple-comment-style.scss). If you prefer to customize that source instead of overriding its CSS, rebuild the frontend and publish the resulting stylesheet.
+
+For more detail, see the [styling guide](STYLING.md).
+
+### Environment Contract (Backend/Functions Runtime)
+
+Required variables:
+
+- `DB_CONNECTION_STRING`
+- `DATABASE_NAME`
+- `JWT_SECRET`
+- `ALLOW_ORIGIN`
+- `SIMPLE_COMMENT_MODERATOR_ID`
+- `SIMPLE_COMMENT_MODERATOR_PASSWORD`
+- `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL`
+
+`SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` remains required when notifications are disabled. For notification delivery, the service splits comma-separated addresses, trims surrounding whitespace, and ignores empty entries. At least one recipient must remain when notifications are enabled. Recipients come from this configuration; they are not discovered from users with administrator privileges.
+
+Optional variables:
+
+- `IS_CROSS_SITE` (parsed as `true` only when the value is exactly `"true"`; all other values are treated as `false`)
+- `RESEND_API_KEY` and `RESEND_FROM` for Resend notifications
+- `SENDGRID_API_KEY` and `SENDGRID_VERIFIED_SENDER` for SendGrid notifications
+
+Writes authenticated by a session cookie must come from the API's origin or, with `IS_CROSS_SITE=true`, an origin explicitly listed in `ALLOW_ORIGIN`. Use full origins with scheme, host, and any non-default port for trusted embeds. Wildcards and referer patterns grant no write access. A cookie-authenticated write without trusted origin evidence returns `403`. Bearer-only clients continue to use the existing token authorization.
+
+Configure only one email provider. Leave all provider settings unset to keep notifications off. An incomplete configuration, empty values, or settings for both providers produce an error. See the [notification guide](NOTIFICATIONS.md) for examples and configuration rules.
+
+### Email notifications
+
+Simple Comment can email your moderators when someone posts a comment or reply or changes its text. Notifications are **off until you configure an email provider**.
+
+We recommend Resend for getting started, and SendGrid is also supported. Existing SendGrid installations can keep their provider, API key, and verified sender, including its display name.
+
+See the [notification guide](NOTIFICATIONS.md) for setup instructions, switching providers, turning notifications off, and troubleshooting.
+
+### Troubleshooting
+
+- Error: `Refused to connect to 'api/auth' because it violates the following Content Security Policy directive: connect-src 'self'`
+  - Add `https://<your-comment-app>.netlify.app` to your Content Security Policy header next to `connect-src` (q.v.
+    <https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/connect-src>)
+- Error:
+  `Access to fetch at 'https://<your-comment-app>.netlify.app/.netlify/functions/' from origin '<your-website>' has been blocked by CORS policy...`
+  - Add `<your-website>` to the `ALLOW_ORIGIN` key in `.env` and as a Netlify environmental variable
