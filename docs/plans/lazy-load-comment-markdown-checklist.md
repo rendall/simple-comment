@@ -13,7 +13,8 @@ Source plan: [Lazy-load comment Markdown](lazy-load-comment-markdown.md)
 
 ## Baseline
 
-- [ ] T01 `[validation]` Record the actual starting commit and confirm it includes the implementation from PR #317. Before changing code, build it with `yarn build:frontend`, measure the full eager initial JavaScript graph for each embed, and record the existing Markdown unit and component results. Use the same environment and gzip method in T03. Keep the earlier size and known regression results in `docs/plans/comment-markdown-checklist.md` as historical evidence.
+- [x] T01 `[validation]` Record the actual starting commit and confirm it includes the implementation from PR #317. Before changing code, build it with `yarn build:frontend`, measure the full eager initial JavaScript graph for each embed, and record the existing Markdown unit and component results. Use the same environment and gzip method in T03. Keep the earlier size and known regression results in `docs/plans/comment-markdown-checklist.md` as historical evidence.
+  - Eager implementation base `8680fc5` (PR #317). With Node 22.22.0, the production Vite manifest, and per-file gzip for each reachable JS file, the initial regular and Icebreakers page graphs were 108,790 and 109,496 bytes respectively. The direct comment entry was 108,101 bytes. The existing Markdown suites passed 17 unit and 4 component tests.
   - Trace:
     - “Use the actual eager-loading starting revision for the controlled before-and-after comparison.” (Historical reference)
     - “Measure the complete initial and incremental deferred gzipped JavaScript graphs from the same starting revision and follow-up build.” (Validation Strategy)
