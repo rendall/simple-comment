@@ -79,7 +79,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
     - “Ensure all styles are scoped **within the Simple Comment component**.” (3. Frontend and security)
     - “Long URLs, unbroken strings, inline code, nested lists and blockquotes must wrap or otherwise remain contained within the component.” (3. Frontend and security)
 
-- [ ] C06 `[backend]` Add transient visible-text extraction in `src/lib/comment-markdown-moderation.ts` using the shared token tree. Keep visible text, inline code, decoded entities and escapes, and meaningful whitespace. Join continuous inline text and separate soft/hard breaks, blocks, and list items. Cover the specified extraction fixtures, nesting, punctuation, and negative boundaries in `src/tests/backend/comment-markdown-moderation.test.ts`. Run `yarn test:backend --runInBand comment-markdown-moderation`.
+- [x] C06 `[backend]` Add transient visible-text extraction in `src/lib/comment-markdown-moderation.ts` using the shared token tree. Keep visible text, inline code, decoded entities and escapes, and meaningful whitespace. Join continuous inline text and separate soft/hard breaks, blocks, and list items. Cover the specified extraction fixtures, nesting, punctuation, and negative boundaries in `src/tests/backend/comment-markdown-moderation.test.ts`. Run `yarn test:backend --runInBand comment-markdown-moderation`.
   - Depends on C02.
   - Trace:
     - “Walk the token tree to extract visible textual content.” (4. Moderation — Proposed processing)
