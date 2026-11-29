@@ -3,7 +3,7 @@
 Simple Comment uses <https://cypress.io> for frontend browser validation.
 
 - Canonical script name: `yarn run test:cypress`
-- Primary contributor quick-start lives in `README.md`; this page is a deeper Cypress-specific reference.
+- Primary contributor quick-start lives in [`CONTRIBUTING.md`](../CONTRIBUTING.md#contributor-quick-start-canonical); this page is a deeper Cypress-specific reference.
 
 ## Current Layout
 
