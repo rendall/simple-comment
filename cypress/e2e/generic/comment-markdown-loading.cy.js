@@ -98,9 +98,7 @@ describe("Deferred Markdown downloads in the production widget", () => {
     const later = "markdown-later"
     const download = hold()
     let requests = 0
-    mockDiscussion(id, [
-      comment(id, "first-plain", "Plain first body\nSecond line"),
-    ])
+    mockDiscussion(id, [comment(id, "first-plain", "שלום לכולם\nSecond line")])
     mockDiscussion(regular, [
       comment(regular, "matching-body", "**Second widget**"),
     ])
@@ -124,9 +122,16 @@ describe("Deferred Markdown downloads in the production widget", () => {
       },
     })
     cy.contains(".question-of-the-day", "Lazy Markdown").should("be.visible")
-    cy.get("#first-plain .comment-markdown p").should(
-      "have.text",
-      "Plain first body\nSecond line"
+    cy.get('#first-plain .comment-markdown > p[dir="auto"]').should(
+      paragraphs => {
+        expect(paragraphs).to.have.length(2)
+        const [hebrew, english] = paragraphs
+        const view = hebrew.ownerDocument.defaultView
+        expect(hebrew.textContent).to.equal("שלום לכולם")
+        expect(view.getComputedStyle(hebrew).direction).to.equal("rtl")
+        expect(english.textContent).to.equal("Second line")
+        expect(view.getComputedStyle(english).direction).to.equal("ltr")
+      }
     )
     cy.wrap(null).should(() => expect(requests).to.equal(1))
 

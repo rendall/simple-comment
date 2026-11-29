@@ -7,6 +7,7 @@
     longFormatDate,
     idIconDataUrl,
     shortFormatDate,
+    toParagraphs,
   } from "../frontend-utilities"
   import type { Comment, ServerResponseError, User } from "../lib/simple-comment-types"
   import { approveComment, holdComment } from "../apiClient"
@@ -307,7 +308,9 @@
       {:else if comment.text !== null}
         <div class="comment-markdown" dir="auto">
           {#snippet plainText()}
-            <p dir="auto" style:white-space="pre-wrap">{comment.text}</p>
+            {#each toParagraphs(comment.text) as paragraph}
+              <p dir="auto">{paragraph}</p>
+            {/each}
           {/snippet}
           {#await loadCommentMarkdown()}
             {@render plainText()}

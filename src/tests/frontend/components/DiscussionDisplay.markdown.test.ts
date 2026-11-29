@@ -258,34 +258,42 @@ test("keeps a deleting body and destroyed component out of a pending render", as
   ).not.toBeInTheDocument()
 })
 
-test("keeps escaped multiline text readable and editable after a failed import", async () => {
+const expectEscapedParagraphs = (body: Element, lines: string[]) => {
+  const paragraphs = Array.from(body.children)
+  expect(paragraphs.map(paragraph => paragraph.textContent)).toEqual(lines)
+  for (const paragraph of paragraphs) {
+    expect(paragraph.tagName).toBe("P")
+    expect(paragraph).toHaveAttribute("dir", "auto")
+    expect(paragraph.children).toHaveLength(0)
+  }
+}
+
+test("keeps mixed-direction paragraphs escaped while loading and after a failed import", async () => {
   const loader = holdRenderer()
-  const source = "שלום <em>Literal</em>\nA second line"
+  const lines = ["שלום <em>Literal</em>", "A second line", "مرحبًا"]
+  const source = `  ${lines[0]}\n\n${lines[1]}\n${lines[2]}  `
   vi.mocked(getOneDiscussion).mockResolvedValue(
     discussion(comment("offline", source))
   )
   const { container } = showDiscussion(author)
 
   await screen.findByText(/Literal/)
-  const body = () => container.querySelector("#offline .comment-markdown p")
-  expect(body()?.textContent).toBe(source)
-  expect(body()?.children).toHaveLength(0)
-  expect(body()).toHaveAttribute("dir", "auto")
-  expect(body()).toHaveStyle({ whiteSpace: "pre-wrap" })
+  const body = container.querySelector("#offline .comment-markdown")!
+  expectEscapedParagraphs(body, lines)
   loader.reject(new Error("Markdown chunk unavailable"))
   await loader.pending.catch(() => {})
   await tick()
 
-  expect(body()?.textContent).toBe(source)
-  expect(body()?.children).toHaveLength(0)
-  const article = within(body()!.closest("article")!)
+  expectEscapedParagraphs(body, lines)
+  const article = within(body.closest("article")!)
   await fireEvent.click(article.getByRole("button", { name: /more options/ }))
   await fireEvent.click(article.getByRole("button", { name: "Edit" }))
   expect(article.getByPlaceholderText("Your edit")).toHaveValue(source)
 })
 
 test("falls back to escaped source when rendering fails for a visible comment", async () => {
-  const source = "<em>Literal</em>\n**Plain fallback**"
+  const lines = ["مرحبًا <em>Literal</em>", "**Plain fallback**"]
+  const source = lines.join("\n")
   const display = vi.fn((text: string) => {
     if (text === source) {
       throw new Error("Unexpected renderer error")
@@ -314,9 +322,8 @@ test("falls back to escaped source when rendering fails for a visible comment", 
 
   await screen.findByText("Hidden pending moderation.")
   await waitFor(() => expect(display).toHaveBeenCalledExactlyOnceWith(source))
-  const fallback = container.querySelector("#fallback .comment-markdown p")
-  expect(fallback?.textContent).toBe(source)
-  expect(fallback?.children).toHaveLength(0)
+  const fallback = container.querySelector("#fallback .comment-markdown")!
+  expectEscapedParagraphs(fallback, lines)
   expect(screen.queryByText("Never visible")).not.toBeInTheDocument()
 
   await rerender({ viewerRevision: 1 })
