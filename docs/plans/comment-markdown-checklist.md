@@ -117,7 +117,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
     - “Ordinary plaintext, line breaks, escaped characters and Unicode emoji (including compound emoji) display correctly and survive the normal create/read/edit round trip.” (7. Acceptance criteria and tests)
     - “Test both actual browser rendering semantics and backend extraction/hold outcomes.” (4. Moderation — Whitespace fixtures and expected moderation results)
 
-- [ ] T03 `[tests]` Verify the embed boundary in `cypress/e2e/generic/comment-markdown-embed.cy.js`. Check historical and long URLs, unbroken text and inline code, and nested content at desktop and narrow widths with existing themes. Verify keyboard link focus, host-page styles, and absence of automatic requests to comment-supplied URLs. Confirm Markdown spacing and wrapping rules leave moderation messages and controls unaffected. Run `yarn test:cypress --spec cypress/e2e/generic/comment-markdown-embed.cy.js` against the local app.
+- [x] T03 `[tests]` Verify the embed boundary in `cypress/e2e/generic/comment-markdown-embed.cy.js`. Check historical and long URLs, unbroken text and inline code, and nested content at desktop and narrow widths with existing themes. Verify keyboard link focus, host-page styles, and absence of automatic requests to comment-supplied URLs. Confirm Markdown spacing and wrapping rules leave moderation messages and controls unaffected. Run `yarn test:cypress --spec cypress/e2e/generic/comment-markdown-embed.cy.js` against the local app.
   - Depends on C04 and C05.
   - Trace:
     - “Rendered content is confined to the component on desktop/mobile” (7. Acceptance criteria and tests)
