@@ -133,8 +133,12 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
     - “Store the original submitted source, never the stripped text.” (4. Moderation — Proposed processing)
     - “No regressions in hold/release/manual-hold behavior, moderation reasons, authorization, notifications or API responses.” (7. Acceptance criteria and tests)
 
-- [ ] T05 `[validation]` Verify the complete change with `yarn run ci:local`, which runs lint, formatting, type checking, both builds, and the environment, backend, and frontend test suites. Run the existing RTL regression with `yarn test:cypress --spec cypress/e2e/generic/rtl.cy.js` against the local app. Record pass/fail results and the focused T02–T04 evidence, and compare the results with T01 before reporting completion.
+- [x] T05 `[validation]` Verify the complete change with `yarn run ci:local`, which runs lint, formatting, type checking, both builds, and the environment, backend, and frontend test suites. Run the existing RTL regression with `yarn test:cypress --spec cypress/e2e/generic/rtl.cy.js` against the local app. Record pass/fail results and the focused T02–T04 evidence, and compare the results with T01 before reporting completion.
   - Depends on C09, C10, T02, T03, and T04.
+  - `yarn run ci:local` passed the frozen install, lint, formatting, type checks, both builds, and 1,176 tests (9 environment, 912 backend, 212 frontend unit, and 43 component). Compared with T01, the backend gained 48 passing tests, frontend unit gained 17, and components gained four.
+  - The two Markdown Cypress specs, RTL regression, and extra manual-hold regression passed 15 tests. The focused backend command in T04 passed 131 tests, including direct MongoDB reads.
+  - Two additional Cypress specs failed identically in kind on the baseline and final build. The edit action detached before the click, and the loading spec exceeded its 2,000 ms comment-render limit. The comparison measured 2,376 ms on `1903d58` and 2,105 ms on the final build.
+  - The production comment JavaScript bundle grew from 65.81 kB to 108.10 kB gzip with the Markdown parser.
   - Trace:
     - “Run relevant frontend unit/component tests, backend moderation tests, type checks, builds and existing regression suites.” (7. Acceptance criteria and tests)
 
