@@ -20,25 +20,65 @@ Follow these instructions. If anything is unclear, please [create a new issue](h
    - `SIMPLE_COMMENT_MODERATOR_PASSWORD`
    - `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` (one administrator contact address, or a comma-separated list of notification recipients)
    - Optional:
-   - `IS_CROSS_SITE` (`true` only when API/client are on different sites; otherwise `false`)
+   - `IS_CROSS_SITE` (`true` for direct requests from a different origin; otherwise `false`)
 1. sign up for a free MongoDB Atlas account
    1. [Follow these instructions](MONGODB_ATLAS.md)
    1. In `.env` add the proper `DB_CONNECTION_STRING`
-1. Sign up for a Netlify account, begin a new website, and link your repository
-   to the new website
-   1. Review [Netlify's Build environment variables](https://docs.netlify.com/configure-builds/environment-variables/#environment-variables-in-the-build-environment) page
-   1. Navigate to 'Build & Deploy => Environment`
-   1. Under `Environmental Variables` click the button `Edit Variables`
-   1. For each entry in `.env` add the key and corresponding value for _all_
-      variables
-   1. For `IS_CROSS_SITE` add the value `true` if the comment system is hosted in its own domain and `false` if it is the same domain.
-1. Modify your website. These are simple instructions, but feel free to hack away
-   1. In the HTML for each page on your website where you want Simple Comment to run, add these two tags:
-      1. `<script src="[path-to]/simple-comment.js" defer></script>` (`src` must point to the `simple-comment.js` file)
-      1. `<div id="simple-comment"></div>`
-   1. Upload the `simple-comment.js` file to your website's script folder
-1. It should now be possible to leave and read comments on your website
+1. Sign up for a Netlify account, create a site, and connect your fork of the repository.
+   1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions, and make notification settings available to Builds as well as Functions when notifications are enabled.
+   1. Use your own secrets and credentials, not the sample values in `example.env`. Keep your local `.env` file out of Git and do not publish it on your website.
+   1. Configure the [frontend API URL](#configure-the-frontend-api-url) and, when needed, the cross-origin settings before deploying.
+1. Deploy Simple Comment on Netlify.
+1. Add Simple Comment to your website by following the [embedding instructions](#embed-the-widget).
+1. Verify that you can read and post comments from the actual website where the widget will run.
 1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
+
+### Configure the frontend API URL
+
+The JavaScript widget needs to know where the Simple Comment backend is hosted. Set `VITE_SIMPLE_COMMENT_API_URL` in the Netlify build environment before deploying, or in your local `.env` when building the frontend yourself.
+
+- **Same origin:** Use `/.netlify/functions` when the website serves the Simple Comment API at that path.
+- **Different origins:** Use an absolute URL, such as `https://your-comment-app.netlify.app/.netlify/functions`, when the website and API are hosted on different origins and the website does not proxy the API.
+
+Do not include a trailing slash. The widget adds endpoint paths such as `/topic` to this URL.
+
+The older variable `SIMPLE_COMMENT_API_URL`, shown in `example.env`, is also supported. If both variables are defined, `VITE_SIMPLE_COMMENT_API_URL` takes precedence. The value is embedded in the frontend at build time; rebuild and redeploy the widget when it changes. This URL is public configuration, not a secret.
+
+For direct requests to an API on another origin, set `IS_CROSS_SITE=true` in the backend environment and include the website's exact origin (for example, `https://blog.example.com`) in `ALLOW_ORIGIN`. Include the scheme and any non-default port. For same-origin deployments, leave `IS_CROSS_SITE` unset or set it to `false`. Browser restrictions on cross-site cookies can affect authentication, so verify posting and signing in on the actual website, not just on the Simple Comment deployment.
+
+### Embed the widget
+
+The frontend build produces a JavaScript module and a separate CSS stylesheet. If your website is served from the Simple Comment deployment, these files are already available at the paths below.
+
+If you host your website separately, obtain the frontend assets from your configured deployment or build them locally from your fork. For a local build, install dependencies and run the frontend build with the API URL configured as described above:
+
+```sh
+yarn install --frozen-lockfile
+yarn build:frontend
+```
+
+The generated frontend files are in `dist/`. Publish the widget's generated `js/` and `css/` directories, along with any generated `assets/` directory and other supporting assets they reference, on your website. Preserve their relative directory layout and use files from the same build. The JavaScript entry point may import other generated modules, so copying only `simple-comment.js` is not sufficient. You do not need to replace your website's HTML pages with the demonstration pages from `dist/`.
+
+For each page that should have a discussion, add the following stylesheet link in the HTML `<head>`:
+
+```html
+<link rel="stylesheet" href="/css/simple-comment-style.css">
+```
+
+Add the discussion container where you want the widget to appear, and load the JavaScript module in the page:
+
+```html
+<div id="simple-comment"></div>
+<script type="module" src="/js/simple-comment.js"></script>
+```
+
+These example URLs assume that the assets are served from the root of your website. Adapt the URLs if you publish the assets under a different directory. The script must be loaded as a module, not as a classic script.
+
+### Customize the appearance
+
+The supplied stylesheet is a starting point. Add your own CSS after it to customize the widget to match your website. Most of the supplied styles are scoped to the `.simple-comment` class.
+
+The source of the default stylesheet is [`src/scss/simple-comment-style.scss`](../src/scss/simple-comment-style.scss). If you prefer to customize that source instead of overriding its CSS, rebuild the frontend and publish the resulting stylesheet.
 
 ### Environment Contract (Backend/Functions Runtime)
 

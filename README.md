@@ -66,14 +66,15 @@ The default installation uses Netlify for hosting and serverless functions, and 
 4. Deploy Simple Comment.
 5. Add the comment widget to your website.
 
-Once your installation is configured, adding the widget to a page is as simple as including its script and a container:
+Once your installation is configured, include the widget's stylesheet, container, and JavaScript module on your page:
 
 ```html
-<script src="/js/simple-comment.js" defer></script>
+<link rel="stylesheet" href="/css/simple-comment-style.css">
 <div id="simple-comment"></div>
+<script type="module" src="/js/simple-comment.js"></script>
 ```
 
-The example assumes you have placed the configured widget at that path. See the [installation guide](docs/INSTALLATION.md) for the full setup, including cross-origin deployments and troubleshooting.
+These paths assume that the generated frontend assets are available on your website. Keep the module's supporting files from the same build alongside it. See the [installation guide](docs/INSTALLATION.md#embed-the-widget) for asset placement, API URL configuration, and cross-origin deployments. You can customize the appearance with your own CSS.
 
 **Hosting costs:** Simple Comment is free software. Netlify and MongoDB Atlas offer free tiers that may be sufficient for smaller sites; hosting, database and optional email costs depend on your providers and usage.
 
