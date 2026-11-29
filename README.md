@@ -28,7 +28,6 @@ A comment section should be part of your website, not someone else's platform.
 - **Keep control of your data.** Your installation stores comments and accounts in a MongoDB database you control. You choose where to host the software and how to operate it.
 - **No server to maintain.** The default deployment uses serverless functions and a hosted database, making it a practical option even for static websites.
 - **Make it your own.** Configure participation and moderation policies, customize the frontend, or build your own client against the documented API.
-- **Free and open source.** There is no subscription fee for Simple Comment itself. You can inspect, modify and run the software under its open-source license.
 - **Free as in freedom.** You can inspect, modify, and run the software under its open-source license.
 - **Free as in beer.** Simple Comment costs nothing, and all the services needed to run it have free tiers.
 
