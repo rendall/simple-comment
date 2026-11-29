@@ -22,7 +22,7 @@ Source plan: [Lazy-load comment Markdown](lazy-load-comment-markdown.md)
 
 ## Atomic implementation items
 
-- [ ] C03 `[frontend]` Add `loadCommentMarkdown` in `src/lib/comment-markdown-loader.ts` with a dynamic import of `src/lib/comment-markdown.ts`. Cache the first request at module scope and return the renderer. Keep import success or rejection settled for the page visit. Keep individual render exceptions out of the loader’s state. Test a pending import shared by callers, a successful reuse, and a rejected import in `src/tests/frontend/comment-markdown-loader.test.ts`. Run `yarn test:frontend:unit --runInBand comment-markdown-loader`.
+- [x] C03 `[frontend]` Add `loadCommentMarkdown` in `src/lib/comment-markdown-loader.ts` with a dynamic import of `src/lib/comment-markdown.ts`. Cache the first request at module scope and return the renderer. Keep import success or rejection settled for the page visit. Keep individual render exceptions out of the loader’s state. Test a pending import shared by callers, a successful reuse, and a rejected import in `src/tests/frontend/comment-markdown-loader.test.ts`. Run `yarn test:frontend:unit --runInBand comment-markdown-loader`.
   - Depends on T01.
   - Trace:
     - “Reuse the same in-flight download and loaded renderer across comments and widget instances on the page.” (In Scope)
