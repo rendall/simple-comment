@@ -78,3 +78,13 @@ After changing local notification settings, run this check before starting or re
   - `./js/simple-comment.js`
   - `/js/simple-comment.js`
   - `/js/simple-comment-icebreakers.js`
+
+## House style
+
+Simple Comment favors a functional style and pragmatic use of TypeScript.
+
+- **Arrow functions over function declarations.** Prefer `const foo = (a, b) => { ... }` over `function foo(a, b) { ... }`.
+- **Array methods over loops.** Prefer `map`, `filter`, `find`, `some`, and other array methods over imperative loops where they express the intent clearly.
+- **Pragmatic typing.** Use types to clarify intent, establish contracts, and make future changes safer. Let TypeScript infer types where explicit annotations would add nothing.
+
+These are preferences, not absolute rules. Depart from them when doing so makes the code clearer.
