@@ -94,13 +94,14 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 | [Email notifications](docs/NOTIFICATIONS.md) | Configure Resend or SendGrid, or leave notifications disabled. |
 | [Participation and access policies](docs/POLICY.md) | Configure guest access, account permissions and comment length. |
 | [API reference](docs/API.md) | Endpoint overview and links to the API specification. |
-| [Contributor guide](CONTRIBUTING.md) | Local development, testing and build workflows. |
+| [Development guide](docs/DEVELOPMENT.md) | Local development, testing and build workflows. |
+| [Contributing](CONTRIBUTING.md) | Reporting issues, proposing changes and submitting pull requests. |
 
 ## Reliability and development
 
 Simple Comment is actively developed. Pull requests are validated through automated linting, formatting checks, TypeScript type checking, builds, backend tests, and frontend unit and component tests. Contributors can run the same required validation path locally with `yarn run ci:local`. Cypress browser tests are also available as a separate check.
 
-See the [GitHub Actions validation workflow](https://github.com/rendall/simple-comment/actions/workflows/netlify-api-test.yml) and the [contributor guide](CONTRIBUTING.md) for details.
+See the [GitHub Actions validation workflow](https://github.com/rendall/simple-comment/actions/workflows/netlify-api-test.yml) and the [development guide](docs/DEVELOPMENT.md) for details.
 
 Security-related behavior includes server-side input validation, authentication, and origin restrictions on cookie-authenticated writes. Please report vulnerabilities privately using the contact options in the [security policy](SECURITY.md).
 
@@ -111,7 +112,8 @@ Before updating an existing installation, review the [moderation upgrade guidanc
 Bug reports, suggestions, documentation improvements and code contributions are welcome.
 
 - [Open an issue or browse existing discussions](https://github.com/rendall/simple-comment/issues).
-- Read the [contributor guide](CONTRIBUTING.md) for development and validation instructions.
+- Read the [contribution guide](CONTRIBUTING.md) for how to participate and submit changes.
+- See the [development guide](docs/DEVELOPMENT.md) for local setup and validation instructions.
 - Review the [contributor license agreement](CLA.md) before submitting code.
 
 If you use Simple Comment, you are welcome to display this badge on your website:

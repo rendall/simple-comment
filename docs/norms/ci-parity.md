@@ -10,7 +10,7 @@ Local parity in this repository applies to dependency-resolution + validation be
 
 ## Contributor Entry Point
 
-- Canonical quick-start and contributor command entry point: [`CONTRIBUTING.md`](../../CONTRIBUTING.md#contributor-quick-start-canonical).
+- Canonical quick-start and contributor command entry point: [the development guide](../DEVELOPMENT.md#contributor-quick-start-canonical).
 - Secondary references: this document for parity governance details and `docs/CYPRESS.md` for Cypress-specific guidance.
 
 ## Required Parity
