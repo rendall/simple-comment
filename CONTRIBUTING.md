@@ -14,7 +14,7 @@ For security vulnerabilities, use the private contact options in the [security p
 
 ## Proposing changes
 
-Small fixes and documentation improvements are welcome. For substantial changes, open or discuss an issue before implementing them so that the intended behavior, scope, and validation are agreed upon.
+If you're a developer and would like to contribute code, we'd love to hear from you. Before making changes, please open an issue or join an existing discussion about what you'd like to work on. This gives us a chance to agree on the approach and ensures that your time and effort are well spent.
 
 The project follows a plan, implementation, review, and merge workflow. See the [repository guidelines](AGENTS.md) for the project's engineering conventions, including planning and checklist requirements.
 
