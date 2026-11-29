@@ -91,7 +91,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
     - “a positive existing raw URL check OR any generated link token is sufficient to trigger the existing link hold.” (4. Moderation — Proposed processing)
     - “If parsing, token inspection or extraction unexpectedly throws, log a generic error” (4. Moderation — Failure policy)
 
-- [ ] C08 `[backend]` Apply the existing literal term matcher to extracted text in `getCommentPublication`, reusing the parsed tokens and the raw term policy. Preserve completed positive checks if extraction fails, including a token-based link hold. Keep extracted text entirely within the check. Extend `src/tests/backend/comment-publication.test.ts` for raw and extracted term hits, whitespace fixtures, clean text, and extraction failure after a positive link check. Run `yarn test:backend --runInBand comment-publication`.
+- [x] C08 `[backend]` Apply the existing literal term matcher to extracted text in `getCommentPublication`, reusing the parsed tokens and the raw term policy. Preserve completed positive checks if extraction fails, including a token-based link hold. Keep extracted text entirely within the check. Extend `src/tests/backend/comment-publication.test.ts` for raw and extracted term hits, whitespace fixtures, clean text, and extraction failure after a positive link check. Run `yarn test:backend --runInBand comment-publication`.
   - Depends on C06 and C07.
   - Trace:
     - “A match in either the original or extracted text is sufficient to trigger the existing moderation policy.” (4. Moderation — Proposed processing)

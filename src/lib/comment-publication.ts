@@ -1,6 +1,9 @@
 import isURL from "validator/lib/isURL"
 import { parseCommentMarkdown } from "./comment-markdown"
-import { containsCommentMarkdownLink } from "./comment-markdown-moderation"
+import {
+  containsCommentMarkdownLink,
+  extractCommentMarkdownText,
+} from "./comment-markdown-moderation"
 import {
   normalizeModerationText,
   readModerationTerms,
@@ -63,10 +66,16 @@ export const getCommentPublication = (
   const hasMarkdownLink =
     tokens && checkMarkdown(() => containsCommentMarkdownLink(tokens))
 
+  const hasMarkdownTerm =
+    tokens &&
+    checkMarkdown(() =>
+      containsModerationTerm(extractCommentMarkdownText(tokens))
+    )
+
   const reasons: string[] = []
   if (hasRawLink || hasMarkdownLink)
     reasons.push("This comment contains a link and requires review.")
-  if (hasRawTerm)
+  if (hasRawTerm || hasMarkdownTerm)
     reasons.push("This comment contains a word or phrase that requires review.")
 
   return reasons.length
