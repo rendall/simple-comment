@@ -38,7 +38,8 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
 
 ## Baseline
 
-- [ ] T01 `[validation]` Record baseline results for `yarn test:backend --runInBand`, `yarn test:frontend`, `yarn typecheck`, `yarn build`, and the existing RTL Cypress spec (`yarn test:cypress --spec cypress/e2e/generic/rtl.cy.js`) against the local app. Record the checked-out revision, commands, and any existing failures before changing code.
+- [x] T01 `[validation]` Record baseline results for `yarn test:backend --runInBand`, `yarn test:frontend`, `yarn typecheck`, `yarn build`, and the existing RTL Cypress spec (`yarn test:cypress --spec cypress/e2e/generic/rtl.cy.js`) against the local app. Record the checked-out revision, commands, and any existing failures before changing code.
+  - Baseline at `1903d58` with Node 22.22.0 and Yarn 1.22.22. Backend passed 864 tests with the bundled MongoDB binary. Frontend passed 195 unit and 39 component tests. Type check and both builds passed. The RTL Cypress spec passed 3 tests after configuring the local API URL and Xvfb.
   - Trace:
     - “Run relevant frontend unit/component tests, backend moderation tests, type checks, builds and existing regression suites.” (7. Acceptance criteria and tests)
     - “Run relevant tests to understand baseline behavior.” (Implementation Conventions — Start State)
