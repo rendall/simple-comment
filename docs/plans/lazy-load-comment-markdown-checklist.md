@@ -70,8 +70,9 @@ Source plan: [Lazy-load comment Markdown](lazy-load-comment-markdown.md)
     - “Two widget instances on one host page and later visible bodies must reuse the load.” (Validation Strategy)
     - “Delay or block the request to confirm readable fallback and no retry loop.” (Validation Strategy)
 
-- [ ] T05 `[validation]` Run `yarn run ci:local` and rerun the existing `comment-markdown.cy.js`, `comment-markdown-embed.cy.js`, `rtl.cy.js`, and `manual-hold.cy.js` specs against the final production build. Record the download, cross-origin, and size evidence. Confirm URL labels, raw-source edits, and moderation visibility. For each failed required check, record the result and its disposition against the eager baseline. Investigate new failures and material worsening before completion. Compare timing failures under the same conditions if the load-time spec is rerun.
+- [x] T05 `[validation]` Run `yarn run ci:local` and rerun the existing `comment-markdown.cy.js`, `comment-markdown-embed.cy.js`, `rtl.cy.js`, and `manual-hold.cy.js` specs against the final production build. Record the download, cross-origin, and size evidence. Confirm URL labels, raw-source edits, and moderation visibility. For each failed required check, record the result and its disposition against the eager baseline. Investigate new failures and material worsening before completion. Compare timing failures under the same conditions if the load-time spec is rerun.
   - Depends on T02, T03, and T04.
+  - `yarn run ci:local` passed the frozen install, lint, formatting, type checks, both builds, and 1,181 tests (9 environment, 912 backend, 214 frontend unit, and 46 component). The new download spec and the four required regression specs passed all 19 Cypress tests against the final production build. T03 records the cross-origin and size results.
   - Trace:
     - “Run `yarn run ci:local` and the existing Markdown, RTL, and manual-hold Cypress specs.” (Validation Strategy)
     - “Investigate new failures and material worsening of existing failures before completion.” (Validation Strategy)
