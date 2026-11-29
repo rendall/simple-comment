@@ -112,7 +112,7 @@ Bug reports, suggestions, documentation improvements and code contributions are 
 
 - [Open an issue or browse existing discussions](https://github.com/rendall/simple-comment/issues).
 - Read the [contributor guide](CONTRIBUTING.md) for development and validation instructions.
-- Review the [contributor license agreement](CONTRIBUTOR_LICENSE_AGREEMENT.md) before submitting code.
+- Review the [contributor license agreement](CLA.md) before submitting code.
 
 If you use Simple Comment, you are welcome to display this badge on your website:
 
