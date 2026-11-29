@@ -32,16 +32,16 @@ A comment section should be part of your website, not someone else's platform.
 
 ## Features
 
-| Feature                       | What it offers                                                                                                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Flexible integration          | Add Simple Comment to any website you own.                                                                                                                         |
-| Threaded discussions          | Nested replies, comment editing and deletion.                                                                                                                      |
-| Privacy-conscious design      | Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service.                                        |
-| Built-in moderation           | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
-| Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site.                                                                       |
-| Markdown formatting           | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji.                                                                    |
-| Notifications by email        | Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting.                                                        |
-| OpenAPI 3 specification       | Integrate with the HTTP API or develop alternative frontends and backends.                                                                                         |
+|  Feature                       | What it offers                                                                                                                                                     |
+| :---: | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/images/icons/plug.svg" width="24" height="24" alt="" /> | Flexible integration          | Add Simple Comment to any website you own.                                                                                                                         |
+| <img src="docs/images/icons/messages-square.svg" width="24" height="24" alt="" /> | Threaded discussions          | Nested replies, comment editing and deletion.                                                                                                                      |
+| <img src="docs/images/icons/shield.svg" width="24" height="24" alt="" /> | Privacy-conscious design      | Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service.                                        |
+| <img src="docs/images/icons/shield-check.svg" width="24" height="24" alt="" /> | Built-in moderation           | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
+| <img src="docs/images/icons/users.svg" width="24" height="24" alt="" /> | Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site.                                                                       |
+| <img src="docs/images/icons/text.svg" width="24" height="24" alt="" /> | Markdown formatting           | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji.                                                                    |
+| <img src="docs/images/icons/mail.svg" width="24" height="24" alt="" /> | Notifications by email        | Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting.                                                        |
+| <img src="docs/images/icons/code-xml.svg" width="24" height="24" alt="" /> | OpenAPI 3 specification       | Integrate with the HTTP API or develop alternative frontends and backends.                                                                                         |
 
 ### A closer look
 
