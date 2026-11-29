@@ -103,7 +103,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
   - Trace:
     - “Update user/developer documentation with the supported syntax, absence of raw HTML and named links” (7. Acceptance criteria and tests)
 
-- [ ] C10 `[docs]` Describe the Markdown-aware moderation rules in `docs/MODERATION.md`, including independent raw and token link checks, visible-text term matching, transient extraction, failure handling, and the historical-comment policy. Review the guide against the publication tests and the issue.
+- [x] C10 `[docs]` Describe the Markdown-aware moderation rules in `docs/MODERATION.md`, including independent raw and token link checks, visible-text term matching, transient extraction, failure handling, and the historical-comment policy. Review the guide against the publication tests and the issue.
   - Depends on C08.
   - Trace:
     - “the additional Markdown-aware fail-open policy” (7. Acceptance criteria and tests)

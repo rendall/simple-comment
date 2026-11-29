@@ -74,6 +74,18 @@ After uploading, open a terminal in the project folder and run these steps in or
 
 A missing or empty list leaves link filtering active. An unreadable or invalid file supplied to the build fails validation. If a packaged file is unreadable or invalid at runtime, the function logs a generic configuration error and continues filtering links. See [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/#getstore) and the [CLI reference](https://cli.netlify.com/commands/blobs/).
 
+## Formatting and automatic holds
+
+For each comment subject to automatic moderation, the server checks the original text and the text readers would see after [formatting](../README.md#formatting-comments). A literal term match in either form triggers the existing review process, even when formatting divides the word into several pieces.
+
+A link triggers the existing hold when the raw URL detector finds it or the Markdown parser recognizes it as a clickable link. The raw detector recognizes a broader range of URLs than the browser turns into links. Each comment gets one link reason even when both checks find a match.
+
+The server extracts visible text only for the current moderation check. The comment record, API, editor, and existing notices continue to use the original source. The extracted text stays in memory for the check and the private terms list stays server-side.
+
+If Markdown analysis fails, the server logs a generic diagnostic and uses the existing raw checks and any positive Markdown checks that already completed. Existing manual holds still apply, and an otherwise eligible comment follows the normal publication policy. Later submissions still receive Markdown-aware checks.
+
+Rendering historical comments can make an already-published URL clickable. This does not trigger a new moderation decision or change the comment's publication status or visibility. The updated checks apply when the author changes the text.
+
 ## Hide, review, and remove comments
 
 - **Hide a published comment.** As the owner or a moderator, open the comment's action menu, select **Hide**, enter a reason, and select **Hide comment**. The discussion preserves the comment's place and its visible replies. Readers can reply to eligible descendants while the hidden comment itself blocks new direct replies.
