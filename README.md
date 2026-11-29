@@ -31,7 +31,7 @@ A comment section should be part of your website, not someone else's platform.
 | --- | --- |
 | Threaded discussions | Nested replies, comment editing and deletion. |
 | Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site. |
-| Markdown formatting | Emphasis, lists, quotations, inline code, visible links and Unicode emoji. Raw HTML is not supported. |
+| Markdown formatting | Emphasis, lists, quotations, inline code, visible links and Unicode emoji. |
 | Built-in moderation | Hold comments containing links or configured words and phrases for review. Hide, approve and remove comments directly in discussions. |
 | Privacy-conscious design | Choose your own hosting and database providers. Keep private moderation terms server-side. Email notifications are optional. |
 | Flexible integration | Embed the widget on an existing website, including static sites and sites hosted on a different domain. |
