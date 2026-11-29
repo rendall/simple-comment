@@ -14,7 +14,11 @@ Simple Comment is a free, open-source commenting system for websites and blogs. 
 
 Try posting a comment, replying to a discussion, or formatting a comment with Markdown in the live demo.
 
-<!-- Add a real screenshot of a threaded discussion here once a representative example has been captured. -->
+<p align="center">
+  <img src="docs/images/discussion.svg" alt="Illustration of a discussion with nested replies" width="460">
+</p>
+
+<p align="center"><em>Threaded discussions — illustrated interface.</em></p>
 
 ## Why Simple Comment?
 
@@ -39,6 +43,18 @@ A comment section should be part of your website, not someone else's platform.
 | Markdown formatting | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji. |
 | Notifications by email | Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting. |
 | OpenAPI 3 specification | Integrate with the HTTP API or develop alternative frontends and backends. |
+
+### A closer look
+
+| Joining the conversation | Formatting comments |
+| --- | --- |
+| <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340"> |
+
+| Moderating a discussion | On mobile |
+| --- | --- |
+| <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340"> |
+
+These illustrations show the intended interaction patterns. Explore the [live demo](https://simple-comment.netlify.app/) to see the actual interface.
 
 ## Getting started
 
