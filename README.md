@@ -15,8 +15,7 @@ Simple Comment is a free, open-source commenting system for websites and blogs. 
 Try posting a comment, replying to a discussion, or formatting a comment with Markdown in the live demo.
 
 <p align="center">
-  <img src="docs/images/discussion.svg" alt="Illustration of a discussion with nested replies" width="460"
-  style="background-color: #f8fcff;">
+  <img src="docs/images/discussion.svg" alt="Illustration of a discussion with nested replies" width="460">
 </p>
 
 <p align="center"><em>Threaded discussions — illustrated interface.</em></p>
@@ -48,7 +47,7 @@ A comment section should be part of your website, not someone else's platform.
 
 | Joining the conversation                                                                            | Formatting comments                                                                                                                            |
 | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340" style="background-color: #f8fcff;"> |
+| <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340"> |
 
 | Moderating a discussion                                                                                        | On mobile                                                                                            |
 | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |

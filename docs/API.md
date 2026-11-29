@@ -12,7 +12,7 @@ The comment endpoint is for the creation, reading, updating and deleting (CRUD) 
 
 ## `/topic`
 
-A topic is a special kind of comment that by default can only be created by admin users, and forms an organizational bucket for comments that reply. It is a kind of root comment, and therefore has no parent
+A topic is a root comment that groups a discussion and has no parent. By default, the first-visit creation policy allows anonymous visitors and non-admin users to create topics with an allowed `Referer`. If `canFirstVisitCreateTopic` is disabled, only authenticated administrators can create topics. See the [policy guide](POLICY.md).
 
 The `/topic` endpoint handles CRUD for these root comments. `GET /topic` lists topics. `GET /topic/{topicId}` returns the discussion and replies visible to the requesting viewer.
 
@@ -26,4 +26,10 @@ Auth is the endpoint for the authentication and identification scheme. A user su
 
 ## `/verify`
 
-Returns the logged-in user id or `401`
+Verifies a JWT supplied in the session cookie or as an HTTP Bearer token. If both are present, the cookie takes precedence.
+
+- `200`: Returns the verified JWT claims, including the user ID and expiration time.
+- `400`: The token is malformed or invalid.
+- `401`: No authentication token was supplied.
+- `403`: The token has expired.
+- `500`: Internal server error.
