@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte"
   import { isRtl } from "../lib/shared-utilities"
-  import { renderCommentMarkdown } from "../lib/comment-markdown"
+  import { loadCommentMarkdown } from "../lib/comment-markdown-loader"
+  import type { CommentMarkdownRenderer } from "../lib/comment-markdown-loader"
   import {
     longFormatDate,
     idIconDataUrl,
@@ -82,16 +83,13 @@
 
   let canEdit: (comment: Comment) => boolean
   let canDelete: (comment: Comment) => boolean
-  $: markdownSource = comment?.dateDeleted ? null : comment?.text ?? null
-  const renderMarkdownSafely = (source: string | null) => {
-    if (source === null) return ""
+  const renderMarkdownSafely = (render: CommentMarkdownRenderer, source: string) => {
     try {
-      return renderCommentMarkdown(source)
+      return render(source)
     } catch {
       return null
     }
   }
-  $: renderedMarkdown = renderMarkdownSafely(markdownSource)
   $: isHeld = comment?.isApproved === false
   $: canApprove = isHeld && comment?.text !== null && currentUser?.isModerator
   $: canHide = comment && !comment.dateDeleted && !isHeld && comment.text !== null && currentUser?.isModerator
@@ -306,13 +304,23 @@
           onCancel={onCancelEditClick}
           {onCommentUpdated}
         />
-      {:else}
+      {:else if comment.text !== null}
         <div class="comment-markdown" dir="auto">
-          {#if renderedMarkdown === null}
-            <p dir="auto" style:white-space="pre-wrap">{markdownSource}</p>
-          {:else}
-            {@html renderedMarkdown}
-          {/if}
+          {#snippet plainText()}
+            <p dir="auto" style:white-space="pre-wrap">{comment.text}</p>
+          {/snippet}
+          {#await loadCommentMarkdown()}
+            {@render plainText()}
+          {:then render}
+            {@const renderedMarkdown = renderMarkdownSafely(render, comment.text)}
+            {#if renderedMarkdown === null}
+              {@render plainText()}
+            {:else}
+              {@html renderedMarkdown}
+            {/if}
+          {:catch}
+            {@render plainText()}
+          {/await}
         </div>
       {/if}
       {#if isEnteringRemovalReason}
