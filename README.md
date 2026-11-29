@@ -33,25 +33,25 @@ A comment section should be part of your website, not someone else's platform.
 
 ## Features
 
-| Feature | What it offers |
-| --- | --- |
-| Flexible integration | Add Simple Comment to any website you own. |
-| Threaded discussions | Nested replies, comment editing and deletion. |
-| Privacy-conscious design | Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service. |
-| Built-in moderation | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
-| Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site. |
-| Markdown formatting | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji. |
-| Notifications by email | Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting. |
-| OpenAPI 3 specification | Integrate with the HTTP API or develop alternative frontends and backends. |
+| Feature                       | What it offers                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Flexible integration          | Add Simple Comment to any website you own.                                                                                                                         |
+| Threaded discussions          | Nested replies, comment editing and deletion.                                                                                                                      |
+| Privacy-conscious design      | Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service.                                        |
+| Built-in moderation           | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
+| Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site.                                                                       |
+| Markdown formatting           | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji.                                                                    |
+| Notifications by email        | Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting.                                                        |
+| OpenAPI 3 specification       | Integrate with the HTTP API or develop alternative frontends and backends.                                                                                         |
 
 ### A closer look
 
-| Joining the conversation | Formatting comments |
-| --- | --- |
+| Joining the conversation                                                                            | Formatting comments                                                                                                                            |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340" style="background-color: #f8fcff;"> |
 
-| Moderating a discussion | On mobile |
-| --- | --- |
+| Moderating a discussion                                                                                        | On mobile                                                                                            |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340"> |
 
 Explore the [live demo](https://simple-comment.netlify.app/) yourself.
@@ -103,17 +103,17 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 
 ## Documentation
 
-| Guide | Description |
-| --- | --- |
-| [Installation and configuration](docs/INSTALLATION.md) | Deployment, environment variables, embedding and troubleshooting. |
-| [MongoDB Atlas setup](docs/MONGODB_ATLAS.md) | Set up a hosted database. |
-| [Moderation](docs/MODERATION.md) | Automatic holds, review controls, private terms and upgrade guidance. |
-| [Comment formatting](docs/FORMATTING.md) | Supported Markdown syntax and rendering behavior. |
-| [Email notifications](docs/NOTIFICATIONS.md) | Configure Resend or SendGrid, or leave notifications disabled. |
-| [Participation and access policies](docs/POLICY.md) | Configure guest access, account permissions and comment length. |
-| [API reference](docs/API.md) | Endpoint overview and links to the API specification. |
-| [Development guide](docs/DEVELOPMENT.md) | Local development, testing and build workflows. |
-| [Contributing](CONTRIBUTING.md) | Reporting issues, proposing changes and submitting pull requests. |
+| Guide                                                  | Description                                                           |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| [Installation and configuration](docs/INSTALLATION.md) | Deployment, environment variables, embedding and troubleshooting.     |
+| [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)           | Set up a hosted database.                                             |
+| [Moderation](docs/MODERATION.md)                       | Automatic holds, review controls, private terms and upgrade guidance. |
+| [Comment formatting](docs/FORMATTING.md)               | Supported Markdown syntax and rendering behavior.                     |
+| [Email notifications](docs/NOTIFICATIONS.md)           | Configure Resend or SendGrid, or leave notifications disabled.        |
+| [Participation and access policies](docs/POLICY.md)    | Configure guest access, account permissions and comment length.       |
+| [API reference](docs/API.md)                           | Endpoint overview and links to the API specification.                 |
+| [Development guide](docs/DEVELOPMENT.md)               | Local development, testing and build workflows.                       |
+| [Contributing](CONTRIBUTING.md)                        | Reporting issues, proposing changes and submitting pull requests.     |
 
 ## Reliability and development
 
