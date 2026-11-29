@@ -32,16 +32,57 @@ A comment section should be part of your website, not someone else's platform.
 
 ## Features
 
-|   | Feature                       | What it offers                                                                                                                                                     |
-| :---: | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/images/icons/plug.svg" width="24" height="24" alt="" /> | Flexible integration          | Add Simple Comment to any website you own.                                                                                                                         |
-| <img src="docs/images/icons/messages-square.svg" width="24" height="24" alt="" /> | Threaded discussions          | Nested replies, comment editing and deletion.                                                                                                                      |
-| <img src="docs/images/icons/shield.svg" width="24" height="24" alt="" /> | Privacy-conscious design      | Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service.                                        |
-| <img src="docs/images/icons/shield-check.svg" width="24" height="24" alt="" /> | Built-in moderation           | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
-| <img src="docs/images/icons/users.svg" width="24" height="24" alt="" /> | Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site.                                                                       |
-| <img src="docs/images/icons/text.svg" width="24" height="24" alt="" /> | Markdown formatting           | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji.                                                                    |
-| <img src="docs/images/icons/mail.svg" width="24" height="24" alt="" /> | Notifications by email        | Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting.                                                        |
-| <img src="docs/images/icons/code-xml.svg" width="24" height="24" alt="" /> | OpenAPI 3 specification       | Integrate with the HTTP API or develop alternative frontends and backends.                                                                                         |
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Feature</th>
+      <th>What it offers</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/plug.svg" width="24" height="24" alt="" /></td>
+      <td>Flexible integration</td>
+      <td>Add Simple Comment to any website you own.</td>
+    </tr>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/messages-square.svg" width="24" height="24" alt="" /></td>
+      <td>Threaded discussions</td>
+      <td>Nested replies, comment editing and deletion.</td>
+    </tr>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/shield.svg" width="24" height="24" alt="" /></td>
+      <td>Privacy-conscious design</td>
+      <td>Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service.</td>
+    </tr>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/shield-check.svg" width="24" height="24" alt="" /></td>
+      <td>Built-in moderation</td>
+      <td>Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review.</td>
+    </tr>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/users.svg" width="24" height="24" alt="" /></td>
+      <td>Guest and registered accounts</td>
+      <td>Let readers participate without registering, or configure access policies to suit your site.</td>
+    </tr>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/text.svg" width="24" height="24" alt="" /></td>
+      <td>Markdown formatting</td>
+      <td>Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji.</td>
+    </tr>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/mail.svg" width="24" height="24" alt="" /></td>
+      <td>Notifications by email</td>
+      <td>Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting.</td>
+    </tr>
+    <tr valign="top">
+      <td align="center"><img src="docs/images/icons/code-xml.svg" width="24" height="24" alt="" /></td>
+      <td>OpenAPI 3 specification</td>
+      <td>Integrate with the HTTP API or develop alternative frontends and backends.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### A closer look
 
