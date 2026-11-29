@@ -33,7 +33,7 @@ A comment section should be part of your website, not someone else's platform.
 | --- | --- |
 | Flexible integration | Add Simple Comment to any website you own. |
 | Threaded discussions | Nested replies, comment editing and deletion. |
-| Privacy-conscious design | Choose your own hosting and database providers. Keep private moderation terms server-side. Email notifications are optional. |
+| Privacy-conscious design | Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service. |
 | Built-in moderation | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
 | Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site. |
 | Markdown formatting | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji. |
