@@ -83,7 +83,15 @@
   let canEdit: (comment: Comment) => boolean
   let canDelete: (comment: Comment) => boolean
   $: markdownSource = comment?.dateDeleted ? null : comment?.text ?? null
-  $: renderedMarkdown = markdownSource === null ? "" : renderCommentMarkdown(markdownSource)
+  const renderMarkdownSafely = (source: string | null) => {
+    if (source === null) return ""
+    try {
+      return renderCommentMarkdown(source)
+    } catch {
+      return null
+    }
+  }
+  $: renderedMarkdown = renderMarkdownSafely(markdownSource)
   $: isHeld = comment?.isApproved === false
   $: canApprove = isHeld && comment?.text !== null && currentUser?.isModerator
   $: canHide = comment && !comment.dateDeleted && !isHeld && comment.text !== null && currentUser?.isModerator
@@ -300,7 +308,11 @@
         />
       {:else}
         <div class="comment-markdown">
-          {@html renderedMarkdown}
+          {#if renderedMarkdown === null}
+            <p dir="auto" style:white-space="pre-wrap">{markdownSource}</p>
+          {:else}
+            {@html renderedMarkdown}
+          {/if}
         </div>
       {/if}
       {#if isEnteringRemovalReason}

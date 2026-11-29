@@ -7,6 +7,7 @@ import {
 } from "../../../apiClient"
 import DiscussionDisplay from "../../../components/DiscussionDisplay.svelte"
 import { createAuthService } from "../../../lib/auth-service"
+import * as markdown from "../../../lib/comment-markdown"
 import type {
   Comment,
   Discussion,
@@ -155,4 +156,34 @@ test("edits the original source and renders the updated comment", async () => {
   await fireEvent.click(article.getByRole("button", { name: "Update comment" }))
   expect(await screen.findByText("Revised")).toHaveProperty("tagName", "EM")
   expect(putComment).toHaveBeenCalledWith(original.id, updated.text)
+})
+
+test("falls back to escaped source when rendering fails for a visible comment", async () => {
+  const source = "<em>Literal</em>\n**Plain fallback**"
+  const display = vi
+    .spyOn(markdown, "renderCommentMarkdown")
+    .mockImplementationOnce(() => {
+      throw new Error("Unexpected renderer error")
+    })
+  const redacted = {
+    ...comment("redacted", null),
+    isApproved: false,
+    isManuallyHeld: true,
+  }
+  const removed = {
+    ...comment("removed", "Never visible"),
+    dateDeleted: new Date(),
+    deletedReason: "Removed",
+  }
+  vi.mocked(getOneDiscussion).mockResolvedValue(
+    discussion(comment("fallback", source), redacted, removed)
+  )
+  const { container } = showDiscussion()
+
+  await screen.findByText("Hidden pending moderation.")
+  const fallback = container.querySelector("#fallback .comment-markdown p")
+  expect(fallback?.textContent).toBe(source)
+  expect(fallback?.children).toHaveLength(0)
+  expect(screen.queryByText("Never visible")).not.toBeInTheDocument()
+  expect(display).toHaveBeenCalledExactlyOnceWith(source)
 })

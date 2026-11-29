@@ -68,7 +68,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
     - “Preserve readability on narrow/mobile screens, existing themes and accessibility.” (3. Frontend and security)
     - “Include a previously published comment containing a URL that becomes clickable without a fresh moderation decision” (7. Acceptance criteria and tests)
 
-- [ ] C04 `[frontend]` Add the escaped plain-text fallback to the comment body in `src/components/CommentDisplay.svelte` when rendering throws. Preserve visibility and avoid logging the source. Inject a renderer failure in `src/tests/frontend/components/DiscussionDisplay.markdown.test.ts` and assert readable literal text, no raw markup, and no exposure of hidden bodies. Run `yarn test:frontend:components DiscussionDisplay.markdown`.
+- [x] C04 `[frontend]` Add the escaped plain-text fallback to the comment body in `src/components/CommentDisplay.svelte` when rendering throws. Preserve visibility and avoid logging the source. Inject a renderer failure in `src/tests/frontend/components/DiscussionDisplay.markdown.test.ts` and assert readable literal text, no raw markup, and no exposure of hidden bodies. Run `yarn test:frontend:components DiscussionDisplay.markdown`.
   - Depends on C03.
   - Trace:
     - “fall back to displaying the original comment source as safely escaped plain text” (3. Frontend and security)
