@@ -45,8 +45,8 @@ A comment section should be part of your website, not someone else's platform.
 
 ### A closer look
 
-| Joining the conversation                                                                            | Formatting comments                                                                                                                            |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Joining the conversation                                                                            | Formatting comments                                                                                         |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340"> |
 
 | Moderating a discussion                                                                                        | On mobile                                                                                            |
@@ -68,7 +68,7 @@ The default installation uses Netlify for hosting and serverless functions, and 
 Once your installation is configured, include the widget's stylesheet, container, and JavaScript module on your page:
 
 ```html
-<link rel="stylesheet" href="/css/simple-comment-style.css">
+<link rel="stylesheet" href="/css/simple-comment-style.css" />
 <div id="simple-comment"></div>
 <script type="module" src="/js/simple-comment.js"></script>
 ```
@@ -106,7 +106,7 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 | Guide                                                  | Description                                                           |
 | ------------------------------------------------------ | --------------------------------------------------------------------- |
 | [Installation and configuration](docs/INSTALLATION.md) | Deployment, environment variables, embedding and troubleshooting.     |
-| [Styling](docs/STYLING.md) | Customize the widget with CSS and understand the styling approach. |
+| [Styling](docs/STYLING.md)                             | Customize the widget with CSS and understand the styling approach.    |
 | [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)           | Set up a hosted database.                                             |
 | [Moderation](docs/MODERATION.md)                       | Automatic holds, review controls, private terms and upgrade guidance. |
 | [Comment formatting](docs/FORMATTING.md)               | Supported Markdown syntax and rendering behavior.                     |
