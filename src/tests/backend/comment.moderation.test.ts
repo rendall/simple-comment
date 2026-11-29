@@ -1,6 +1,8 @@
 import type { APIGatewayEvent } from "aws-lambda"
 import { Collection } from "mongodb"
 import type { Db, FindOneAndUpdateOptions } from "mongodb"
+import * as markdown from "../../lib/comment-markdown"
+import * as markdownModeration from "../../lib/comment-markdown-moderation"
 import { getAuthToken } from "../../lib/crypt"
 import { MongodbService } from "../../lib/MongodbService"
 import { getBackendEnv } from "../../lib/env"
@@ -131,6 +133,184 @@ describe("Comment moderation", () => {
       })
     }
   )
+
+  describe("Markdown moderation", () => {
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    test("preserves original Markdown and emoji in storage and authorized reads", async () => {
+      const original = "**Original** 👩🏽‍💻\nSecond line"
+      const revised = "*Revised* 👩🏽‍💻\nSecond line"
+      const created = await service.commentPOST(
+        discussion.id,
+        original,
+        author.id
+      )
+
+      expect(created).toMatchObject({
+        statusCode: 201,
+        body: { text: original, isApproved: true },
+      })
+      const { id } = created.body as Comment
+      expect(await comments.findOne({ id })).toMatchObject({
+        text: original,
+        isApproved: true,
+      })
+      expect(await service.commentGET(id, author.id)).toMatchObject({
+        statusCode: 200,
+        body: { text: original, isApproved: true },
+      })
+
+      expect(await service.commentPUT(id, revised, author.id)).toMatchObject({
+        statusCode: 200,
+        body: { text: revised, isApproved: true },
+      })
+      expect(await comments.findOne({ id })).toMatchObject({
+        text: revised,
+        isApproved: true,
+      })
+      expect(await service.commentGET(id, author.id)).toMatchObject({
+        statusCode: 200,
+        body: { text: revised, isApproved: true },
+      })
+    })
+
+    test.each([
+      ["A pa**per** crane", termReason],
+      ["Read **https://example.org/report**", linkReason],
+    ])(
+      "applies the existing hold to formatted text on create and edit: %s",
+      async (text, heldReason) => {
+        const existing = comment("editable-markdown")
+        await comments.insertOne(existing)
+
+        expect(
+          await service.commentPOST(discussion.id, text, author.id)
+        ).toMatchObject({
+          statusCode: 201,
+          body: { text, isApproved: false, heldReason },
+        })
+        expect(
+          await service.commentPUT(existing.id, text, author.id)
+        ).toMatchObject({
+          statusCode: 200,
+          body: { text, isApproved: false, heldReason },
+        })
+        expect(await service.commentGET(existing.id, author.id)).toMatchObject({
+          statusCode: 200,
+          body: { text, isApproved: false, heldReason },
+        })
+      }
+    )
+
+    test("preserves moderator bypass and leaves an unchanged edit untouched", async () => {
+      const existing = held("unchanged-markdown", { text: "A pa**per** crane" })
+      await comments.insertOne(existing)
+      const parse = jest.spyOn(markdown, "parseCommentMarkdown")
+
+      expect(
+        await service.commentPUT(existing.id, existing.text!, author.id)
+      ).toMatchObject({
+        statusCode: 400,
+      })
+      expect(await comments.findOne({ id: existing.id })).toMatchObject(
+        existing
+      )
+      expect(
+        await service.commentPOST(discussion.id, existing.text!, moderator.id)
+      ).toMatchObject({
+        statusCode: 201,
+        body: { isApproved: true },
+      })
+      expect(parse).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      ["create", "parser"],
+      ["create", "extraction"],
+      ["edit", "parser"],
+      ["edit", "extraction"],
+    ])(
+      "recovers from a Markdown %s failure in %s analysis",
+      async (operation, stage) => {
+        const existing = comment("failure-markdown")
+        await comments.insertOne(existing)
+        const write = (text: string) =>
+          operation === "create"
+            ? service.commentPOST(discussion.id, text, author.id)
+            : service.commentPUT(existing.id, text, author.id)
+        const statusCode = operation === "create" ? 201 : 200
+        const log = jest.spyOn(console, "error").mockImplementation(() => {})
+        const analysis =
+          stage === "parser"
+            ? jest.spyOn(markdown, "parseCommentMarkdown")
+            : jest.spyOn(markdownModeration, "extractCommentMarkdownText")
+        const failNext = () => {
+          analysis.mockImplementationOnce(() => {
+            throw new Error("Private fixture text and moderation data")
+          })
+        }
+
+        failNext()
+        expect(await write("Ordinary text before recovery.")).toMatchObject({
+          statusCode,
+          body: { isApproved: true },
+        })
+        expect(await write("A pa**per** crane")).toMatchObject({
+          statusCode,
+          body: { isApproved: false, heldReason: termReason },
+        })
+        expect(await write("Ordinary text after recovery.")).toMatchObject({
+          statusCode,
+          body: { isApproved: true },
+        })
+
+        failNext()
+        expect(await write("A PAPER CRANE")).toMatchObject({
+          statusCode,
+          body: { isApproved: false, heldReason: termReason },
+        })
+        failNext()
+        expect(await write("See example.org")).toMatchObject({
+          statusCode,
+          body: { isApproved: false, heldReason: linkReason },
+        })
+
+        if (operation === "edit") {
+          const manual = held("manual-markdown", {
+            heldBy: moderator.id,
+            heldReason: "Private manual reason",
+          })
+          await comments.insertOne(manual)
+          failNext()
+          expect(
+            await service.commentPUT(manual.id, "Clean edit.", author.id)
+          ).toMatchObject({
+            statusCode,
+            body: {
+              text: "Clean edit.",
+              isApproved: false,
+              isManuallyHeld: true,
+              heldReason: manual.heldReason,
+            },
+          })
+          expect(await comments.findOne({ id: manual.id })).toMatchObject({
+            isApproved: false,
+            heldBy: moderator.id,
+            heldReason: manual.heldReason,
+          })
+        }
+
+        const expectedLogs = operation === "edit" ? 4 : 3
+        expect(log.mock.calls).toEqual(
+          Array.from({ length: expectedLogs }, () => [
+            "Markdown moderation analysis failed.",
+          ])
+        )
+      }
+    )
+  })
 
   test("publishes a cleaned-up comment and clears the stored reason", async () => {
     const submitted = held("automatic-release", {
