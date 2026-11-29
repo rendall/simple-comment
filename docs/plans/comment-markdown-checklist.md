@@ -46,7 +46,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
 
 ## Atomic implementation items
 
-- [ ] C01 `[dependencies]` Add `markdown-it` to `package.json` and `yarn.lock`, with development-only type declarations if needed. Validate by installing from the updated lockfile.
+- [x] C01 `[dependencies]` Add `markdown-it` to `package.json` and `yarn.lock`, with development-only type declarations if needed. Validate by installing from the updated lockfile.
   - Depends on T01.
   - Trace:
     - “Add markdown-it as the selected dependency” (7. Acceptance criteria and tests)
