@@ -31,18 +31,18 @@ A comment section should be part of your website, not someone else's platform.
 
 | Feature | What it offers |
 | --- | --- |
-| Flexible integration | Add Simple Comment on any existing website. |
+| Flexible integration | Add Simple Comment to any website you own. |
 | Threaded discussions | Nested replies, comment editing and deletion. |
 | Privacy-conscious design | Choose your own hosting and database providers. Keep private moderation terms server-side. Email notifications are optional. |
-| Built-in moderation | Hold comments containing links or configured words and phrases for review. Hide, approve and remove comments directly in discussions. |
+| Built-in moderation | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
 | Guest and registered accounts | Let readers participate without registering, or configure access policies to suit your site. |
-| Markdown formatting | Emphasis, lists, quotations, inline code, visible links and Unicode emoji. |
-| Optional email notifications | Receive notifications through Resend or SendGrid. No email provider is required for basic commenting. |
+| Markdown formatting | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji. |
+| Notifications by email | Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting. |
 | OpenAPI 3 specification | Integrate with the HTTP API or develop alternative frontends and backends. |
 
 ## Getting started
 
-The default installation uses Netlify for hosting and serverless functions, and MongoDB for persistent storage. You will need a GitHub account, a Netlify account, a MongoDB database, and a website served over HTTPS. All of these can be obtained for free, making it possible to run Simple Comment at no cost.
+The default installation uses Netlify for hosting and serverless functions, and MongoDB for persistent storage. You will need a GitHub account, a MongoDB database, a Netlify account, and a website served over HTTPS. All of these can be obtained for free, making it possible to run Simple Comment at no cost.
 
 1. Fork this repository.
 2. Set up a MongoDB database.
