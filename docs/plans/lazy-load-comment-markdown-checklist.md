@@ -38,8 +38,9 @@ Source plan: [Lazy-load comment Markdown](lazy-load-comment-markdown.md)
     - “A late result cannot restore obsolete or private text.” (Acceptance Criteria 3)
     - “Keep the comment and controls in place and avoid taking keyboard focus.” (Risks and Mitigations)
 
-- [ ] C05 `[build]` Ensure the deferred chunk and its imports resolve from the asset origin for both production embeds. Inspect the URLs emitted by `vite.config.ts` after C04. Adjust that configuration only if the emitted URLs require it, preserving the existing public entry URLs. Verify through T03.
+- [x] C05 `[build]` Ensure the deferred chunk and its imports resolve from the asset origin for both production embeds. Inspect the URLs emitted by `vite.config.ts` after C04. Adjust that configuration only if the emitted URLs require it, preserving the existing public entry URLs. Verify through T03.
   - Depends on C04.
+  - The production comment entry emits a relative import of the hashed chunk in `dist/assets`. Both public script URLs are preserved and the Icebreakers page imports the same comment entry. The existing Vite configuration satisfies this layout.
   - Trace:
     - “Keep the current public entry script URLs and deliver the chunk with the rest of the build.” (In Scope)
 
