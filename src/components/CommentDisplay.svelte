@@ -307,7 +307,7 @@
           {onCommentUpdated}
         />
       {:else}
-        <div class="comment-markdown">
+        <div class="comment-markdown" dir="auto">
           {#if renderedMarkdown === null}
             <p dir="auto" style:white-space="pre-wrap">{markdownSource}</p>
           {:else}

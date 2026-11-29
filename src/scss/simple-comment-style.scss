@@ -35,6 +35,7 @@ $highlight-text-color: color.scale(
   margin-top: 1rem;
   margin: 0 auto;
   width: 38rem;
+  max-width: 100%;
 
   * {
     box-sizing: border-box;
@@ -404,6 +405,45 @@ $highlight-text-color: color.scale(
 
           p:last-of-type {
             margin-bottom: 1rem;
+          }
+
+          .comment-markdown {
+            overflow-wrap: anywhere;
+
+            p,
+            p:last-of-type,
+            blockquote,
+            ul,
+            ol {
+              margin: 0 0 0.5rem;
+            }
+
+            blockquote {
+              border-inline-start: 0.15em solid currentColor;
+              padding-inline-start: 0.75em;
+            }
+
+            ul,
+            ol {
+              padding-inline-start: 1.5em;
+            }
+
+            li > ul,
+            li > ol,
+            blockquote > :last-child {
+              margin-block-end: 0;
+            }
+
+            a {
+              color: inherit;
+              direction: ltr;
+              text-decoration: underline;
+              unicode-bidi: isolate;
+            }
+
+            code {
+              white-space: break-spaces;
+            }
           }
 
           .comment-hold-form {

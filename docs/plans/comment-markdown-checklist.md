@@ -73,7 +73,7 @@ Use [issue #315 §7](https://github.com/rendall/simple-comment/issues/315#7-acce
   - Trace:
     - “fall back to displaying the original comment source as safely escaped plain text” (3. Frontend and security)
 
-- [ ] C05 `[frontend]` Scope Markdown styles in `src/scss/simple-comment-style.scss` to the rendered content container. Keep paragraphs, lists, and quotations compact and preserve RTL alignment. Leave moderation messages, errors, forms, and action controls under their existing styles. Contain long URLs, unbroken strings, code, and nested content without changing the host page. T03 validates layout, themes, and keyboard access.
+- [x] C05 `[frontend]` Scope Markdown styles in `src/scss/simple-comment-style.scss` to the rendered content container. Keep paragraphs, lists, and quotations compact and preserve RTL alignment. Leave moderation messages, errors, forms, and action controls under their existing styles. Contain long URLs, unbroken strings, code, and nested content without changing the host page. T03 validates layout, themes, and keyboard access.
   - Depends on C03.
   - Trace:
     - “Ensure all styles are scoped **within the Simple Comment component**.” (3. Frontend and security)
