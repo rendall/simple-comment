@@ -49,13 +49,13 @@ A comment section should be part of your website, not someone else's platform.
 
 | Joining the conversation | Formatting comments |
 | --- | --- |
-| <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340"> |
+| <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340" style="background-color: #f8fcff;"> |
 
 | Moderating a discussion | On mobile |
 | --- | --- |
 | <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340"> |
 
-These illustrations show the intended interaction patterns. Explore the [live demo](https://simple-comment.netlify.app/) to see the actual interface.
+Explore the [live demo](https://simple-comment.netlify.app/) yourself.
 
 ## Getting started
 
