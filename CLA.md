@@ -1,6 +1,6 @@
 # Contributor License Agreement ("Agreement")
 
-Version 1.1 — November 29, 2026
+Version 1.2 — November 29, 2026
 
 Thank you for your interest in contributing to Simple Comment ("Project"), a project of rendall.dev Oy ("Company"). This Agreement is between you and the Company, and governs your contribution of any and all content to the Project.
 
@@ -12,6 +12,10 @@ Please read this Agreement and follow the acceptance procedure in Section 7 if y
 2. Grant of License
 
 You hereby grant the Company a perpetual, worldwide, non-exclusive, irrevocable, royalty-free, transferable license to use, copy, modify, and distribute the Content as part of the Project and to sublicense the Content to other users of the Project.
+
+You retain copyright ownership of your contributions. However, the Company may distribute, license, sublicense, and relicense your contributions, whether individually or as part of the Project, under any license or combination of licenses of its choosing, including open-source, proprietary, and commercial licenses, without requiring further consent from you or payment of additional compensation.
+
+The Company may change the licensing terms of the Project at its discretion. Such changes do not revoke rights already granted to recipients under previous licenses.
 
 3. Representations and Warranties
 
