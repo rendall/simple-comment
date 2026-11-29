@@ -32,7 +32,7 @@ A comment section should be part of your website, not someone else's platform.
 
 ## Features
 
-|  Feature                       | What it offers                                                                                                                                                     |
+|   | Feature                       | What it offers                                                                                                                                                     |
 | :---: | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | <img src="docs/images/icons/plug.svg" width="24" height="24" alt="" /> | Flexible integration          | Add Simple Comment to any website you own.                                                                                                                         |
 | <img src="docs/images/icons/messages-square.svg" width="24" height="24" alt="" /> | Threaded discussions          | Nested replies, comment editing and deletion.                                                                                                                      |
