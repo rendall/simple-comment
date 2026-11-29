@@ -18,17 +18,17 @@ If you're a developer and would like to contribute code, we'd love to hear from 
 
 ### Contributor License Agreement
 
-Before contributing code, please read and agree to the [Contributor License Agreement](CLA.md).
+All contributions are subject to the [Contributor License Agreement](CLA.md). By submitting a contribution for inclusion in the project, you agree to its terms. Please read the agreement before contributing.
 
 In plain language, you retain ownership of your contributions while giving Simple Comment permission to use, modify, and distribute them. The agreement also allows Simple Comment to change its software license in the future without having to seek permission from every contributor, including offering the software under proprietary or commercial licenses.
 
 You are not giving up your copyright or your right to use your own work elsewhere.
 
-Accepting the agreement is as simple as posting a statement of agreement on a GitHub issue or pull request. No paperwork is necessary. The [full agreement](CLA.md) explains how to accept a specific version and sets out the binding terms.
+We may also ask you to confirm your acceptance explicitly in a GitHub issue or pull request. No paperwork is necessary. The [full agreement](CLA.md) sets out the binding terms and explains how acceptance works.
 
 ## Submitting a pull request
 
-1. Make sure you have accepted the [contributor license agreement](CLA.md).
+1. Read the [contributor license agreement](CLA.md) and make sure you agree to its terms before submitting a contribution.
 2. Fork the repository and create a branch for your change.
 3. Follow the [development guide](docs/DEVELOPMENT.md) to set up your local environment.
 4. Keep changes focused on the issue being addressed. Update relevant tests and documentation when behavior changes.

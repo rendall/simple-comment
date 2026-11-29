@@ -1,10 +1,10 @@
 # Contributor License Agreement ("Agreement")
 
-Version 1.2 — November 29, 2026
+Version 1.3 — November 29, 2026
 
 Thank you for your interest in contributing to Simple Comment ("Project"), a project of rendall.dev Oy ("Company"). This Agreement is between you and the Company, and governs your contribution of any and all content to the Project.
 
-Please read this Agreement and follow the acceptance procedure in Section 7 if you agree to its terms.
+Please read this Agreement before submitting a contribution. Section 7 explains how acceptance works.
 
 1. Definitions
    "Content" means any and all information or material contributed by you to the Project, including but not limited to source code, documentation, and any modifications or derivative works. "Project" means the open source software project owned by the Company that you are contributing Content to.
@@ -32,7 +32,7 @@ This Agreement does not create an employment, agency, partnership, or joint vent
 
 5. Future Changes
 
-The Company may revise this Agreement from time to time. If the Company makes material changes to this Agreement, it will notify you by email or by posting a notice on the Project's website. A revised version of this Agreement applies to you only after you explicitly accept that version under Section 7. Continued contributions alone do not constitute acceptance of a revised Agreement. Contributions already made remain governed by the Agreement under which they were accepted, unless otherwise expressly agreed.
+The Company may revise this Agreement from time to time. If the Company makes material changes to this Agreement, it will notify you by email or by posting a notice on the Project's website. New contributions are governed by the version of this Agreement in effect at the time of submission, as described in Section 7. Contributions already made remain governed by the Agreement under which they were accepted, unless otherwise expressly agreed.
 
 6. Applicable Law
 
@@ -40,10 +40,14 @@ This Agreement shall be governed by and construed in accordance with the laws of
 
 7. Acceptance
 
-You may accept this Agreement by posting the following statement from your GitHub account on an issue or pull request in the Simple Comment repository:
+By voluntarily submitting a contribution for inclusion in the Project, you agree to the version of this Agreement in effect at the time of submission.
+
+The Company may request separate confirmation of your acceptance. Such confirmation is not a condition of acceptance, and the absence of a request or separate confirmation does not, by itself, invalidate your acceptance of this Agreement.
+
+You may confirm your acceptance by posting the following statement from your GitHub account on an issue or pull request in the Simple Comment repository:
 
 > I have read and agree to the Simple Comment Contributor License Agreement.
 
-By posting this statement in response to a reference to a specific version of this Agreement, you confirm your acceptance of that version and agree to be bound by its terms.
+When confirming acceptance, identify the applicable version of the Agreement or respond to a reference to that version.
 
-Your acceptance applies to your current and future contributions under the accepted version of this Agreement. Acceptance of a revised version is subject to Section 5.
+Changes to the Agreement are governed by Section 5.
