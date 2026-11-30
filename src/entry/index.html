@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width" />
     <meta
       name="description"
-      content="Simple Comment is a commenting platform for any website. Free, flexible, open-source, private, and scalable."
+      content="Simple Comment is a free, self-hosted, open-source commenting system for websites and blogs."
     />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:url" content="http://simple-comment.netlify.app" />
+    <meta name="twitter:url" content="https://simple-comment.netlify.app" />
     <meta name="twitter:title" content="Simple Comment" />
     <meta
       name="twitter:description"
@@ -93,10 +93,8 @@
         --input-font-family: "SimpleComment input";
       }
 
-      h1,
-      h2,
-      hr,
-      i {
+      .showcase-header h1,
+      body > main > section > h2 {
         color: #3287e6;
       }
 
@@ -132,7 +130,8 @@
         padding: 0 1rem;
       }
 
-      p.instructions {
+      .showcase-demo > p.instructions,
+      section.intro > p.instructions {
         color: #33475c;
         font-family:
           "SimpleComment comment",
@@ -147,18 +146,24 @@
         line-height: 1.61111em;
       }
 
-      p.discussion-prompt {
+      .showcase-demo > p.discussion-prompt {
         margin: 1rem;
         font-size: 1.1rem;
       }
 
-      a:hover {
+      .showcase-header a:hover,
+      .showcase-intro a:hover,
+      .showcase-demo > p a:hover,
+      .showcase-footer a:hover {
         color: #007b8c;
         text-decoration: underline;
       }
 
-      a {
-        color: #3287e6;
+      .showcase-header a,
+      .showcase-intro a,
+      .showcase-demo > p a,
+      .showcase-footer a {
+        color: #2563a6;
         font-weight: 600;
         text-decoration: none;
       }
@@ -189,14 +194,8 @@
         margin: 0 auto;
       }
 
-      p > span {
-        color: #3287e6;
-        font-size: 1.2rem;
-        font-weight: bold;
-      }
-
-      section.intro {
-        margin-bottom: 3rem;
+      body > main > section.intro {
+        margin-block: 3rem;
         border: 1px solid #3287e6;
         padding: 1rem;
         box-sizing: border-box;
@@ -232,6 +231,16 @@
 
       .showcase-features img {
         flex-shrink: 0;
+      }
+
+      .showcase-header a:focus-visible,
+      .showcase-intro a:focus-visible,
+      .showcase-demo > button:focus-visible,
+      .showcase-demo > p a:focus-visible,
+      .showcase-footer a:focus-visible,
+      #simple-comment .simple-comment-discussion > ul.comment-replies.is-root:focus-visible {
+        outline: 2px solid #2563a6;
+        outline-offset: 3px;
       }
 
       .showcase-footer {
