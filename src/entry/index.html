@@ -105,10 +105,10 @@
         font-weight: 500;
       }
 
-      h1 {
-        font-size: 3.4rem;
-        line-height: 4rem;
-        margin-left: 1rem;
+      .showcase-header h1 {
+        font-size: clamp(1.7rem, 5vw, 3.4rem);
+        line-height: 1.2;
+        margin: 0;
       }
 
       body {
@@ -163,21 +163,28 @@
         text-decoration: none;
       }
 
-      header {
+      .showcase-header {
         display: flex;
         margin: 0 auto;
         max-width: 59rem;
         min-height: 10rem;
+        flex-wrap: wrap;
+        gap: 1rem;
         align-items: center;
       }
 
       .simple-comment-logo {
-        max-width: 9.1rem;
-        min-width: 9.1rem;
+        width: clamp(3rem, 12vw, 9.1rem);
+        flex-shrink: 0;
         fill: #3287e6;
       }
 
-      main {
+      .repository-link {
+        margin-inline-start: auto;
+        color: #2563a6;
+      }
+
+      body > main {
         max-width: 38rem;
         margin: 0 auto;
       }
@@ -222,7 +229,7 @@
   </head>
 
   <body>
-    <header>
+    <header class="showcase-header">
       <svg
         class="simple-comment-logo"
         version="1.1"
@@ -243,6 +250,7 @@
       </svg>
 
       <h1 class="simple-comment-logotype">Simple Comment</h1>
+      <a class="repository-link" href="https://github.com/rendall/simple-comment">View on GitHub</a>
     </header>
     <main>
       <section class="simple-comment intro">
