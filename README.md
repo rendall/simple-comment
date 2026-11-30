@@ -32,57 +32,33 @@ A comment section should be part of your website, not someone else's platform.
 
 ## Features
 
-<table>
-  <thead>
-    <tr>
-      <th width="56"></th>
-      <th>Feature</th>
-      <th>What it offers</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/plug.svg" width="24" height="24" alt="" /></td>
-      <td>Flexible integration</td>
-      <td>Add Simple Comment to any website you own.</td>
-    </tr>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/messages-square.svg" width="24" height="24" alt="" /></td>
-      <td>Threaded discussions</td>
-      <td>Nested replies, comment editing and deletion.</td>
-    </tr>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/shield.svg" width="24" height="24" alt="" /></td>
-      <td>Privacy-conscious design</td>
-      <td>Choose your own hosting and database providers. Your users' data stays with you, not with a third-party commenting service.</td>
-    </tr>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/shield-check.svg" width="24" height="24" alt="" /></td>
-      <td>Built-in moderation</td>
-      <td>Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review.</td>
-    </tr>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/users.svg" width="24" height="24" alt="" /></td>
-      <td>Guest and registered accounts</td>
-      <td>Let readers participate without registering, or configure access policies to suit your site.</td>
-    </tr>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/text.svg" width="24" height="24" alt="" /></td>
-      <td>Markdown formatting</td>
-      <td>Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji.</td>
-    </tr>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/mail.svg" width="24" height="24" alt="" /></td>
-      <td>Notifications by email</td>
-      <td>Receive usage notifications through Resend or SendGrid. No email provider is required for basic commenting.</td>
-    </tr>
-    <tr valign="top">
-      <td align="center"><img src="docs/images/icons/code-xml.svg" width="24" height="24" alt="" /></td>
-      <td>OpenAPI 3 specification</td>
-      <td>Integrate with the HTTP API or develop alternative frontends and backends.</td>
-    </tr>
-  </tbody>
-</table>
+|                                               | Feature                             | What it offers                                                                                                                                                     |
+| :-------------------------------------------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Add Simple Comment to any website you own.                                                                                                                         |
+|  ![](docs/images/icons/messages-square.svg)   | Threaded discussions                | Nested replies, comment editing and deletion.                                                                                                                      |
+|       ![](docs/images/icons/shield.svg)       | Privacy-conscious design            | Your users' data stays with you, not with a third-party commenting service.                                                                                        |
+|       ![](docs/images/icons/house.svg)        | Self-hosted                         | Run your own independent installation. Choose your own hosting and database providers.                                                                             |
+|      ![](docs/images/icons/database.svg)      | Data ownership                      | Control your own user and comment database.                                                                                                                        |
+|  ![](docs/images/icons/cloud-lightning.svg)   | Serverless architecture             | No traditional application server to maintain.                                                                                                                     |
+|       ![](docs/images/icons/wallet.svg)       | Zero-cost deployment                | Run a smaller installation entirely on free hosting tiers.                                                                                                         |
+|      ![](docs/images/icons/code-xml.svg)      | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                                                                                       |
+|     ![](docs/images/icons/lock-open.svg)      | No vendor lock-in                   | Retain control over your software and data.                                                                                                                        |
+| ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                                                                                     |
+|    ![](docs/images/icons/shield-check.svg)    | Human moderation                    | Hand review, hide, approve and remove comments directly in discussions.                                                                                            |
+|    ![](docs/images/icons/list-filter.svg)     | Automatic moderation                | Hold and review comments containing links and customizable words or phrases.                                                                                       |
+|     ![](docs/images/icons/user-round.svg)     | Guest participation (optional)      | Let readers comment without registering. Or not!                                                                                                                   |
+|       ![](docs/images/icons/users.svg)        | Registered accounts                 | Configure access policies to suit your site.                                                                                                                       |
+|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Add discussions to existing websites, including static sites.                                                                                                      |
+|      ![](docs/images/icons/feather.svg)       | Lightweight frontend                | Minimize the overhead imposed on the host website.                                                                                                                 |
+|     ![](docs/images/icons/file-json.svg)      | OpenAPI 3 specification             | Integrate with the HTTP API or develop alternative frontends and backends.                                                                                         |
+|      ![](docs/images/icons/palette.svg)       | Full customizability                | Adapt the appearance, functionality and behavior to suit your website.                                                                                             |
+|      ![](docs/images/icons/pilcrow.svg)       | Markdown formatting                 | Format comments with emphasis, lists, quotations, inline code, visible links and Unicode emoji.                                                                    |
+|        ![](docs/images/icons/mail.svg)        | Email notifications                 | Optionally receive notifications about new comments and edits through Resend or SendGrid.                                                                          |
+|     ![](docs/images/icons/smartphone.svg)     | Responsive layout                   | Accommodate mobile and desktop readers.                                                                                                                            |
+|      ![](docs/images/icons/contact.svg)       | Account management                  | Let registered users manage their profiles and participation.                                                                                                      |
+|    ![](docs/images/icons/shield-check.svg)    | Built-in moderation                 | Hide, approve and remove comments directly in discussions. Automatically hold comments that contain links or questionable words or phrases until moderator review. |
+|        ![](docs/images/icons/text.svg)        | Markdown formatting                 | Use markdown to emphasize, list, quote, post code, add visible links, or include Unicode emoji.                                                                    |
+|      ![](docs/images/icons/code-xml.svg)      | OpenAPI 3 specification             | Integrate with the HTTP API or develop alternative frontends and backends.                                                                                         |
 
 ### A closer look
 
