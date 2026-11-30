@@ -203,6 +203,17 @@
         box-shadow: 0 0 0.3rem 0 rgba(50, 135, 230, 0.5);
       }
 
+      .showcase-footer {
+        border-top: 1px solid #b5cce4;
+        padding-block: 1.5rem;
+      }
+
+      .showcase-footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+      }
+
       form.contact-form {
         padding: 1rem 0;
         display: flex;
@@ -302,6 +313,16 @@
           <button type="submit">Join</button>
         </form>
       </section>
+      <footer class="showcase-footer">
+        <nav aria-label="Project resources">
+          <a href="https://github.com/rendall/simple-comment">GitHub</a>
+          <a href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md">Installation</a>
+          <a href="https://github.com/rendall/simple-comment#documentation">Documentation</a>
+          <a href="https://github.com/rendall/simple-comment/issues">Report an issue</a>
+          <a href="https://github.com/rendall/simple-comment/blob/master/LICENSE">License</a>
+        </nav>
+        <p>Simple Comment · Open-source software</p>
+      </footer>
     </main>
     <script type="module" src="/index.ts"></script>
   </body>
