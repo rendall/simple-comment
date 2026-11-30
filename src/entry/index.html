@@ -207,6 +207,8 @@
         padding: 1rem 0;
         display: flex;
         align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 0.75rem;
       }
 
       .contact-form label {
@@ -215,7 +217,8 @@
 
       .contact-form .input-field {
         margin-bottom: 0;
-        margin-right: 1rem;
+        min-width: 0;
+        flex: 1 1 10rem;
       }
 
       .contact-form input {
@@ -259,11 +262,24 @@
         <p><a href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md">Get started</a> · <a href="https://github.com/rendall/simple-comment">View on GitHub</a></p>
         <p>Free and open source · <a href="https://github.com/rendall/simple-comment/blob/master/LICENSE">AGPLv3</a></p>
       </section>
+      <section class="simple-comment">
+        <h2 class="simple-comment-logotype">Simple Comment demo</h2>
+        <p class="instructions">
+          <i>Simple Comment</i> is a commenting system that can be added easily
+          to any website. To try it out, add a comment and your info. You can
+          use the Question of the Day as a prompt, or type whatever is on your
+          mind.
+        </p>
+        <p class="question-of-the-day">
+          Question for the day: What kind of people do you most enjoy hanging
+          out with?
+        </p>
+        <div id="simple-comment"></div>
+      </section>
       <section class="simple-comment intro">
         <h2 class="simple-comment-logotype">Simple Comment newsletter</h2>
         <p class="instructions">
-          To join the mailing list for news and updates, or to request your own
-          free instance of <i>Simple Comment</i>, add your email address here.
+          Subscribe for Simple Comment news and updates.
         </p>
         <form
           class="contact-form"
@@ -289,20 +305,6 @@
 
           <button type="submit">Join</button>
         </form>
-      </section>
-      <section class="simple-comment">
-        <h2 class="simple-comment-logotype">Simple Comment demo</h2>
-        <p class="instructions">
-          <i>Simple Comment</i> is a commenting system that can be added easily
-          to any website. To try it out, add a comment and your info. You can
-          use the Question of the Day as a prompt, or type whatever is on your
-          mind.
-        </p>
-        <p class="question-of-the-day">
-          Question for the day: What kind of people do you most enjoy hanging
-          out with?
-        </p>
-        <div id="simple-comment"></div>
       </section>
     </main>
     <script type="module" src="/index.ts"></script>
