@@ -203,6 +203,25 @@
         box-shadow: 0 0 0.3rem 0 rgba(50, 135, 230, 0.5);
       }
 
+      .showcase-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        gap: 0.75rem;
+        padding: 0;
+        list-style: none;
+        margin-block: 2rem;
+      }
+
+      .showcase-features li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .showcase-features img {
+        flex-shrink: 0;
+      }
+
       .showcase-footer {
         border-top: 1px solid #b5cce4;
         padding-block: 1.5rem;
@@ -273,6 +292,14 @@
         <p><a href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md">Get started</a> · <a href="https://github.com/rendall/simple-comment">View on GitHub</a></p>
         <p>Free and open source · <a href="https://github.com/rendall/simple-comment/blob/master/LICENSE">AGPLv3</a></p>
       </section>
+      <ul class="showcase-features" aria-label="Features">
+        <li><img src="/img/showcase/database.svg" width="24" height="24" alt="" /> Your data, your control</li>
+        <li><img src="/img/showcase/messages-square.svg" width="24" height="24" alt="" /> Threaded discussions</li>
+        <li><img src="/img/showcase/shield-check.svg" width="24" height="24" alt="" /> Built-in moderation</li>
+        <li><img src="/img/showcase/palette.svg" width="24" height="24" alt="" /> Style it with CSS</li>
+        <li><img src="/img/showcase/server.svg" width="24" height="24" alt="" /> Serverless by design</li>
+        <li><img src="/img/showcase/lock-open.svg" width="24" height="24" alt="" /> Free and open source</li>
+      </ul>
       <section class="showcase-demo">
         <h2 class="simple-comment-logotype">Try Simple Comment</h2>
         <p class="instructions">
