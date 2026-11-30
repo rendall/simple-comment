@@ -203,6 +203,18 @@
         box-shadow: 0 0 0.3rem 0 rgba(50, 135, 230, 0.5);
       }
 
+      #simple-comment .simple-comment-discussion > ul.comment-replies.is-root {
+        max-height: 65vh;
+        max-height: 65dvh;
+        overflow-y: auto;
+        padding-inline-end: 0.75rem;
+      }
+
+      #simple-comment.showcase-expanded .simple-comment-discussion > ul.comment-replies.is-root {
+        max-height: none;
+        overflow: visible;
+      }
+
       .showcase-features {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -308,6 +320,7 @@
         <p class="discussion-prompt">
           What would you like to see in a commenting system?
         </p>
+        <button type="button" id="discussion-layout" aria-pressed="false" aria-controls="simple-comment">Expand discussion</button>
         <div id="simple-comment"></div>
       </section>
       <section class="simple-comment intro">
@@ -352,5 +365,6 @@
       </footer>
     </main>
     <script type="module" src="/index.ts"></script>
+    <script type="module" src="/demo-layout.ts"></script>
   </body>
 </html>
