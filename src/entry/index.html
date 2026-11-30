@@ -193,21 +193,27 @@
       align-items: center;
       gap: 0.4rem;
       margin: 0.75rem 0 0.5rem auto;
-      padding: 0.35rem 0.65rem;
-      border: 1px solid #a6bdd5;
-      border-radius: 0.3rem;
-      background: #edf5fd;
+      padding: 0.35rem 0.45rem 0.35rem 0.65rem;
+      border: none;
       color: #23466b;
-      font: 600 0.875rem/1.4 var(--interface-font-family), sans-serif;
+      font:
+        600 0.875rem/1.4 var(--interface-font-family),
+        sans-serif;
       cursor: pointer;
+      width: fit-content;
     }
 
-    #discussion-layout:hover {
-      border-color: #6a8db2;
+    #discussion-layout-label:hover {
+      text-decoration: underline;
     }
 
-    #discussion-layout[aria-pressed="true"] {
-      background: #d4e6f9;
+    #discussion-layout-icon {
+      font-size: 1.5rem;
+      margin-left: -0.4rem;
+    }
+
+    #simple-comment.showcase-expanded #discussion-layout {
+      background: #edf5fd;
     }
 
     #simple-comment .simple-comment-discussion>ul.comment-replies.is-root {
@@ -362,9 +368,9 @@
       <p class="discussion-prompt">
         What would you like to see in a commenting system?
       </p>
-      <button type="button" id="discussion-layout" aria-pressed="false" aria-controls="showcase-comment-list" hidden>
-        <span aria-hidden="true">&updownarrow;</span>
-        Expand&nbsp;discussion
+      <button type="button" id="discussion-layout" aria-controls="showcase-comment-list" hidden>
+        <span id="discussion-layout-label">Expand discussion</span>
+        <span aria-hidden="true" id="discussion-layout-icon">&blacktriangledown;</span>
       </button>
       <div id="simple-comment"></div>
       <p>
