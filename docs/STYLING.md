@@ -140,6 +140,27 @@ If you do not set them, the defaults from the stylesheet will be used.
 }
 ```
 
+### Create a scrollable discussion window
+
+The [live demo](https://simple-comment.netlify.app/) constrains the threaded comments using host-page CSS. This is optional customization, not the widget's default layout.
+
+Load this rule after the default stylesheet:
+
+```css
+#simple-comment .simple-comment-discussion > ul.comment-replies.is-root {
+  max-height: 65vh;
+  max-height: 65dvh;
+  overflow-y: auto;
+  padding-inline-end: 0.75rem;
+}
+```
+
+This assumes your widget container has the ID `simple-comment`. The direct-child selector and `.is-root` class restrict scrolling to the outermost list; nested replies scroll with it. Account controls and the top-level composer remain outside the scrolling window. The first height is a fallback for browsers without dynamic viewport units.
+
+Adjust the height to suit your layout, or remove the rule to restore normal page scrolling. Check keyboard access, focus visibility, inline reply and edit controls, and touch scrolling on narrow screens. Where needed, make the rendered root list keyboard-focusable with `tabindex="0"` and give it an accessible name.
+
+The demo also provides an optional expand/restore button. That button uses a small amount of host-page JavaScript to toggle a class on the widget container, with an override that sets `max-height: none` and `overflow: visible`. Neither the button nor JavaScript is required for the CSS-only layout.
+
 ### Support dark mode
 
 ```css

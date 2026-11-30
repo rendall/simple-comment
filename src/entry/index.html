@@ -1,28 +1,78 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" prefix="og: https://ogp.me/ns#">
   <head>
+    <meta charset="UTF-8" />
     <title>Simple Comment</title>
     <meta name="viewport" content="width=device-width" />
+
+    <!-- General metadata -->
     <meta
       name="description"
-      content="Simple Comment is a commenting platform for any website. Free, flexible, open-source, private, and scalable."
+      content="Simple Comment is a free, self-hosted, open-source commenting platform for websites and blogs. Own your data. Shape your community."
     />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:url" content="http://simple-comment.netlify.app" />
-    <meta name="twitter:title" content="Simple Comment" />
+    <link rel="canonical" href="https://simple-comment.netlify.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Simple Comment" />
+    <meta property="og:url" content="https://simple-comment.netlify.app/" />
+    <meta
+      property="og:title"
+      content="Simple Comment — A comment section of your own"
+    />
+    <meta
+      property="og:description"
+      content="Simple Comment is a free, self-hosted, open-source commenting platform for websites and blogs. Own your data. Shape your community."
+    />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Primary sharing image -->
+    <meta
+      property="og:image"
+      content="https://simple-comment.netlify.app/img/shared_landscape.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Simple Comment — A comment section of your own. Data control, threaded discussions, built-in moderation, CSS customization, serverless hosting, and free, open-source software."
+    />
+
+    <!-- Alternative sharing image -->
+    <meta
+      property="og:image"
+      content="https://simple-comment.netlify.app/img/twitter-card-logo.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="300" />
+    <meta property="og:image:height" content="300" />
+    <meta
+      property="og:image:alt"
+      content="Simple Comment logo: thought bubble with a slight smile."
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rendall" />
+    <meta name="twitter:url" content="https://simple-comment.netlify.app/" />
+    <meta
+      name="twitter:title"
+      content="Simple Comment — A comment section of your own"
+    />
     <meta
       name="twitter:description"
-      content="Simple Comment is a free, self-hosted, open-source commenting system"
+      content="Simple Comment is a free, self-hosted, open-source commenting platform for websites and blogs. Own your data. Shape your community."
     />
     <meta
       name="twitter:image"
-      content="https://simple-comment.netlify.app/img/twitter-card-logo.png"
+      content="https://simple-comment.netlify.app/img/shared_landscape.png"
     />
     <meta
       name="twitter:image:alt"
-      content="Simple Comment logo: thought bubble with a slight smile"
+      content="Simple Comment — A comment section of your own. Data control, threaded discussions, built-in moderation, CSS customization, serverless hosting, and free, open-source software."
     />
-    <meta name="twitter:site" content="@rendall" />
+
     <link
       rel="stylesheet"
       type="text/css"
@@ -93,10 +143,8 @@
         --input-font-family: "SimpleComment input";
       }
 
-      h1,
-      h2,
-      hr,
-      i {
+      .showcase-header h1,
+      body > main > section > h2 {
         color: #3287e6;
       }
 
@@ -105,10 +153,14 @@
         font-weight: 500;
       }
 
-      h1 {
-        font-size: 3.4rem;
-        line-height: 4rem;
-        margin-left: 1rem;
+      .showcase-header h1 {
+        font-size: clamp(1.7rem, 5vw, 3.4rem);
+        line-height: 1.2;
+        margin: 0;
+      }
+
+      h2.simple-comment-logotype {
+        margin-top: 0;
       }
 
       body {
@@ -126,13 +178,12 @@
           sans-serif;
         font-size: 1.125rem;
         line-height: 1.61111em;
-        margin-bottom: 1em;
-        margin-top: 1em;
         margin: 0 auto;
         padding: 0 1rem;
       }
 
-      p.instructions {
+      .showcase-demo > p.instructions,
+      section.intro > p.instructions {
         color: #33475c;
         font-family:
           "SimpleComment comment",
@@ -147,59 +198,152 @@
         line-height: 1.61111em;
       }
 
-      p.question-of-the-day {
+      .showcase-demo > p.discussion-prompt {
         margin: 1rem;
         font-size: 1.1rem;
       }
 
-      a:hover {
+      .showcase-header a:hover,
+      .showcase-intro a:hover,
+      .showcase-demo > p a:hover,
+      .showcase-footer a:hover {
         color: #007b8c;
         text-decoration: underline;
       }
 
-      a {
-        color: #3287e6;
+      .showcase-header a,
+      .showcase-intro a,
+      .showcase-demo > p a,
+      .showcase-footer a {
+        color: #2563a6;
         font-weight: 600;
         text-decoration: none;
       }
 
-      header {
+      .showcase-header {
         display: flex;
-        margin: 0 auto;
+        margin: 1rem auto;
         max-width: 59rem;
-        min-height: 10rem;
+        min-height: 5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
         align-items: center;
       }
 
       .simple-comment-logo {
-        max-width: 9.1rem;
-        min-width: 9.1rem;
+        width: clamp(3rem, 12vw, 9.1rem);
+        flex-shrink: 0;
         fill: #3287e6;
       }
 
-      main {
+      .repository-link {
+        margin-inline-start: auto;
+        color: #2563a6;
+      }
+
+      body > main {
         max-width: 38rem;
         margin: 0 auto;
       }
 
-      p > span {
-        color: #3287e6;
-        font-size: 1.2rem;
-        font-weight: bold;
-      }
-
-      section.intro {
-        margin-bottom: 3rem;
+      body > main > section.intro {
+        margin-block: 3rem;
         border: 1px solid #3287e6;
         padding: 1rem;
         box-sizing: border-box;
         box-shadow: 0 0 0.3rem 0 rgba(50, 135, 230, 0.5);
       }
 
+      #discussion-layout:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0.75rem 0 0.5rem auto;
+        padding: 0.35rem 0.45rem 0.35rem 0.65rem;
+        border: none;
+        color: #23466b;
+        font:
+          600 0.875rem/1.4 var(--interface-font-family),
+          sans-serif;
+        cursor: pointer;
+        width: fit-content;
+      }
+
+      #discussion-layout-label:hover {
+        text-decoration: underline;
+      }
+
+      #discussion-layout-icon {
+        font-size: 1.5rem;
+        margin-left: -0.4rem;
+      }
+
+      #simple-comment.showcase-expanded #discussion-layout {
+        background: #edf5fd;
+      }
+
+      #simple-comment .simple-comment-discussion > ul.comment-replies.is-root {
+        max-height: 65vh;
+        max-height: 65dvh;
+        overflow-y: auto;
+        padding-inline-end: 0.75rem;
+      }
+
+      #simple-comment.showcase-expanded
+        .simple-comment-discussion
+        > ul.comment-replies.is-root {
+        max-height: none;
+        overflow: visible;
+      }
+
+      .showcase-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        gap: 0.75rem;
+        padding: 0;
+        list-style: none;
+        margin-block: 2rem;
+      }
+
+      .showcase-features li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .showcase-features img {
+        flex-shrink: 0;
+      }
+
+      .showcase-header a:focus-visible,
+      .showcase-intro a:focus-visible,
+      #discussion-layout:focus-visible,
+      .showcase-demo > p a:focus-visible,
+      .showcase-footer a:focus-visible,
+      #simple-comment
+        .simple-comment-discussion
+        > ul.comment-replies.is-root:focus-visible {
+        outline: 2px solid #2563a6;
+        outline-offset: 3px;
+      }
+
+      .showcase-footer {
+        border-top: 1px solid #b5cce4;
+        padding-block: 1.5rem;
+      }
+
+      .showcase-footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+      }
+
       form.contact-form {
         padding: 1rem 0;
         display: flex;
         align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 0.75rem;
       }
 
       .contact-form label {
@@ -208,7 +352,8 @@
 
       .contact-form .input-field {
         margin-bottom: 0;
-        margin-right: 1rem;
+        min-width: 0;
+        flex: 1 1 10rem;
       }
 
       .contact-form input {
@@ -222,7 +367,7 @@
   </head>
 
   <body>
-    <header>
+    <header class="showcase-header">
       <svg
         class="simple-comment-logo"
         version="1.1"
@@ -245,11 +390,97 @@
       <h1 class="simple-comment-logotype">Simple Comment</h1>
     </header>
     <main>
+      <section class="showcase-intro">
+        <h2 class="simple-comment-logotype">A comment section of your own.</h2>
+        <p>
+          Simple Comment is a free, open-source commenting platform for websites
+          and blogs. Run it yourself. Own your data. Shape your community.
+        </p>
+      </section>
+      <ul class="showcase-features" aria-label="Features">
+        <li>
+          <img src="/img/showcase/database.svg" width="24" height="24" alt="" />
+          Your data, your control
+        </li>
+        <li>
+          <img
+            src="/img/showcase/messages-square.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+          Threaded discussions
+        </li>
+        <li>
+          <img
+            src="/img/showcase/shield-check.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+          Built-in moderation
+        </li>
+        <li>
+          <img src="/img/showcase/palette.svg" width="24" height="24" alt="" />
+          Style it with CSS
+        </li>
+        <li>
+          <img src="/img/showcase/server.svg" width="24" height="24" alt="" />
+          Serverless by design
+        </li>
+        <li>
+          <img
+            src="/img/showcase/lock-open.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+          Free and open source
+        </li>
+      </ul>
+
+      <section class="showcase-demo">
+        <h2 class="simple-comment-logotype">Try Simple Comment</h2>
+        <p>
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md"
+            >Get started</a
+          >
+          &middot;
+          <a href="https://github.com/rendall/simple-comment">View on GitHub</a>
+        </p>
+        <p class="instructions">
+          This is a real, working installation. Leave a comment, try Markdown
+          formatting, or join an existing discussion. Comments may be public;
+          please do not share sensitive personal information.
+        </p>
+        <p class="discussion-prompt">
+          What would you like to see in a commenting platform?
+        </p>
+        <button
+          type="button"
+          id="discussion-layout"
+          aria-controls="showcase-comment-list"
+          hidden
+        >
+          <span id="discussion-layout-label">Expand discussion</span>
+          <span aria-hidden="true" id="discussion-layout-icon"
+            >&blacktriangledown;</span
+          >
+        </button>
+        <div id="simple-comment"></div>
+        <p>
+          This scrollable discussion layout is customized using ordinary CSS.
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/STYLING.md#create-a-scrollable-discussion-window"
+            >Learn how to customize yours.</a
+          >
+        </p>
+      </section>
       <section class="simple-comment intro">
         <h2 class="simple-comment-logotype">Simple Comment newsletter</h2>
         <p class="instructions">
-          To join the mailing list for news and updates, or to request your own
-          free instance of <i>Simple Comment</i>, add your email address here.
+          Subscribe for Simple Comment news and updates.
         </p>
         <form
           class="contact-form"
@@ -276,21 +507,28 @@
           <button type="submit">Join</button>
         </form>
       </section>
-      <section class="simple-comment">
-        <h2 class="simple-comment-logotype">Simple Comment demo</h2>
-        <p class="instructions">
-          <i>Simple Comment</i> is a commenting system that can be added easily
-          to any website. To try it out, add a comment and your info. You can
-          use the Question of the Day as a prompt, or type whatever is on your
-          mind.
-        </p>
-        <p class="question-of-the-day">
-          Question for the day: What kind of people do you most enjoy hanging
-          out with?
-        </p>
-        <div id="simple-comment"></div>
-      </section>
+      <footer class="showcase-footer">
+        <nav aria-label="Project resources">
+          <a href="https://github.com/rendall/simple-comment">GitHub</a>
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md"
+            >Installation</a
+          >
+          <a href="https://github.com/rendall/simple-comment#documentation"
+            >Documentation</a
+          >
+          <a href="https://github.com/rendall/simple-comment/issues"
+            >Report an issue</a
+          >
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/LICENSE"
+            >License</a
+          >
+        </nav>
+        <p>Simple Comment &middot; Open-source software</p>
+      </footer>
     </main>
     <script type="module" src="/index.ts"></script>
+    <script type="module" src="/demo-layout.ts"></script>
   </body>
 </html>
