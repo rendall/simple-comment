@@ -2,7 +2,7 @@
 
 # Simple Comment
 
-**Your website. Your community. Your data.**
+**Your community. Your website. Your data.**
 
 Simple Comment is a free, open-source commenting system for websites and blogs. Add threaded discussions to your site without handing your visitors' comments over to a proprietary commenting platform or maintaining a traditional application server.
 
