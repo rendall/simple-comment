@@ -1,422 +1,496 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <title>Simple Comment</title>
+    <meta name="viewport" content="width=device-width" />
+    <meta
+      name="description"
+      content="Simple Comment is a free, self-hosted, open-source commenting system for websites and blogs."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:url" content="https://simple-comment.netlify.app" />
+    <meta name="twitter:title" content="Simple Comment" />
+    <meta
+      name="twitter:description"
+      content="Simple Comment is a free, self-hosted, open-source commenting system"
+    />
+    <meta
+      name="twitter:image"
+      content="https://simple-comment.netlify.app/img/twitter-card-logo.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Simple Comment logo: thought bubble with a slight smile"
+    />
+    <meta name="twitter:site" content="@rendall" />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="__SIMPLE_COMMENT_STYLE_HREF__"
+    />
+    <style>
+      @font-face {
+        font-family: "Simple Comment";
+        font-style: normal;
+        font-weight: 500;
+        font-display: block;
+        src:
+          url(/font/subset-Comfortaa-Medium.woff2) format("woff2"),
+          url(/font/subset-Comfortaa-Medium.woff) format("woff");
+      }
 
-<head>
-  <title>Simple Comment</title>
-  <meta name="viewport" content="width=device-width" />
-  <meta name="description"
-    content="Simple Comment is a free, self-hosted, open-source commenting system for websites and blogs." />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:url" content="https://simple-comment.netlify.app" />
-  <meta name="twitter:title" content="Simple Comment" />
-  <meta name="twitter:description" content="Simple Comment is a free, self-hosted, open-source commenting system" />
-  <meta name="twitter:image" content="https://simple-comment.netlify.app/img/twitter-card-logo.png" />
-  <meta name="twitter:image:alt" content="Simple Comment logo: thought bubble with a slight smile" />
-  <meta name="twitter:site" content="@rendall" />
-  <link rel="stylesheet" type="text/css" href="__SIMPLE_COMMENT_STYLE_HREF__" />
-  <style>
-    @font-face {
-      font-family: "Simple Comment";
-      font-style: normal;
-      font-weight: 500;
-      font-display: block;
-      src:
-        url(/font/subset-Comfortaa-Medium.woff2) format("woff2"),
-        url(/font/subset-Comfortaa-Medium.woff) format("woff");
-    }
+      @font-face {
+        font-family: "SimpleComment interface";
+        font-style: normal;
+        font-weight: normal;
+        font-display: swap;
+        src: url(/font/IBMPlexSans-Text.woff2) format("woff2");
+      }
 
-    @font-face {
-      font-family: "SimpleComment interface";
-      font-style: normal;
-      font-weight: normal;
-      font-display: swap;
-      src: url(/font/IBMPlexSans-Text.woff2) format("woff2");
-    }
+      @font-face {
+        font-family: "SimpleComment input";
+        font-style: normal;
+        font-weight: normal;
+        font-display: swap;
+        src: url(/font/IBMPlexMono-Text.woff2) format("woff2");
+      }
 
-    @font-face {
-      font-family: "SimpleComment input";
-      font-style: normal;
-      font-weight: normal;
-      font-display: swap;
-      src: url(/font/IBMPlexMono-Text.woff2) format("woff2");
-    }
+      @font-face {
+        font-family: "SimpleComment comment";
+        font-style: normal;
+        font-weight: normal;
+        font-display: swap;
+        src: url(/font/IBMPlexSans-Regular.woff2) format("woff2");
+      }
 
-    @font-face {
-      font-family: "SimpleComment comment";
-      font-style: normal;
-      font-weight: normal;
-      font-display: swap;
-      src: url(/font/IBMPlexSans-Regular.woff2) format("woff2");
-    }
+      @font-face {
+        font-family: "SimpleComment comment";
+        font-style: normal;
+        font-weight: bold;
+        font-display: swap;
+        src: url(/font/IBMPlexSans-Bold.woff2) format("woff2");
+      }
 
-    @font-face {
-      font-family: "SimpleComment comment";
-      font-style: normal;
-      font-weight: bold;
-      font-display: swap;
-      src: url(/font/IBMPlexSans-Bold.woff2) format("woff2");
-    }
+      @font-face {
+        font-family: "SimpleComment comment";
+        font-style: italic;
+        font-weight: normal;
+        font-display: swap;
+        src: url(/font/IBMPlexSans-Italic.woff2) format("woff2");
+      }
 
-    @font-face {
-      font-family: "SimpleComment comment";
-      font-style: italic;
-      font-weight: normal;
-      font-display: swap;
-      src: url(/font/IBMPlexSans-Italic.woff2) format("woff2");
-    }
+      @font-face {
+        font-family: "SimpleComment comment";
+        font-style: italic;
+        font-weight: bold;
+        font-display: swap;
+        src: url(/font/IBMPlexSans-BoldItalic.woff2) format("woff2");
+      }
 
-    @font-face {
-      font-family: "SimpleComment comment";
-      font-style: italic;
-      font-weight: bold;
-      font-display: swap;
-      src: url(/font/IBMPlexSans-BoldItalic.woff2) format("woff2");
-    }
+      :root {
+        --comment-font-family: "SimpleComment comment";
+        --interface-font-family: "SimpleComment interface";
+        --input-font-family: "SimpleComment input";
+      }
 
-    :root {
-      --comment-font-family: "SimpleComment comment";
-      --interface-font-family: "SimpleComment interface";
-      --input-font-family: "SimpleComment input";
-    }
+      .showcase-header h1,
+      body > main > section > h2 {
+        color: #3287e6;
+      }
 
-    .showcase-header h1,
-    body>main>section>h2 {
-      color: #3287e6;
-    }
+      .simple-comment-logotype {
+        font-family: "Simple Comment", sans-serif;
+        font-weight: 500;
+      }
 
-    .simple-comment-logotype {
-      font-family: "Simple Comment", sans-serif;
-      font-weight: 500;
-    }
+      .showcase-header h1 {
+        font-size: clamp(1.7rem, 5vw, 3.4rem);
+        line-height: 1.2;
+        margin: 0;
+      }
 
-    .showcase-header h1 {
-      font-size: clamp(1.7rem, 5vw, 3.4rem);
-      line-height: 1.2;
-      margin: 0;
-    }
+      body {
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-font-smoothing: antialiased;
+        background-color: #f8fcff;
+        color: #33475c;
+        font-family:
+          "SimpleComment comment",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Helvetica,
+          Arial,
+          sans-serif;
+        font-size: 1.125rem;
+        line-height: 1.61111em;
+        margin-bottom: 1em;
+        margin-top: 1em;
+        margin: 0 auto;
+        padding: 0 1rem;
+      }
 
-    body {
-      -moz-osx-font-smoothing: grayscale;
-      -webkit-font-smoothing: antialiased;
-      background-color: #f8fcff;
-      color: #33475c;
-      font-family:
-        "SimpleComment comment",
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Helvetica,
-        Arial,
-        sans-serif;
-      font-size: 1.125rem;
-      line-height: 1.61111em;
-      margin-bottom: 1em;
-      margin-top: 1em;
-      margin: 0 auto;
-      padding: 0 1rem;
-    }
+      .showcase-demo > p.instructions,
+      section.intro > p.instructions {
+        color: #33475c;
+        font-family:
+          "SimpleComment comment",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Helvetica,
+          Arial,
+          sans-serif;
+        font-size: 1.125rem;
+        font-style: italic;
+        line-height: 1.61111em;
+      }
 
-    .showcase-demo>p.instructions,
-    section.intro>p.instructions {
-      color: #33475c;
-      font-family:
-        "SimpleComment comment",
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Helvetica,
-        Arial,
-        sans-serif;
-      font-size: 1.125rem;
-      font-style: italic;
-      line-height: 1.61111em;
-    }
+      .showcase-demo > p.discussion-prompt {
+        margin: 1rem;
+        font-size: 1.1rem;
+      }
 
-    .showcase-demo>p.discussion-prompt {
-      margin: 1rem;
-      font-size: 1.1rem;
-    }
+      .showcase-header a:hover,
+      .showcase-intro a:hover,
+      .showcase-demo > p a:hover,
+      .showcase-footer a:hover {
+        color: #007b8c;
+        text-decoration: underline;
+      }
 
-    .showcase-header a:hover,
-    .showcase-intro a:hover,
-    .showcase-demo>p a:hover,
-    .showcase-footer a:hover {
-      color: #007b8c;
-      text-decoration: underline;
-    }
+      .showcase-header a,
+      .showcase-intro a,
+      .showcase-demo > p a,
+      .showcase-footer a {
+        color: #2563a6;
+        font-weight: 600;
+        text-decoration: none;
+      }
 
-    .showcase-header a,
-    .showcase-intro a,
-    .showcase-demo>p a,
-    .showcase-footer a {
-      color: #2563a6;
-      font-weight: 600;
-      text-decoration: none;
-    }
+      .showcase-header {
+        display: flex;
+        margin: 0 auto;
+        max-width: 59rem;
+        min-height: 10rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+      }
 
-    .showcase-header {
-      display: flex;
-      margin: 0 auto;
-      max-width: 59rem;
-      min-height: 10rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-      align-items: center;
-    }
+      .simple-comment-logo {
+        width: clamp(3rem, 12vw, 9.1rem);
+        flex-shrink: 0;
+        fill: #3287e6;
+      }
 
-    .simple-comment-logo {
-      width: clamp(3rem, 12vw, 9.1rem);
-      flex-shrink: 0;
-      fill: #3287e6;
-    }
+      .repository-link {
+        margin-inline-start: auto;
+        color: #2563a6;
+      }
 
-    .repository-link {
-      margin-inline-start: auto;
-      color: #2563a6;
-    }
+      body > main {
+        max-width: 38rem;
+        margin: 0 auto;
+      }
 
-    body>main {
-      max-width: 38rem;
-      margin: 0 auto;
-    }
+      body > main > section.intro {
+        margin-block: 3rem;
+        border: 1px solid #3287e6;
+        padding: 1rem;
+        box-sizing: border-box;
+        box-shadow: 0 0 0.3rem 0 rgba(50, 135, 230, 0.5);
+      }
 
-    body>main>section.intro {
-      margin-block: 3rem;
-      border: 1px solid #3287e6;
-      padding: 1rem;
-      box-sizing: border-box;
-      box-shadow: 0 0 0.3rem 0 rgba(50, 135, 230, 0.5);
-    }
+      #discussion-layout:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0.75rem 0 0.5rem auto;
+        padding: 0.35rem 0.45rem 0.35rem 0.65rem;
+        border: none;
+        color: #23466b;
+        font:
+          600 0.875rem/1.4 var(--interface-font-family),
+          sans-serif;
+        cursor: pointer;
+        width: fit-content;
+      }
 
-    #discussion-layout:not([hidden]) {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      margin: 0.75rem 0 0.5rem auto;
-      padding: 0.35rem 0.45rem 0.35rem 0.65rem;
-      border: none;
-      color: #23466b;
-      font:
-        600 0.875rem/1.4 var(--interface-font-family),
-        sans-serif;
-      cursor: pointer;
-      width: fit-content;
-    }
+      #discussion-layout-label:hover {
+        text-decoration: underline;
+      }
 
-    #discussion-layout-label:hover {
-      text-decoration: underline;
-    }
+      #discussion-layout-icon {
+        font-size: 1.5rem;
+        margin-left: -0.4rem;
+      }
 
-    #discussion-layout-icon {
-      font-size: 1.5rem;
-      margin-left: -0.4rem;
-    }
+      #simple-comment.showcase-expanded #discussion-layout {
+        background: #edf5fd;
+      }
 
-    #simple-comment.showcase-expanded #discussion-layout {
-      background: #edf5fd;
-    }
+      #simple-comment .simple-comment-discussion > ul.comment-replies.is-root {
+        max-height: 65vh;
+        max-height: 65dvh;
+        overflow-y: auto;
+        padding-inline-end: 0.75rem;
+      }
 
-    #simple-comment .simple-comment-discussion>ul.comment-replies.is-root {
-      max-height: 65vh;
-      max-height: 65dvh;
-      overflow-y: auto;
-      padding-inline-end: 0.75rem;
-    }
+      #simple-comment.showcase-expanded
+        .simple-comment-discussion
+        > ul.comment-replies.is-root {
+        max-height: none;
+        overflow: visible;
+      }
 
-    #simple-comment.showcase-expanded .simple-comment-discussion>ul.comment-replies.is-root {
-      max-height: none;
-      overflow: visible;
-    }
+      .showcase-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        gap: 0.75rem;
+        padding: 0;
+        list-style: none;
+        margin-block: 2rem;
+      }
 
-    .showcase-features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-      gap: 0.75rem;
-      padding: 0;
-      list-style: none;
-      margin-block: 2rem;
-    }
+      .showcase-features li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
 
-    .showcase-features li {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
+      .showcase-features img {
+        flex-shrink: 0;
+      }
 
-    .showcase-features img {
-      flex-shrink: 0;
-    }
+      .showcase-header a:focus-visible,
+      .showcase-intro a:focus-visible,
+      #discussion-layout:focus-visible,
+      .showcase-demo > p a:focus-visible,
+      .showcase-footer a:focus-visible,
+      #simple-comment
+        .simple-comment-discussion
+        > ul.comment-replies.is-root:focus-visible {
+        outline: 2px solid #2563a6;
+        outline-offset: 3px;
+      }
 
-    .showcase-header a:focus-visible,
-    .showcase-intro a:focus-visible,
-    #discussion-layout:focus-visible,
-    .showcase-demo>p a:focus-visible,
-    .showcase-footer a:focus-visible,
-    #simple-comment .simple-comment-discussion>ul.comment-replies.is-root:focus-visible {
-      outline: 2px solid #2563a6;
-      outline-offset: 3px;
-    }
+      .showcase-footer {
+        border-top: 1px solid #b5cce4;
+        padding-block: 1.5rem;
+      }
 
-    .showcase-footer {
-      border-top: 1px solid #b5cce4;
-      padding-block: 1.5rem;
-    }
+      .showcase-footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+      }
 
-    .showcase-footer nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1rem;
-    }
+      form.contact-form {
+        padding: 1rem 0;
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
 
-    form.contact-form {
-      padding: 1rem 0;
-      display: flex;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
+      .contact-form label {
+        text-transform: capitalize;
+      }
 
-    .contact-form label {
-      text-transform: capitalize;
-    }
+      .contact-form .input-field {
+        margin-bottom: 0;
+        min-width: 0;
+        flex: 1 1 10rem;
+      }
 
-    .contact-form .input-field {
-      margin-bottom: 0;
-      min-width: 0;
-      flex: 1 1 10rem;
-    }
+      .contact-form input {
+        box-shadow: unset;
+      }
 
-    .contact-form input {
-      box-shadow: unset;
-    }
+      .contact-form .hide {
+        display: none;
+      }
+    </style>
+  </head>
 
-    .contact-form .hide {
-      display: none;
-    }
-  </style>
-</head>
+  <body>
+    <header class="showcase-header">
+      <svg
+        class="simple-comment-logo"
+        version="1.1"
+        viewBox="0 0 100 100"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g>
+          <path
+            d="m46 85c21.5 0 39-17.5 39-39s-17.5-39-39-39-39 17.5-39 39 17.5 39 39 39zm0-72c18.2 0 33 14.8 33 33s-14.8 33-33 33-33-14.8-33-33 14.8-33 33-33z"
+          />
+          <path
+            d="m85 70c-6.1 0-11 4.9-11 11s4.9 11 11 11 11-4.9 11-11-4.9-11-11-11zm0 16c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5z"
+          />
+          <path
+            d="m56.556 64.256c0.35703 0.5068 0.52028 1.2218 0.45101 1.9172-0.06927 0.6954-0.37105 1.3712-0.7996 1.7998-0.54481 0.54481-0.64263 0.58032-1.7353 1.024-0.68257 0.27717-1.403 0.49272-1.9625 0.65426-3.5641 1.0291-7.8801 1.2642-12.291 0.17319-3.2701-0.80885-6.2699-2.0519-9.071-4.2971-0.31699-0.25408-1.013-0.78589-1.6664-1.4256-0.86735-0.84913-1.2642-1.3872-1.4109-2.0727-0.24261-1.1338 0.06065-2.3418 1.0548-3.139 0.78048-0.62586 1.8562-0.89826 2.8498-0.55506 1.4285 0.49345 1.6014 1.456 3.6314 2.8214 2.7645 1.8595 5.852 2.8247 8.2841 3.0799 3.3325 0.34962 5.9132-0.05166 8.3445-0.99169 0.94158-0.36405 1.3842-0.59561 2.4605-0.3451 0.88913 0.20696 1.4417 0.76162 1.8607 1.3564z"
+          />
+        </g>
+      </svg>
 
-<body>
-  <header class="showcase-header">
-    <svg class="simple-comment-logo" version="1.1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <g>
-        <path
-          d="m46 85c21.5 0 39-17.5 39-39s-17.5-39-39-39-39 17.5-39 39 17.5 39 39 39zm0-72c18.2 0 33 14.8 33 33s-14.8 33-33 33-33-14.8-33-33 14.8-33 33-33z" />
-        <path
-          d="m85 70c-6.1 0-11 4.9-11 11s4.9 11 11 11 11-4.9 11-11-4.9-11-11-11zm0 16c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5z" />
-        <path
-          d="m56.556 64.256c0.35703 0.5068 0.52028 1.2218 0.45101 1.9172-0.06927 0.6954-0.37105 1.3712-0.7996 1.7998-0.54481 0.54481-0.64263 0.58032-1.7353 1.024-0.68257 0.27717-1.403 0.49272-1.9625 0.65426-3.5641 1.0291-7.8801 1.2642-12.291 0.17319-3.2701-0.80885-6.2699-2.0519-9.071-4.2971-0.31699-0.25408-1.013-0.78589-1.6664-1.4256-0.86735-0.84913-1.2642-1.3872-1.4109-2.0727-0.24261-1.1338 0.06065-2.3418 1.0548-3.139 0.78048-0.62586 1.8562-0.89826 2.8498-0.55506 1.4285 0.49345 1.6014 1.456 3.6314 2.8214 2.7645 1.8595 5.852 2.8247 8.2841 3.0799 3.3325 0.34962 5.9132-0.05166 8.3445-0.99169 0.94158-0.36405 1.3842-0.59561 2.4605-0.3451 0.88913 0.20696 1.4417 0.76162 1.8607 1.3564z" />
-      </g>
-    </svg>
+      <h1 class="simple-comment-logotype">Simple Comment</h1>
+      <a
+        class="repository-link"
+        href="https://github.com/rendall/simple-comment"
+        >View on GitHub</a
+      >
+    </header>
+    <main>
+      <section class="showcase-intro">
+        <h2 class="simple-comment-logotype">
+          Your community. Your website. Your data.
+        </h2>
+        <p>
+          Simple Comment is a free, open-source commenting system for websites
+          and blogs. Run your own installation with serverless hosting, keep
+          control of your data, and customize the appearance with CSS.
+        </p>
+        <p>
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md"
+            >Get started</a
+          >
+          &middot;
+          <a href="https://github.com/rendall/simple-comment">View on GitHub</a>
+        </p>
+        <p>
+          Free and open source &middot;
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/LICENSE"
+            >AGPLv3</a
+          >
+        </p>
+      </section>
+      <ul class="showcase-features" aria-label="Features">
+        <li>
+          <img src="/img/showcase/database.svg" width="24" height="24" alt="" />
+          Your data, your control
+        </li>
+        <li>
+          <img
+            src="/img/showcase/messages-square.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+          Threaded discussions
+        </li>
+        <li>
+          <img
+            src="/img/showcase/shield-check.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+          Built-in moderation
+        </li>
+        <li>
+          <img src="/img/showcase/palette.svg" width="24" height="24" alt="" />
+          Style it with CSS
+        </li>
+        <li>
+          <img src="/img/showcase/server.svg" width="24" height="24" alt="" />
+          Serverless by design
+        </li>
+        <li>
+          <img
+            src="/img/showcase/lock-open.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+          Free and open source
+        </li>
+      </ul>
+      <section class="showcase-demo">
+        <h2 class="simple-comment-logotype">Try Simple Comment</h2>
+        <p class="instructions">
+          This is a real, working installation. Leave a comment, try Markdown
+          formatting, or join an existing discussion. Comments may be public;
+          please do not share sensitive personal information.
+        </p>
+        <p class="discussion-prompt">
+          What would you like to see in a commenting system?
+        </p>
+        <button
+          type="button"
+          id="discussion-layout"
+          aria-controls="showcase-comment-list"
+          hidden
+        >
+          <span id="discussion-layout-label">Expand discussion</span>
+          <span aria-hidden="true" id="discussion-layout-icon"
+            >&blacktriangledown;</span
+          >
+        </button>
+        <div id="simple-comment"></div>
+        <p>
+          This scrollable discussion layout is customized using ordinary CSS.
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/STYLING.md#create-a-scrollable-discussion-window"
+            >Learn how to customize yours.</a
+          >
+        </p>
+      </section>
+      <section class="simple-comment intro">
+        <h2 class="simple-comment-logotype">Simple Comment newsletter</h2>
+        <p class="instructions">
+          Subscribe for Simple Comment news and updates.
+        </p>
+        <form
+          class="contact-form"
+          name="contact"
+          method="POST"
+          netlify-honeypot="city"
+          netlify="netlify"
+          action="/accept"
+        >
+          <div class="input-field">
+            <label for="name">name</label>
+            <input name="name" id="name" required />
+          </div>
+          <div class="input-field">
+            <label for="email">email</label>
+            <input type="email" name="email" id="email" required />
+          </div>
+          <div class="hide">
+            <!-- spam prevention: this should remain empty -->
+            <label for="city">city</label>
+            <input name="city" id="city" />
+          </div>
 
-    <h1 class="simple-comment-logotype">Simple Comment</h1>
-    <a class="repository-link" href="https://github.com/rendall/simple-comment">View on GitHub</a>
-  </header>
-  <main>
-    <section class="showcase-intro">
-      <h2 class="simple-comment-logotype">
-        Your community. Your website. Your data.
-      </h2>
-      <p>
-        Simple Comment is a free, open-source commenting system for websites
-        and blogs. Run your own installation with serverless hosting, keep
-        control of your data, and customize the appearance with CSS.
-      </p>
-      <p>
-        <a href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md">Get started</a>
-        &middot;
-        <a href="https://github.com/rendall/simple-comment">View on GitHub</a>
-      </p>
-      <p>
-        Free and open source &middot;
-        <a href="https://github.com/rendall/simple-comment/blob/master/LICENSE">AGPLv3</a>
-      </p>
-    </section>
-    <ul class="showcase-features" aria-label="Features">
-      <li>
-        <img src="/img/showcase/database.svg" width="24" height="24" alt="" />
-        Your data, your control
-      </li>
-      <li>
-        <img src="/img/showcase/messages-square.svg" width="24" height="24" alt="" />
-        Threaded discussions
-      </li>
-      <li>
-        <img src="/img/showcase/shield-check.svg" width="24" height="24" alt="" />
-        Built-in moderation
-      </li>
-      <li>
-        <img src="/img/showcase/palette.svg" width="24" height="24" alt="" />
-        Style it with CSS
-      </li>
-      <li>
-        <img src="/img/showcase/server.svg" width="24" height="24" alt="" />
-        Serverless by design
-      </li>
-      <li>
-        <img src="/img/showcase/lock-open.svg" width="24" height="24" alt="" />
-        Free and open source
-      </li>
-    </ul>
-    <section class="showcase-demo">
-      <h2 class="simple-comment-logotype">Try Simple Comment</h2>
-      <p class="instructions">
-        This is a real, working installation. Leave a comment, try Markdown
-        formatting, or join an existing discussion. Comments may be public;
-        please do not share sensitive personal information.
-      </p>
-      <p class="discussion-prompt">
-        What would you like to see in a commenting system?
-      </p>
-      <button type="button" id="discussion-layout" aria-controls="showcase-comment-list" hidden>
-        <span id="discussion-layout-label">Expand discussion</span>
-        <span aria-hidden="true" id="discussion-layout-icon">&blacktriangledown;</span>
-      </button>
-      <div id="simple-comment"></div>
-      <p>
-        This scrollable discussion layout is customized using ordinary CSS.
-        <a
-          href="https://github.com/rendall/simple-comment/blob/master/docs/STYLING.md#create-a-scrollable-discussion-window">Learn
-          how to customize yours.</a>
-      </p>
-    </section>
-    <section class="simple-comment intro">
-      <h2 class="simple-comment-logotype">Simple Comment newsletter</h2>
-      <p class="instructions">
-        Subscribe for Simple Comment news and updates.
-      </p>
-      <form class="contact-form" name="contact" method="POST" netlify-honeypot="city" netlify="netlify"
-        action="/accept">
-        <div class="input-field">
-          <label for="name">name</label>
-          <input name="name" id="name" required />
-        </div>
-        <div class="input-field">
-          <label for="email">email</label>
-          <input type="email" name="email" id="email" required />
-        </div>
-        <div class="hide">
-          <!-- spam prevention: this should remain empty -->
-          <label for="city">city</label>
-          <input name="city" id="city" />
-        </div>
-
-        <button type="submit">Join</button>
-      </form>
-    </section>
-    <footer class="showcase-footer">
-      <nav aria-label="Project resources">
-        <a href="https://github.com/rendall/simple-comment">GitHub</a>
-        <a href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md">Installation</a>
-        <a href="https://github.com/rendall/simple-comment#documentation">Documentation</a>
-        <a href="https://github.com/rendall/simple-comment/issues">Report an issue</a>
-        <a href="https://github.com/rendall/simple-comment/blob/master/LICENSE">License</a>
-      </nav>
-      <p>Simple Comment &middot; Open-source software</p>
-    </footer>
-  </main>
-  <script type="module" src="/index.ts"></script>
-  <script type="module" src="/demo-layout.ts"></script>
-</body>
-
+          <button type="submit">Join</button>
+        </form>
+      </section>
+      <footer class="showcase-footer">
+        <nav aria-label="Project resources">
+          <a href="https://github.com/rendall/simple-comment">GitHub</a>
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md"
+            >Installation</a
+          >
+          <a href="https://github.com/rendall/simple-comment#documentation"
+            >Documentation</a
+          >
+          <a href="https://github.com/rendall/simple-comment/issues"
+            >Report an issue</a
+          >
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/LICENSE"
+            >License</a
+          >
+        </nav>
+        <p>Simple Comment &middot; Open-source software</p>
+      </footer>
+    </main>
+    <script type="module" src="/index.ts"></script>
+    <script type="module" src="/demo-layout.ts"></script>
+  </body>
 </html>
