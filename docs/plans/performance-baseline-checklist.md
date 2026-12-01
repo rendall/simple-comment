@@ -51,8 +51,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
 
 ## PR 1 — Validation items
 
-- [ ] T01 `[validation]` Measure the same regular embed output twice, using the documented command. Cross-check the inventory against the public embed markup and a Vite manifest generated for analysis in a scratch build. Run the reporter against equivalent copies with and without the manifest. Record exact agreement of the inventories and totals and verify the measured input files remain byte-identical.
+- [x] T01 `[validation]` Measure the same regular embed output twice, using the documented command. Cross-check the inventory against the public embed markup and a Vite manifest generated for analysis in a scratch build. Run the reporter against equivalent copies with and without the manifest. Record exact agreement of the inventories and totals and verify the measured input files remain byte-identical.
   - Depends on C01 and C03.
+  - Built `fe3137e` with Vite 6.4.5 in production mode. Repeated JSON matched byte for byte with and without the analysis manifest. The regular entry and stylesheet matched the manifest roots. The parser chunk was the only additional deferred file. All input SHA-256 digests matched before and after the runs.
   - Trace:
     - “Repeat the measurement of the same files with and without manifest metadata.” (Validation Strategy)
     - “Pass when the inventories and totals agree exactly and the input files are intact.” (Validation Strategy)
