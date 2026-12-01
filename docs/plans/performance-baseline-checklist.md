@@ -23,7 +23,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Report raw and per-file gzip bytes for the regular embed's initial JavaScript and CSS and additional deferred Markdown assets.” (Production asset report)
     - “Measure published artifacts read-only, including builds produced without a manifest.” (Production asset report)
 
-- [ ] C02 `[tooling]` Retire `cypress/e2e/generic/performance.cy.js` from default discovery by removing the legacy spec. Retain `cypress/fixtures/mockDiscussion.json` for the browser diagnostic.
+- [x] C02 `[tooling]` Retire `cypress/e2e/generic/performance.cy.js` from default discovery by removing the legacy spec. Retain `cypress/fixtures/mockDiscussion.json` for the browser diagnostic.
   - Validation: T03.
   - Trace:
     - “Retire the legacy timing spec from default Cypress discovery.” (Legacy Cypress timing)
