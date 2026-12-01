@@ -51,8 +51,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Verify the fixture recipe and replay input. Generate the same cases twice and check stable IDs, counts, parent links, body profile, author distribution and selected readable comment. Smoke-test a custom case with the #260 runner and compare the served topic with the supplied response. Use an existing smoke result for the built-in empty, small and stress cases if reuse is verified. For a new adapter, run those built-ins with one iteration and confirm their identity and normal diagnostic milestones.
+- [x] T01 `[validation]` Verify the fixture recipe and replay input. Generate the same cases twice and check stable IDs, counts, parent links, body profile, author distribution and selected readable comment. Smoke-test a custom case with the #260 runner and compare the served topic with the supplied response. Use an existing smoke result for the built-in empty, small and stress cases if reuse is verified. For a new adapter, run those built-ins with one iteration and confirm their identity and normal diagnostic milestones.
   - Depends on: C01, C02.
+  - Evidence: All six cases regenerated identically with the planned counts, depths, root distributions, eight shared authors and distinct short and long text profiles. The initial long-fixture smoke placed the selected Reply button below the viewport. Keeping the same short first comment as the short control made that interaction comparable, with longer bodies on the other 735 comments. The revised case replayed the same topic object and reached the reader and Reply milestones. Built-in smoke evidence comes from #353 T01.
   - Trace:
     - “The #230 evidence links to a procedure and raw results for the required cases, with checks on count, shape and payload.” (Acceptance Criteria)
     - “Keep the #260 built-in cases available and identify custom cases by their own names.” (Shared Fixture Support)
