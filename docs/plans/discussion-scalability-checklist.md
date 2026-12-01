@@ -112,8 +112,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Use at most one confirmatory repeat per decision-critical comparison.” (Stopping Conditions)
     - “If attribution remains uncertain, record it as inconclusive and state the one next observation that could change the recommendation.” (Stopping Conditions)
 
-- [ ] T09 `[validation]` Run `yarn run ci:local` for the delivery PR and record the result or the failure disposition required by the implementation conventions.
+- [x] T09 `[validation]` Run `yarn run ci:local` for the delivery PR and record the result or the failure disposition required by the implementation conventions.
   - Depends on: C03, C04.
+  - Evidence: `yarn run ci:local` passed the frozen install, lint, formatting, type checks, builds and the full test suite. The reproduction scripts passed a syntax check, and the archived captured topic digests matched the measured HTTP payloads.
   - Trace:
     - “Run `yarn run ci:local` for work delivered through a PR.” (Delivery and Decisions)
 
