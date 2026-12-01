@@ -86,8 +86,9 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Verify the readable frame and that Reply opens an editable composer.” (Browser and feature checks)
     - “Relate the first-use timings to the helper measurements.” (Browser and feature checks)
 
-- [ ] T06 `[validation]` Run `yarn run test:cypress --spec cypress/e2e/generic/authenticated-reply.cy.js` against the candidate's local frontend. Confirm the posted reply appears beneath the selected parent through the existing `onCommentPosted` path, using the spec's controlled response.
+- [x] T06 `[validation]` Run `yarn run test:cypress --spec cypress/e2e/generic/authenticated-reply.cy.js` against the candidate's local frontend. Confirm the posted reply appears beneath the selected parent through the existing `onCommentPosted` path, using the spec's controlled response.
   - Depends on: C04.
+  - Evidence: Cypress 15.14.1 with headless Electron passed the authenticated-reply spec against the candidate production preview. The reply used the controlled POST response and appeared below its selected parent.
   - Trace:
     - “Use one local edit or insertion to check that the updated comment appears in the right place.” (Browser and feature checks)
     - “The small and many-parent browser cases remain readable and replyable, and a local update still appears in the correct thread.” (Acceptance Criteria)
