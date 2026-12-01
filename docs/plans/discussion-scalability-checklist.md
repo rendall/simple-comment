@@ -58,8 +58,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “The #230 evidence links to a procedure and raw results for the required cases, with checks on count, shape and payload.” (Acceptance Criteria)
     - “Keep the #260 built-in cases available and identify custom cases by their own names.” (Shared Fixture Support)
 
-- [ ] T02 `[measurement]` Measure the real topic GET in `src/functions/topic.ts` across the six cases. Pin the source revision and build settings. Seed disposable local MongoDB with the cases and a fixed set of unrelated discussions and users. Use a warm connection and the same anonymous viewer. Record three requests per case, time to first byte and completion, raw UTF-8 bytes and encoded bytes under the recorded HTTP settings. Save the actual successful response bodies and record returned comment counts and setup details.
+- [x] T02 `[measurement]` Measure the real topic GET in `src/functions/topic.ts` across the six cases. Pin the source revision and build settings. Seed disposable local MongoDB with the cases and a fixed set of unrelated discussions and users. Use a warm connection and the same anonymous viewer. Record three requests per case, time to first byte and completion, raw UTF-8 bytes and encoded bytes under the recorded HTTP settings. Save the actual successful response bodies and record returned comment counts and setup details.
   - Depends on: T01.
+  - Evidence: The compiled topic handler returned HTTP 200 on 18 measured anonymous GETs with one warm-up per case. The study recorded byte counts and timings and saved an actual response from each case for browser replay.
   - Trace:
     - “Seed a disposable local MongoDB instance and exercise the real topic GET with the same anonymous viewer and build settings.” (Real endpoint and database)
     - “Report request duration, time to first byte, completion time, uncompressed UTF-8 bytes and encoded bytes under the recorded HTTP settings.” (Real endpoint and database)
