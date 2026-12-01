@@ -34,6 +34,7 @@
     "fix": "eslint . --fix && prettier . --write",
     "lint": "eslint .",
     "perf:assets": "node ./scripts/measure-embed-assets.ts",
+    "perf:browser": "node ./scripts/measure-embed-browser.ts",
     "posttest": "rimraf ./globalConfig.json",
     "prebuild": "rimraf ./functions && rimraf ./dist/js && mkdir -p ./dist/js",
     "prebuild:netlify": "yarn run validate:moderation-terms",

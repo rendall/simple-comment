@@ -121,7 +121,10 @@ const readAsset = (directory: string, path: string) => {
   }
 }
 
-const measureEmbedAssets = (directory: string, preloads: readonly string[]) => {
+export const measureEmbedAssets = (
+  directory: string,
+  preloads: readonly string[] = []
+) => {
   const assets = new Map<string, ReturnType<typeof readAsset>>()
   const getAsset = (path: string) => {
     const cached = assets.get(path)
@@ -173,7 +176,7 @@ const measureEmbedAssets = (directory: string, preloads: readonly string[]) => {
   }
 }
 
-try {
+const main = () => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: { preload: { type: "string", multiple: true } },
@@ -188,9 +191,15 @@ try {
   )
   const report = measureEmbedAssets(positionals[0] ?? "dist", preloads)
   console.info(JSON.stringify(report, null, 2))
-} catch (error) {
-  console.error(
-    `Asset measurement failed. ${error instanceof Error ? error.message : String(error)}`
-  )
-  process.exitCode = 1
+}
+
+if (import.meta.main) {
+  try {
+    main()
+  } catch (error) {
+    console.error(
+      `Asset measurement failed. ${error instanceof Error ? error.message : String(error)}`
+    )
+    process.exitCode = 1
+  }
 }
