@@ -95,7 +95,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Use a local Node runner with standalone headless Chromium and fresh browser contexts.” (Browser scenarios and collection)
     - “Resolve the browser executable from an explicit input or the system path.” (Browser scenarios and collection)
 
-- [ ] C07 `[tooling]` Add `collectReaderMilestones` in `scripts/performance/browser-measurements.ts` to timestamp topic completion, the resolved empty state, the first visible frame of the selected body, and the expected Markdown formatting. Label the frame sample as a paint proxy.
+- [x] C07 `[tooling]` Add `collectReaderMilestones` in `scripts/performance/browser-measurements.ts` to timestamp topic completion, the resolved empty state, the first visible frame of the selected body, and the expected Markdown formatting. Label the frame sample as a paint proxy.
   - Depends on C06.
   - Validation: T05.
   - Trace:

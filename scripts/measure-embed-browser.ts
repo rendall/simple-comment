@@ -4,7 +4,12 @@ import { access, mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { delimiter, join, resolve } from "node:path"
 import type { Readable, Writable } from "node:stream"
+import { setTimeout as pause } from "node:timers/promises"
 import { parseArgs } from "node:util"
+import {
+  collectReaderMilestones,
+  type ReaderMilestones,
+} from "./performance/browser-measurements.ts"
 import {
   scenarios,
   startFixtureServer,
@@ -226,6 +231,67 @@ export const viewport = {
   mobile: false,
 }
 
+type Fixture = Awaited<
+  ReturnType<typeof startFixtureServer>
+>["fixtures"][Scenario]
+
+const navigate = async (page: Page, url: string) => {
+  const { errorText } = await page.send<{ errorText?: string }>(
+    "Page.navigate",
+    {
+      url,
+    }
+  )
+  if (errorText) throw new Error(`Could not navigate to ${url}. ${errorText}`)
+}
+
+const waitForPage = async <T>(
+  page: Page,
+  expression: string,
+  deadline: number,
+  milestone: string
+) => {
+  do {
+    try {
+      const value = await page.evaluate<T | undefined>(expression)
+      if (value) return value
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        !error.message.includes("context was destroyed")
+      )
+        throw error
+    }
+    await pause(12)
+  } while (performance.now() < deadline)
+  throw new Error(
+    `Missing ${milestone}. Check the production embed and its /.netlify/functions API setting.`
+  )
+}
+
+const installReader = (page: Page, fixture: Fixture) =>
+  page.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `(${collectReaderMilestones})(${JSON.stringify({
+      topicPath: fixture.topicPath,
+      commentId: fixture.commentId,
+      marker: fixture.marker,
+    })})`,
+  })
+
+const readerResult = (page: Page, fixture: Fixture, deadline: number) => {
+  const lastMark = fixture.commentId
+    ? "markdownFormattedFrameMs"
+    : "resolvedEmptyFrameMs"
+  return waitForPage<ReaderMilestones>(
+    page,
+    `window.simpleCommentReader?.${lastMark} !== undefined && window.simpleCommentReader`,
+    deadline,
+    fixture.commentId
+      ? "readable and Markdown-formatted comment"
+      : "resolved empty discussion"
+  )
+}
+
 const browserOptions = {
   "build-dir": { type: "string" },
   revision: { type: "string" },
@@ -264,23 +330,22 @@ const main = async () => {
       noSandbox: values["no-sandbox"],
     })
     try {
-      const title = await browser.withPage(async page => {
-        const loaded = new Promise<void>(done => {
-          const remove = page.on(event => {
-            if (event.method !== "Page.loadEventFired") return
-            remove()
-            done()
-          })
-        })
-        await page.send("Page.navigate", {
-          url: server.url(scenario as Scenario, true),
-        })
-        await loaded
-        return page.evaluate("document.title")
+      const fixture = server.fixtures[scenario as Scenario]
+      const reader = await browser.withPage(async page => {
+        await installReader(page, fixture)
+        const deadline = performance.now() + 30000
+        await navigate(page, server.url(scenario as Scenario, true))
+        return readerResult(page, fixture, deadline)
       })
       console.log(
         JSON.stringify(
-          { revision, scenario, browser: browser.version.product, title },
+          {
+            revision,
+            scenario,
+            browser: browser.version.product,
+            frameObservation: "paint proxy",
+            reader,
+          },
           null,
           2
         )
