@@ -19,8 +19,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
 
 ## Atomic Implementation Items
 
-- [ ] C01 `[tooling]` Prepare the deterministic fixture recipe in `scripts/performance/discussion-fixtures.ts` with `makeDiscussionFixture` to produce the six controlled cases for seeding and the metadata needed to replay each case. Use the same IDs, timestamps, author pool and text recipe for comparable inputs. Reuse or extend the shared recipe if #353 provided it.
+- [x] C01 `[tooling]` Prepare the deterministic fixture recipe in `scripts/performance/discussion-fixtures.ts` with `makeDiscussionFixture` to produce the six controlled cases for seeding and the metadata needed to replay each case. Use the same IDs, timestamps, author pool and text recipe for comparable inputs. Reuse or extend the shared recipe if #353 provided it.
   - Validation: T01.
+  - Evidence: Reused the recipe from #353 at `c44349e6dd4b90cd3d1832ba5d1951423f207e9f`. The six inputs use the same generator, with per-case parent and text inputs.
   - Trace:
     - “Characterize the full-discussion GET and browser processing across the six controlled fixtures below.” (In Scope)
     - “Use fixed seeds, IDs, timestamps and a small shared pool of authors.” (Required measurement matrix)
