@@ -27,8 +27,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Use fixed seeds, IDs, timestamps and a small shared pool of authors.” (Required measurement matrix)
     - “The other workstream reuses that support.” (Shared Fixture Support)
 
-- [ ] C02 `[tooling]` Enable one custom topic replay in `measureEmbedBrowser` and the CLI of `scripts/measure-embed-browser.ts` through `startFixtureServer` in `scripts/performance/fixture-server.ts`. Use one optional `--topic-fixture` input with the case name, topic response, selected comment ID and marker. Replay the supplied topic response and report the case identity. Preserve the default cases, loopback serving and paired build behavior. Reuse the same input if #353 provided it.
+- [x] C02 `[tooling]` Enable one custom topic replay in `measureEmbedBrowser` and the CLI of `scripts/measure-embed-browser.ts` through `startFixtureServer` in `scripts/performance/fixture-server.ts`. Use one optional `--topic-fixture` input with the case name, topic response, selected comment ID and marker. Replay the supplied topic response and report the case identity. Preserve the default cases, loopback serving and paired build behavior. Reuse the same input if #353 provided it.
   - Validation: T01.
+  - Evidence: Reused the #353 diagnostic checkout at `c44349e6dd4b90cd3d1832ba5d1951423f207e9f` for `--topic-fixture`. The build under investigation is supplied independently of the tooling checkout.
   - Trace:
     - “Use one deterministic fixture recipe and one opt-in custom topic input for the existing browser runner.” (Shared Fixture Support)
     - “Keep the #260 built-in cases available and identify custom cases by their own names.” (Shared Fixture Support)
