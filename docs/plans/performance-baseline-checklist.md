@@ -88,7 +88,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Serve each supplied production build from a loopback fixture server in the same regular embed host page.” (Browser scenarios and collection)
     - “Offer the existing 736-comment fixture as an opt-in stress case.” (Browser scenarios and collection)
 
-- [ ] C06 `[tooling]` Add `launchChromium` in `scripts/measure-embed-browser.ts` to drive standalone headless Chromium with fresh contexts. Expose `perf:browser` in `package.json` with explicit build directory, revision, scenario and optional browser executable inputs. Resolve the default executable from the system path and report missing prerequisites.
+- [x] C06 `[tooling]` Add `launchChromium` in `scripts/measure-embed-browser.ts` to drive standalone headless Chromium with fresh contexts. Expose `perf:browser` in `package.json` with explicit build directory, revision, scenario and optional browser executable inputs. Resolve the default executable from the system path and report missing prerequisites.
   - Depends on C05.
   - Validation: T07.
   - Trace:
