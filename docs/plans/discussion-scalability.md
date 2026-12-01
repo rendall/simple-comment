@@ -1,6 +1,6 @@
 # Investigate discussion scalability
 
-**Proposed plan for review.**
+**Plan approved for checklist authoring.**
 
 [Issue #230](https://github.com/rendall/simple-comment/issues/230) · [Performance policy](../PERFORMANCE_POLICY.md) · [Planning conventions](../norms/plan.md)
 
@@ -46,6 +46,12 @@ Use the all-top-level case with 736 comments as the point of comparison for the 
 
 Retain the #260 small result as a historical anchor. Use the existing 736-comment Cypress fixture for the probe check. Its shape and avatar mix differ from the controlled sweep, so record it under its own fixture name. [Browser reference](../PERFORMANCE.md#initial-browser-timing-reference) · [Existing stress fixture](../../cypress/fixtures/mockDiscussion.json)
 
+## Shared Fixture Support
+
+Use one deterministic fixture recipe and one opt-in custom topic input for the existing browser runner. Keep the #260 built-in cases available and identify custom cases by their own names. Use the recipe for seeded data and replay the response captured from the real endpoint.
+
+The first approved workstream that needs the shared support prepares it. Record the owner before changing shared files and record the revision and fixture inputs with the evidence. The other workstream reuses that support. When work overlaps, use the same diagnostic checkout with each workstream's build artifacts. Each workstream measures the cases in its own approved plan. [Threading plan](comment-threading.md#shared-fixture-support)
+
 ## Validation Strategy
 
 ### Real endpoint and database
@@ -85,6 +91,6 @@ The threading change can proceed independently. If it lands first, pin and repor
 - Compare an indexed internal ancestry path with indexed parent links if scoped subtree retrieval proves important. Prototype a worker for one operation if expensive threading or Markdown remains after simpler changes. [Ancestry paths issue #355](https://github.com/rendall/simple-comment/issues/355) · [Workers issue #357](https://github.com/rendall/simple-comment/issues/357)
 - If a bounded batch is justified, use #282 to compare work before meaningful first use and after the remaining history loads. Require evidence that a batch bounds actual retrieval work, including one very large thread. The existing proposal is a candidate design. #278 and #279 are parallel work, and #280 delivered the deletion records relevant to refresh. [Endpoint issue #282](https://github.com/rendall/simple-comment/issues/282) · [Incremental fetching draft](incremental-fetch.md) · [Edit length #278](https://github.com/rendall/simple-comment/issues/278) · [Edit timestamps #279](https://github.com/rendall/simple-comment/issues/279) · [Deletion records #280](https://github.com/rendall/simple-comment/issues/280)
 
-## Decisions for Review
+## Delivery and Decisions
 
-Confirm the required matrix, targeted checks and closure criteria before drafting an executable checklist. If the results favor batching, the product owner decides which reader journey to prioritize and how much remaining history to fetch in the background. Budget decisions follow the performance policy.
+The required matrix, targeted checks and closure criteria are approved. Run `yarn run ci:local` for work delivered through a PR. If the results favor batching, the product owner decides which reader journey to prioritize and how much remaining history to fetch in the background. Budget decisions follow the performance policy.

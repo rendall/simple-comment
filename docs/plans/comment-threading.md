@@ -1,6 +1,6 @@
 # Eliminate quadratic grouping in comment threading
 
-**Proposed plan for review.**
+**Plan approved for checklist authoring.**
 
 [Issue #353](https://github.com/rendall/simple-comment/issues/353) · [Discussion scalability #230](https://github.com/rendall/simple-comment/issues/230) · [Planning conventions](../norms/plan.md)
 
@@ -50,6 +50,10 @@ Use the same pinned Node version, TypeScript target, machine, deterministic inpu
 
 Review the grouping code for one append per eligible row and no copies of the accumulated index or sibling list during grouping. Sibling sorting still has its existing cost. Compare trends across the two sizes as well as the individual timings. If measurement spread obscures the result, run one confirming series and describe any remaining uncertainty.
 
+### Shared Fixture Support
+
+Use the shared deterministic recipe for the overlapping wide and many-parent cases. Use the same custom topic input to the existing browser runner for both builds in a matched comparison. If #353 is first to need the support after checklist approval, prepare it for reuse by #230. Each workstream can run the shared diagnostic checkout against its own build artifacts. [Coordination in the scalability plan](discussion-scalability.md#shared-fixture-support)
+
 ### Browser and feature checks
 
 Compare production builds with the #260 browser procedure on the small control and the 736-comment many-parent case, using the same profile and fixture responses. Verify the readable frame and that Reply opens an editable composer. Relate the first-use timings to the helper measurements. Use a targeted trace with matched instrumentation if the browser result needs attribution. Use one local edit or insertion to check that the updated comment appears in the right place. Keep the original API payload and the visibility checks. [Browser procedure](../PERFORMANCE.md#browser-diagnostics)
@@ -60,6 +64,6 @@ Compare production builds with the #260 browser procedure on the small control a
 2. Behavior checks cover ordering, visibility, deleted-parent handling and input immutability. The small and many-parent browser cases remain readable and replyable, and a local update still appears in the correct thread.
 3. The PR contains matched helper and browser measurements with the conditions and individual samples. It shows the effect on wide and many-parent inputs, including how changes in helper time relate to browser behavior. Timings are diagnostic and the functional and CI-equivalent checks pass.
 
-## Delivery and Decisions for Review
+## Delivery
 
-Review the proposed scope, measurement cases and acceptance criteria. Once the plan and an executable checklist are approved, deliver this optimization in its own PR. The broader #230 study can use its before-and-after evidence without waiting for the change. [Scalability plan](discussion-scalability.md) · [Checklist conventions](../norms/checklist.md)
+The scope, measurement cases and acceptance criteria are approved. Once the executable checklist is approved, deliver this optimization in its own PR. The broader #230 study can use its before-and-after evidence without waiting for the change. [Scalability plan](discussion-scalability.md) · [Checklist conventions](../norms/checklist.md)
