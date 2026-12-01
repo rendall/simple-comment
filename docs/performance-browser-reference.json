@@ -1,0 +1,5447 @@
+{
+  "reference": {
+    "schemaVersion": 1,
+    "startedAt": "2026-12-01T13:43:30.925Z",
+    "endedAt": "2026-12-01T13:44:21.866Z",
+    "builds": [
+      {
+        "role": "candidate",
+        "directory": "/tmp/simple-comment-browser.y63RpD/reference-source/dist",
+        "revision": "f3357ef51feb468115966c4de7250dda0874f3cf"
+      }
+    ],
+    "conditions": {
+      "environment": "simple-comment-codex-cloud-2026-12",
+      "node": "v22.22.0",
+      "zlib": "1.3.1-470d3a2",
+      "os": "linux",
+      "kernelRelease": "6.18.64",
+      "architecture": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "visibleLogicalCpus": 5,
+      "availableParallelism": 4,
+      "constrainedMemoryBytes": 17179869184,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/156.0.8078.79",
+        "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "jsVersion": "15.6.75.27",
+        "executable": "/usr/bin/chromium",
+        "arguments": [
+          "--headless",
+          "--remote-debugging-pipe",
+          "--disable-background-networking",
+          "--no-first-run",
+          "--no-default-browser-check",
+          "--proxy-server=<loopback fixtures>",
+          "--proxy-bypass-list=<loopback fixtures>",
+          "--no-sandbox"
+        ]
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      },
+      "encoding": "gzip level 6",
+      "cache": "fresh contexts, disabled HTTP cache",
+      "frameObservation": "paint proxy",
+      "iterations": 10,
+      "hostWindowMs": 1000,
+      "timeoutMs": 30000
+    },
+    "scenarios": [
+      {
+        "scenario": "empty",
+        "commentCount": 0,
+        "commentId": null,
+        "topicPath": "/.netlify/functions/topic/performance-empty"
+      },
+      {
+        "scenario": "small",
+        "commentCount": 20,
+        "commentId": "performance-small-comment-0",
+        "topicPath": "/.netlify/functions/topic/performance-small"
+      }
+    ],
+    "samples": [
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 1,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 62.19999999925494,
+          "topicResponseEndMs": 79.5,
+          "resolvedEmptyFrameMs": 127.5
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 76,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 56,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 50,
+            "longTasks": [
+              {
+                "startMs": 58.69999999925494,
+                "durationMs": 50
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": -20,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 11.300000000745058,
+                "responseEndMs": 16.199999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 21.5,
+                "responseEndMs": 28.5,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 76.60000000149012,
+                "responseEndMs": 79.5,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 94.60000000149012,
+                "responseEndMs": 100.10000000149012,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 127.5,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 2,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 57.400000002235174,
+          "topicResponseEndMs": 76.19999999925494,
+          "resolvedEmptyFrameMs": 109
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 32,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 12,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 12.800000000745058,
+                "responseEndMs": 24.400000002235174,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 28.199999999254942,
+                "responseEndMs": 36.5,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 71.69999999925494,
+                "responseEndMs": 76.19999999925494,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 87.80000000074506,
+                "responseEndMs": 92.30000000074506,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 109,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 3,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 63.69999999925494,
+          "topicResponseEndMs": 99.69999999925494,
+          "resolvedEmptyFrameMs": 149.80000000074506
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 68,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 56,
+            "headingOutsideWindow": false,
+            "blockingMs": 17,
+            "longestTaskMs": 67,
+            "longTasks": [
+              {
+                "startMs": 58.69999999925494,
+                "durationMs": 67
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": -12,
+            "blockingMs": 17,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 12.300000000745058,
+                "responseEndMs": 14,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 18.899999998509884,
+                "responseEndMs": 21.099999997764826,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 94.5,
+                "responseEndMs": 99.69999999925494,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 114.89999999850988,
+                "responseEndMs": 116.80000000074506,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 149.80000000074506,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 4,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 48.19999999925494,
+          "topicResponseEndMs": 75.30000000074506,
+          "resolvedEmptyFrameMs": 119.60000000149012
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 32,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 11,
+            "longestTaskMs": 61,
+            "longTasks": [
+              {
+                "startMs": 38.69999999925494,
+                "durationMs": 61
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 11,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 11,
+                "responseEndMs": 12.699999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 18.900000002235174,
+                "responseEndMs": 21.199999999254942,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 73.5,
+                "responseEndMs": 75.30000000074506,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 92,
+                "responseEndMs": 94.10000000149012,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 119.60000000149012,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 5,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 44.100000001490116,
+          "topicResponseEndMs": 66.10000000149012,
+          "resolvedEmptyFrameMs": 97.80000000074506
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 32,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 4,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 10.899999998509884,
+                "responseEndMs": 12.699999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 18.899999998509884,
+                "responseEndMs": 22.199999999254942,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 63.100000001490116,
+                "responseEndMs": 66.10000000149012,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 77.80000000074506,
+                "responseEndMs": 80.19999999925494,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 97.80000000074506,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 6,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 42.5,
+          "topicResponseEndMs": 54.20000000298023,
+          "resolvedEmptyFrameMs": 87.10000000149012
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 0,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 14.600000001490116,
+                "responseEndMs": 17.900000002235174,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 22.900000002235174,
+                "responseEndMs": 25.200000002980232,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 52.900000002235174,
+                "responseEndMs": 54.20000000298023,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 64.40000000223517,
+                "responseEndMs": 65.60000000149012,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 87.10000000149012,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 7,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 87.5,
+          "topicResponseEndMs": 100.40000000223517,
+          "resolvedEmptyFrameMs": 146.10000000149012
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 84,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 40,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 34.30000000074506,
+                "responseEndMs": 39.69999999925494,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 48.100000001490116,
+                "responseEndMs": 62.19999999925494,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 97.90000000223517,
+                "responseEndMs": 100.40000000223517,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 113.40000000223517,
+                "responseEndMs": 116.5,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 146.10000000149012,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 8,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 70.69999999925494,
+          "topicResponseEndMs": 89.80000000074506,
+          "resolvedEmptyFrameMs": 125.80000000074506
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 72,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 50,
+            "longTasks": [
+              {
+                "startMs": 63.5,
+                "durationMs": 50
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 32,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 11,
+                "responseEndMs": 16,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 18.100000001490116,
+                "responseEndMs": 34.100000001490116,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 87.5,
+                "responseEndMs": 89.80000000074506,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 102.60000000149012,
+                "responseEndMs": 105.30000000074506,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 125.80000000074506,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 9,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 47.20000000298023,
+          "topicResponseEndMs": 65.5,
+          "resolvedEmptyFrameMs": 101
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": -4,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 12.100000001490116,
+                "responseEndMs": 13.800000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 23.5,
+                "responseEndMs": 28.400000002235174,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 63,
+                "responseEndMs": 65.5,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 79,
+                "responseEndMs": 81.40000000223517,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 101,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 10,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 41.5,
+          "topicResponseEndMs": 56.70000000298023,
+          "resolvedEmptyFrameMs": 94
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": -8,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 8.900000002235174,
+                "responseEndMs": 14.700000002980232,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 19.600000001490116,
+                "responseEndMs": 22.300000000745058,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 52.70000000298023,
+                "responseEndMs": 56.70000000298023,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 69.10000000149012,
+                "responseEndMs": 73.20000000298023,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 94,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 1,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 51.19999999925494,
+          "topicResponseEndMs": 76.60000000149012,
+          "firstReadableFrameMs": 151.30000000074506,
+          "markdownFormattedFrameMs": 173.5
+        },
+        "reply": {
+          "initializationMs": 63.80000000074506,
+          "firstReadableFrameMs": 178,
+          "replyClickEventMs": 329.5999999977648,
+          "replyComposerFrameMs": 341.3999999985099,
+          "clickToComposerMs": 11.800000000745058,
+          "initializationToComposerMs": 277.5999999977648,
+          "readableToClickMs": 151.59999999776483,
+          "clickAttempts": 2,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": -4,
+            "blockingMs": 0,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 15.199999999254942,
+                "responseEndMs": 18.5,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 26.600000001490116,
+                "responseEndMs": 29.600000001490116,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 73.69999999925494,
+                "responseEndMs": 76.60000000149012,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 86.69999999925494,
+                "responseEndMs": 89,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 145.40000000223517,
+                "responseEndMs": 150.90000000223517,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 151.30000000074506,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 173.5,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 2,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 60.5,
+          "topicResponseEndMs": 87.5,
+          "firstReadableFrameMs": 175.80000000074506,
+          "markdownFormattedFrameMs": 199.60000000149012
+        },
+        "reply": {
+          "initializationMs": 35.69999999925494,
+          "firstReadableFrameMs": 134.09999999776483,
+          "replyClickEventMs": 201.19999999925494,
+          "replyComposerFrameMs": 213.80000000074506,
+          "clickToComposerMs": 12.600000001490116,
+          "initializationToComposerMs": 178.10000000149012,
+          "readableToClickMs": 67.10000000149012,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 60,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 64,
+            "headingOutsideWindow": false,
+            "blockingMs": 9,
+            "longestTaskMs": 55,
+            "longTasks": [
+              {
+                "startMs": 54.69999999925494,
+                "durationMs": 55
+              },
+              {
+                "startMs": 118.10000000149012,
+                "durationMs": 54
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 4,
+            "blockingMs": 9,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 9.899999998509884,
+                "responseEndMs": 11.800000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 23.5,
+                "responseEndMs": 27.5,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 84.39999999850988,
+                "responseEndMs": 87.5,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 101.80000000074506,
+                "responseEndMs": 103.69999999925494,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 169.60000000149012,
+                "responseEndMs": 173.80000000074506,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 175.80000000074506,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 199.60000000149012,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 3,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 62.600000001490116,
+          "topicResponseEndMs": 84,
+          "firstReadableFrameMs": 159.90000000223517,
+          "markdownFormattedFrameMs": 188.80000000074506
+        },
+        "reply": {
+          "initializationMs": 59.80000000074506,
+          "firstReadableFrameMs": 158.70000000298023,
+          "replyClickEventMs": 217.80000000074506,
+          "replyComposerFrameMs": 231.20000000298023,
+          "clickToComposerMs": 13.400000002235174,
+          "initializationToComposerMs": 171.40000000223517,
+          "readableToClickMs": 59.099999997764826,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 68,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 50,
+            "longTasks": [
+              {
+                "startMs": 106.90000000223517,
+                "durationMs": 50
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 24,
+            "blockingMs": 0,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 11.199999999254942,
+                "responseEndMs": 13.800000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 20.600000001490116,
+                "responseEndMs": 22.800000000745058,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 80.90000000223517,
+                "responseEndMs": 84,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 96,
+                "responseEndMs": 99.30000000074506,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 154.60000000149012,
+                "responseEndMs": 158.40000000223517,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 159.90000000223517,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 188.80000000074506,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 4,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 59.899999998509884,
+          "topicResponseEndMs": 80.89999999850988,
+          "firstReadableFrameMs": 171.10000000149012,
+          "markdownFormattedFrameMs": 190.5
+        },
+        "reply": {
+          "initializationMs": 51.19999999925494,
+          "firstReadableFrameMs": 172,
+          "replyClickEventMs": 246.5,
+          "replyComposerFrameMs": 258.19999999925494,
+          "clickToComposerMs": 11.699999999254942,
+          "initializationToComposerMs": 207,
+          "readableToClickMs": 74.5,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 5,
+            "longestTaskMs": 55,
+            "longTasks": [
+              {
+                "startMs": 54.600000001490116,
+                "durationMs": 55
+              },
+              {
+                "startMs": 118.5,
+                "durationMs": 50
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 12,
+            "blockingMs": 5,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 15.300000000745058,
+                "responseEndMs": 22.300000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 29,
+                "responseEndMs": 32,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 78.39999999850988,
+                "responseEndMs": 80.89999999850988,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 98.69999999925494,
+                "responseEndMs": 101.5,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 166.69999999925494,
+                "responseEndMs": 170,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 171.10000000149012,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 190.5,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 5,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 76.39999999850988,
+          "topicResponseEndMs": 106.79999999701977,
+          "firstReadableFrameMs": 190.09999999776483,
+          "markdownFormattedFrameMs": 242.09999999776483
+        },
+        "reply": {
+          "initializationMs": 61.80000000074506,
+          "firstReadableFrameMs": 164.90000000223517,
+          "replyClickEventMs": 285,
+          "replyComposerFrameMs": 298.9000000022352,
+          "clickToComposerMs": 13.900000002235174,
+          "initializationToComposerMs": 237.10000000149012,
+          "readableToClickMs": 120.09999999776483,
+          "clickAttempts": 3,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 68,
+            "headingOutsideWindow": false,
+            "blockingMs": 10,
+            "longestTaskMs": 58,
+            "longTasks": [
+              {
+                "startMs": 68.79999999701977,
+                "durationMs": 58
+              },
+              {
+                "startMs": 136.89999999850988,
+                "durationMs": 52
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 28,
+            "blockingMs": 10,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 26.099999997764826,
+                "responseEndMs": 32.19999999925494,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 41.899999998509884,
+                "responseEndMs": 45.099999997764826,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 101.59999999776483,
+                "responseEndMs": 106.79999999701977,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 118.39999999850988,
+                "responseEndMs": 120.29999999701977,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 185.79999999701977,
+                "responseEndMs": 190.79999999701977,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 190.09999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 69873,
+                "inFlight": [
+                  "/assets/comment-markdown-gAKRlW5h.js"
+                ]
+              },
+              "markdownFormatted": {
+                "timeMs": 242.09999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 6,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 43.79999999701977,
+          "topicResponseEndMs": 66.59999999776483,
+          "firstReadableFrameMs": 150.79999999701977,
+          "markdownFormattedFrameMs": 172.19999999925494
+        },
+        "reply": {
+          "initializationMs": 69.19999999925494,
+          "firstReadableFrameMs": 194.69999999925494,
+          "replyClickEventMs": 257,
+          "replyComposerFrameMs": 268.8999999985099,
+          "clickToComposerMs": 11.899999998509884,
+          "initializationToComposerMs": 199.69999999925494,
+          "readableToClickMs": 62.30000000074506,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 1,
+            "longestTaskMs": 51,
+            "longTasks": [
+              {
+                "startMs": 96.79999999701977,
+                "durationMs": 51
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": -16,
+            "blockingMs": 1,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 12.899999998509884,
+                "responseEndMs": 16.799999997019768,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 20.899999998509884,
+                "responseEndMs": 23.299999997019768,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 64.19999999925494,
+                "responseEndMs": 66.59999999776483,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 83.79999999701977,
+                "responseEndMs": 87,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 144.09999999776483,
+                "responseEndMs": 146.29999999701977,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 150.79999999701977,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 172.19999999925494,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 7,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 53.599999997764826,
+          "topicResponseEndMs": 80.5,
+          "firstReadableFrameMs": 182.39999999850988,
+          "markdownFormattedFrameMs": 201.59999999776483
+        },
+        "reply": {
+          "initializationMs": 59.5,
+          "firstReadableFrameMs": 180.69999999925494,
+          "replyClickEventMs": 260.19999999925494,
+          "replyComposerFrameMs": 272,
+          "clickToComposerMs": 11.800000000745058,
+          "initializationToComposerMs": 212.5,
+          "readableToClickMs": 79.5,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 24,
+            "longestTaskMs": 74,
+            "longTasks": [
+              {
+                "startMs": 50.80000000074506,
+                "durationMs": 74
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 4,
+            "blockingMs": 24,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 14.5,
+                "responseEndMs": 17,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 32.30000000074506,
+                "responseEndMs": 39.5,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 78.30000000074506,
+                "responseEndMs": 80.5,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 95.89999999850988,
+                "responseEndMs": 100.39999999850988,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 177.5,
+                "responseEndMs": 180.5,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 182.39999999850988,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 201.59999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 8,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 60.19999999925494,
+          "topicResponseEndMs": 78.80000000074506,
+          "firstReadableFrameMs": 157,
+          "markdownFormattedFrameMs": 192.30000000074506
+        },
+        "reply": {
+          "initializationMs": 50,
+          "firstReadableFrameMs": 159.5,
+          "replyClickEventMs": 221.5,
+          "replyComposerFrameMs": 235.19999999925494,
+          "clickToComposerMs": 13.699999999254942,
+          "initializationToComposerMs": 185.19999999925494,
+          "readableToClickMs": 62,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 3,
+            "longestTaskMs": 53,
+            "longTasks": [
+              {
+                "startMs": 100.39999999850988,
+                "durationMs": 53
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 0,
+            "blockingMs": 3,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 13.800000000745058,
+                "responseEndMs": 15.5,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 23.300000000745058,
+                "responseEndMs": 29.399999998509884,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 76.59999999776483,
+                "responseEndMs": 78.80000000074506,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 89,
+                "responseEndMs": 90.59999999776483,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 151.30000000074506,
+                "responseEndMs": 154.09999999776483,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 157,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 192.30000000074506,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 9,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 50.19999999925494,
+          "topicResponseEndMs": 85.79999999701977,
+          "firstReadableFrameMs": 182.39999999850988,
+          "markdownFormattedFrameMs": 206.5
+        },
+        "reply": {
+          "initializationMs": 69.5,
+          "firstReadableFrameMs": 198.19999999925494,
+          "replyClickEventMs": 284.3999999985099,
+          "replyComposerFrameMs": 298.19999999925494,
+          "clickToComposerMs": 13.800000000745058,
+          "initializationToComposerMs": 228.69999999925494,
+          "readableToClickMs": 86.19999999925494,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 28,
+            "longestTaskMs": 71,
+            "longTasks": [
+              {
+                "startMs": 44.29999999701977,
+                "durationMs": 71
+              },
+              {
+                "startMs": 122.5,
+                "durationMs": 57
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 28,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 15.199999999254942,
+                "responseEndMs": 17.399999998509884,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 24.899999998509884,
+                "responseEndMs": 31.299999997019768,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 80.79999999701977,
+                "responseEndMs": 85.79999999701977,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 106.39999999850988,
+                "responseEndMs": 109.59999999776483,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 177.59999999776483,
+                "responseEndMs": 182.19999999925494,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 182.39999999850988,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 206.5,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 10,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 101.80000000074506,
+          "topicResponseEndMs": 118.39999999850988,
+          "firstReadableFrameMs": 215,
+          "markdownFormattedFrameMs": 243.19999999925494
+        },
+        "reply": {
+          "initializationMs": 77.30000000074506,
+          "firstReadableFrameMs": 229.19999999925494,
+          "replyClickEventMs": 286.69999999925494,
+          "replyComposerFrameMs": 298.30000000074506,
+          "clickToComposerMs": 11.600000001490116,
+          "initializationToComposerMs": 221,
+          "readableToClickMs": 57.5,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 56,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 120,
+            "headingOutsideWindow": false,
+            "blockingMs": 14,
+            "longestTaskMs": 64,
+            "longTasks": [
+              {
+                "startMs": 147,
+                "durationMs": 64
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 64,
+            "blockingMs": 14,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 40.80000000074506,
+                "responseEndMs": 50,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 47.399999998509884,
+                "responseEndMs": 51.399999998509884,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 112,
+                "responseEndMs": 118.39999999850988,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 129.39999999850988,
+                "responseEndMs": 132.30000000074506,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 206.10000000149012,
+                "responseEndMs": 208,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 215,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 243.19999999925494,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      }
+    ],
+    "summary": {
+      "empty": {
+        "candidate": {
+          "reader.initializationMs": {
+            "median": 52.80000000074506,
+            "min": 41.5,
+            "max": 87.5,
+            "count": 10
+          },
+          "reader.topicResponseEndMs": {
+            "median": 75.75,
+            "min": 54.20000000298023,
+            "max": 100.40000000223517,
+            "count": 10
+          },
+          "reader.resolvedEmptyFrameMs": {
+            "median": 114.30000000074506,
+            "min": 87.10000000149012,
+            "max": 149.80000000074506,
+            "count": 10
+          },
+          "host.off.headingRenderMs": {
+            "median": 42,
+            "min": 32,
+            "max": 76,
+            "count": 10
+          },
+          "host.off.blockingMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.off.longestTaskMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.on.headingRenderMs": {
+            "median": 42,
+            "min": 36,
+            "max": 84,
+            "count": 10
+          },
+          "host.on.blockingMs": {
+            "median": 0,
+            "min": 0,
+            "max": 17,
+            "count": 10
+          },
+          "host.on.longestTaskMs": {
+            "median": 0,
+            "min": 0,
+            "max": 67,
+            "count": 10
+          },
+          "host.delta.headingRenderMs": {
+            "median": 2,
+            "min": -20,
+            "max": 40,
+            "count": 10
+          },
+          "host.delta.blockingMs": {
+            "median": 0,
+            "min": 0,
+            "max": 17,
+            "count": 10
+          },
+          "traffic.resolvedEmpty.requestStarts": {
+            "median": 4,
+            "min": 4,
+            "max": 4,
+            "count": 10
+          },
+          "traffic.resolvedEmpty.completedEncodedBodyBytes": {
+            "median": 69625,
+            "min": 69625,
+            "max": 69625,
+            "count": 10
+          },
+          "traffic.resolvedEmpty.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "traffic.hostWindow.requestStarts": {
+            "median": 4,
+            "min": 4,
+            "max": 4,
+            "count": 10
+          },
+          "traffic.hostWindow.completedEncodedBodyBytes": {
+            "median": 69625,
+            "min": 69625,
+            "max": 69625,
+            "count": 10
+          },
+          "traffic.hostWindow.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          }
+        }
+      },
+      "small": {
+        "candidate": {
+          "reader.initializationMs": {
+            "median": 60.04999999888241,
+            "min": 43.79999999701977,
+            "max": 101.80000000074506,
+            "count": 10
+          },
+          "reader.topicResponseEndMs": {
+            "median": 82.44999999925494,
+            "min": 66.59999999776483,
+            "max": 118.39999999850988,
+            "count": 10
+          },
+          "reader.firstReadableFrameMs": {
+            "median": 173.4500000011176,
+            "min": 150.79999999701977,
+            "max": 215,
+            "count": 10
+          },
+          "reader.markdownFormattedFrameMs": {
+            "median": 195.9500000011176,
+            "min": 172.19999999925494,
+            "max": 243.19999999925494,
+            "count": 10
+          },
+          "reply.clickToComposerMs": {
+            "median": 12.25,
+            "min": 11.600000001490116,
+            "max": 13.900000002235174,
+            "count": 10
+          },
+          "reply.initializationToComposerMs": {
+            "median": 209.75,
+            "min": 171.40000000223517,
+            "max": 277.5999999977648,
+            "count": 10
+          },
+          "reply.readableToClickMs": {
+            "median": 70.80000000074506,
+            "min": 57.5,
+            "max": 151.59999999776483,
+            "count": 10
+          },
+          "host.off.headingRenderMs": {
+            "median": 46,
+            "min": 36,
+            "max": 60,
+            "count": 10
+          },
+          "host.off.blockingMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.off.longestTaskMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.on.headingRenderMs": {
+            "median": 48,
+            "min": 36,
+            "max": 120,
+            "count": 10
+          },
+          "host.on.blockingMs": {
+            "median": 7,
+            "min": 0,
+            "max": 28,
+            "count": 10
+          },
+          "host.on.longestTaskMs": {
+            "median": 55,
+            "min": 0,
+            "max": 74,
+            "count": 10
+          },
+          "host.delta.headingRenderMs": {
+            "median": 6,
+            "min": -16,
+            "max": 64,
+            "count": 10
+          },
+          "host.delta.blockingMs": {
+            "median": 7,
+            "min": 0,
+            "max": 28,
+            "count": 10
+          },
+          "traffic.readable.requestStarts": {
+            "median": 5,
+            "min": 5,
+            "max": 5,
+            "count": 10
+          },
+          "traffic.readable.completedEncodedBodyBytes": {
+            "median": 112036,
+            "min": 69873,
+            "max": 112036,
+            "count": 10
+          },
+          "traffic.readable.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 1,
+            "count": 10
+          },
+          "traffic.markdownFormatted.requestStarts": {
+            "median": 5,
+            "min": 5,
+            "max": 5,
+            "count": 10
+          },
+          "traffic.markdownFormatted.completedEncodedBodyBytes": {
+            "median": 112036,
+            "min": 112036,
+            "max": 112036,
+            "count": 10
+          },
+          "traffic.markdownFormatted.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "traffic.hostWindow.requestStarts": {
+            "median": 5,
+            "min": 5,
+            "max": 5,
+            "count": 10
+          },
+          "traffic.hostWindow.completedEncodedBodyBytes": {
+            "median": 112036,
+            "min": 112036,
+            "max": 112036,
+            "count": 10
+          },
+          "traffic.hostWindow.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          }
+        }
+      }
+    },
+    "errors": []
+  },
+  "repeat": {
+    "schemaVersion": 1,
+    "startedAt": "2026-12-01T13:44:23.011Z",
+    "endedAt": "2026-12-01T13:45:12.933Z",
+    "builds": [
+      {
+        "role": "candidate",
+        "directory": "/tmp/simple-comment-browser.y63RpD/reference-source/dist",
+        "revision": "f3357ef51feb468115966c4de7250dda0874f3cf"
+      }
+    ],
+    "conditions": {
+      "environment": "simple-comment-codex-cloud-2026-12",
+      "node": "v22.22.0",
+      "zlib": "1.3.1-470d3a2",
+      "os": "linux",
+      "kernelRelease": "6.18.64",
+      "architecture": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "visibleLogicalCpus": 5,
+      "availableParallelism": 4,
+      "constrainedMemoryBytes": 17179869184,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/156.0.8078.79",
+        "revision": "@a21ce95c24ce3964416f09ae1862f53f319eb4d0",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "jsVersion": "15.6.75.27",
+        "executable": "/usr/bin/chromium",
+        "arguments": [
+          "--headless",
+          "--remote-debugging-pipe",
+          "--disable-background-networking",
+          "--no-first-run",
+          "--no-default-browser-check",
+          "--proxy-server=<loopback fixtures>",
+          "--proxy-bypass-list=<loopback fixtures>",
+          "--no-sandbox"
+        ]
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      },
+      "encoding": "gzip level 6",
+      "cache": "fresh contexts, disabled HTTP cache",
+      "frameObservation": "paint proxy",
+      "iterations": 10,
+      "hostWindowMs": 1000,
+      "timeoutMs": 30000
+    },
+    "scenarios": [
+      {
+        "scenario": "empty",
+        "commentCount": 0,
+        "commentId": null,
+        "topicPath": "/.netlify/functions/topic/performance-empty"
+      },
+      {
+        "scenario": "small",
+        "commentCount": 20,
+        "commentId": "performance-small-comment-0",
+        "topicPath": "/.netlify/functions/topic/performance-small"
+      }
+    ],
+    "samples": [
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 1,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 47.100000001490116,
+          "topicResponseEndMs": 82.40000000223517,
+          "resolvedEmptyFrameMs": 145.10000000149012
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 56,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 56,
+            "headingOutsideWindow": false,
+            "blockingMs": 26,
+            "longestTaskMs": 76,
+            "longTasks": [
+              {
+                "startMs": 43.30000000074506,
+                "durationMs": 76
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 0,
+            "blockingMs": 26,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 13.200000002980232,
+                "responseEndMs": 16.300000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 20.900000002235174,
+                "responseEndMs": 24.300000000745058,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 79.5,
+                "responseEndMs": 82.40000000223517,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 104.40000000223517,
+                "responseEndMs": 106.40000000223517,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 145.10000000149012,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 2,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 55.899999998509884,
+          "topicResponseEndMs": 80,
+          "resolvedEmptyFrameMs": 129.10000000149012
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 4,
+            "longestTaskMs": 54,
+            "longTasks": [
+              {
+                "startMs": 51.30000000074506,
+                "durationMs": 54
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 0,
+            "blockingMs": 4,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 16.800000000745058,
+                "responseEndMs": 19.199999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 26.899999998509884,
+                "responseEndMs": 29.800000000745058,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 76.69999999925494,
+                "responseEndMs": 80,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 96.30000000074506,
+                "responseEndMs": 98.39999999850988,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 129.10000000149012,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 3,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 43.5,
+          "topicResponseEndMs": 60.30000000074506,
+          "resolvedEmptyFrameMs": 106.19999999925494
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": -8,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 11.899999998509884,
+                "responseEndMs": 13.699999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 21.599999997764826,
+                "responseEndMs": 26.099999997764826,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 58.19999999925494,
+                "responseEndMs": 60.30000000074506,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 75.30000000074506,
+                "responseEndMs": 79.89999999850988,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 106.19999999925494,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 4,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 50.80000000074506,
+          "topicResponseEndMs": 79.20000000298023,
+          "resolvedEmptyFrameMs": 125.80000000074506
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 12,
+            "longestTaskMs": 62,
+            "longTasks": [
+              {
+                "startMs": 46.100000001490116,
+                "durationMs": 62
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 16,
+            "blockingMs": 12,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 14.700000002980232,
+                "responseEndMs": 16.800000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 28.600000001490116,
+                "responseEndMs": 33,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 76.60000000149012,
+                "responseEndMs": 79.20000000298023,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 98.20000000298023,
+                "responseEndMs": 100.30000000074506,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 125.80000000074506,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 5,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 52.80000000074506,
+          "topicResponseEndMs": 78.30000000074506,
+          "resolvedEmptyFrameMs": 115.30000000074506
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 4,
+            "longestTaskMs": 54,
+            "longTasks": [
+              {
+                "startMs": 49.400000002235174,
+                "durationMs": 54
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 4,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 17.100000001490116,
+                "responseEndMs": 20.100000001490116,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 26.300000000745058,
+                "responseEndMs": 29.300000000745058,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 76.10000000149012,
+                "responseEndMs": 78.30000000074506,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 95.70000000298023,
+                "responseEndMs": 97.30000000074506,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 115.30000000074506,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 6,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 60.899999998509884,
+          "topicResponseEndMs": 76.69999999925494,
+          "resolvedEmptyFrameMs": 112
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 12,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 17,
+                "responseEndMs": 22.199999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 32.399999998509884,
+                "responseEndMs": 34.899999998509884,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 74,
+                "responseEndMs": 76.69999999925494,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 87.19999999925494,
+                "responseEndMs": 89.69999999925494,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 112,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 7,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 57,
+          "topicResponseEndMs": 73.5,
+          "resolvedEmptyFrameMs": 111.39999999850988
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 15.099999997764826,
+                "responseEndMs": 18.300000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 22.399999998509884,
+                "responseEndMs": 26.300000000745058,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 71.09999999776483,
+                "responseEndMs": 73.5,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 86.80000000074506,
+                "responseEndMs": 88.80000000074506,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 111.39999999850988,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 8,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 44.80000000074506,
+          "topicResponseEndMs": 66.69999999925494,
+          "resolvedEmptyFrameMs": 111.60000000149012
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 50,
+            "longTasks": [
+              {
+                "startMs": 39.30000000074506,
+                "durationMs": 50
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 0,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 9.5,
+                "responseEndMs": 11.5,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 17,
+                "responseEndMs": 20.600000001490116,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 63.5,
+                "responseEndMs": 66.69999999925494,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 81.80000000074506,
+                "responseEndMs": 83.90000000223517,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 111.60000000149012,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 9,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 59.899999998509884,
+          "topicResponseEndMs": 73.89999999850988,
+          "resolvedEmptyFrameMs": 115.30000000074506
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 56,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 16,
+            "blockingMs": 0,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 13.300000000745058,
+                "responseEndMs": 19.199999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 22.099999997764826,
+                "responseEndMs": 24.5,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 71.80000000074506,
+                "responseEndMs": 73.89999999850988,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 86,
+                "responseEndMs": 87.5,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 115.30000000074506,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "empty",
+        "iteration": 10,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 59.899999998509884,
+          "topicResponseEndMs": 92.5,
+          "resolvedEmptyFrameMs": 126.39999999850988
+        },
+        "reply": null,
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 6,
+            "longestTaskMs": 56,
+            "longTasks": [
+              {
+                "startMs": 55.69999999925494,
+                "durationMs": 56
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 6,
+            "requestStarts": 4,
+            "completedEncodedBodyBytes": 69625
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 14.799999997019768,
+                "responseEndMs": 22.399999998509884,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 29.799999997019768,
+                "responseEndMs": 32.599999997764826,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-empty",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 109,
+                "startMs": 86.79999999701977,
+                "responseEndMs": 92.5,
+                "encodedBodyBytes": 109
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 103.59999999776483,
+                "responseEndMs": 107.89999999850988,
+                "encodedBodyBytes": 49
+              }
+            ],
+            "at": {
+              "resolvedEmpty": {
+                "timeMs": 126.39999999850988,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 4,
+                "completedEncodedBodyBytes": 69625,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 1,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 40.099999997764826,
+          "topicResponseEndMs": 57.30000000074506,
+          "firstReadableFrameMs": 179.59999999776483,
+          "markdownFormattedFrameMs": 215.09999999776483
+        },
+        "reply": {
+          "initializationMs": 38.80000000074506,
+          "firstReadableFrameMs": 125.30000000074506,
+          "replyClickEventMs": 185.89999999850988,
+          "replyComposerFrameMs": 198.30000000074506,
+          "clickToComposerMs": 12.400000002235174,
+          "initializationToComposerMs": 159.5,
+          "readableToClickMs": 60.599999997764826,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 28,
+            "longestTaskMs": 78,
+            "longTasks": [
+              {
+                "startMs": 85.89999999850988,
+                "durationMs": 78
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 0,
+            "blockingMs": 28,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 9.699999999254942,
+                "responseEndMs": 20.300000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 17,
+                "responseEndMs": 26.599999997764826,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 54,
+                "responseEndMs": 57.30000000074506,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 68.09999999776483,
+                "responseEndMs": 71.59999999776483,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 158.89999999850988,
+                "responseEndMs": 173.80000000074506,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 179.59999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 215.09999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 2,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 46.899999998509884,
+          "topicResponseEndMs": 70.29999999701977,
+          "firstReadableFrameMs": 139.5,
+          "markdownFormattedFrameMs": 167.69999999925494
+        },
+        "reply": {
+          "initializationMs": 50.899999998509884,
+          "firstReadableFrameMs": 177.5,
+          "replyClickEventMs": 246.29999999701977,
+          "replyComposerFrameMs": 258.3999999985099,
+          "clickToComposerMs": 12.100000001490116,
+          "initializationToComposerMs": 207.5,
+          "readableToClickMs": 68.79999999701977,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 0,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 13.799999997019768,
+                "responseEndMs": 15.5,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 28.199999999254942,
+                "responseEndMs": 30.5,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 66.69999999925494,
+                "responseEndMs": 70.29999999701977,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 81.29999999701977,
+                "responseEndMs": 82.89999999850988,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 132.89999999850988,
+                "responseEndMs": 141.19999999925494,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 139.5,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 69873,
+                "inFlight": [
+                  "/assets/comment-markdown-gAKRlW5h.js"
+                ]
+              },
+              "markdownFormatted": {
+                "timeMs": 167.69999999925494,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 3,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 54,
+          "topicResponseEndMs": 76.10000000149012,
+          "firstReadableFrameMs": 149.40000000223517,
+          "markdownFormattedFrameMs": 174.20000000298023
+        },
+        "reply": {
+          "initializationMs": 58.099999997764826,
+          "firstReadableFrameMs": 152.5,
+          "replyClickEventMs": 216.09999999776483,
+          "replyComposerFrameMs": 227.5,
+          "clickToComposerMs": 11.400000002235174,
+          "initializationToComposerMs": 169.40000000223517,
+          "readableToClickMs": 63.599999997764826,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 52,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 50,
+            "longTasks": [
+              {
+                "startMs": 98.10000000149012,
+                "durationMs": 50
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 16,
+            "blockingMs": 0,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 17.100000001490116,
+                "responseEndMs": 21.700000002980232,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 26.200000002980232,
+                "responseEndMs": 30.800000000745058,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 73.20000000298023,
+                "responseEndMs": 76.10000000149012,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 86.90000000223517,
+                "responseEndMs": 88.30000000074506,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 146.20000000298023,
+                "responseEndMs": 148.60000000149012,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 149.40000000223517,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 174.20000000298023,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 4,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 45.20000000298023,
+          "topicResponseEndMs": 57,
+          "firstReadableFrameMs": 141.20000000298023,
+          "markdownFormattedFrameMs": 164.20000000298023
+        },
+        "reply": {
+          "initializationMs": 46.70000000298023,
+          "firstReadableFrameMs": 144.10000000149012,
+          "replyClickEventMs": 238.30000000074506,
+          "replyComposerFrameMs": 247.60000000149012,
+          "clickToComposerMs": 9.300000000745058,
+          "initializationToComposerMs": 200.89999999850988,
+          "readableToClickMs": 94.19999999925494,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 32,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 12,
+            "blockingMs": 0,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 14.100000001490116,
+                "responseEndMs": 16.300000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 25.300000000745058,
+                "responseEndMs": 28.100000001490116,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 55.5,
+                "responseEndMs": 57,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 83.30000000074506,
+                "responseEndMs": 86.70000000298023,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 133.90000000223517,
+                "responseEndMs": 136.40000000223517,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 141.20000000298023,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 164.20000000298023,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 5,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 47.69999999925494,
+          "topicResponseEndMs": 68.69999999925494,
+          "firstReadableFrameMs": 180.59999999776483,
+          "markdownFormattedFrameMs": 214.29999999701977
+        },
+        "reply": {
+          "initializationMs": 51,
+          "firstReadableFrameMs": 161,
+          "replyClickEventMs": 227,
+          "replyComposerFrameMs": 236.89999999850988,
+          "clickToComposerMs": 9.899999998509884,
+          "initializationToComposerMs": 185.89999999850988,
+          "readableToClickMs": 66,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 23,
+            "longestTaskMs": 66,
+            "longTasks": [
+              {
+                "startMs": 42.69999999925494,
+                "durationMs": 57
+              },
+              {
+                "startMs": 109.69999999925494,
+                "durationMs": 66
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 12,
+            "blockingMs": 23,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 13.5,
+                "responseEndMs": 15.5,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 25.299999997019768,
+                "responseEndMs": 28.899999998509884,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 66.79999999701977,
+                "responseEndMs": 68.69999999925494,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 85.5,
+                "responseEndMs": 89.39999999850988,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 169.09999999776483,
+                "responseEndMs": 173.19999999925494,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 180.59999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 214.29999999701977,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 6,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 43.5,
+          "topicResponseEndMs": 62.099999997764826,
+          "firstReadableFrameMs": 162.39999999850988,
+          "markdownFormattedFrameMs": 188.09999999776483
+        },
+        "reply": {
+          "initializationMs": 56.100000001490116,
+          "firstReadableFrameMs": 165.30000000074506,
+          "replyClickEventMs": 235.90000000223517,
+          "replyComposerFrameMs": 245.5,
+          "clickToComposerMs": 9.599999997764826,
+          "initializationToComposerMs": 189.39999999850988,
+          "readableToClickMs": 70.60000000149012,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 36,
+            "headingOutsideWindow": false,
+            "blockingMs": 15,
+            "longestTaskMs": 65,
+            "longTasks": [
+              {
+                "startMs": 92.39999999850988,
+                "durationMs": 65
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 0,
+            "blockingMs": 15,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 11.199999999254942,
+                "responseEndMs": 13.199999999254942,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 20.5,
+                "responseEndMs": 23.399999998509884,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 59.899999998509884,
+                "responseEndMs": 62.099999997764826,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 74.80000000074506,
+                "responseEndMs": 79.19999999925494,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 152.5,
+                "responseEndMs": 154.89999999850988,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 162.39999999850988,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 188.09999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 7,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 50.400000002235174,
+          "topicResponseEndMs": 68.60000000149012,
+          "firstReadableFrameMs": 148.90000000223517,
+          "markdownFormattedFrameMs": 179
+        },
+        "reply": {
+          "initializationMs": 45.5,
+          "firstReadableFrameMs": 142.10000000149012,
+          "replyClickEventMs": 205.69999999925494,
+          "replyComposerFrameMs": 217.30000000074506,
+          "clickToComposerMs": 11.600000001490116,
+          "initializationToComposerMs": 171.80000000074506,
+          "readableToClickMs": 63.599999997764826,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 4,
+            "blockingMs": 0,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 15,
+                "responseEndMs": 17.100000001490116,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 22.199999999254942,
+                "responseEndMs": 24.400000002235174,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 66.69999999925494,
+                "responseEndMs": 68.60000000149012,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 81.10000000149012,
+                "responseEndMs": 83,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 141.19999999925494,
+                "responseEndMs": 144.10000000149012,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 148.90000000223517,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 179,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 8,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 49.30000000074506,
+          "topicResponseEndMs": 72.5,
+          "firstReadableFrameMs": 146.80000000074506,
+          "markdownFormattedFrameMs": 175.10000000149012
+        },
+        "reply": {
+          "initializationMs": 40.19999999925494,
+          "firstReadableFrameMs": 119.60000000149012,
+          "replyClickEventMs": 175.60000000149012,
+          "replyComposerFrameMs": 187.39999999850988,
+          "clickToComposerMs": 11.799999997019768,
+          "initializationToComposerMs": 147.19999999925494,
+          "readableToClickMs": 56,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 48,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 0,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 15.800000000745058,
+                "responseEndMs": 24.600000001490116,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 32,
+                "responseEndMs": 35.30000000074506,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 67.70000000298023,
+                "responseEndMs": 72.5,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 85.30000000074506,
+                "responseEndMs": 86.60000000149012,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 138.80000000074506,
+                "responseEndMs": 141,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 146.80000000074506,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 175.10000000149012,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 9,
+        "passiveFirst": "off",
+        "reader": {
+          "initializationMs": 43.599999997764826,
+          "topicResponseEndMs": 60.69999999925494,
+          "firstReadableFrameMs": 170.59999999776483,
+          "markdownFormattedFrameMs": 207.5
+        },
+        "reply": {
+          "initializationMs": 43.399999998509884,
+          "firstReadableFrameMs": 148.5,
+          "replyClickEventMs": 230.89999999850988,
+          "replyComposerFrameMs": 243.10000000149012,
+          "clickToComposerMs": 12.200000002980232,
+          "initializationToComposerMs": 199.70000000298023,
+          "readableToClickMs": 82.39999999850988,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 32,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 22,
+            "longestTaskMs": 72,
+            "longTasks": [
+              {
+                "startMs": 92.39999999850988,
+                "durationMs": 72
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 8,
+            "blockingMs": 22,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 9.599999997764826,
+                "responseEndMs": 12.599999997764826,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 16.300000000745058,
+                "responseEndMs": 18.699999999254942,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 56.5,
+                "responseEndMs": 60.69999999925494,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 78,
+                "responseEndMs": 79.30000000074506,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 159.19999999925494,
+                "responseEndMs": 171.39999999850988,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 170.59999999776483,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 69873,
+                "inFlight": [
+                  "/assets/comment-markdown-gAKRlW5h.js"
+                ]
+              },
+              "markdownFormatted": {
+                "timeMs": 207.5,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      },
+      {
+        "role": "candidate",
+        "scenario": "small",
+        "iteration": 10,
+        "passiveFirst": "on",
+        "reader": {
+          "initializationMs": 39.5,
+          "topicResponseEndMs": 60.30000000074506,
+          "firstReadableFrameMs": 168.30000000074506,
+          "markdownFormattedFrameMs": 193.90000000223517
+        },
+        "reply": {
+          "initializationMs": 56,
+          "firstReadableFrameMs": 176.39999999850988,
+          "replyClickEventMs": 234.09999999776483,
+          "replyComposerFrameMs": 244.30000000074506,
+          "clickToComposerMs": 10.200000002980232,
+          "initializationToComposerMs": 188.30000000074506,
+          "readableToClickMs": 57.69999999925494,
+          "clickAttempts": 1,
+          "acceptedInput": true
+        },
+        "readerMilestonesOutsideWindow": [],
+        "host": {
+          "windowMs": 1000,
+          "off": {
+            "headingRenderMs": 40,
+            "headingOutsideWindow": false,
+            "blockingMs": 0,
+            "longestTaskMs": 0,
+            "longTasks": []
+          },
+          "on": {
+            "headingRenderMs": 44,
+            "headingOutsideWindow": false,
+            "blockingMs": 20,
+            "longestTaskMs": 70,
+            "longTasks": [
+              {
+                "startMs": 92.19999999925494,
+                "durationMs": 70
+              }
+            ]
+          },
+          "delta": {
+            "headingRenderMs": 4,
+            "blockingMs": 20,
+            "requestStarts": 5,
+            "completedEncodedBodyBytes": 112036
+          }
+        },
+        "traffic": {
+          "off": {
+            "requests": [],
+            "at": {
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 0,
+                "completedEncodedBodyBytes": 0,
+                "inFlight": []
+              }
+            }
+          },
+          "on": {
+            "requests": [
+              {
+                "path": "/css/simple-comment-style.css",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 2418,
+                "startMs": 8.300000000745058,
+                "responseEndMs": 9.800000000745058,
+                "encodedBodyBytes": 2418
+              },
+              {
+                "path": "/js/simple-comment.js",
+                "category": "initialAsset",
+                "status": 200,
+                "contentLength": 67049,
+                "startMs": 14.600000001490116,
+                "responseEndMs": 17.600000001490116,
+                "encodedBodyBytes": 67049
+              },
+              {
+                "path": "/.netlify/functions/topic/performance-small",
+                "category": "topic",
+                "status": 200,
+                "contentLength": 357,
+                "startMs": 54.900000002235174,
+                "responseEndMs": 60.30000000074506,
+                "encodedBodyBytes": 357
+              },
+              {
+                "path": "/.netlify/functions/verify",
+                "category": "verify",
+                "status": 401,
+                "contentLength": 49,
+                "startMs": 70.60000000149012,
+                "responseEndMs": 73.10000000149012,
+                "encodedBodyBytes": 49
+              },
+              {
+                "path": "/assets/comment-markdown-gAKRlW5h.js",
+                "category": "deferredAsset",
+                "status": 200,
+                "contentLength": 42163,
+                "startMs": 157.40000000223517,
+                "responseEndMs": 160.19999999925494,
+                "encodedBodyBytes": 42163
+              }
+            ],
+            "at": {
+              "readable": {
+                "timeMs": 168.30000000074506,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "markdownFormatted": {
+                "timeMs": 193.90000000223517,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              },
+              "hostWindow": {
+                "timeMs": 1000,
+                "requestStarts": 5,
+                "completedEncodedBodyBytes": 112036,
+                "inFlight": []
+              }
+            }
+          }
+        }
+      }
+    ],
+    "summary": {
+      "empty": {
+        "candidate": {
+          "reader.initializationMs": {
+            "median": 54.34999999962747,
+            "min": 43.5,
+            "max": 60.899999998509884,
+            "count": 10
+          },
+          "reader.topicResponseEndMs": {
+            "median": 77.5,
+            "min": 60.30000000074506,
+            "max": 92.5,
+            "count": 10
+          },
+          "reader.resolvedEmptyFrameMs": {
+            "median": 115.30000000074506,
+            "min": 106.19999999925494,
+            "max": 145.10000000149012,
+            "count": 10
+          },
+          "host.off.headingRenderMs": {
+            "median": 44,
+            "min": 36,
+            "max": 56,
+            "count": 10
+          },
+          "host.off.blockingMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.off.longestTaskMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.on.headingRenderMs": {
+            "median": 52,
+            "min": 40,
+            "max": 56,
+            "count": 10
+          },
+          "host.on.blockingMs": {
+            "median": 2,
+            "min": 0,
+            "max": 26,
+            "count": 10
+          },
+          "host.on.longestTaskMs": {
+            "median": 52,
+            "min": 0,
+            "max": 76,
+            "count": 10
+          },
+          "host.delta.headingRenderMs": {
+            "median": 8,
+            "min": -8,
+            "max": 16,
+            "count": 10
+          },
+          "host.delta.blockingMs": {
+            "median": 2,
+            "min": 0,
+            "max": 26,
+            "count": 10
+          },
+          "traffic.resolvedEmpty.requestStarts": {
+            "median": 4,
+            "min": 4,
+            "max": 4,
+            "count": 10
+          },
+          "traffic.resolvedEmpty.completedEncodedBodyBytes": {
+            "median": 69625,
+            "min": 69625,
+            "max": 69625,
+            "count": 10
+          },
+          "traffic.resolvedEmpty.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "traffic.hostWindow.requestStarts": {
+            "median": 4,
+            "min": 4,
+            "max": 4,
+            "count": 10
+          },
+          "traffic.hostWindow.completedEncodedBodyBytes": {
+            "median": 69625,
+            "min": 69625,
+            "max": 69625,
+            "count": 10
+          },
+          "traffic.hostWindow.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          }
+        }
+      },
+      "small": {
+        "candidate": {
+          "reader.initializationMs": {
+            "median": 46.05000000074506,
+            "min": 39.5,
+            "max": 54,
+            "count": 10
+          },
+          "reader.topicResponseEndMs": {
+            "median": 65.34999999962747,
+            "min": 57,
+            "max": 76.10000000149012,
+            "count": 10
+          },
+          "reader.firstReadableFrameMs": {
+            "median": 155.90000000037253,
+            "min": 139.5,
+            "max": 180.59999999776483,
+            "count": 10
+          },
+          "reader.markdownFormattedFrameMs": {
+            "median": 183.5499999988824,
+            "min": 164.20000000298023,
+            "max": 215.09999999776483,
+            "count": 10
+          },
+          "reply.clickToComposerMs": {
+            "median": 11.500000001862645,
+            "min": 9.300000000745058,
+            "max": 12.400000002235174,
+            "count": 10
+          },
+          "reply.initializationToComposerMs": {
+            "median": 187.09999999962747,
+            "min": 147.19999999925494,
+            "max": 207.5,
+            "count": 10
+          },
+          "reply.readableToClickMs": {
+            "median": 64.79999999888241,
+            "min": 56,
+            "max": 94.19999999925494,
+            "count": 10
+          },
+          "host.off.headingRenderMs": {
+            "median": 38,
+            "min": 32,
+            "max": 44,
+            "count": 10
+          },
+          "host.off.blockingMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.off.longestTaskMs": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "host.on.headingRenderMs": {
+            "median": 46,
+            "min": 36,
+            "max": 52,
+            "count": 10
+          },
+          "host.on.blockingMs": {
+            "median": 7.5,
+            "min": 0,
+            "max": 28,
+            "count": 10
+          },
+          "host.on.longestTaskMs": {
+            "median": 57.5,
+            "min": 0,
+            "max": 78,
+            "count": 10
+          },
+          "host.delta.headingRenderMs": {
+            "median": 8,
+            "min": 0,
+            "max": 16,
+            "count": 10
+          },
+          "host.delta.blockingMs": {
+            "median": 7.5,
+            "min": 0,
+            "max": 28,
+            "count": 10
+          },
+          "traffic.readable.requestStarts": {
+            "median": 5,
+            "min": 5,
+            "max": 5,
+            "count": 10
+          },
+          "traffic.readable.completedEncodedBodyBytes": {
+            "median": 112036,
+            "min": 69873,
+            "max": 112036,
+            "count": 10
+          },
+          "traffic.readable.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 1,
+            "count": 10
+          },
+          "traffic.markdownFormatted.requestStarts": {
+            "median": 5,
+            "min": 5,
+            "max": 5,
+            "count": 10
+          },
+          "traffic.markdownFormatted.completedEncodedBodyBytes": {
+            "median": 112036,
+            "min": 112036,
+            "max": 112036,
+            "count": 10
+          },
+          "traffic.markdownFormatted.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          },
+          "traffic.hostWindow.requestStarts": {
+            "median": 5,
+            "min": 5,
+            "max": 5,
+            "count": 10
+          },
+          "traffic.hostWindow.completedEncodedBodyBytes": {
+            "median": 112036,
+            "min": 112036,
+            "max": 112036,
+            "count": 10
+          },
+          "traffic.hostWindow.inFlight": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "count": 10
+          }
+        }
+      }
+    },
+    "errors": []
+  }
+}

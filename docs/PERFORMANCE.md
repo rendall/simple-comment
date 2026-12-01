@@ -92,3 +92,30 @@ All timestamps are relative to navigation start in their own visit. The report f
 Use one environment for the base and candidate, keep competing workloads idle during the runs, and retain the reports and build inputs. Record the source revision, operating system and runtime profile, CPU and memory allocation, Node, Yarn, Vite and Chromium versions, the build options, cache and encoding settings, view size, fixtures, raw samples and timing summaries. Use `--environment` to label the profile in the report. To establish a replacement environment, measure a known reference revision with the same procedure there and retain both profiles and sets of results.
 
 Use a same-build repeat to see how measurements move under equivalent conditions. Early repeats provide preliminary evidence about variability. Treat timing differences as inconclusive when the observed spread or differences in setup prevent a confident attribution. These fixture runs cover repeatable local browser work over loopback HTTP. They provide no reference for live-site latency, cross-origin serving, mobile devices or other host layouts.
+
+## Initial browser timing reference
+
+The measured production revision was `f3357ef51feb468115966c4de7250dda0874f3cf`. The build used its lockfile with Yarn 1.22.22, Node 22.22.0 and Vite 6.4.5. It used production mode and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. Chromium loaded the emitted JavaScript and CSS from a manifest-free build served over loopback HTTP. [Measured revision](https://github.com/rendall/simple-comment/commit/f3357ef51feb468115966c4de7250dda0874f3cf)
+
+The reference and same-build repeat ran back to back on December 1, 2026 in the `simple-comment-codex-cloud-2026-12` development profile. The profile used Debian 13.6 x86-64, a Linux 6.18.64 kernel, an AMD EPYC 9V74 CPU, five visible logical CPUs with a four-CPU quota, and a 16 GiB memory limit. Headless Chromium 156.0.8078.79 ran with `--no-sandbox` in the isolated environment. The runs used fresh browser contexts with HTTP cache disabled, gzip level 6 with zlib `1.3.1-470d3a2`, a 1280 × 900 CSS-pixel viewport at device scale factor 1, and a 1,000 ms host window. [Raw samples, run settings and full summaries](performance-browser-reference.json)
+
+Each run contributed ten valid iterations per scenario. The table shows medians and observed ranges in milliseconds. Host deltas use the matched passive visits within each iteration.
+
+| Case  | Observation                | Reference median (range) | Repeat median (range) |
+| ----- | -------------------------- | -----------------------: | --------------------: |
+| Empty | Topic response end         |        75.8 (54.2–100.4) |      77.5 (60.3–92.5) |
+| Empty | Resolved empty frame       |       114.3 (87.1–149.8) |   115.3 (106.2–145.1) |
+| Small | Topic response end         |        82.4 (66.6–118.4) |      65.3 (57.0–76.1) |
+| Small | First readable frame       |      173.5 (150.8–215.0) |   155.9 (139.5–180.6) |
+| Small | Markdown formatted frame   |      196.0 (172.2–243.2) |   183.5 (164.2–215.1) |
+| Small | Reply click to composer    |         12.2 (11.6–13.9) |       11.5 (9.3–12.4) |
+| Small | Initialization to composer |      209.8 (171.4–277.6) |   187.1 (147.2–207.5) |
+| Small | Readable frame to click    |        70.8 (57.5–151.6) |      64.8 (56.0–94.2) |
+| Empty | Host heading delta         |         2.0 (−20.0–40.0) |       8.0 (−8.0–16.0) |
+| Empty | Host blocking delta        |           0.0 (0.0–17.0) |        2.0 (0.0–26.0) |
+| Small | Host heading delta         |         6.0 (−16.0–64.0) |        8.0 (0.0–16.0) |
+| Small | Host blocking delta        |           7.0 (0.0–28.0) |        7.5 (0.0–28.0) |
+
+Empty visits added four requests and 69,625 encoded body bytes. Small visits added five requests and completed 112,036 encoded body bytes by Markdown formatting. At the first readable frame the parser request was sometimes still in flight, with 69,873 completed bytes. The embed-off pages made zero widget requests.
+
+The two runs provide preliminary evidence of same-build variability. The small first-readable median moved by 17.6 ms and its ranges overlapped. Host-heading deltas varied in magnitude and sign. The initialization-to-composer metric also includes the recorded delay before the automated click. Use the spread to interpret future comparisons in this profile. A regression tolerance would require additional evidence.

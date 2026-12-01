@@ -140,7 +140,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Explain how to run the same procedure on two revisions, how to check prerequisites and what to record when replacing a reference environment.” (Measurement and review documentation)
     - “Treat initial same-build comparisons as preliminary evidence of measurement variability.” (Reference environment and comparison)
 
-- [ ] C13 `[docs]` Record the performance engineer's validated reference results in `docs/PERFORMANCE.md`. Include the measured revision, conditions and spread, and link to the report with individual samples. Label the initial same-build comparisons as preliminary evidence.
+- [x] C13 `[docs]` Record the performance engineer's validated reference results in `docs/PERFORMANCE.md`. Include the measured revision, conditions and spread, and link to the report with individual samples. Label the initial same-build comparisons as preliminary evidence.
   - Depends on T09.
   - Validation: Check the recorded reference against the report from T09 and verify the link to the individual samples.
   - Trace:
