@@ -29,7 +29,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Retire the legacy timing spec from default Cypress discovery.” (Legacy Cypress timing)
     - “Keep the existing fixture available for the opt-in stress scenario.” (Legacy Cypress timing)
 
-- [ ] C03 `[docs]` Document `perf:assets` in `docs/PERFORMANCE.md`. Describe the production build inputs, graph boundaries, gzip settings and how to measure a prebuilt directory with or without a manifest.
+- [x] C03 `[docs]` Document `perf:assets` in `docs/PERFORMANCE.md`. Describe the production build inputs, graph boundaries, gzip settings and how to measure a prebuilt directory with or without a manifest.
   - Depends on C01.
   - Validation: T01, T02.
   - Trace:
