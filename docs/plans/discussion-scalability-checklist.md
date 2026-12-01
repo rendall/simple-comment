@@ -102,8 +102,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Run one matched probe-on/off series on the existing stress fixture with the long-task collector active in both arms.” (Browser and host)
     - “Use the matched series to estimate its added cost.” (Browser and host)
 
-- [ ] T08 `[validation]` Check the comparability of the recorded conditions and samples. Use up to one confirmatory repeat with more samples per comparison whose spread could change the recommendation. Retain valid late observations, record any limits or missed milestones, and label remaining inconclusive results with the next observation that could affect the decision.
+- [x] T08 `[validation]` Check the comparability of the recorded conditions and samples. Use up to one confirmatory repeat with more samples per comparison whose spread could change the recommendation. Retain valid late observations, record any limits or missed milestones, and label remaining inconclusive results with the next observation that could affect the decision.
   - Depends on: T02, T03, T04, T05, T06, T07.
+  - Evidence: All six cases share the pinned build and browser conditions. Count growth and the unindexed chain retrieval cost are clear at the sampled scale. Overlap between short and long first-readable ranges and a single wide-thread HTTP outlier limit finer timing claims. These comparisons do not change the follow-up order, so the study stopped without a confirmatory repeat. Late valid milestones were retained.
   - Trace:
     - “Report medians and ranges with raw samples, including failures or missed milestones as labeled outcomes.” (Comparable results)
     - “Use at most one confirmatory repeat per decision-critical comparison.” (Stopping Conditions)
