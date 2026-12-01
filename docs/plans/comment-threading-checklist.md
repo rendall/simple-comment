@@ -37,7 +37,7 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Add focused cases for many parents, an ordering tie, visibility with surviving descendants, a deleted leaf and a necessary deleted-parent placeholder, and frozen topic and reply inputs where existing cases leave a gap.” (Correctness)
     - “Behavior checks cover ordering, visibility, deleted-parent handling and input immutability.” (Acceptance Criteria)
 
-- [ ] C04 `[frontend]` Replace the copying parent-index construction in `threadComments()` in `src/frontend-utilities.ts` with a function-local index that appends each eligible reply to its bucket once. Preserve the filter, traversal, sort and predicate behavior and the input values. Keep the helper signature and the output conventions.
+- [x] C04 `[frontend]` Replace the copying parent-index construction in `threadComments()` in `src/frontend-utilities.ts` with a function-local index that appends each eligible reply to its bucket once. Preserve the filter, traversal, sort and predicate behavior and the input values. Keep the helper signature and the output conventions.
   - Depends on: T02.
   - Validation: T03, T04, T05, T06, T07.
   - Trace:

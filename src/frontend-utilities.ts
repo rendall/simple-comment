@@ -44,23 +44,18 @@ export const threadComments = <T extends MinComment, U extends MinComment>(
       return false
     }
   })
-  // Create a map of parent IDs to arrays of their child comments
-  const parentToChildrenMap = allComments.reduce(
-    (map, reply) =>
-      reply.parentId
-        ? {
-            ...map,
-            [reply.parentId]: map[reply.parentId]
-              ? [...map[reply.parentId], reply]
-              : [reply],
-          }
-        : map,
-    {} as Record<string, U[]>
-  )
+  const parentToChildrenMap = new Map<string, U[]>()
+  for (const reply of allComments) {
+    if (!reply.parentId) continue
+    const siblings = parentToChildrenMap.get(reply.parentId)
+    if (siblings) siblings.push(reply)
+    else parentToChildrenMap.set(reply.parentId, [reply])
+  }
 
   // Now we can use this map to quickly look up the child comments for each comment
   const threadCommentsWithMap = <W extends MinComment>(comment: W): W => {
-    const replies = parentToChildrenMap[comment.id]
+    const replies = parentToChildrenMap
+      .get(comment.id)
       ?.map(reply => threadCommentsWithMap(reply))
       .filter(includeReply)
     if (!replies?.length) return commentWithoutReplies(comment)
