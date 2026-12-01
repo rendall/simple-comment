@@ -19,7 +19,7 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
 
 ## Atomic Implementation Items
 
-- [ ] C01 `[tooling]` Prepare the shared wide and many-parent fixture recipe in `scripts/performance/discussion-fixtures.ts` with `makeDiscussionFixture`. Generate the two sizes for each shape and preserve the same deterministic input for both versions under test. Reuse or extend the recipe if #230 provided it.
+- [x] C01 `[tooling]` Prepare the shared wide and many-parent fixture recipe in `scripts/performance/discussion-fixtures.ts` with `makeDiscussionFixture`. Generate the two sizes for each shape and preserve the same deterministic input for both versions under test. Reuse or extend the recipe if #230 provided it.
   - Validation: T01.
   - Trace:
     - “Use the shared deterministic recipe for the overlapping wide and many-parent cases.” (Shared Fixture Support)
