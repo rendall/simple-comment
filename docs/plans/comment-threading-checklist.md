@@ -93,8 +93,9 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Use one local edit or insertion to check that the updated comment appears in the right place.” (Browser and feature checks)
     - “The small and many-parent browser cases remain readable and replyable, and a local update still appears in the correct thread.” (Acceptance Criteria)
 
-- [ ] T07 `[validation]` Run `yarn run ci:local` before opening the standalone PR. Record the result and any failure disposition required by the implementation conventions.
+- [x] T07 `[validation]` Run `yarn run ci:local` before opening the standalone PR. Record the result and any failure disposition required by the implementation conventions.
   - Depends on: T03, T04, T05, T06.
+  - Evidence: `yarn run ci:local` passed the frozen install, lint, formatting, type checks, builds and the full test suite. A standalone strict TypeScript check passed for the diagnostic scripts.
   - Trace:
     - “Run `yarn run ci:local` for the PR.” (Correctness)
     - “Timings are diagnostic and the functional and CI-equivalent checks pass.” (Acceptance Criteria)
