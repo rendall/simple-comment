@@ -73,8 +73,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Capture execution plans and available execution statistics for the 20- and 2,000-comment top-level cases and the many-parent case.” (Real endpoint and database)
     - “Record whether the author index is present and coordinate that assumption with #294.” (Real endpoint and database)
 
-- [ ] T04 `[measurement]` Replay the saved responses for the six cases through `perf:browser` with `--iterations 3` on the pinned production build. Check the separate heading, host-blocking, traffic, first-readable, Markdown and Reply observations. Record build and browser conditions, the host observation window and any marks beyond it. Use a common declared window in any extended comparison.
+- [x] T04 `[measurement]` Replay the saved responses for the six cases through `perf:browser` with `--iterations 3` on the pinned production build. Check the separate heading, host-blocking, traffic, first-readable, Markdown and Reply observations. Record build and browser conditions, the host observation window and any marks beyond it. Use a common declared window in any extended comparison.
   - Depends on: T01, T02.
+  - Evidence: Three Chromium iterations per controlled case replayed the actual anonymous topic response with fresh contexts and gzip level 6. All 18 iterations reached the reader and Reply milestones. Samples retain marks outside the 1,000 ms host window.
   - Trace:
     - “Reuse its heading and long-task comparison, reader milestones, Markdown mark and Reply validation.” (Browser and host)
     - “When a large render outlasts the host window, retain the late marks and use a declared common window for any extended comparison.” (Browser and host)
