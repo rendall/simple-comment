@@ -1,6 +1,6 @@
 # Reproducible performance baseline
 
-Status — Scope and refinements approved for checklist authoring on 2026-12-01.
+Status — Approved for implementation on 2026-12-01.
 
 [Issue #260](https://github.com/rendall/simple-comment/issues/260) · [Performance policy on master](https://github.com/rendall/simple-comment/blob/fe3137e615a7e2c3f9d14756426b6e43c346c7a8/docs/PERFORMANCE_POLICY.md)
 
@@ -17,6 +17,8 @@ A contributor can tell how much the widget downloads, how soon a visitor can rea
 ### Production asset report
 
 Report raw and per-file gzip bytes for the regular embed's initial JavaScript and CSS and additional deferred Markdown assets. Start with the public script and stylesheet. Follow local static imports and widget preloads, then follow the parser's deferred dependencies. Count each distinct file once and count a deferred asset only if it is absent from the initial set. Record the production build inputs and compression settings. [Public embed contract](../INSTALLATION.md#embed-the-widget) · [Markdown lazy-loading evidence](lazy-load-comment-markdown-checklist.md)
+
+Record the production asset reference in `docs/PERFORMANCE.md` in PR 1. Include the measured revision, build and compression conditions, and initial and additional deferred asset totals. Describe expected eager Markdown behavior when evaluating historical builds. A build that intentionally loads Markdown at startup can report zero deferred bytes. Investigate unexpectedly missing deferred Markdown in a revision intended to lazy-load it.
 
 Measure published artifacts read-only, including builds produced without a manifest. Use an existing parser to read the emitted module dependencies and account for preload declarations in the supported build layout. When a Vite manifest is available, use it to cross-check the inventory. It can also be generated as analysis metadata in a scratch build with the historical revision's tools. Before using scratch metadata for an existing artifact, verify that the measured runtime files match that artifact byte for byte. The report uses the same asset boundaries for both generations of output. Resolve unexpected graph edges explicitly and diagnose graphs that the reporter cannot verify.
 
@@ -62,7 +64,7 @@ Amend `docs/PERFORMANCE_POLICY.md` with a **Performance Measurement and Document
 
 Deliver the asset report and legacy timing retirement in PR 1. Deliver the browser baseline, reference evidence and policy amendment in PR 2. Open each PR against `master` from its own branch. Start PR 2 from updated `master` after PR 1 merges. Link both PRs to #260 and keep the issue open until both are merged and the full acceptance criteria are met.
 
-The performance engineer conducts and validates the reference measurements. The project manager reviews the methodology, evidence and policy amendment before PR 2 merges. The product owner retains authority over performance budgets, exceptions and product-level trade-offs, subject to the policy's maintainer approval and documented rationale for budget changes and exceptions.
+The performance engineer conducts and validates the reference measurements and can open PR 2 once implementation and local validation are complete. The project manager reviews the methodology, evidence and policy amendment after PR 2 opens and before it merges. The product owner retains authority over performance budgets, exceptions and product-level trade-offs, subject to the policy's maintainer approval and documented rationale for budget changes and exceptions.
 
 ## Out of Scope
 
@@ -74,7 +76,7 @@ The performance engineer conducts and validates the reference measurements. The 
 
 ## Acceptance Criteria
 
-1. **Assets and discovery.** Repeated reports for the same output return identical per-file counts and totals. A current manifest-free build and a compatible historical manifest-free build are both measurable. For a build with verification metadata, the inventory and totals agree with the verified graph. The reports leave the input files intact. Default Cypress discovery omits the retired timing spec and the old limits are documented.
+1. **Assets and discovery.** Repeated reports for the same output return identical per-file counts and totals. A current manifest-free build and a compatible historical manifest-free build are both measurable. For a build with verification metadata, the inventory and totals agree with the verified graph. The reports leave the input files intact. PR 1 records the measured asset reference revision, build and compression conditions, and initial and additional deferred totals. Default Cypress discovery omits the retired timing spec and the old limits are documented.
 2. **Reader and host measurements.** The opt-in browser command runs the controlled empty and small cases and the matched host comparison. It reports network totals, the reader and Markdown milestones, both Reply timing intervals, a host-content milestone and main-thread blocking. The stress case is selectable.
 3. **Comparable evidence.** One procedure measures two production builds and supports different compatible build directories and browser locations. The performance engineer records the first reference in the current development environment. The report preserves valid samples and makes invalid data and inconclusive deltas clear. The same-build repeat is identified as preliminary.
 4. **Review guidance and delivery.** The project manager reviews the methodology, reference evidence and policy amendment. The amended policy links to the procedure and reference and identifies a location for future budget and exception decisions. Both PRs independently target `master` and #260 stays open through the first merge.
@@ -85,9 +87,9 @@ The performance engineer conducts and validates the reference measurements. The 
 - **Historical compatibility.** Measure a compatible historical build without a manifest, such as the eager Markdown build from `0bec75b`. Record the original inputs and compare the reported assets with the emitted imports. Pass when initial files are counted once, any additional deferred files are accounted for, and the reporter leaves the historical runtime output intact.
 - **Cypress discovery.** Verify that the default Cypress spec list omits the legacy timing spec and retains the functional embed checks. Run an existing focused embed smoke test and verify the historical limits in the documentation.
 - **Reader and network smoke.** Verify that the empty topic settles without a parser request, the small topic opens the first comment's reply composer, formatting has its own mark, and the two interaction intervals use their documented start and shared end events. Check the request and byte accounting, including any in-flight parser request, against observed responses. Confirm that the documented stress option selects the large fixture.
-- **Host measurement.** Verify that both arms emit the same host metrics over the same observation window. Check the blocking calculation with a known long task in a validation visit. Pass when the observer records the task and the report counts its excess duration within the window. Check that the normal report attributes added widget traffic to the embed-on case.
+- **Host measurement.** Verify that both arms emit the same host metrics over the same observation window. Check the blocking calculation with a known long task in a validation visit. Include a task that begins before the window closes and ends after it to verify the clipping at the boundary. Pass when the observer records the task and the report counts its excess duration within the window. Check that the normal report attributes added widget traffic to the embed-on case.
 - **Portability.** Exercise explicit browser and artifact locations and a missing prerequisite. Pass when a compatible setup runs and a failed prerequisite yields an actionable diagnostic. Confirm that valid timing samples are reported regardless of their duration.
 - **Paired comparison.** Exercise a compatible base that predates the tooling. Pass when the same command measures both builds with matched inputs in one instance and records their conditions and samples.
 - **Reference evidence.** The performance engineer captures and validates the initial reference and a same-build repeat in the current development environment. Pass when the guide and report record the revisions, conditions, raw samples and timing spread, and describe this repeat as preliminary.
-- **Policy review.** Confirm the guide's documented commands and verify the links in the policy amendment. The project manager reviews the method, evidence and amendment. Record the review and disposition in PR 2.
+- **Policy review.** Confirm the guide's documented commands and verify the links in the policy amendment. The project manager reviews the method, evidence and amendment. Record the review and disposition in the open PR before merging PR 2.
 - **Parity.** Run `yarn run ci:local` for each PR and record the result in that PR. Record and investigate any relevant failure under the repository's implementation and CI parity norms. [Implementation norms](../norms/implementation.md#pr-readiness) · [CI parity](../norms/ci-parity.md)

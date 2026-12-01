@@ -1,6 +1,6 @@
 # Reproducible performance baseline checklist
 
-Status — Draft for approval
+Status — Approved for implementation
 
 Source plan: [Reproducible performance baseline](performance-baseline.md) · [Issue #260](https://github.com/rendall/simple-comment/issues/260)
 
@@ -13,7 +13,7 @@ Source plan: [Reproducible performance baseline](performance-baseline.md) · [Is
 
 ## Delivery
 
-Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` after PR 1 merges. Both PRs target `master` directly. Link the first PR without closing #260. Close it once both PRs have merged and the full plan is satisfied. The performance engineer owns the reference run and its validation. The project manager reviews the methodology, evidence and policy amendment. The product owner retains authority over budgets, exceptions and product-level trade-offs. [Delivery and ownership](performance-baseline.md#delivery-and-ownership)
+Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` after PR 1 merges. Both PRs target `master` directly. Link the first PR without closing #260. Close it once both PRs have merged and the full plan is satisfied. The performance engineer owns the reference run and its validation. Open PR 2 when the implementation and local validation are complete. T11 records the project manager's independent review of the methodology, evidence and policy amendment before merge. The product owner retains authority over budgets, exceptions and product-level trade-offs. [Delivery and ownership](performance-baseline.md#delivery-and-ownership)
 
 ## PR 1 — Atomic implementation items
 
@@ -43,6 +43,12 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Record its 2,500 ms page-load limit and 2,000 ms rendering limit as historical thresholds.” (Legacy Cypress timing)
     - “Point the Cypress guide to this guide and record the disposition of the legacy timing limits.” (Measurement and review documentation)
 
+- [ ] C15 `[docs]` Record the production asset reference from T01 in `docs/PERFORMANCE.md`. Include the measured revision, build and compression conditions, and initial and additional deferred raw and gzip totals. Check the recorded conditions and numbers against the reference build and report.
+  - Depends on T01.
+  - Trace:
+    - “Record the production asset reference in `docs/PERFORMANCE.md` in PR 1.” (Production asset report)
+    - “Include the measured revision, build and compression conditions, and initial and additional deferred asset totals.” (Production asset report)
+
 ## PR 1 — Validation items
 
 - [ ] T01 `[validation]` Measure the same regular embed output twice, using the documented command. Cross-check the inventory against the public embed markup and a Vite manifest generated for analysis in a scratch build. Run the reporter against equivalent copies with and without the manifest. Record exact agreement of the inventories and totals and verify the measured input files remain byte-identical.
@@ -51,11 +57,12 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Repeat the measurement of the same files with and without manifest metadata.” (Validation Strategy)
     - “Pass when the inventories and totals agree exactly and the input files are intact.” (Validation Strategy)
 
-- [ ] T02 `[validation]` Run the documented asset procedure on a real compatible historical manifest-free build, such as the eager build from `0bec75b`. Use existing output or the historical revision's own build tooling and source in an isolated directory. Check the reported graph against the emitted imports and record the input files' identity before and after measurement.
+- [ ] T02 `[validation]` Run the documented asset procedure on a real compatible historical manifest-free build, such as the eager build from `0bec75b`. Use existing output or the historical revision's own build tooling and source in an isolated directory. Check the reported graph against the emitted imports and record the input files' identity before and after measurement. Confirm that the eager build can legitimately report zero deferred Markdown bytes and compare this with the expected deferred parser in the current lazy-loading build.
   - Depends on C01 and C03.
   - Trace:
     - “Measure a compatible historical build without a manifest, such as the eager Markdown build from `0bec75b`.” (Validation Strategy)
     - “Pass when initial files are counted once, any additional deferred files are accounted for, and the reporter leaves the historical runtime output intact.” (Validation Strategy)
+    - “Describe expected eager Markdown behavior when evaluating historical builds.” (Production asset report)
 
 - [ ] T03 `[validation]` Verify default Cypress discovery against its prior inventory and run the existing embed smoke test with `yarn run test:cypress --spec cypress/e2e/generic/basic.cy.js` against the documented local frontend. Record that functional embed coverage remains available and that the legacy spec is omitted. Check the two historical limits and performance guide link in `docs/CYPRESS.md`.
   - Depends on C02 and C04.
@@ -64,7 +71,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Run an existing focused embed smoke test and verify the historical limits in the documentation.” (Validation Strategy)
 
 - [ ] T04 `[validation]` Run `yarn run ci:local` for PR 1 and record the result and any required failure disposition in the PR.
-  - Depends on T01, T02 and T03.
+  - Depends on T01, T02, T03 and C15.
   - Trace:
     - “Run `yarn run ci:local` for each PR and record the result in that PR.” (Validation Strategy)
 
@@ -151,10 +158,11 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Verify that the empty topic settles without a parser request, the small topic opens the first comment's reply composer, formatting has its own mark, and the two interaction intervals use their documented start and shared end events.” (Validation Strategy)
     - “Confirm that the documented stress option selects the large fixture.” (Validation Strategy)
 
-- [ ] T06 `[validation]` Verify the matched host metrics with an embed-off and embed-on run. Use a validation visit with a known long task to check that the observer records it and that only its excess time within the shared window is counted. Verify the ordinary passive visits report the host delta and widget traffic.
+- [ ] T06 `[validation]` Verify the matched host metrics with an embed-off and embed-on run. Use a validation visit with a known long task that begins before the window closes and ends after it. Check that the observer records the task and that only its excess time within the shared window is counted. Verify the ordinary passive visits report the host delta and widget traffic.
   - Depends on C12.
   - Trace:
     - “Verify that both arms emit the same host metrics over the same observation window.” (Validation Strategy)
+    - “Include a task that begins before the window closes and ends after it to verify the clipping at the boundary.” (Validation Strategy)
     - “Pass when the observer records the task and the report counts its excess duration within the window.” (Validation Strategy)
 
 - [ ] T07 `[validation]` Verify the documented browser command with explicit executable and artifact locations and with a missing prerequisite. Record successful measurement, actionable setup diagnostics and the reporting of valid samples regardless of duration.
@@ -180,21 +188,23 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
   - Trace:
     - “Run `yarn run ci:local` for each PR and record the result in that PR.” (Validation Strategy)
 
-- [ ] T11 `[review]` Record the project manager's review of the methodology, reference evidence and policy amendment in PR 2. Verify that the guide can reproduce the run and that policy links resolve to the relevant evidence and procedures.
-  - Depends on C14 and T10.
+## PR 2 — Pre-merge review
+
+- [ ] T11 `[review]` Record the project manager's review of the methodology, reference evidence and policy amendment after opening PR 2 and before merging it. Verify that the guide can reproduce the run and that policy links resolve to the relevant evidence and procedures.
+  - Depends on C14, T10 and PR 2 being open.
   - Trace:
     - “Confirm the guide's documented commands and verify the links in the policy amendment.” (Validation Strategy)
-    - “The project manager reviews the method, evidence and amendment.” (Validation Strategy)
+    - “The project manager reviews the methodology, evidence and policy amendment after PR 2 opens and before it merges.” (Delivery and ownership)
 
 ## Behavior Slices
 
 ### PR 1
 
-| Goal                                                           | Items              | Type       |
-| -------------------------------------------------------------- | ------------------ | ---------- |
-| Measure current and historical production assets.              | C01, C03, T01, T02 | behavior   |
-| Retire unreliable timing assertions from functional discovery. | C02, C04, T03      | behavior   |
-| Record PR 1 parity evidence.                                   | T04                | mechanical |
+| Goal                                                                       | Items                   | Type       |
+| -------------------------------------------------------------------------- | ----------------------- | ---------- |
+| Measure current and historical production assets and record the reference. | C01, C03, T01, T02, C15 | behavior   |
+| Retire unreliable timing assertions from functional discovery.             | C02, C04, T03           | behavior   |
+| Record PR 1 parity evidence.                                               | T04                     | mechanical |
 
 ### PR 2
 
@@ -205,4 +215,5 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
 | Provide and document repeated measurements and paired comparisons.    | C11, C12           | behavior   |
 | Verify browser observations, portability and the paired procedure.    | T05, T06, T07, T08 | mechanical |
 | Capture and document the first reference and preliminary variability. | T09, C13           | mechanical |
-| Amend the policy and record the evidence and review for PR 2.         | C14, T10, T11      | mechanical |
+| Amend the policy and record the evidence for opening PR 2.            | C14, T10           | mechanical |
+| Record the independent review before PR 2 merges.                     | T11                | mechanical |
