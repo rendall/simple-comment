@@ -17,7 +17,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
 
 ## PR 1 — Atomic implementation items
 
-- [ ] C01 `[tooling]` Add `measureEmbedAssets` in `scripts/measure-embed-assets.ts` and expose it as `perf:assets` in `package.json`. Read a supplied build directory. Use the regular script, stylesheet, local module dependencies and widget preloads to report distinct per-file and total raw and gzip bytes for the initial and additional deferred graphs. Accept compatible manifest-free outputs. Diagnose an unresolved graph edge and keep the input files intact.
+- [x] C01 `[tooling]` Add `measureEmbedAssets` in `scripts/measure-embed-assets.ts` and expose it as `perf:assets` in `package.json`. Read a supplied build directory. Use the regular script, stylesheet, local module dependencies and widget preloads to report distinct per-file and total raw and gzip bytes for the initial and additional deferred graphs. Accept compatible manifest-free outputs. Diagnose an unresolved graph edge and keep the input files intact.
   - Validation: T01, T02.
   - Trace:
     - “Report raw and per-file gzip bytes for the regular embed's initial JavaScript and CSS and additional deferred Markdown assets.” (Production asset report)
