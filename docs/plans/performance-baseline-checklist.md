@@ -133,7 +133,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Report medians and ranges.” (Reference environment and comparison)
     - “A slow valid measurement still produces a report.” (Reference environment and comparison)
 
-- [ ] C12 `[docs]` Document `perf:browser` in `docs/PERFORMANCE.md`. Specify the reference cases, prerequisites, milestone definitions, host observation window, matched comparison procedure and how to record a replacement environment. Explain both Reply intervals and how to interpret the preliminary same-build spread.
+- [x] C12 `[docs]` Document `perf:browser` in `docs/PERFORMANCE.md`. Specify the reference cases, prerequisites, milestone definitions, host observation window, matched comparison procedure and how to record a replacement environment. Explain both Reply intervals and how to interpret the preliminary same-build spread.
   - Depends on C11.
   - Validation: T07, T08, T09.
   - Trace:
