@@ -43,7 +43,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Record its 2,500 ms page-load limit and 2,000 ms rendering limit as historical thresholds.” (Legacy Cypress timing)
     - “Point the Cypress guide to this guide and record the disposition of the legacy timing limits.” (Measurement and review documentation)
 
-- [ ] C15 `[docs]` Record the production asset reference from T01 in `docs/PERFORMANCE.md`. Include the measured revision, build and compression conditions, and initial and additional deferred raw and gzip totals. Check the recorded conditions and numbers against the reference build and report.
+- [x] C15 `[docs]` Record the production asset reference from T01 in `docs/PERFORMANCE.md`. Include the measured revision, build and compression conditions, and initial and additional deferred raw and gzip totals. Check the recorded conditions and numbers against the reference build and report.
   - Depends on T01.
   - Trace:
     - “Record the production asset reference in `docs/PERFORMANCE.md` in PR 1.” (Production asset report)
