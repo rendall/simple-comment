@@ -6,6 +6,8 @@ Scope: entire repository
 
 This file defines contributor and agent governance for this project.
 
+The [performance policy](docs/PERFORMANCE_POLICY.md) establishes the project's performance objectives and applies to all contributors.
+
 ## Project Deliverable
 
 The deliverable is **Simple Comment**, a web comment platform with:

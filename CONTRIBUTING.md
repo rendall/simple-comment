@@ -16,6 +16,10 @@ For security vulnerabilities, use the private contact options in the [security p
 
 If you're a developer and would like to contribute code, we'd love to hear from you. Before making changes, please open an issue or join an existing discussion about what you'd like to work on. This gives us a chance to agree on the approach and ensures that your time and effort are well spent.
 
+### Performance
+
+Simple Comment treats performance as a product requirement. Consider the performance impact of proposed changes and provide evidence proportionate to that impact. See the [performance policy](docs/PERFORMANCE_POLICY.md) for the project's principles and contribution expectations.
+
 ### Contributor License Agreement
 
 All contributions are subject to the [Contributor License Agreement](CLA.md). By submitting a contribution for inclusion in the project, you agree to its terms. Please read the agreement before contributing.
