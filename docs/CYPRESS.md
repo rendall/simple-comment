@@ -51,6 +51,12 @@ To enable code completion for Cypress test files, add this line to the top of th
 
 Cypress example specs are excluded through `excludeSpecPattern` in [cypress.config.ts](../cypress.config.ts).
 
+## Performance diagnostics
+
+Run the production asset report separately from Cypress and the required CI checks. The guide documents the command and how to compare two builds. [Performance guide](PERFORMANCE.md)
+
+The retired `performance.cy.js` used a 2,500 ms page-load limit and a 2,000 ms rendering limit. The render interval included time spent running Cypress commands. These values are historical, and the spec has been removed from default discovery. [Cypress audit](https://github.com/rendall/simple-comment/issues/259) · [Performance follow-up](https://github.com/rendall/simple-comment/issues/260)
+
 ## Spec Files
 
 - `basic.cy.js` covers the embed auto-init and configured bootstrap baseline.

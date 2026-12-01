@@ -36,7 +36,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Record the production build inputs and compression settings.” (Production asset report)
     - “Use `docs/PERFORMANCE.md` for the diagnostic commands, measurement definitions and reference results.” (Measurement and review documentation)
 
-- [ ] C04 `[docs]` Document the retired 2,500 ms and 2,000 ms thresholds in `docs/CYPRESS.md`. Link to the performance guide from the description of optional diagnostics.
+- [x] C04 `[docs]` Document the retired 2,500 ms and 2,000 ms thresholds in `docs/CYPRESS.md`. Link to the performance guide from the description of optional diagnostics.
   - Depends on C02 and C03.
   - Validation: T03.
   - Trace:
