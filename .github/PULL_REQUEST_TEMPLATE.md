@@ -6,7 +6,7 @@
 
 <!-- Describe how you validated the changes, including any known limitations. -->
 
-**Performance impact:** Describe any meaningful performance implications, including relevant measurements, budgets and trade-offs. See the [performance policy](../docs/PERFORMANCE_POLICY.md).
+**Performance impact:** Describe any meaningful performance implications, including relevant measurements, budgets and trade-offs. See the [performance policy](https://github.com/rendall/simple-comment/blob/master/docs/PERFORMANCE_POLICY.md).
 
 ## Contributor License Agreement
 
