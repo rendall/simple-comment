@@ -185,8 +185,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Exercise a compatible base that predates the tooling.” (Validation Strategy)
     - “Pass when the same command measures both builds with matched inputs in one instance and records their conditions and samples.” (Validation Strategy)
 
-- [ ] T09 `[validation]` Have the performance engineer capture and validate the first timing reference and a same-build repeat in the current development environment. Record raw samples, medians, ranges and run conditions for the default scenarios. State the observed spread and its preliminary interpretation in the evidence.
+- [x] T09 `[validation]` Have the performance engineer capture and validate the first timing reference and a same-build repeat in the current development environment. Record raw samples, medians, ranges and run conditions for the default scenarios. State the observed spread and its preliminary interpretation in the evidence.
   - Depends on T05, T06, T07 and T08.
+  - Evidence: Two consecutive same-build runs measured ten iterations each of the empty and small cases in the current Codex Cloud profile. The conditions matched, all 40 iterations were valid and all passive reader marks fell inside the window. Small first-readable medians were 173.5 and 155.9 ms with overlapping ranges. This repeat is preliminary evidence of variability.
   - Trace:
     - “The performance engineer captures and validates the initial reference and a same-build repeat in the current development environment.” (Validation Strategy)
     - “The samples establish no general regression tolerance.” (Reference environment and comparison)
