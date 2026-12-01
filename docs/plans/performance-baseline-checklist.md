@@ -81,7 +81,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
 
 ## PR 2 — Atomic implementation items
 
-- [ ] C05 `[tooling]` Add `startFixtureServer` in `scripts/performance/fixture-server.ts` to serve an unchanged build directory over loopback HTTP. Serve the same minimal host with the embed off and on and provide controlled anonymous verification and topic responses for the empty, small and opt-in stress cases. Reuse `cypress/fixtures/mockDiscussion.json` for the stress case.
+- [x] C05 `[tooling]` Add `startFixtureServer` in `scripts/performance/fixture-server.ts` to serve an unchanged build directory over loopback HTTP. Serve the same minimal host with the embed off and on and provide controlled anonymous verification and topic responses for the empty, small and opt-in stress cases. Reuse `cypress/fixtures/mockDiscussion.json` for the stress case.
   - Depends on PR 1 merging to `master`.
   - Validation: T05, T07.
   - Trace:
