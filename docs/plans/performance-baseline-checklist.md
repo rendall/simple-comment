@@ -178,8 +178,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Exercise explicit browser and artifact locations and a missing prerequisite.” (Validation Strategy)
     - “Confirm that valid timing samples are reported regardless of their duration.” (Validation Strategy)
 
-- [ ] T08 `[validation]` Run the documented paired comparison in one provisioned instance with matched settings. Use a compatible base from before the tooling and a candidate build. Confirm the procedure measures both builds as supplied and records their conditions and samples.
+- [x] T08 `[validation]` Run the documented paired comparison in one provisioned instance with matched settings. Use a compatible base from before the tooling and a candidate build. Confirm the procedure measures both builds as supplied and records their conditions and samples.
   - Depends on C12.
+  - Evidence: Two paired iterations per default case compared the manifest-free eager Markdown build from `0bec75b` with `f3357ef` in one Chromium instance. Both build and host-arm ordering alternated, and every supplied file passed a checksum check after the run. Eager formatting correctly added no deferred parser request. The lazy build requested the parser in the small case only.
   - Trace:
     - “Exercise a compatible base that predates the tooling.” (Validation Strategy)
     - “Pass when the same command measures both builds with matched inputs in one instance and records their conditions and samples.” (Validation Strategy)
