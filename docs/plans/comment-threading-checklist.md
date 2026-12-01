@@ -78,8 +78,9 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Compare trends across the two sizes as well as the individual timings.” (Comparable helper measurements)
     - “If measurement spread obscures the result, run one confirming series and describe any remaining uncertainty.” (Comparable helper measurements)
 
-- [ ] T05 `[measurement]` Run a matched `perf:browser` comparison of the two production builds on the #260 small control and the controlled 736-comment many-parent fixture. Pass the pinned base build and the candidate to the same diagnostic checkout. Verify readable text and an editable Reply composer under the same settings. Record the paired raw results and relate the browser observations to the helper measurements in the PR. Use a matched trace only if attribution is needed.
+- [x] T05 `[measurement]` Run a matched `perf:browser` comparison of the two production builds on the #260 small control and the controlled 736-comment many-parent fixture. Pass the pinned base build and the candidate to the same diagnostic checkout. Verify readable text and an editable Reply composer under the same settings. Record the paired raw results and relate the browser observations to the helper measurements in the PR. Use a matched trace only if attribution is needed.
   - Depends on: T01, T03, T04.
+  - Evidence: Three alternating paired Chromium visits per case compared `a3900d0` and `7e7dcac`. All 12 samples reached a readable frame and accepted Reply text. Browser timings include rendering and automation variability, so the helper speedup is assessed separately. [Raw browser comparisons](../performance-threading-browser.json)
   - Trace:
     - “Compare production builds with the #260 browser procedure on the small control and the 736-comment many-parent case, using the same profile and fixture responses.” (Browser and feature checks)
     - “Verify the readable frame and that Reply opens an editable composer.” (Browser and feature checks)
