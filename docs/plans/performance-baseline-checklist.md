@@ -171,8 +171,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Include a task that begins before the window closes and ends after it to verify the clipping at the boundary.” (Validation Strategy)
     - “Pass when the observer records the task and the report counts its excess duration within the window.” (Validation Strategy)
 
-- [ ] T07 `[validation]` Verify the documented browser command with explicit executable and artifact locations and with a missing prerequisite. Record successful measurement, actionable setup diagnostics and the reporting of valid samples regardless of duration.
+- [x] T07 `[validation]` Verify the documented browser command with explicit executable and artifact locations and with a missing prerequisite. Record successful measurement, actionable setup diagnostics and the reporting of valid samples regardless of duration.
   - Depends on C12.
+  - Evidence: An explicit Chromium executable and absolute build directory succeeded. A missing executable exited with path and permissions guidance. A deliberately short watchdog produced a missing-milestone error with an invalid sample identified. A valid sample with a 10 ms host window retained and flagged its later reader timings.
   - Trace:
     - “Exercise explicit browser and artifact locations and a missing prerequisite.” (Validation Strategy)
     - “Confirm that valid timing samples are reported regardless of their duration.” (Validation Strategy)
