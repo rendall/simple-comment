@@ -66,8 +66,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Pass when initial files are counted once, any additional deferred files are accounted for, and the reporter leaves the historical runtime output intact.” (Validation Strategy)
     - “Describe expected eager Markdown behavior when evaluating historical builds.” (Production asset report)
 
-- [ ] T03 `[validation]` Verify default Cypress discovery against its prior inventory and run the existing embed smoke test with `yarn run test:cypress --spec cypress/e2e/generic/basic.cy.js` against the documented local frontend. Record that functional embed coverage remains available and that the legacy spec is omitted. Check the two historical limits and performance guide link in `docs/CYPRESS.md`.
+- [x] T03 `[validation]` Verify default Cypress discovery against its prior inventory and run the existing embed smoke test with `yarn run test:cypress --spec cypress/e2e/generic/basic.cy.js` against the documented local frontend. Record that functional embed coverage remains available and that the legacy spec is omitted. Check the two historical limits and performance guide link in `docs/CYPRESS.md`.
   - Depends on C02 and C04.
+  - The default Cypress pattern matches 19 specs after the removal, down from 20. The legacy timing spec is the only inventory change, and the fixture is intact. Both tests in `basic.cy.js` passed against the production preview with Cypress 15.14.1, headless Electron 138 and Node 22.22.0. The Cypress guide records both historical limits and links to the reporter.
   - Trace:
     - “Verify that the default Cypress spec list omits the legacy timing spec and retains the functional embed checks.” (Validation Strategy)
     - “Run an existing focused embed smoke test and verify the historical limits in the documentation.” (Validation Strategy)
