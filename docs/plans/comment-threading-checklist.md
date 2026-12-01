@@ -31,7 +31,7 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Use the same custom topic input to the existing browser runner for both builds in a matched comparison.” (Shared Fixture Support)
     - “Compare production builds with the #260 browser procedure on the small control and the 736-comment many-parent case, using the same profile and fixture responses.” (Browser and feature checks)
 
-- [ ] C03 `[tests]` Cover gaps in the `threadComments` contract in `src/tests/frontend/frontend-utilities.test.ts`. Use focused cases for many parents, same-input ties, visibility after descendants are assembled, deleted leaves and necessary deleted-parent placeholders, and frozen topic and reply inputs. Reuse existing assertions that cover a requirement.
+- [x] C03 `[tests]` Cover gaps in the `threadComments` contract in `src/tests/frontend/frontend-utilities.test.ts`. Use focused cases for many parents, same-input ties, visibility after descendants are assembled, deleted leaves and necessary deleted-parent placeholders, and frozen topic and reply inputs. Reuse existing assertions that cover a requirement.
   - Validation: T02, T03.
   - Trace:
     - “Add focused cases for many parents, an ordering tie, visibility with surviving descendants, a deleted leaf and a necessary deleted-parent placeholder, and frozen topic and reply inputs where existing cases leave a gap.” (Correctness)

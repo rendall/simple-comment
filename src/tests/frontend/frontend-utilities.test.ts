@@ -81,6 +81,57 @@ describe("threadComments", () => {
     expect(result).toEqual(expected)
   })
 
+  it("preserves comparator order and ties across parent groups with frozen inputs", () => {
+    const staleReplies = [{ id: "stale" }]
+    Object.freeze(staleReplies)
+    const topic = Object.freeze({ id: "topic", replies: staleReplies })
+    const first = { id: "z", parentId: topic.id, created: 1 }
+    const second = { id: "a", parentId: topic.id, created: 1 }
+    const newer = { id: "newer", parentId: topic.id, created: 2 }
+    const firstChild = { id: "first-child", parentId: first.id, created: 1 }
+    const secondChild = { id: "second-child", parentId: second.id, created: 1 }
+    const newerChild = { id: "newer-child", parentId: newer.id, created: 1 }
+    const replies = [firstChild, first, secondChild, second, newerChild, newer]
+    replies.forEach(Object.freeze)
+    Object.freeze(replies)
+
+    expect(
+      threadComments(topic, replies, (a, b) => b.created - a.created)
+    ).toEqual({
+      id: topic.id,
+      replies: [
+        { ...newer, replies: [newerChild] },
+        { ...first, replies: [firstChild] },
+        { ...second, replies: [secondChild] },
+      ],
+    })
+    expect(topic.replies).toBe(staleReplies)
+    expect(replies).toEqual([
+      firstChild,
+      first,
+      secondChild,
+      second,
+      newerChild,
+      newer,
+    ])
+  })
+
+  it("omits stale replies and leaves disconnected comments outside the tree", () => {
+    const topic = { id: "topic", replies: [{ id: "stale" }] }
+    const leaf = {
+      id: "leaf",
+      parentId: topic.id,
+      replies: [{ id: "stale-leaf" }],
+    }
+    const orphan = { id: "orphan", parentId: "absent" }
+
+    expect(threadComments(topic, undefined)).toEqual({ id: topic.id })
+    expect(threadComments(topic, [orphan, leaf])).toEqual({
+      id: topic.id,
+      replies: [{ id: "leaf", parentId: topic.id }],
+    })
+  })
+
   it("keeps deleted ancestors of a live reply and prunes branches with no live replies", () => {
     type Reply = Pick<Comment, "id" | "parentId" | "dateDeleted" | "replies">
     const topic: { id: string; replies?: Reply[] } = { id: "topic" }
