@@ -6,8 +6,10 @@ import { delimiter, join, resolve } from "node:path"
 import type { Readable, Writable } from "node:stream"
 import { setTimeout as pause } from "node:timers/promises"
 import { parseArgs } from "node:util"
+import { measureEmbedAssets } from "./measure-embed-assets.ts"
 import {
   collectReaderMilestones,
+  collectWidgetTraffic,
   type ReaderMilestones,
 } from "./performance/browser-measurements.ts"
 import {
@@ -304,6 +306,15 @@ type ReplyMarks = ReaderMilestones &
     >
   >
 
+const trafficBoundaries = (reader: ReaderMilestones): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries({
+      resolvedEmpty: reader.resolvedEmptyFrameMs,
+      readable: reader.firstReadableFrameMs,
+      markdownFormatted: reader.markdownFormattedFrameMs,
+    }).filter((entry): entry is [string, number] => entry[1] !== undefined)
+  )
+
 export const measureReplyInteraction = async (page: Page, deadline: number) => {
   let clickAttempts = 0
   let clickedReply = false
@@ -400,6 +411,9 @@ const main = async () => {
 
   const server = await startFixtureServer(directory)
   try {
+    const deferred = new Set(
+      measureEmbedAssets(directory).deferred.files.map(file => "/" + file.path)
+    )
     const browser = await launchChromium({
       executable: values.browser,
       origins: [server.origin],
@@ -409,12 +423,23 @@ const main = async () => {
       const fixture = server.fixtures[scenario as Scenario]
       const sample = await browser.withPage(async page => {
         await installReader(page, fixture, true)
+        const traffic = collectWidgetTraffic(
+          page,
+          server.origin,
+          fixture.topicPath,
+          deferred
+        )
         const deadline = performance.now() + 30000
         await navigate(page, server.url(scenario as Scenario, true))
         const reply = fixture.commentId
           ? await measureReplyInteraction(page, deadline)
           : null
-        return { reader: await readerResult(page, fixture, deadline), reply }
+        const reader = await readerResult(page, fixture, deadline)
+        return {
+          reader,
+          reply,
+          traffic: await traffic(trafficBoundaries(reader)),
+        }
       })
       console.log(
         JSON.stringify(

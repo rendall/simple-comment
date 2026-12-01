@@ -143,3 +143,156 @@ export function collectReaderMilestones({
     )
   }
 }
+import type { Page } from "../measure-embed-browser.ts"
+import { verifyPath } from "./fixture-server.ts"
+
+type RequestStart = {
+  url: string
+  category: "initialAsset" | "deferredAsset" | "verify" | "topic"
+  epochMs: number
+  status?: number
+  contentLength?: number
+  failure?: string
+}
+
+type ResourceMeasurement = Pick<
+  PerformanceResourceTiming,
+  "name" | "startTime" | "responseEnd" | "encodedBodySize"
+>
+
+export const collectWidgetTraffic = (
+  page: Page,
+  origin: string,
+  topicPath: string,
+  deferredAssets: ReadonlySet<string>
+) => {
+  const requests = new Map<string, RequestStart>()
+  const unexpected = new Set<string>()
+  page.on(({ method, params }) => {
+    if (method === "Network.requestWillBeSent") {
+      const { requestId, request, type, wallTime, redirectResponse } =
+        params as {
+          requestId: string
+          request: { url: string }
+          type: string
+          wallTime: number
+          redirectResponse?: object
+        }
+      const url = new URL(request.url)
+      if (!["http:", "https:"].includes(url.protocol)) return
+      if (url.origin !== origin || redirectResponse) {
+        unexpected.add(request.url)
+        return
+      }
+      if (type !== "Document")
+        requests.set(requestId, {
+          url: url.href,
+          category:
+            url.pathname === topicPath
+              ? "topic"
+              : url.pathname === verifyPath
+                ? "verify"
+                : deferredAssets.has(url.pathname)
+                  ? "deferredAsset"
+                  : "initialAsset",
+          epochMs: wallTime * 1000,
+        })
+    } else if (method === "Network.responseReceived") {
+      const { requestId, response } = params as {
+        requestId: string
+        response: { status: number; headers: Record<string, string> }
+      }
+      const request = requests.get(requestId)
+      if (request) {
+        request.status = response.status
+        const length = Object.entries(response.headers).find(
+          ([name]) => name.toLowerCase() === "content-length"
+        )?.[1]
+        if (length !== undefined) request.contentLength = Number(length)
+      }
+    } else if (method === "Network.loadingFailed") {
+      const { requestId, errorText } = params as {
+        requestId: string
+        errorText: string
+      }
+      const request = requests.get(requestId)
+      if (request) request.failure = errorText
+    }
+  })
+
+  return async (boundaries: Record<string, number>) => {
+    const { timeOrigin, resources } = await page.evaluate<{
+      timeOrigin: number
+      resources: ResourceMeasurement[]
+    }>(`({
+      timeOrigin: performance.timeOrigin,
+      resources: performance.getEntriesByType("resource").map(
+        ({ name, startTime, responseEnd, encodedBodySize }) =>
+          ({ name, startTime, responseEnd, encodedBodySize })
+      )
+    })`)
+    if (unexpected.size)
+      throw new Error(
+        `Expected loopback fixture traffic. Check the build's API setting. Observed ${[...unexpected].join(", ")}`
+      )
+    const measurements = [...requests.values()].map(request => {
+      const url = new URL(request.url)
+      const path = url.pathname + url.search
+      const start = request.epochMs - timeOrigin
+      const expectedStatus = request.category === "verify" ? 401 : 200
+      if (
+        request.failure ||
+        (request.status !== undefined && request.status !== expectedStatus)
+      )
+        throw new Error(
+          `Fixture request ${path} returned ${request.failure ?? request.status}. Expected HTTP ${expectedStatus}.`
+        )
+      // Repeated URLs get the nearest unclaimed timing on the navigation clock.
+      const candidates = resources
+        .filter(resource => resource.name === request.url)
+        .sort(
+          (a, b) =>
+            Math.abs(a.startTime - start) - Math.abs(b.startTime - start)
+        )
+      const resource = candidates[0]
+      if (resource) resources.splice(resources.indexOf(resource), 1)
+      return {
+        path,
+        category: request.category,
+        status: request.status ?? null,
+        contentLength: request.contentLength ?? null,
+        startMs: resource?.startTime ?? start,
+        responseEndMs: resource?.responseEnd ?? null,
+        encodedBodyBytes: resource?.encodedBodySize ?? null,
+      }
+    })
+    return {
+      requests: measurements,
+      at: Object.fromEntries(
+        Object.entries(boundaries).map(([name, timeMs]) => {
+          const started = measurements.filter(
+            request => request.startMs <= timeMs
+          )
+          const completed = started.filter(
+            request =>
+              request.responseEndMs !== null && request.responseEndMs <= timeMs
+          )
+          return [
+            name,
+            {
+              timeMs,
+              requestStarts: started.length,
+              completedEncodedBodyBytes: completed.reduce(
+                (sum, request) => sum + (request.encodedBodyBytes ?? 0),
+                0
+              ),
+              inFlight: started
+                .filter(request => !completed.includes(request))
+                .map(request => request.path),
+            },
+          ]
+        })
+      ),
+    }
+  }
+}

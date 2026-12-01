@@ -8,7 +8,7 @@ export type Scenario = (typeof scenarios)[number]
 
 const stylesheet = "/css/simple-comment-style.css"
 const script = "/js/simple-comment.js"
-const verifyPath = "/.netlify/functions/verify"
+export const verifyPath = "/.netlify/functions/verify"
 const marker = "sample comment"
 const date = "2026-01-01T00:00:00.000Z"
 

@@ -110,7 +110,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Use browser event times and stop both intervals at the first observation of that comment's visible, enabled reply composer.” (Reader milestones)
     - “Record the delay between the body coming into view and the click so the total elapsed time can be interpreted with the automation delay in view.” (Reader milestones)
 
-- [ ] C09 `[tooling]` Add `collectWidgetTraffic` in `scripts/performance/browser-measurements.ts` to report widget request starts, completed encoded body bytes and requests still in flight at the reader and formatting milestones or resolved empty state.
+- [x] C09 `[tooling]` Add `collectWidgetTraffic` in `scripts/performance/browser-measurements.ts` to report widget request starts, completed encoded body bytes and requests still in flight at the reader and formatting milestones or resolved empty state.
   - Depends on C07.
   - Validation: T05.
   - Trace:
