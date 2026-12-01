@@ -43,9 +43,10 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “The #230 evidence links to a procedure and raw results for the required cases, with checks on count, shape and payload.” (Acceptance Criteria)
     - “It distinguishes database and HTTP work from browser work and explains what the measurements can establish about threading, rendering, local updates and probe overhead.” (Acceptance Criteria)
 
-- [ ] C04 `[docs]` Record the ranked recommendations and the #282 disposition in the investigation report. Identify the first justified change or explain the limits of the evidence.
+- [x] C04 `[docs]` Record the ranked recommendations and the #282 disposition in the investigation report. Identify the first justified change or explain the limits of the evidence.
   - Depends on: C03.
   - Validation: R01.
+  - Evidence: The report ranks threading, date formatting, index verification and avatar deferral. It keeps #282 deferred with explicit evidence for revisiting the decision.
   - Trace:
     - “The report recommends a first improvement and ranks any other supported candidates by observed cost and scope.” (Acceptance Criteria)
     - “It records whether #282 is worth pursuing and what evidence or product decision that depends on.” (Acceptance Criteria)
