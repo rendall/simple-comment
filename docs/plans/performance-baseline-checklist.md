@@ -73,8 +73,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Verify that the default Cypress spec list omits the legacy timing spec and retains the functional embed checks.” (Validation Strategy)
     - “Run an existing focused embed smoke test and verify the historical limits in the documentation.” (Validation Strategy)
 
-- [ ] T04 `[validation]` Run `yarn run ci:local` for PR 1 and record the result and any required failure disposition in the PR.
+- [x] T04 `[validation]` Run `yarn run ci:local` for PR 1 and record the result and any required failure disposition in the PR.
   - Depends on T01, T02, T03 and C15.
+  - `yarn run ci:local` passed the frozen install, lint, formatting, type checks, both builds and all 1,181 tests on Node 22.22.0. The run used the workspace's MongoDB 8.2.1 binary and temporary Yarn tooling directories. The frozen-lockfile rebuild reproduced the recorded asset reference without a manifest.
   - Trace:
     - “Run `yarn run ci:local` for each PR and record the result in that PR.” (Validation Strategy)
 
