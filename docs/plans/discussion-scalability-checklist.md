@@ -95,8 +95,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Check the cost of one local edit or reply insertion into a loaded discussion” (In Scope)
     - “Check one edit or reply insertion on one loaded large case.” (Browser and host)
 
-- [ ] T07 `[measurement]` Run one matched probe-on/off series on the existing 736-comment stress fixture. Keep `observeHostImpact` in `scripts/performance/browser-measurements.ts` active in both arms. Vary only the visibility instrumentation under comparison. Use the same build, fresh-context settings and observation window. Record the difference in blocking and its effect on attribution.
+- [x] T07 `[measurement]` Run one matched probe-on/off series on the existing 736-comment stress fixture. Keep `observeHostImpact` in `scripts/performance/browser-measurements.ts` active in both arms. Vary only the visibility instrumentation under comparison. Use the same build, fresh-context settings and observation window. Record the difference in blocking and its effect on attribution.
   - Depends on: T05.
+  - Evidence: Three paired visits alternated the reader probe on and off on the existing stress fixture. Both arms kept the long-task collector and the embed active over a common 2,500 ms window. The raw report retains each paired delta.
   - Trace:
     - “Run one matched probe-on/off series on the existing stress fixture with the long-task collector active in both arms.” (Browser and host)
     - “Use the matched series to estimate its added cost.” (Browser and host)
