@@ -192,8 +192,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “The performance engineer captures and validates the initial reference and a same-build repeat in the current development environment.” (Validation Strategy)
     - “The samples establish no general regression tolerance.” (Reference environment and comparison)
 
-- [ ] T10 `[validation]` Run `yarn run ci:local` for PR 2 and record the result and any required failure disposition in the PR.
+- [x] T10 `[validation]` Run `yarn run ci:local` for PR 2 and record the result and any required failure disposition in the PR.
   - Depends on C14.
+  - Evidence: `yarn run ci:local` exited successfully with the pinned Node and Yarn versions and MongoDB 8.2.1. All 57 suites and 1,181 tests passed. The build, lint, formatting and project type checks passed. The diagnostic scripts also passed a standalone strict TypeScript check.
   - Trace:
     - “Run `yarn run ci:local` for each PR and record the result in that PR.” (Validation Strategy)
 
