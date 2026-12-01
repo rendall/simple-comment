@@ -69,8 +69,9 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Confirm that missing input, orphans and leaves retain the supported behavior.” (Correctness)
     - “Verify the default sorting and caller-supplied comparison paths.” (Correctness)
 
-- [ ] T04 `[measurement]` Compare the pinned base and candidate in Node using the plan's six helper cases. Keep the existing #260 small and Cypress stress controls. Run both sizes of wide and many-parent cases with matching inputs, compiler target, comparator and predicate. Warm each combination with three unmeasured calls and record seven measured calls per version with alternating version order. Verify output outside the timed interval. Link the sample values, medians, ranges and size trends in the PR evidence. Run at most one confirming series if spread obscures the result.
+- [x] T04 `[measurement]` Compare the pinned base and candidate in Node using the plan's six helper cases. Keep the existing #260 small and Cypress stress controls. Run both sizes of wide and many-parent cases with matching inputs, compiler target, comparator and predicate. Warm each combination with three unmeasured calls and record seven measured calls per version with alternating version order. Verify output outside the timed interval. Link the sample values, medians, ranges and size trends in the PR evidence. Run at most one confirming series if spread obscures the result.
   - Depends on: T01, T03.
+  - Evidence: Six helper cases used the same frozen inputs, three warm-ups and seven measured calls per version in alternating order. Outputs matched outside the timed interval. The raw report records the medians, ranges, input digests and size trends. [Helper measurements](../performance-threading-helper.json)
   - Trace:
     - “Warm each combination with three unmeasured calls and record seven measured calls per version.” (Comparable helper measurements)
     - “Alternate the order of the two versions.” (Comparable helper measurements)
