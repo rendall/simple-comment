@@ -66,8 +66,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Report request duration, time to first byte, completion time, uncompressed UTF-8 bytes and encoded bytes under the recorded HTTP settings.” (Real endpoint and database)
     - “Start with three recorded runs per case and retain all valid observations.” (Comparable results)
 
-- [ ] T03 `[measurement]` Capture `explain("executionStats")` for the actual aggregation in `MongodbService.topicGET` in `src/lib/MongodbService.ts`. Use the 20- and 2,000-comment top-level cases and the 736-comment many-parent case. Record the indexes and available examination counts or work signals for topic lookup, descendant traversal and author joins. Identify work outside the aggregation when it affects attribution. Record what the engine exposes and whether the #294 author index is present.
+- [x] T03 `[measurement]` Capture `explain("executionStats")` for the actual aggregation in `MongodbService.topicGET` in `src/lib/MongodbService.ts`. Use the 20- and 2,000-comment top-level cases and the 736-comment many-parent case. Record the indexes and available examination counts or work signals for topic lookup, descendant traversal and author joins. Identify work outside the aggregation when it affects attribution. Record what the engine exposes and whether the #294 author index is present.
   - Depends on: T02.
+  - Evidence: MongoDB 8.2.1 profiling captured the lookup and actual aggregation from the compiled handler. Execution stats were collected for the 20- and 2,000-comment top-level inputs and the 736-comment chains on a fresh instance with only the default indexes.
   - Trace:
     - “Capture execution plans and available execution statistics for the 20- and 2,000-comment top-level cases and the many-parent case.” (Real endpoint and database)
     - “Record whether the author index is present and coordinate that assumption with #294.” (Real endpoint and database)
