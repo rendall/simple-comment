@@ -88,8 +88,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Use a targeted Chromium trace on the existing stress fixture and the many-parent case to distinguish decoding, threading, component creation, dates, avatars, Markdown and layout where the trace supports it.” (Browser and host)
     - “If attribution requires timing marks, add them to the diagnostic build and record the instrumentation.” (Browser and host)
 
-- [ ] T06 `[measurement]` Observe one successful local edit or reply insertion into a loaded large case. Use the existing `onCommentUpdated` or `onCommentPosted` path in `src/components/DiscussionDisplay.svelte`. Record the work from applying the successful response through the visible update, and check its placement in the thread.
+- [x] T06 `[measurement]` Observe one successful local edit or reply insertion into a loaded large case. Use the existing `onCommentUpdated` or `onCommentPosted` path in `src/components/DiscussionDisplay.svelte`. Record the work from applying the successful response through the visible update, and check its placement in the thread.
   - Depends on: T04.
+  - Evidence: A controlled successful POST used the existing onCommentPosted path on the 736-comment top-level case. A scratch build marked the response application and measured the first sampled frame containing the reply under its parent.
   - Trace:
     - “Check the cost of one local edit or reply insertion into a loaded discussion” (In Scope)
     - “Check one edit or reply insertion on one loaded large case.” (Browser and host)
