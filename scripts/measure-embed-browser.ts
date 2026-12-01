@@ -8,8 +8,11 @@ import { setTimeout as pause } from "node:timers/promises"
 import { parseArgs } from "node:util"
 import { measureEmbedAssets } from "./measure-embed-assets.ts"
 import {
+  collectHostImpact,
   collectReaderMilestones,
   collectWidgetTraffic,
+  observeHostImpact,
+  type HostObservation,
   type ReaderMilestones,
 } from "./performance/browser-measurements.ts"
 import {
@@ -379,6 +382,97 @@ export const measureReplyInteraction = async (page: Page, deadline: number) => {
   }
 }
 
+type Browser = Awaited<ReturnType<typeof launchChromium>>
+type FixtureServer = Awaited<ReturnType<typeof startFixtureServer>>
+
+const measureScenario = async ({
+  browser,
+  server,
+  scenario,
+  deferredAssets,
+  hostWindowMs,
+  timeoutMs,
+  embedFirst = false,
+}: {
+  browser: Browser
+  server: FixtureServer
+  scenario: Scenario
+  deferredAssets: ReadonlySet<string>
+  hostWindowMs: number
+  timeoutMs: number
+  embedFirst?: boolean
+}) => {
+  const fixture = server.fixtures[scenario]
+  const passiveVisit = (embed: boolean) =>
+    browser.withPage(async page => {
+      await installReader(page, fixture)
+      await page.send("Page.addScriptToEvaluateOnNewDocument", {
+        source: `(${observeHostImpact})(${hostWindowMs})`,
+      })
+      const traffic = collectWidgetTraffic(
+        page,
+        server.origin,
+        fixture.topicPath,
+        deferredAssets
+      )
+      const deadline = performance.now() + timeoutMs
+      await navigate(page, server.url(scenario, embed))
+      await pause(hostWindowMs)
+      const reader = embed ? await readerResult(page, fixture, deadline) : null
+      const host = await waitForPage<HostObservation>(
+        page,
+        "window.simpleCommentHost?.()",
+        deadline,
+        "host heading render time and observation window"
+      )
+      return {
+        reader,
+        host,
+        traffic: await traffic({
+          ...(reader && trafficBoundaries(reader)),
+          hostWindow: hostWindowMs,
+        }),
+      }
+    })
+  const first = await passiveVisit(embedFirst)
+  const second = await passiveVisit(!embedFirst)
+  const [off, on] = embedFirst ? [second, first] : [first, second]
+  const host = collectHostImpact(hostWindowMs, { off: off.host, on: on.host })
+  const hostTrafficOff = off.traffic.at.hostWindow
+  const hostTrafficOn = on.traffic.at.hostWindow
+  const reply = fixture.commentId
+    ? await browser.withPage(async page => {
+        await installReader(page, fixture, true)
+        const deadline = performance.now() + timeoutMs
+        await navigate(page, server.url(scenario, true))
+        return measureReplyInteraction(page, deadline)
+      })
+    : null
+  return {
+    reader: on.reader,
+    reply,
+    readerMilestonesOutsideWindow: Object.keys(
+      Object.fromEntries(
+        Object.entries(on.reader ?? {}).filter(
+          ([, time]) => time > hostWindowMs
+        )
+      )
+    ),
+    host: {
+      ...host,
+      delta: {
+        ...host.delta,
+        requestStarts:
+          hostTrafficOn.requestStarts - hostTrafficOff.requestStarts,
+        completedEncodedBodyBytes:
+          hostTrafficOn.completedEncodedBodyBytes -
+          hostTrafficOff.completedEncodedBodyBytes,
+      },
+    },
+    traffic: { off: off.traffic, on: on.traffic },
+  }
+}
+
 const browserOptions = {
   "build-dir": { type: "string" },
   revision: { type: "string" },
@@ -420,26 +514,13 @@ const main = async () => {
       noSandbox: values["no-sandbox"],
     })
     try {
-      const fixture = server.fixtures[scenario as Scenario]
-      const sample = await browser.withPage(async page => {
-        await installReader(page, fixture, true)
-        const traffic = collectWidgetTraffic(
-          page,
-          server.origin,
-          fixture.topicPath,
-          deferred
-        )
-        const deadline = performance.now() + 30000
-        await navigate(page, server.url(scenario as Scenario, true))
-        const reply = fixture.commentId
-          ? await measureReplyInteraction(page, deadline)
-          : null
-        const reader = await readerResult(page, fixture, deadline)
-        return {
-          reader,
-          reply,
-          traffic: await traffic(trafficBoundaries(reader)),
-        }
+      const sample = await measureScenario({
+        browser,
+        server,
+        scenario: scenario as Scenario,
+        deferredAssets: deferred,
+        hostWindowMs: 1000,
+        timeoutMs: 30000,
       })
       console.log(
         JSON.stringify(

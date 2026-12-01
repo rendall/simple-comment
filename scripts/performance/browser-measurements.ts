@@ -296,3 +296,96 @@ export const collectWidgetTraffic = (
     }
   }
 }
+
+type LongTask = { startMs: number; durationMs: number }
+export type HostObservation = {
+  headingRenderMs: number
+  longTasks: LongTask[]
+}
+
+export function observeHostImpact(windowMs: number) {
+  const unsupported = ["element", "longtask"].filter(
+    type => !PerformanceObserver.supportedEntryTypes.includes(type)
+  )
+  let headingRenderMs: number | undefined
+  const longTasks: LongTask[] = []
+  let windowElapsed = false
+  const addTasks = (entries: PerformanceEntry[]) => {
+    for (const { startTime, duration } of entries)
+      longTasks.push({ startMs: startTime, durationMs: duration })
+  }
+  const heading = new PerformanceObserver(entries => {
+    for (const entry of entries.getEntries()) {
+      const { identifier, renderTime } = entry as PerformanceEntry & {
+        identifier: string
+        renderTime: number
+      }
+      if (identifier === "host-heading" && renderTime > 0)
+        headingRenderMs ??= renderTime
+    }
+  })
+  const blocking = new PerformanceObserver(entries =>
+    addTasks(entries.getEntries())
+  )
+  if (!unsupported.length) {
+    heading.observe({ type: "element", buffered: true })
+    blocking.observe({ type: "longtask", buffered: true })
+    const closeWindow = () => {
+      const remaining = windowMs - performance.now()
+      if (remaining > 0) setTimeout(closeWindow, remaining)
+      else
+        requestAnimationFrame(() => setTimeout(() => (windowElapsed = true), 0))
+    }
+    closeWindow()
+  }
+  Object.assign(window, {
+    simpleCommentHost: () => {
+      if (unsupported.length)
+        throw new Error(
+          `Chromium is missing performance entries for ${unsupported.join(", ")}`
+        )
+      if (!windowElapsed || headingRenderMs === undefined) return
+      // Include a completed task that crossed the end of the observation window.
+      addTasks(blocking.takeRecords())
+      return { headingRenderMs, longTasks }
+    },
+  })
+}
+
+export const collectHostImpact = (
+  windowMs: number,
+  observations: { off: HostObservation; on: HostObservation }
+) => {
+  const summarize = (observation: HostObservation) => {
+    const longTasks = observation.longTasks.filter(
+      task => task.startMs < windowMs && task.startMs + task.durationMs > 0
+    )
+    return {
+      headingRenderMs: observation.headingRenderMs,
+      headingOutsideWindow: observation.headingRenderMs > windowMs,
+      blockingMs: longTasks.reduce(
+        (sum, task) =>
+          sum +
+          Math.max(
+            0,
+            Math.min(task.startMs + task.durationMs, windowMs) -
+              Math.max(task.startMs + 50, 0)
+          ),
+        0
+      ),
+      longestTaskMs: Math.max(0, ...longTasks.map(task => task.durationMs)),
+      longTasks,
+    }
+  }
+  const off = summarize(observations.off)
+  const on = summarize(observations.on)
+  return {
+    windowMs,
+    off,
+    on,
+    delta: {
+      headingRenderMs: on.headingRenderMs - off.headingRenderMs,
+      blockingMs: on.blockingMs - off.blockingMs,
+    },
+  }
+}

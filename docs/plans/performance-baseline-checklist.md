@@ -117,7 +117,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Count widget request starts and completed encoded response-body bytes by milestone.” (Widget traffic)
     - “Identify requests still in flight at each boundary, and record the serving and encoding conditions.” (Widget traffic)
 
-- [ ] C10 `[tooling]` Add `collectHostImpact` in `scripts/performance/browser-measurements.ts` to compare heading render time and main-thread blocking on the matched host pages. Count each task's time beyond 50 ms within the shared window. Report the paired delta, longest task and widget traffic from passive startup visits.
+- [x] C10 `[tooling]` Add `collectHostImpact` in `scripts/performance/browser-measurements.ts` to compare heading render time and main-thread blocking on the matched host pages. Count each task's time beyond 50 ms within the shared window. Report the paired delta, longest task and widget traffic from passive startup visits.
   - Depends on C06 and C09.
   - Validation: T06.
   - Trace:
