@@ -61,8 +61,9 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Capture a fresh matched baseline for implementation review.” (Starting evidence)
     - “For the same flat input, compare nested output and ordering with the base helper.” (Correctness)
 
-- [ ] T03 `[validation]` Verify the candidate grouping and result contract. Review the grouping code for a single append with each eligible input and the absence of accumulated bucket or index copies during grouping. Run the focused utility suite on the candidate and compare its nested results and order with the pinned base for the same inputs, including missing input, orphans, leaves, the default comparator and caller-supplied ordering.
+- [x] T03 `[validation]` Verify the candidate grouping and result contract. Review the grouping code for a single append with each eligible input and the absence of accumulated bucket or index copies during grouping. Run the focused utility suite on the candidate and compare its nested results and order with the pinned base for the same inputs, including missing input, orphans, leaves, the default comparator and caller-supplied ordering.
   - Depends on: C04.
+  - Evidence: All 103 targeted tests passed on the candidate. The single grouping loop appends to local buckets. Base and candidate returned identical ordered trees on six frozen fixture inputs plus missing, empty and disconnected input cases.
   - Trace:
     - “Each eligible reply is added to its parent bucket once without copying accumulated buckets or the index.” (Acceptance Criteria)
     - “Confirm that missing input, orphans and leaves retain the supported behavior.” (Correctness)
