@@ -269,12 +269,13 @@ const waitForPage = async <T>(
   )
 }
 
-const installReader = (page: Page, fixture: Fixture) =>
+const installReader = (page: Page, fixture: Fixture, measureReply = false) =>
   page.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(${collectReaderMilestones})(${JSON.stringify({
       topicPath: fixture.topicPath,
       commentId: fixture.commentId,
       marker: fixture.marker,
+      measureReply,
     })})`,
   })
 
@@ -290,6 +291,81 @@ const readerResult = (page: Page, fixture: Fixture, deadline: number) => {
       ? "readable and Markdown-formatted comment"
       : "resolved empty discussion"
   )
+}
+
+type ReplyMarks = ReaderMilestones &
+  Required<
+    Pick<
+      ReaderMilestones,
+      | "initializationMs"
+      | "firstReadableFrameMs"
+      | "replyClickEventMs"
+      | "replyComposerFrameMs"
+    >
+  >
+
+export const measureReplyInteraction = async (page: Page, deadline: number) => {
+  let clickAttempts = 0
+  let clickedReply = false
+  do {
+    const point = await waitForPage<{ x: number; y: number }>(
+      page,
+      "window.simpleCommentReplyPoint?.()",
+      deadline,
+      "on-screen Reply action"
+    )
+    clickAttempts++
+    for (const type of ["mousePressed", "mouseReleased"])
+      await page.send("Input.dispatchMouseEvent", {
+        type,
+        ...point,
+        button: "left",
+        clickCount: 1,
+      })
+    clickedReply = await page.evaluate<boolean>(
+      "window.simpleCommentReader?.replyClickEventMs !== undefined"
+    )
+    // Layout can shift between locating the button and dispatching input.
+  } while (!clickedReply && performance.now() < deadline)
+  if (!clickedReply)
+    throw new Error("The on-screen Reply action did not receive a click")
+  const marks = await waitForPage<ReplyMarks>(
+    page,
+    "window.simpleCommentReader?.replyComposerFrameMs !== undefined && window.simpleCommentReader",
+    deadline,
+    "visible and enabled reply composer"
+  )
+  const focused = await page.evaluate<boolean>(`(() => {
+    const composer = window.simpleCommentComposer()
+    if (!composer) return false
+    composer.focus({ preventScroll: true })
+    return document.activeElement === composer
+  })()`)
+  if (!focused) throw new Error("Could not focus the reply composer")
+  const text = "Performance measurement reply"
+  await page.send("Input.insertText", { text })
+  const typed = await page.evaluate<boolean>(
+    `window.simpleCommentComposer()?.value === ${JSON.stringify(text)}`
+  )
+  if (!typed) throw new Error("The reply composer did not accept input")
+
+  const {
+    initializationMs,
+    firstReadableFrameMs,
+    replyClickEventMs,
+    replyComposerFrameMs,
+  } = marks
+  return {
+    initializationMs,
+    firstReadableFrameMs,
+    replyClickEventMs,
+    replyComposerFrameMs,
+    clickToComposerMs: replyComposerFrameMs - replyClickEventMs,
+    initializationToComposerMs: replyComposerFrameMs - initializationMs,
+    readableToClickMs: replyClickEventMs - firstReadableFrameMs,
+    clickAttempts,
+    acceptedInput: true,
+  }
 }
 
 const browserOptions = {
@@ -331,11 +407,14 @@ const main = async () => {
     })
     try {
       const fixture = server.fixtures[scenario as Scenario]
-      const reader = await browser.withPage(async page => {
-        await installReader(page, fixture)
+      const sample = await browser.withPage(async page => {
+        await installReader(page, fixture, true)
         const deadline = performance.now() + 30000
         await navigate(page, server.url(scenario as Scenario, true))
-        return readerResult(page, fixture, deadline)
+        const reply = fixture.commentId
+          ? await measureReplyInteraction(page, deadline)
+          : null
+        return { reader: await readerResult(page, fixture, deadline), reply }
       })
       console.log(
         JSON.stringify(
@@ -344,7 +423,7 @@ const main = async () => {
             scenario,
             browser: browser.version.product,
             frameObservation: "paint proxy",
-            reader,
+            ...sample,
           },
           null,
           2

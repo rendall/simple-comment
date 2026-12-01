@@ -102,7 +102,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Record topic response completion and the first frame where the expected comment text is in view.” (Reader milestones)
     - “Record the expected Markdown formatting independently.” (Reader milestones)
 
-- [ ] C08 `[tooling]` Add `measureReplyInteraction` in `scripts/measure-embed-browser.ts` and capture the browser events in `scripts/performance/browser-measurements.ts`. Click Reply on the selected on-screen comment and verify the composer accepts input. Measure from the input event and from the auto-mount trigger to the shared composer milestone. Record the time from the first readable frame to the click separately.
+- [x] C08 `[tooling]` Add `measureReplyInteraction` in `scripts/measure-embed-browser.ts` and capture the browser events in `scripts/performance/browser-measurements.ts`. Click Reply on the selected on-screen comment and verify the composer accepts input. Measure from the input event and from the auto-mount trigger to the shared composer milestone. Record the time from the first readable frame to the click separately.
   - Depends on C07.
   - Validation: T05.
   - Trace:

@@ -4,6 +4,8 @@ export type ReaderMilestones = {
   resolvedEmptyFrameMs?: number
   firstReadableFrameMs?: number
   markdownFormattedFrameMs?: number
+  replyClickEventMs?: number
+  replyComposerFrameMs?: number
 }
 
 // Injected before navigation scripts run. Keep browser probes self-contained.
@@ -11,13 +13,15 @@ export function collectReaderMilestones({
   topicPath,
   commentId,
   marker,
+  measureReply,
 }: {
   topicPath: string
   commentId: string | null
   marker: string
+  measureReply: boolean
 }) {
   const marks: ReaderMilestones = {}
-  const state = Object.assign(window, { simpleCommentReader: marks })
+  Object.assign(window, { simpleCommentReader: marks })
   const topicUrl = new URL(topicPath, location.href).href
   const inView = (element: HTMLElement) => {
     const bounds = element.getBoundingClientRect()
@@ -31,6 +35,18 @@ export function collectReaderMilestones({
       bounds.left < innerWidth &&
       bounds.top < innerHeight
     )
+  }
+  const comment = () => (commentId ? document.getElementById(commentId) : null)
+  const composer = () => {
+    const textarea = comment()?.querySelector<HTMLTextAreaElement>(
+      ".comment-form textarea.comment-field"
+    )
+    if (
+      textarea &&
+      !textarea.matches(":disabled, [readonly]") &&
+      inView(textarea)
+    )
+      return textarea
   }
   const sample = () => {
     const now = performance.now()
@@ -59,14 +75,14 @@ export function collectReaderMilestones({
       return
     }
 
-    const body = document
-      .getElementById(commentId)
-      ?.querySelector<HTMLElement>(".comment-markdown")
+    const body = comment()?.querySelector<HTMLElement>(".comment-markdown")
     if (body && inView(body) && body.textContent?.includes(marker)) {
       marks.firstReadableFrameMs ??= now
       const strong = body.querySelector("strong")
       if (strong?.textContent === marker) marks.markdownFormattedFrameMs ??= now
     }
+    if (marks.replyClickEventMs !== undefined && composer())
+      marks.replyComposerFrameMs ??= now
   }
 
   let queued = false
@@ -89,5 +105,41 @@ export function collectReaderMilestones({
   new PerformanceObserver(entries => {
     if (entries.getEntriesByName(topicUrl).length) queueSample()
   }).observe({ type: "resource", buffered: true })
-  return state.simpleCommentReader
+
+  if (measureReply && commentId) {
+    const replyButton = () =>
+      comment()?.querySelector<HTMLButtonElement>(".comment-reply-button")
+    Object.assign(window, {
+      simpleCommentComposer: composer,
+      simpleCommentReplyPoint: () => {
+        const button = replyButton()
+        if (
+          marks.firstReadableFrameMs === undefined ||
+          !button ||
+          button.disabled
+        )
+          return
+        const bounds = button.getBoundingClientRect()
+        const x = bounds.left + bounds.width / 2
+        const y = bounds.top + bounds.height / 2
+        if (button.contains(document.elementFromPoint(x, y))) return { x, y }
+      },
+    })
+    document.addEventListener(
+      "click",
+      event => {
+        const button = replyButton()
+        if (
+          button &&
+          event.isTrusted &&
+          event.target instanceof Element &&
+          button.contains(event.target)
+        ) {
+          marks.replyClickEventMs ??= event.timeStamp
+          queueSample()
+        }
+      },
+      { capture: true }
+    )
+  }
 }
