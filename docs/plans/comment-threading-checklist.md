@@ -25,7 +25,7 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Use the shared deterministic recipe for the overlapping wide and many-parent cases.” (Shared Fixture Support)
     - “If #353 is first to need the support after checklist approval, prepare it for reuse by #230.” (Shared Fixture Support)
 
-- [ ] C02 `[tooling]` Enable one custom topic replay in `measureEmbedBrowser` and the CLI of `scripts/measure-embed-browser.ts` through `startFixtureServer` in `scripts/performance/fixture-server.ts`. Use the shared `--topic-fixture` input with the case name, topic response, selected comment ID and marker. Use the same input for both builds and preserve the #260 built-ins and paired build behavior. Reuse the existing adapter if #230 provided it.
+- [x] C02 `[tooling]` Enable one custom topic replay in `measureEmbedBrowser` and the CLI of `scripts/measure-embed-browser.ts` through `startFixtureServer` in `scripts/performance/fixture-server.ts`. Use the shared `--topic-fixture` input with the case name, topic response, selected comment ID and marker. Use the same input for both builds and preserve the #260 built-ins and paired build behavior. Reuse the existing adapter if #230 provided it.
   - Validation: T01.
   - Trace:
     - “Use the same custom topic input to the existing browser runner for both builds in a matched comparison.” (Shared Fixture Support)
