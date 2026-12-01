@@ -35,9 +35,10 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “Keep the #260 built-in cases available and identify custom cases by their own names.” (Shared Fixture Support)
     - “Replay the same topic payloads in the #260 loopback setup, using a production build, fresh Chromium contexts and the same viewport and cache conditions.” (Browser and host)
 
-- [ ] C03 `[docs]` Write the investigation procedure and observed results in a discussion scalability section of `docs/PERFORMANCE.md`. Include links to raw outputs with the revision, fixture identity, conditions and limits for each case. Present medians and ranges and attribute costs across the measured stages. State the effects of measurement spread, local update behavior and probe overhead on the conclusions.
+- [x] C03 `[docs]` Write the investigation procedure and observed results in a discussion scalability section of `docs/PERFORMANCE.md`. Include links to raw outputs with the revision, fixture identity, conditions and limits for each case. Present medians and ranges and attribute costs across the measured stages. State the effects of measurement spread, local update behavior and probe overhead on the conclusions.
   - Depends on: T08.
   - Validation: R01.
+  - Evidence: Published the measured conditions, bounded results and attribution in the performance guide. The raw report retains the endpoint, explain, browser, update and calibration data. The reproduction archive includes the captured topic responses, CPU profiles and study drivers.
   - Trace:
     - “The #230 evidence links to a procedure and raw results for the required cases, with checks on count, shape and payload.” (Acceptance Criteria)
     - “It distinguishes database and HTTP work from browser work and explains what the measurements can establish about threading, rendering, local updates and probe overhead.” (Acceptance Criteria)

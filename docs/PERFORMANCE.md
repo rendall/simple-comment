@@ -120,6 +120,66 @@ Empty visits added four requests and 69,625 encoded body bytes. Small visits add
 
 The two runs provide preliminary evidence of same-build variability. The small first-readable median moved by 17.6 ms and its ranges overlapped. Host-heading deltas varied in magnitude and sign. The initialization-to-composer metric also includes the recorded delay before the automated click. Use the spread to interpret future comparisons in this profile. A regression tolerance would require additional evidence.
 
+## Discussion scalability
+
+The study measured production revision `a3900d0e3d072807f472d9bf9ab31291fcf36c40` before the threading change in #353. It used the locked Node 22.22.0, Yarn 1.22.22 and Vite 6.4.5 build, headless Chromium 156.0.8078.79, and MongoDB 8.2.1. The browser visits used the #260 Codex Cloud profile, fresh contexts, the 1280 × 900 viewport, and the 1,000 ms host window. The fixture and replay support came from revision `c44349e` of the #353 diagnostic checkout. [Study plan](plans/discussion-scalability.md) · [Shared tooling](https://github.com/rendall/simple-comment/tree/c44349e6dd4b90cd3d1832ba5d1951423f207e9f/scripts/performance) · [Raw measures and conditions](performance-discussion-scalability.json)
+
+### Results across the six cases
+
+The HTTP study served the compiled Netlify topic handler over loopback HTTP. It used an anonymous reader, warm connections, three measured requests per case and only the default MongoDB indexes. The `comments` collection contained 6,010 documents, including 16 unrelated discussions with 64 replies each. The `users` collection held eight fixture authors and 128 background authors. Each Chromium case replayed a response captured from that handler in three measured iterations. The first comment stayed short in the long-payload case to keep its Reply action in the reference viewport. The other 735 bodies were varied and at least 1,200 characters long.
+
+The table gives medians. JSON bytes are from the direct HTTP study with identity encoding. Gzip bytes are the topic response alone under the browser fixture server's gzip level 6. Response-to-readable time uses the difference within each run. Host blocking is the embed-on minus embed-off delta inside the fixed window.
+
+| Case                             | JSON bytes | Gzip bytes | Topic first byte (ms) | Response to readable (ms) | Reply click to composer (ms) | Host blocking delta (ms) |
+| -------------------------------- | ---------: | ---------: | --------------------: | ------------------------: | ---------------------------: | -----------------------: |
+| 20 top-level                     |      6,554 |        621 |                  10.4 |                      92.4 |                         10.8 |                       11 |
+| 736 top-level                    |    235,457 |      6,387 |                  55.4 |                     592.6 |                         84.0 |                      567 |
+| 2,000 top-level                  |    644,623 |     16,882 |                 139.6 |                   1,406.6 |                        118.9 |                    851.7 |
+| One root and 735 direct replies  |    239,875 |      6,382 |                  68.3 |                     524.1 |                        109.3 |                      484 |
+| 736 in chains up to depth 64     |    241,192 |      8,711 |                 160.1 |                     697.3 |                         96.3 |                      685 |
+| 736 top-level with longer bodies |  1,113,332 |     25,761 |                  63.6 |                     497.4 |                         85.7 |                    620.3 |
+
+Browser work after the topic response grew substantially with comment count. All three 2,000-comment visits reached readability and Markdown formatting outside the fixed host window. The first-readable marks were 1,306.6–1,512.8 ms from navigation. The host column clips blocking to the window, while the raw report retains those later marks. The long bodies increased JSON size by 4.7 times and compressed transfer by 4.0 times at the same comment count. Short and long first-readable ranges overlapped. This local run leaves the payload effect on readability inconclusive. The single wide thread also had one much slower HTTP sample. Its three first-byte values were 59.5, 68.3 and 233.5 ms. Neither comparison changed the follow-up order, so the study stopped at the initial samples. A controlled transfer comparison would help if payload latency becomes decision-critical.
+
+### Database and browser attribution
+
+MongoDB's profiler counted approximately 20,900 documents examined for the 20-comment aggregation, 290,200 for 2,000 top-level comments and 496,900 for 736 comments in chains. All three used zero index keys. The 2,000-comment reply author join examined 272,000 documents. The chain case's reply author join examined 100,096 documents, and the `$graphLookup` stage showed much higher execution estimates than the top-level case. Those estimates and aggregate counts indicate where to test indexes. The explain output gives the aggregate total and the author join's counts, with limited separate counts for graph traversal. Deployed index and data distributions need their own inventory. [Topic retrieval](../src/lib/MongodbService.ts#L1509) · [Author index work](https://github.com/rendall/simple-comment/issues/294)
+
+One CPU profile each on the original stress fixture and controlled chain case showed about 669 and 717 ms with comment components on the sampled stack before readability. Date formatting accounted for about 123 and 148 ms of sampled self time. Avatar generation accounted for about 125 ms on the existing stress fixture and about 4 ms with the controlled eight-author pool. Threading appeared on the stack for about 8 and 23 ms. The raw report includes the formatting intervals and layout counters. These measurements overlap across stacks, and native JSON decoding stayed unattributed.
+
+In the 736-comment top-level case, one controlled successful reply took 163.5 ms from the local update handler's mark to the first sampled frame containing the reply under its parent. In a separate calibration on the original stress fixture, the visibility probe increased measured blocking by 53, 54 and 139 ms in three paired visits. The embed and long-task collector ran in both arms with a 2,500 ms window. That spread and the probe's layout work qualify the absolute blocking values and fine comparisons between shapes.
+
+The study uses synthetic data, loopback HTTP and a single development profile. Treat timings as diagnostic. Direct HTTP, browser and profile clocks describe their own runs. [Raw samples, explain output and attribution](performance-discussion-scalability.json)
+
+### Reproduce the study
+
+The archive contains the exact captured topic responses, both raw CPU profiles and the study drivers. Use the existing #353 fixture generator and browser adapter from the pinned tooling revision. Export `STUDY_CHECKOUT` as the absolute path to the measured source checkout and `STUDY_DIAGNOSTICS` as the path to the diagnostic checkout. Install their frozen dependencies with the repository's Node and Yarn versions. Export `STUDY_MONGOD` for a local 8.2.1 binary and `STUDY_CHROMIUM` for a compatible executable when selecting them explicitly. The reference isolated Chromium process used `STUDY_NO_SANDBOX=1`. [Study drivers, captured responses and CPU profiles](archive/discussion-scalability-reproduction.tar.gz)
+
+```sh
+study_dir=$(mktemp -d)
+tar -xzf docs/archive/discussion-scalability-reproduction.tar.gz -C "$study_dir"
+git -C "$STUDY_CHECKOUT" rev-parse HEAD > "$study_dir/base-revision"
+(
+  cd "$STUDY_CHECKOUT"
+  VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend \
+    --mode production --outDir "$study_dir/base-dist" --emptyOutDir
+  yarn run build:netlify
+)
+node "$study_dir/prepare-cases.mjs"
+node "$study_dir/study-http.mjs" samples
+node "$study_dir/study-http.mjs" explain
+for fixture in wide-20 wide-736 wide-2000 thread-736 chains-736 long-736; do
+  node "$STUDY_DIAGNOSTICS/scripts/measure-embed-browser.ts" \
+    --build-dir "$study_dir/base-dist" --revision "$(cat "$study_dir/base-revision")" \
+    --topic-fixture "$study_dir/replay/$fixture.json" --iterations 3 \
+    > "$study_dir/browser-$fixture.json"
+done
+node "$study_dir/study-browser.mjs" profile
+node "$study_dir/study-browser.mjs" probe
+```
+
+Pass the existing runner's `--browser` and `--no-sandbox` flags as needed for the chosen environment. The browser loop can use the archived replay inputs directly. To repeat the local update check, build an isolated copy of the measured source into `update-dist` under the study directory. In that copy place `performance.mark("scalability-apply-reply")` at entry to `onCommentPosted` in `src/components/DiscussionDisplay.svelte`. Use the same production flags and run `node "$study_dir/study-update.mjs"`. The driver supplies the controlled POST response and verifies the nested result.
+
 ## Performance records
 
 This guide is the index for reference baselines, targets, approved budgets and approved exceptions. Keep earlier references and their measurement conditions accessible when adding a new reference. Link raw observations and summaries from each baseline entry. Record targets, budgets and exceptions here as they are agreed.
