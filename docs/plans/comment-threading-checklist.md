@@ -47,8 +47,9 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Verify stable input generation at 736 and 2,000 comments across the wide and many-parent shapes. Check counts, parent distribution, maximum depth and reproducible input order. Smoke-test the 736-comment many-parent topic in the shared browser adapter. For a new adapter, also smoke-test the built-in empty, small and stress cases with one iteration. When reusing the adapter, record the existing built-in smoke evidence.
+- [x] T01 `[validation]` Verify stable input generation at 736 and 2,000 comments across the wide and many-parent shapes. Check counts, parent distribution, maximum depth and reproducible input order. Smoke-test the 736-comment many-parent topic in the shared browser adapter. For a new adapter, also smoke-test the built-in empty, small and stress cases with one iteration. When reusing the adapter, record the existing built-in smoke evidence.
   - Depends on: C01, C02.
+  - Evidence: Wide and chain inputs regenerated identically at 736 and 2,000 comments. The observed root counts and maximum depths matched the recipe. A loopback response matched the supplied topic object. One Chromium 156 visit per built-in case and the custom 736-comment chain case produced the expected reader milestones and an editable Reply composer on each nonempty discussion.
   - Trace:
     - “Use the same pinned Node version, TypeScript target, machine, deterministic input order, timestamps, text and inclusion predicate on both versions.” (Comparable helper measurements)
     - “Use the same custom topic input to the existing browser runner for both builds in a matched comparison.” (Shared Fixture Support)
