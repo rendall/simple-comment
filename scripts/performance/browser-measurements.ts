@@ -152,6 +152,7 @@ type RequestStart = {
   epochMs: number
   status?: number
   contentLength?: number
+  finished?: boolean
   failure?: string
 }
 
@@ -210,6 +211,10 @@ export const collectWidgetTraffic = (
         )?.[1]
         if (length !== undefined) request.contentLength = Number(length)
       }
+    } else if (method === "Network.loadingFinished") {
+      const { requestId } = params as { requestId: string }
+      const request = requests.get(requestId)
+      if (request) request.finished = true
     } else if (method === "Network.loadingFailed") {
       const { requestId, errorText } = params as {
         requestId: string
@@ -235,37 +240,45 @@ export const collectWidgetTraffic = (
       throw new Error(
         `Expected loopback fixture traffic. Check the build's API setting. Observed ${[...unexpected].join(", ")}`
       )
-    const measurements = [...requests.values()].map(request => {
-      const url = new URL(request.url)
-      const path = url.pathname + url.search
-      const start = request.epochMs - timeOrigin
-      const expectedStatus = request.category === "verify" ? 401 : 200
-      if (
-        request.failure ||
-        (request.status !== undefined && request.status !== expectedStatus)
-      )
-        throw new Error(
-          `Fixture request ${path} returned ${request.failure ?? request.status}. Expected HTTP ${expectedStatus}.`
+    const lastBoundary = Math.max(...Object.values(boundaries))
+    const measurements = [...requests.values()]
+      .sort((a, b) => Number(!!b.finished) - Number(!!a.finished))
+      .map(request => {
+        const url = new URL(request.url)
+        const path = url.pathname + url.search
+        const start = request.epochMs - timeOrigin
+        const expectedStatus = request.category === "verify" ? 401 : 200
+        if (
+          request.failure ||
+          (request.status !== undefined && request.status !== expectedStatus)
         )
-      // Repeated URLs get the nearest unclaimed timing on the navigation clock.
-      const candidates = resources
-        .filter(resource => resource.name === request.url)
-        .sort(
-          (a, b) =>
-            Math.abs(a.startTime - start) - Math.abs(b.startTime - start)
-        )
-      const resource = candidates[0]
-      if (resource) resources.splice(resources.indexOf(resource), 1)
-      return {
-        path,
-        category: request.category,
-        status: request.status ?? null,
-        contentLength: request.contentLength ?? null,
-        startMs: resource?.startTime ?? start,
-        responseEndMs: resource?.responseEnd ?? null,
-        encodedBodyBytes: resource?.encodedBodySize ?? null,
-      }
-    })
+          throw new Error(
+            `Fixture request ${path} returned ${request.failure ?? request.status}. Expected HTTP ${expectedStatus}.`
+          )
+        // Repeated URLs get the nearest unclaimed timing on the navigation clock.
+        const candidates = resources
+          .filter(resource => resource.name === request.url)
+          .sort(
+            (a, b) =>
+              Math.abs(a.startTime - start) - Math.abs(b.startTime - start)
+          )
+        const resource = candidates[0]
+        if (resource) resources.splice(resources.indexOf(resource), 1)
+        else if (request.finished && start <= lastBoundary)
+          throw new Error(
+            `Missing Resource Timing for completed request ${path}`
+          )
+        return {
+          path,
+          category: request.category,
+          status: request.status ?? null,
+          contentLength: request.contentLength ?? null,
+          startMs: resource?.startTime ?? start,
+          responseEndMs: resource?.responseEnd ?? null,
+          encodedBodyBytes: resource?.encodedBodySize ?? null,
+        }
+      })
+      .sort((a, b) => a.startMs - b.startMs)
     return {
       requests: measurements,
       at: Object.fromEntries(

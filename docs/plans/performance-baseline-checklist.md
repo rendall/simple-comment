@@ -125,7 +125,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Sum the portion of each browser long task beyond 50 ms that falls inside the window.” (Host impact)
     - “Collect the startup sample without an automated Reply click.” (Host impact)
 
-- [ ] C11 `[tooling]` Complete `measureEmbedBrowser` in `scripts/measure-embed-browser.ts` so one procedure measures a single build or a paired base and candidate in the same instance. Report the measurement conditions, individual samples, median and range. Surface invalid inputs and missing measurements explicitly. Preserve slow valid samples in the diagnostic output.
+- [x] C11 `[tooling]` Complete `measureEmbedBrowser` in `scripts/measure-embed-browser.ts` so one procedure measures a single build or a paired base and candidate in the same instance. Report the measurement conditions, individual samples, median and range. Surface invalid inputs and missing measurements explicitly. Preserve slow valid samples in the diagnostic output.
   - Depends on C08, C09 and C10.
   - Validation: T07, T08, T09.
   - Trace:

@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process"
 import { constants } from "node:fs"
 import { access, mkdtemp, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
+import { availableParallelism, cpus, release, tmpdir } from "node:os"
 import { delimiter, join, resolve } from "node:path"
 import type { Readable, Writable } from "node:stream"
 import { setTimeout as pause } from "node:timers/promises"
@@ -213,7 +213,8 @@ export const launchChromium = async ({
           await command("Emulation.setDeviceMetricsOverride", viewport)
           return await visit(page)
         } finally {
-          await send("Target.disposeBrowserContext", { browserContextId })
+          if (!stopped)
+            await send("Target.disposeBrowserContext", { browserContextId })
         }
       },
     }
@@ -263,7 +264,7 @@ const waitForPage = async <T>(
     } catch (error) {
       if (
         !(error instanceof Error) ||
-        !error.message.includes("context was destroyed")
+        !/context was destroyed|cannot find context/i.test(error.message)
       )
         throw error
     }
@@ -473,21 +474,272 @@ const measureScenario = async ({
   }
 }
 
+type Build = { role: "base" | "candidate"; directory: string; revision: string }
+type Sample = Awaited<ReturnType<typeof measureScenario>> & {
+  role: Build["role"]
+  scenario: Scenario
+  iteration: number
+  passiveFirst: "on" | "off"
+}
+
+const sampleMetrics = ({ reader, reply, host, traffic }: Sample) => {
+  const metrics: Record<string, number> = {}
+  for (const [name, value] of Object.entries(reader ?? {}))
+    metrics[`reader.${name}`] = value
+  if (reply) {
+    metrics["reply.clickToComposerMs"] = reply.clickToComposerMs
+    metrics["reply.initializationToComposerMs"] =
+      reply.initializationToComposerMs
+    metrics["reply.readableToClickMs"] = reply.readableToClickMs
+  }
+  for (const arm of ["off", "on", "delta"] as const) {
+    metrics[`host.${arm}.headingRenderMs`] = host[arm].headingRenderMs
+    metrics[`host.${arm}.blockingMs`] = host[arm].blockingMs
+    if (arm !== "delta")
+      metrics[`host.${arm}.longestTaskMs`] = host[arm].longestTaskMs
+  }
+  for (const [boundary, count] of Object.entries(traffic.on.at)) {
+    metrics[`traffic.${boundary}.requestStarts`] = count.requestStarts
+    metrics[`traffic.${boundary}.completedEncodedBodyBytes`] =
+      count.completedEncodedBodyBytes
+    metrics[`traffic.${boundary}.inFlight`] = count.inFlight.length
+  }
+  return metrics
+}
+
+const summarizeSamples = (rows: Record<string, number>[]) => {
+  const groups = new Map<string, number[]>()
+  for (const row of rows) {
+    for (const [name, value] of Object.entries(row)) {
+      const values = groups.get(name) ?? []
+      values.push(value)
+      groups.set(name, values)
+    }
+  }
+  return Object.fromEntries(
+    [...groups].map(([name, values]) => {
+      const sorted = values.sort((a, b) => a - b)
+      const middle = Math.floor(sorted.length / 2)
+      const median =
+        sorted.length % 2
+          ? sorted[middle]
+          : (sorted[middle - 1] + sorted[middle]) / 2
+      return [
+        name,
+        { median, min: sorted[0], max: sorted.at(-1), count: sorted.length },
+      ]
+    })
+  )
+}
+
+const summarizeScenario = (samples: Sample[], paired: boolean) => {
+  const candidate = samples.filter(sample => sample.role === "candidate")
+  const summaries = {
+    candidate: summarizeSamples(candidate.map(sampleMetrics)),
+  }
+  if (!paired) return summaries
+
+  const base = samples.filter(sample => sample.role === "base")
+  const baseByIteration = new Map(
+    base.map(sample => [sample.iteration, sample])
+  )
+  const deltas = candidate.flatMap(sample => {
+    const previous = baseByIteration.get(sample.iteration)
+    if (!previous) return []
+    const earlier = sampleMetrics(previous)
+    return [
+      Object.fromEntries(
+        Object.entries(sampleMetrics(sample))
+          .filter(([name]) => name in earlier)
+          .map(([name, value]) => [name, value - earlier[name]])
+      ),
+    ]
+  })
+  return {
+    ...summaries,
+    base: summarizeSamples(base.map(sampleMetrics)),
+    candidateMinusBase: summarizeSamples(deltas),
+  }
+}
+
+export const measureEmbedBrowser = async (options: {
+  builds: Build[]
+  selectedScenarios: Scenario[]
+  iterations: number
+  hostWindowMs: number
+  timeoutMs: number
+  executable?: string
+  noSandbox: boolean
+  environment?: string
+}) => {
+  const { builds, selectedScenarios, iterations, hostWindowMs, timeoutMs } =
+    options
+  const targets: {
+    build: Build
+    server: FixtureServer
+    deferredAssets: Set<string>
+  }[] = []
+  try {
+    for (const build of builds) {
+      try {
+        const deferredAssets = new Set(
+          measureEmbedAssets(build.directory).deferred.files.map(
+            file => "/" + file.path
+          )
+        )
+        const server = await startFixtureServer(build.directory)
+        targets.push({ build, server, deferredAssets })
+      } catch (error) {
+        throw new Error(
+          `Could not load the ${build.role} build at ${build.directory}. ${String(error)}`
+        )
+      }
+    }
+    const browser = await launchChromium({
+      executable: options.executable,
+      origins: targets.map(target => target.server.origin),
+      noSandbox: options.noSandbox,
+    })
+    try {
+      const startedAt = new Date().toISOString()
+      const samples: Sample[] = []
+      const errors: {
+        role: Build["role"]
+        scenario: Scenario
+        iteration: number
+        message: string
+      }[] = []
+      sampling: for (const scenario of selectedScenarios) {
+        for (let iteration = 1; iteration <= iterations; iteration++) {
+          const embedFirst = iteration % 2 === 0
+          const order = embedFirst ? [...targets].reverse() : targets
+          for (const { build, server, deferredAssets } of order) {
+            try {
+              const sample = await measureScenario({
+                browser,
+                server,
+                scenario,
+                deferredAssets,
+                hostWindowMs,
+                timeoutMs,
+                embedFirst,
+              })
+              samples.push({
+                role: build.role,
+                scenario,
+                iteration,
+                passiveFirst: embedFirst ? "on" : "off",
+                ...sample,
+              })
+            } catch (error) {
+              errors.push({
+                role: build.role,
+                scenario,
+                iteration,
+                message: error instanceof Error ? error.message : String(error),
+              })
+              break sampling
+            }
+          }
+        }
+      }
+      return {
+        schemaVersion: 1,
+        startedAt,
+        endedAt: new Date().toISOString(),
+        builds,
+        conditions: {
+          environment: options.environment ?? null,
+          node: process.version,
+          zlib: process.versions.zlib,
+          os: process.platform,
+          kernelRelease: release(),
+          architecture: process.arch,
+          cpu: cpus()[0]?.model,
+          visibleLogicalCpus: cpus().length,
+          availableParallelism: availableParallelism(),
+          constrainedMemoryBytes: process.constrainedMemory() || null,
+          browser: {
+            ...browser.version,
+            executable: browser.executable,
+            arguments: browser.flags.map(flag =>
+              flag.startsWith("--proxy-")
+                ? flag.split("=")[0] + "=<loopback fixtures>"
+                : flag
+            ),
+          },
+          viewport,
+          encoding: "gzip level 6",
+          cache: "fresh contexts, disabled HTTP cache",
+          frameObservation: "paint proxy",
+          iterations,
+          hostWindowMs,
+          timeoutMs,
+        },
+        scenarios: selectedScenarios.map(scenario => {
+          const { commentCount, commentId, topicPath } =
+            targets[0].server.fixtures[scenario]
+          return { scenario, commentCount, commentId, topicPath }
+        }),
+        samples,
+        summary: Object.fromEntries(
+          selectedScenarios.map(scenario => [
+            scenario,
+            summarizeScenario(
+              samples.filter(sample => sample.scenario === scenario),
+              builds.length === 2
+            ),
+          ])
+        ),
+        errors,
+      }
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    await Promise.all(targets.map(({ server }) => server.close()))
+  }
+}
+
 const browserOptions = {
   "build-dir": { type: "string" },
   revision: { type: "string" },
+  "base-dir": { type: "string" },
+  "base-revision": { type: "string" },
   scenario: { type: "string" },
+  iterations: { type: "string" },
+  "host-window-ms": { type: "string" },
+  "timeout-ms": { type: "string" },
+  environment: { type: "string" },
   browser: { type: "string" },
   "no-sandbox": { type: "boolean" },
   help: { type: "boolean" },
 } as const
 
 const help = `Usage: yarn --silent perf:browser --build-dir DIR --revision REV
+  [--base-dir DIR --base-revision REV] [--iterations N]
   [--scenario empty|small|stress] [--browser PATH] [--no-sandbox]
+  [--host-window-ms MS] [--timeout-ms MS] [--environment LABEL]
 
-Provide a production build configured for /.netlify/functions. Chromium is
-resolved from PATH by default. Use --no-sandbox only if the environment
-already isolates browser processes and Chromium requires it.`
+The defaults are empty and small, 10 iterations each, a 1000 ms host window
+and a 30000 ms per-visit diagnostic timeout. Use production builds configured
+for /.netlify/functions. Chromium is resolved from PATH by default. Use
+--no-sandbox only if the environment isolates browser processes and Chromium
+requires it.`
+
+const positiveInteger = (
+  name: string,
+  value: string | undefined,
+  defaultValue: number
+) => {
+  if (value === undefined) return defaultValue
+  const number = Number(value)
+  if (!Number.isInteger(number) || number < 1 || number > 2147483647)
+    throw new Error(
+      `Provide a positive integer for --${name} (up to 2147483647).`
+    )
+  return number
+}
 
 const main = async () => {
   const { values } = parseArgs({ options: browserOptions })
@@ -499,47 +751,51 @@ const main = async () => {
   const revision = values.revision
   if (!directory || !revision)
     throw new Error("Provide --build-dir DIR and --revision REV. See --help.")
-  const scenario = values.scenario ?? "small"
-  if (!scenarios.includes(scenario as Scenario))
+  const scenario = values.scenario as Scenario | undefined
+  if (scenario !== undefined && !scenarios.includes(scenario))
     throw new Error("Use --scenario empty, small or stress.")
-
-  const server = await startFixtureServer(directory)
-  try {
-    const deferred = new Set(
-      measureEmbedAssets(directory).deferred.files.map(file => "/" + file.path)
+  const baseDirectory = values["base-dir"]
+  const baseRevision = values["base-revision"]
+  if (
+    (baseDirectory !== undefined || baseRevision !== undefined) &&
+    (!baseDirectory || !baseRevision)
+  )
+    throw new Error(
+      "Provide both --base-dir DIR and --base-revision REV for a paired comparison."
     )
-    const browser = await launchChromium({
-      executable: values.browser,
-      origins: [server.origin],
-      noSandbox: values["no-sandbox"],
+  const builds: Build[] = []
+  if (baseDirectory && baseRevision)
+    builds.push({
+      role: "base",
+      directory: resolve(baseDirectory),
+      revision: baseRevision,
     })
-    try {
-      const sample = await measureScenario({
-        browser,
-        server,
-        scenario: scenario as Scenario,
-        deferredAssets: deferred,
-        hostWindowMs: 1000,
-        timeoutMs: 30000,
-      })
-      console.log(
-        JSON.stringify(
-          {
-            revision,
-            scenario,
-            browser: browser.version.product,
-            frameObservation: "paint proxy",
-            ...sample,
-          },
-          null,
-          2
-        )
-      )
-    } finally {
-      await browser.close()
-    }
-  } finally {
-    await server.close()
+  builds.push({ role: "candidate", directory: resolve(directory), revision })
+
+  const hostWindowMs = positiveInteger(
+    "host-window-ms",
+    values["host-window-ms"],
+    1000
+  )
+  const timeoutMs = positiveInteger("timeout-ms", values["timeout-ms"], 30000)
+  if (timeoutMs <= hostWindowMs)
+    throw new Error("--timeout-ms must exceed --host-window-ms.")
+  const report = await measureEmbedBrowser({
+    builds,
+    selectedScenarios: scenario === undefined ? ["empty", "small"] : [scenario],
+    iterations: positiveInteger("iterations", values.iterations, 10),
+    hostWindowMs,
+    timeoutMs,
+    executable: values.browser,
+    noSandbox: values["no-sandbox"] ?? false,
+    environment: values.environment,
+  })
+  console.log(JSON.stringify(report, null, 2))
+  for (const { role, scenario, iteration, message } of report.errors) {
+    console.error(
+      `perf:browser: ${role}, ${scenario}, iteration ${iteration}. ${message}`
+    )
+    process.exitCode = 1
   }
 }
 
