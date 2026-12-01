@@ -54,8 +54,9 @@ Pin the pre-optimization source revision. Deliver the standalone PR with the exa
     - “Use the same pinned Node version, TypeScript target, machine, deterministic input order, timestamps, text and inclusion predicate on both versions.” (Comparable helper measurements)
     - “Use the same custom topic input to the existing browser runner for both builds in a matched comparison.” (Shared Fixture Support)
 
-- [ ] T02 `[validation]` Record the pre-optimization source revision and run `yarn run test:frontend:unit --runTestsByPath src/tests/frontend/frontend-utilities.test.ts` against the unchanged helper with the focused coverage. Verify that the expected behavior matches the base implementation and retain that revision for the later paired build.
+- [x] T02 `[validation]` Record the pre-optimization source revision and run `yarn run test:frontend:unit --runTestsByPath src/tests/frontend/frontend-utilities.test.ts` against the unchanged helper with the focused coverage. Verify that the expected behavior matches the base implementation and retain that revision for the later paired build.
   - Depends on: C03.
+  - Evidence: The expanded targeted suite passed all 103 tests against the unchanged helper from `a3900d0`. The base embed was built from the same production sources with the pinned lockfile and relative functions URL.
   - Trace:
     - “Capture a fresh matched baseline for implementation review.” (Starting evidence)
     - “For the same flat input, compare nested output and ordering with the base helper.” (Correctness)
