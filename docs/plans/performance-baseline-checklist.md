@@ -58,8 +58,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Repeat the measurement of the same files with and without manifest metadata.” (Validation Strategy)
     - “Pass when the inventories and totals agree exactly and the input files are intact.” (Validation Strategy)
 
-- [ ] T02 `[validation]` Run the documented asset procedure on a real compatible historical manifest-free build, such as the eager build from `0bec75b`. Use existing output or the historical revision's own build tooling and source in an isolated directory. Check the reported graph against the emitted imports and record the input files' identity before and after measurement. Confirm that the eager build can legitimately report zero deferred Markdown bytes and compare this with the expected deferred parser in the current lazy-loading build.
+- [x] T02 `[validation]` Run the documented asset procedure on a real compatible historical manifest-free build, such as the eager build from `0bec75b`. Use existing output or the historical revision's own build tooling and source in an isolated directory. Check the reported graph against the emitted imports and record the input files' identity before and after measurement. Confirm that the eager build can legitimately report zero deferred Markdown bytes and compare this with the expected deferred parser in the current lazy-loading build.
   - Depends on C01 and C03.
+  - Built `0bec75b` in isolation from its frozen lockfile without a manifest. The emitted script had no module dependencies. The inventory measured 316,293 raw and 110,506 gzip bytes initially, with zero deferred bytes as expected for eager Markdown. The input digests matched after measurement.
   - Trace:
     - “Measure a compatible historical build without a manifest, such as the eager Markdown build from `0bec75b`.” (Validation Strategy)
     - “Pass when initial files are counted once, any additional deferred files are accounted for, and the reporter leaves the historical runtime output intact.” (Validation Strategy)
