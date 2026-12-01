@@ -81,8 +81,9 @@ Pin the production revision at the start of the investigation. If #353 lands fir
     - “When a large render outlasts the host window, retain the late marks and use a declared common window for any extended comparison.” (Browser and host)
     - “Start with three recorded runs per case and retain all valid observations.” (Comparable results)
 
-- [ ] T05 `[measurement]` Profile the existing stress fixture and the controlled 736-comment many-parent case with targeted Chromium traces. Reuse `launchChromium` in `scripts/measure-embed-browser.ts`. Record what the traces can attribute to decoding, threading, component creation, dates, avatars, Markdown and layout. If a separate diagnostic build needs marks, record its instrumentation and scope.
+- [x] T05 `[measurement]` Profile the existing stress fixture and the controlled 736-comment many-parent case with targeted Chromium traces. Reuse `launchChromium` in `scripts/measure-embed-browser.ts`. Record what the traces can attribute to decoding, threading, component creation, dates, avatars, Markdown and layout. If a separate diagnostic build needs marks, record its instrumentation and scope.
   - Depends on: T04.
+  - Evidence: Source-mapped Chromium CPU profiles cover the existing stress fixture and the controlled 736-comment chains. Both include the response-to-readable and formatting intervals with sampled attribution and layout counters. Native decoding is only observable where the available stacks expose it.
   - Trace:
     - “Use a targeted Chromium trace on the existing stress fixture and the many-parent case to distinguish decoding, threading, component creation, dates, avatars, Markdown and layout where the trace supports it.” (Browser and host)
     - “If attribution requires timing marks, add them to the diagnostic build and record the instrumentation.” (Browser and host)
