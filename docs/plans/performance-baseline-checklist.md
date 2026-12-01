@@ -156,8 +156,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
 
 ## PR 2 — Validation items
 
-- [ ] T05 `[validation]` Run the documented browser smoke measurement for empty and small discussions and exercise the stress option. Verify the empty case settles without a parser request, the selected comment is in view and Reply opens its composer, and formatting is timestamped separately. Check each interaction interval against its start and shared end events. Compare traffic totals with observed responses at the stated milestones.
+- [x] T05 `[validation]` Run the documented browser smoke measurement for empty and small discussions and exercise the stress option. Verify the empty case settles without a parser request, the selected comment is in view and Reply opens its composer, and formatting is timestamped separately. Check each interaction interval against its start and shared end events. Compare traffic totals with observed responses at the stated milestones.
   - Depends on C12.
+  - Evidence: Chromium 156.0.8078.79 measured the 0-, 20- and 736-comment fixtures. The empty case made four widget requests without fetching a parser. Both nonempty cases accepted typing after a trusted Reply click, and all three intervals matched their event timestamps. Completed Resource Timing byte counts matched response lengths. A separate visit delayed just the parser and counted it in flight at readability, then added its 42,163 encoded bytes at formatting.
   - Trace:
     - “Verify that the empty topic settles without a parser request, the small topic opens the first comment's reply composer, formatting has its own mark, and the two interaction intervals use their documented start and shared end events.” (Validation Strategy)
     - “Confirm that the documented stress option selects the large fixture.” (Validation Strategy)
