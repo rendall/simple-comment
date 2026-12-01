@@ -46,6 +46,16 @@ For changes with meaningful performance implications, identify the affected beha
 
 Measurement procedures, reference baselines and approved budgets are documented separately from this policy. Where budgets are enforced through automated tests, prefer a single authoritative source for their numerical values.
 
+## Performance Measurement and Documentation
+
+When a change can materially affect startup work, host impact, interaction, data transfer or the scaling of resource use, identify the affected behavior and applicable budgets in the pull request. Provide matched before-and-after evidence for the affected paths. Scale the evidence to the change. For example, an import change may call for an asset report, while a change to the startup sequence may also call for browser measurements.
+
+Reviewers should check that the evidence covers the affected behavior, including work shifted to a later stage. Check that the comparison uses equivalent conditions, that claims account for observed variability and that applicable budgets are satisfied or have approved exceptions. Label incomplete or inconclusive comparisons and explain what limits the conclusion.
+
+Record the revisions, method, conditions and observations with each baseline. Keep the prior measurements and their method when a reference environment or procedure changes. Where practical, measure a known reference revision under the new conditions to connect the records. [Measurement procedure](PERFORMANCE.md#browser-diagnostics) · [Asset reference](PERFORMANCE.md#production-asset-reference) · [Browser timing reference](PERFORMANCE.md#initial-browser-timing-reference)
+
+Use the performance guide to index targets, approved budgets and exceptions. Record the decision, rationale and approval in the relevant issue or pull request and link the decision from the index. [Performance records](PERFORMANCE.md#performance-records)
+
 ## Performance and Product Decisions
 
 Performance informs not only how features are implemented, but also which features Simple Comment chooses to offer.

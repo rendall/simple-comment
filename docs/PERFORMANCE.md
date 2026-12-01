@@ -119,3 +119,13 @@ Each run contributed ten valid iterations per scenario. The table shows medians 
 Empty visits added four requests and 69,625 encoded body bytes. Small visits added five requests and completed 112,036 encoded body bytes by Markdown formatting. At the first readable frame the parser request was sometimes still in flight, with 69,873 completed bytes. The embed-off pages made zero widget requests.
 
 The two runs provide preliminary evidence of same-build variability. The small first-readable median moved by 17.6 ms and its ranges overlapped. Host-heading deltas varied in magnitude and sign. The initialization-to-composer metric also includes the recorded delay before the automated click. Use the spread to interpret future comparisons in this profile. A regression tolerance would require additional evidence.
+
+## Performance records
+
+This guide is the index for reference baselines, targets, approved budgets and approved exceptions. Keep earlier references and their measurement conditions accessible when adding a new reference. Link raw observations and summaries from each baseline entry. Record targets, budgets and exceptions here as they are agreed.
+
+- **Target.** Record the desired outcome, the metric and conditions used to evaluate it, and the product decision.
+- **Budget.** Record the metric, units, measurement boundary, applicable scenarios or profiles, and the approval. Record the approved limit here or link directly to the authoritative value used by an automated check.
+- **Exception.** Link the affected budget, the scoped departure, supporting evidence, rationale, approval and any review date or conditions.
+
+In reviews for changes that affect a budget, link the entry and show the measured effect against the limit, or link the approved exception. Product-level trade-offs and limits are decisions for the product owner, with maintainer approval for budget changes and exceptions under the [performance policy](PERFORMANCE_POLICY.md).

@@ -147,7 +147,7 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Use `docs/PERFORMANCE.md` for the diagnostic commands, measurement definitions and reference results.” (Measurement and review documentation)
     - “Link to the supporting report with the individual samples.” (Measurement and review documentation)
 
-- [ ] C14 `[docs]` Add **Performance Measurement and Documentation** to `docs/PERFORMANCE_POLICY.md`. Define what warrants evidence, the treatment of variability and historical methods, and where to record baselines, targets, budgets, decisions and exceptions. Link to the procedure and reference results in `docs/PERFORMANCE.md`.
+- [x] C14 `[docs]` Add **Performance Measurement and Documentation** to `docs/PERFORMANCE_POLICY.md`. Define what warrants evidence, the treatment of variability and historical methods, and where to record baselines, targets, budgets, decisions and exceptions. Link to the procedure and reference results in `docs/PERFORMANCE.md`.
   - Depends on C13.
   - Validation: Verify the procedure and reference links and the location for future budget and exception records before opening PR 2.
   - Trace:
