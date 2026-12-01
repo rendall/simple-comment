@@ -163,8 +163,9 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
     - “Verify that the empty topic settles without a parser request, the small topic opens the first comment's reply composer, formatting has its own mark, and the two interaction intervals use their documented start and shared end events.” (Validation Strategy)
     - “Confirm that the documented stress option selects the large fixture.” (Validation Strategy)
 
-- [ ] T06 `[validation]` Verify the matched host metrics with an embed-off and embed-on run. Use a validation visit with a known long task that begins before the window closes and ends after it. Check that the observer records the task and that only its excess time within the shared window is counted. Verify the ordinary passive visits report the host delta and widget traffic.
+- [x] T06 `[validation]` Verify the matched host metrics with an embed-off and embed-on run. Use a validation visit with a known long task that begins before the window closes and ends after it. Check that the observer records the task and that only its excess time within the shared window is counted. Verify the ordinary passive visits report the host delta and widget traffic.
   - Depends on C12.
+  - Evidence: The passive arms produced heading times, blocking totals and traffic deltas over the same 1,000 ms window. A separate validation visit observed a 310 ms task starting at 494.2 ms across a 650 ms boundary. It counted 105.8 ms of blocking and retained the full 310 ms task duration.
   - Trace:
     - “Verify that both arms emit the same host metrics over the same observation window.” (Validation Strategy)
     - “Include a task that begins before the window closes and ends after it to verify the clipping at the boundary.” (Validation Strategy)
