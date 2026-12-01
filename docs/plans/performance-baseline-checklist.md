@@ -134,21 +134,21 @@ Start PR 1 from `master`. Start PR 2 on a separate branch from updated `master` 
 
 - [ ] C12 `[docs]` Document `perf:browser` in `docs/PERFORMANCE.md`. Specify the reference cases, prerequisites, milestone definitions, host observation window, matched comparison procedure and how to record a replacement environment. Explain both Reply intervals and how to interpret the preliminary same-build spread.
   - Depends on C11.
-  - Validation: T07, T08, T09, T11.
+  - Validation: T07, T08, T09.
   - Trace:
     - “Explain how to run the same procedure on two revisions, how to check prerequisites and what to record when replacing a reference environment.” (Measurement and review documentation)
     - “Treat initial same-build comparisons as preliminary evidence of measurement variability.” (Reference environment and comparison)
 
 - [ ] C13 `[docs]` Record the performance engineer's validated reference results in `docs/PERFORMANCE.md`. Include the measured revision, conditions and spread, and link to the report with individual samples. Label the initial same-build comparisons as preliminary evidence.
   - Depends on T09.
-  - Validation: T11.
+  - Validation: Check the recorded reference against the report from T09 and verify the link to the individual samples.
   - Trace:
     - “Use `docs/PERFORMANCE.md` for the diagnostic commands, measurement definitions and reference results.” (Measurement and review documentation)
     - “Link to the supporting report with the individual samples.” (Measurement and review documentation)
 
 - [ ] C14 `[docs]` Add **Performance Measurement and Documentation** to `docs/PERFORMANCE_POLICY.md`. Define what warrants evidence, the treatment of variability and historical methods, and where to record baselines, targets, budgets, decisions and exceptions. Link to the procedure and reference results in `docs/PERFORMANCE.md`.
   - Depends on C13.
-  - Validation: T11.
+  - Validation: Verify the procedure and reference links and the location for future budget and exception records before opening PR 2.
   - Trace:
     - “Amend `docs/PERFORMANCE_POLICY.md` with a **Performance Measurement and Documentation** section.” (Measurement and review documentation)
     - “Define when review should ask for measurements, how to interpret valid and inconclusive results, and where to record baselines, targets, approved budgets, decisions and exceptions.” (Measurement and review documentation)
