@@ -67,8 +67,9 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “Compare production initial and deferred assets with `perf:assets`, including gzip bytes, and account for any increase paid by fallback browsers.” (Validation Strategy)
     - “Preserve the browser entry points and confirm the locked dependency set.” (Validation Strategy)
 
-- [ ] C02 `[docs]` Record the production comparison in `docs/PERFORMANCE.md`. Link the raw samples, fixture and capability settings, reproduction commands and asset results. State what the paired evidence shows about the supported gain and fallback overhead, with the browser coverage limits. Check the report links and figures against the saved evidence.
+- [x] C02 `[docs]` Record the production comparison in `docs/PERFORMANCE.md`. Link the raw samples, fixture and capability settings, reproduction commands and asset results. State what the paired evidence shows about the supported gain and fallback overhead, with the browser coverage limits. Check the report links and figures against the saved evidence.
   - Depends on T02 through T06.
+  - Evidence — Published the evidence and exact reproduction inputs, including the fallback repeat, compatibility limits and pre-merge disposition. Reapplied the saved patches and verified the candidate sources and scratch runner match the measured files. Checked guide figures and links against the raw data. [Report](../PERFORMANCE.md#production-date-formatter-reuse)
   - Trace
     - “Publish raw results, commands, limitations and the conclusion through `docs/PERFORMANCE.md`.” (Validation Strategy)
     - “The matched large fixture shows a useful supported-path gain consistent with the investigation.” (Acceptance Criteria)

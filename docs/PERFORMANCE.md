@@ -267,6 +267,40 @@ DATE_CHROMIUM=/path/to/chromium bash "$study_dir/reproduce.sh" "$PWD"
 
 Set `DATE_NO_SANDBOX=1` only in an isolated environment that requires it, as in the reference run. The archive keeps the original parity records and CPU profiles in `reference/`.
 
+## Production date formatter reuse
+
+Issue #371 compared production builds from the common post-threading base `cdf21ee2178cb8c198846cb68c31628f485e4889`. Candidate `0203679615b34a07a57a9e6637ec5fdc3c0c4561` changes the date helper block in `src/frontend-utilities.ts`. It selects the native path when the time-zone capability is missing. The supported path uses the live zone, format and requested locale to share up to eight formatters until microtask cleanup. Both builds used the same dependency set, browser targets and entry points. [Approved plan and checklist](plans/reuse-date-formatters-checklist.md) · [Raw reports and settings](performance-date-formatter-reuse.json) · [Reproduction archive](archive/date-formatter-reuse-reproduction.tar.gz)
+
+The candidate passed all 112 focused utility tests. Exact text and exceptions matched across 672 Node comparisons and 1,008 Chromium comparisons per capability mode, including date boundaries and in-page time-zone and locale changes. The two builds rendered matching short dates, titles and deleted-comment dates in both modes. The absent capability goes directly to the native Date methods. The focused checks confirmed that it adds no formatter constructions or cleanup work.
+
+The December 2, 2026 measurements used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used Chromium 156.0.8078.79, `en-US` and UTC, a 1280 × 900 viewport, fresh contexts, disabled HTTP cache and loopback gzip level 6. The archived #230 `wide-736` response and the original production artifacts were identical across capability modes. The runner verified the capability at document start in all 90 visits. All 30 samples across 15 pairs recorded reader milestones and an editable Reply composer.
+
+Medians are in milliseconds, base → candidate. Readable frames are paint proxies. Host blocking covers the first 1,000 ms of navigation as the embed-on minus embed-off delta. Initialization-to-composer includes the automated click delay.
+
+| Browser mode | Navigation to readable | Topic response to readable | Host blocking delta | Click to composer | Initialization to composer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Temporal available | 627.0 → 530.6 | 553.3 → 449.9 | 531.0 → 514.0 | 59.3 → 65.2 | 969.2 → 915.9 |
+| Temporal absent | 588.2 → 632.7 | 515.0 → 556.4 | 493.0 → 527.0 | 74.4 → 85.9 | 1,015.6 → 1,040.6 |
+| Temporal absent repeat | 632.7 → 688.6 | 573.1 → 619.7 | 560.0 → 574.0 | 107.3 → 89.9 | 1,131.1 → 1,065.0 |
+
+With Temporal available, the response-to-readable median fell by 103.4 ms, about 19%. Four pairs improved by 82.1–259.2 ms and one was 2.1 ms slower. All five initialization-to-composer pairs were faster. The host-blocking pairs changed in both directions. The supported startup benefit is consistent with the earlier investigation in this fixture.
+
+In the fallback series, all five initial response-to-readable pairs were slower. The one repeat yielded two faster and three slower pairs, with differences from −108.0 to +85.1 ms. The candidate median was slower in both series. These results leave fallback startup overhead inconclusive despite functional parity and the native execution path. The investigation stopped after the one repeat. The approved plan calls for maintainer disposition before merge. [Raw pairs and variation](performance-date-formatter-reuse.json)
+
+The initial embed measured 217,077 → 217,705 raw bytes and 69,468 → 69,692 gzip bytes. The entire increase is in the initial JavaScript, **224 gzip bytes**. Both builds reported 42,163 gzip bytes for deferred Markdown assets. Fallback coverage used Chromium with the capability disabled before page scripts. Safari, Firefox and naturally unsupported browsers are outside the measured coverage. [Compatibility assessment](plans/reuse-date-formatters.md#browser-compatibility)
+
+### Reproduce the production date comparison
+
+Extract the archive from a checkout containing `cdf21ee`. The script rebuilds both artifacts from the frozen source and lockfile, applies the recorded source patch to the candidate copy, and uses the existing diagnostics with a scratch document-start probe. It runs both initial series and the one recorded repeat. Keep competing workloads idle and record the current calendar year because it determines the short-format branch used by the January 2026 fixtures. [Reproduction archive](archive/date-formatter-reuse-reproduction.tar.gz)
+
+```sh
+study_dir=$(mktemp -d)
+tar -xzf docs/archive/date-formatter-reuse-reproduction.tar.gz -C "$study_dir"
+DATE_CHROMIUM=/path/to/chromium bash "$study_dir/reproduce.sh" "$PWD"
+```
+
+The reference used `DATE_NO_SANDBOX=1` in the isolated environment. The archive retains the original helper results and capability checks in `reference/`.
+
 ## Performance records
 
 This guide is the index for reference baselines, targets, approved budgets and approved exceptions. Keep earlier references and their measurement conditions accessible when adding a new reference. Link raw observations and summaries from each baseline entry. Record targets, budgets and exceptions here as they are agreed.
