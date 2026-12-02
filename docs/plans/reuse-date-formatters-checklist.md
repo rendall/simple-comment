@@ -75,8 +75,9 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “The matched large fixture shows a useful supported-path gain consistent with the investigation.” (Acceptance Criteria)
     - “Record an inconclusive comparison for maintainer disposition before merge.” (Acceptance Criteria)
 
-- [ ] T07 `[validation]` Run `yarn run ci:local` on the implementation branch and include the result in the PR evidence.
+- [x] T07 `[validation]` Run `yarn run ci:local` on the implementation branch and include the result in the PR evidence.
   - Depends on C02.
+  - Evidence — `yarn run ci:local` passed the frozen install, lint and format checks, type checks, builds and all 1,192 tests using the Cloud environment’s MongoDB 8.2.1 binary.
   - Trace
     - “Run `yarn run ci:local` before opening the implementation PR.” (Validation Strategy)
 
