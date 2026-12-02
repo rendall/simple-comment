@@ -56,8 +56,9 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
 
 ## Validation Items
 
-- [ ] T01 `[tests]` Verify the CLI contract in `src/tests/backend/setup-database.test.ts` with the existing MongoDB Jest harness. Cover argument and configuration failures, read-only inspection of a missing collection, initial and repeated apply, a compatible custom name, and a conflicting definition. Check the actual Yarn entry point with an explicit target and a selected index, and verify that diagnostics omit secrets.
+- [x] T01 `[tests]` Verify the CLI contract in `src/tests/backend/setup-database.test.ts` with the existing MongoDB Jest harness. Cover argument and configuration failures, read-only inspection of a missing collection, initial and repeated apply, a compatible custom name, and a conflicting definition. Check the actual Yarn entry point with an explicit target and a selected index, and verify that diagnostics omit secrets.
   - Depends on: C04.
+  - Evidence: All 14 CLI contract cases passed on MongoDB 8.2.1 using the Yarn entry point, including effective collation, conflicts, and credential redaction.
   - Trace:
     - “Use the existing MongoDB Jest harness for command contract smoke tests on a fresh and populated database.” (Validation Strategy)
     - “On an empty database, check mode reports a missing index without creating a collection.” (Acceptance Criteria)
