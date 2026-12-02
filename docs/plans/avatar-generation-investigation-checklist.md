@@ -1,6 +1,6 @@
 # Avatar generation investigation checklist
 
-Status — Proposed for approval
+Status — Approved for investigation at `15c8e66`
 
 Source plan: [Investigate deferring avatar generation](avatar-generation-investigation.md) · [Issue #354](https://github.com/rendall/simple-comment/issues/354)
 
