@@ -171,6 +171,55 @@ export const inspectRequiredIndexes = (
     requirements.map(requirement => inspectRequiredIndex(db, requirement))
   )
 
+export const applyRequiredIndexes = async (
+  db: Db,
+  requirements: readonly DatabaseIndexRequirement[]
+) => {
+  const results = await inspectRequiredIndexes(db, requirements)
+  if (
+    results.some(({ status }) => status === "conflict" || status === "unknown")
+  ) {
+    return results
+  }
+
+  for (const [position, { requirement, status }] of results.entries()) {
+    if (status !== "missing") continue
+
+    const { collection, field, name, unique } = requirement
+    let buildFailure: string | undefined
+    try {
+      await db
+        .collection(collection)
+        .createIndex({ [field]: 1 }, { name, unique })
+    } catch (error) {
+      buildFailure = describeMongoFailure(error)
+    }
+
+    const verified = await inspectRequiredIndex(db, requirement)
+    if (verified.status === "compatible") {
+      results[position] = {
+        ...verified,
+        detail:
+          "Verified present after the build attempt. Creation is unattributed.",
+      }
+      continue
+    }
+
+    results[position] = {
+      ...verified,
+      detail: [
+        verified.detail,
+        buildFailure,
+        "Run --check before retrying setup.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    }
+    break
+  }
+  return results
+}
+
 const reportInspection = ({
   requirement,
   status,
@@ -237,17 +286,13 @@ const main = async (args: string[]) => {
     return 1
   }
 
-  if (!selection.check) {
-    console.error("Use --check to inspect database indexes.")
-    return 1
-  }
-
   let client: MongoClient | undefined
   try {
     client = new MongoClient(uri, { readPreference: "primary" })
     const db = client.db(database)
     console.info(`Database ${JSON.stringify(db.databaseName)}`)
-    const results = await inspectRequiredIndexes(db, selection.requirements)
+    const run = selection.check ? inspectRequiredIndexes : applyRequiredIndexes
+    const results = await run(db, selection.requirements)
     results.forEach(reportInspection)
     return results.every(index => index.status === "compatible") ? 0 : 1
   } catch {

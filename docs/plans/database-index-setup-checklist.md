@@ -30,7 +30,7 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “Reuse an exact compatible definition under any name when key order, uniqueness, effective collation, visibility, and full coverage match.” (Command Behavior)
     - “Missing definitions, conflicts, and inspection failures give a nonzero exit with distinct actionable messages.” (Command Behavior)
 
-- [ ] C03 `[tooling]` Implement `applyRequiredIndexes` in `scripts/setup-database.ts`. Use the same inspection to preflight the full selection, then establish missing indexes sequentially and verify each definition. Re-inspect concurrent or interrupted builds and report verified presence, actionable failure, or unknown state. Leave creation unattributed whenever responsibility is uncertain. Preserve existing indexes and records across retries.
+- [x] C03 `[tooling]` Implement `applyRequiredIndexes` in `scripts/setup-database.ts`. Use the same inspection to preflight the full selection, then establish missing indexes sequentially and verify each definition. Re-inspect concurrent or interrupted builds and report verified presence, actionable failure, or unknown state. Leave creation unattributed whenever responsibility is uncertain. Preserve existing indexes and records across retries.
   - Depends on: C02.
   - Validation: T01, T02.
   - Trace:
