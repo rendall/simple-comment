@@ -66,6 +66,7 @@ describe("Database setup command", () => {
     expect(established).toMatchObject([
       { name: "_id_", key: { _id: 1 } },
       { name: "parentId_1", key: { parentId: 1 } },
+      { name: "id_1", key: { id: 1 } },
     ])
     expect(
       (await db.listCollections().toArray()).map(collection => collection.name)
@@ -100,7 +101,7 @@ describe("Database setup command", () => {
     const before = await comments.find().sort({ _id: 1 }).toArray()
     const indexes = await comments.indexes()
 
-    const result = runSetup(db.databaseName)
+    const result = runSetup(db.databaseName, ["--only=comments.parentId"])
 
     expect(result.status).toBe(0)
     expect(result.stdout).toMatch(/existing_parent_index.*compatible/)
@@ -160,7 +161,7 @@ describe("Database setup command", () => {
       const documents = await comments.find().toArray()
       const indexes = await comments.indexes()
 
-      const result = runSetup(db.databaseName)
+      const result = runSetup(db.databaseName, ["--only=comments.parentId"])
 
       expect(result.status).toBe(1)
       expect(result.stdout).toContain(JSON.stringify(options.name))
@@ -213,6 +214,144 @@ describe("Database setup command", () => {
     expect(output).not.toContain(connection.href)
     expect(output).not.toContain(connection.password)
   })
+})
+
+describe("Comment ID index setup", () => {
+  const selection = "--only=comments.id"
+  let client: MongoClient
+  let db: Db
+
+  beforeAll(() => {
+    client = new MongoClient(global.__MONGO_URI__)
+    db = client.db(`${global.__MONGO_DB_NAME__}-setup-comment-id`)
+  })
+
+  afterEach(async () => {
+    await db.dropDatabase()
+  })
+
+  afterAll(async () => {
+    await client.close()
+  })
+
+  test("establishes and reuses only the selected ID index on an empty database", async () => {
+    const check = runSetup(db.databaseName, ["--check", selection])
+    expect(check.status).toBe(1)
+    expect(check.stdout).toMatch(/comments\.id.*missing/)
+    expect(await db.listCollections().toArray()).toEqual([])
+
+    const first = runSetup(db.databaseName, [selection])
+    const repeated = runSetup(db.databaseName, [selection])
+    const verified = runSetup(db.databaseName, ["--check", selection])
+    expect(first.status).toBe(0)
+    expect(first.stdout).toMatch(/id_1.*Verified present/)
+    for (const result of [repeated, verified]) {
+      expect(result.status).toBe(0)
+      expect(result.stdout).toMatch(/id_1.*Compatible index is present/)
+    }
+    expect(await db.collection("comments").indexes()).toMatchObject([
+      { name: "_id_", key: { _id: 1 } },
+      { name: "id_1", key: { id: 1 } },
+    ])
+  })
+
+  test("reuses a compatible custom name with the collection's default collation", async () => {
+    const comments = await db.createCollection("comments", {
+      collation: { locale: "en", strength: 2 },
+    })
+    await comments.insertMany([
+      { id: "topic" },
+      { id: "reply", parentId: "topic" },
+    ])
+    await comments.createIndex({ id: 1 }, { name: "custom_comment_id" })
+    const indexes = await comments.indexes()
+
+    const result = runSetup(db.databaseName, [selection])
+
+    expect(result.status).toBe(0)
+    expect(result.stdout).toMatch(
+      /custom_comment_id.*Compatible index is present/
+    )
+    expect(await comments.indexes()).toEqual(indexes)
+  })
+
+  test.each([
+    ["missing", {}],
+    ["numeric", { id: 42 }],
+    ["null", { id: null }],
+    ["array of strings", { id: ["private-array-id"] }],
+    ["mixed array", { id: ["private-array-id", 42] }],
+  ])("blocks check and apply on a %s ID", async (_, malformed) => {
+    const comments = db.collection("comments")
+    await comments.insertMany([
+      { id: "valid-topic" },
+      { parentId: "valid-topic", ...malformed },
+    ])
+    await comments.createIndex({ text: 1 }, { name: "existing_text_index" })
+    const documents = await comments.find().toArray()
+    const indexes = await comments.indexes()
+
+    const check = runSetup(db.databaseName, ["--check", selection])
+    const apply = runSetup(db.databaseName, [selection])
+
+    for (const result of [check, apply]) {
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(
+        /comments\.id.*conflict.*missing or non-string ID/
+      )
+      expect(result.stdout + result.stderr).not.toContain("private-array-id")
+    }
+    expect(await comments.indexes()).toEqual(indexes)
+    expect(await comments.find().toArray()).toEqual(documents)
+  })
+
+  test.each(["default", "case-insensitive"])(
+    "blocks the entire selection on duplicate IDs under %s collation",
+    async collation => {
+      const caseInsensitive = collation === "case-insensitive"
+      const comments = await db.createCollection(
+        "comments",
+        caseInsensitive ? { collation: { locale: "en", strength: 2 } } : {}
+      )
+      const id = "private-duplicate-id"
+      await comments.insertMany([
+        { id, title: "A topic" },
+        {
+          id: caseInsensitive ? id.toUpperCase() : id,
+          parentId: "other-topic",
+          text: "A reply",
+        },
+        {
+          id,
+          parentId: "other-topic",
+          text: null,
+          dateDeleted: new Date("2026-01-01"),
+        },
+      ])
+      if (caseInsensitive) {
+        // Leave only differently cased scalar IDs so the conflict requires the collection collation.
+        await comments.deleteOne({ dateDeleted: { $exists: true } })
+      }
+      await comments.createIndex({ text: 1 }, { name: "existing_text_index" })
+      const documents = await comments.find().toArray()
+      const indexes = await comments.indexes()
+
+      const check = runSetup(db.databaseName, ["--check", selection])
+      const applyAll = runSetup(db.databaseName)
+
+      for (const result of [check, applyAll]) {
+        expect(result.status).toBe(1)
+        expect(result.stdout).toMatch(
+          /comments\.id.*conflict.*Duplicate.*default collation/
+        )
+        expect(result.stdout + result.stderr).not.toContain(id)
+        expect(result.stdout + result.stderr).not.toContain(id.toUpperCase())
+      }
+      expect(applyAll.stdout).toMatch(/comments\.parentId.*missing/)
+      expect(await comments.indexes()).toEqual(indexes)
+      expect(await comments.find().toArray()).toEqual(documents)
+    }
+  )
 })
 
 describe("Database setup recovery with synthetic requirements", () => {
