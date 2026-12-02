@@ -65,7 +65,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Use the existing active-account response path and return the existing unknown-user result for a reservation.” (In Scope)
     - “Propagate the original insert error if the re-read returns no record.” (In Scope)
 
-- [ ] C08 `[docs]` Document the account index rollout in `docs/INSTALLATION.md`. Cover fresh setup, selective check and apply, and the upgrade window that pauses and drains all account writers, including owner GETs and out-of-band writers. Verify readiness and run a controlled smoke check before reopening writes. Describe the response to a blocked build and keep the unique index during ordinary application rollback.
+- [x] C08 `[docs]` Document the account index rollout in `docs/INSTALLATION.md`. Cover fresh setup, selective check and apply, and the upgrade window that pauses and drains all account writers, including owner GETs and out-of-band writers. Verify readiness and run a controlled smoke check before reopening writes. Describe the response to a blocked build and keep the unique index during ordinary application rollback.
   - Depends on: C02, C05, C07.
   - Validation: T06.
   - Trace:
