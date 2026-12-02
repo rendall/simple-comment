@@ -189,6 +189,50 @@ Pass the existing runner's `--browser` and `--no-sandbox` flags as needed for th
 
 Keep #282 deferred. Revisit incremental loading if full retrieval, transfer or component construction still delays meaningful first use after targeted improvements, or if a representative network comparison changes the payload conclusion. A proposed batch should reduce work per request, including for one large thread. Compare the first usable comment with the total cost after remaining history loads. Leave materialized paths and workers to their existing follow-ups if measured problems warrant them. [Incremental endpoint #282](https://github.com/rendall/simple-comment/issues/282) · [Ancestry paths #355](https://github.com/rendall/simple-comment/issues/355) · [Workers #357](https://github.com/rendall/simple-comment/issues/357)
 
+## Post-threading discussion reference
+
+Production revision `35084740566fc898780ab86c5146ce75c041f40a` is the accepted post-threading historical reference. Its immediate parent, `d6708b99611d00b4c4329ce8204ef2414ea9888b`, matches the application and build inputs used for the earlier #230 study. The comparison replayed the same six captured topic responses against both builds, with three alternating pairs per fixture on December 2, 2026. All 36 samples reached the readable and Markdown frame proxies and opened a Reply composer that accepted input. The builds share the same topic handler and MongoDB query, so the earlier HTTP and database measurements still apply to this change. [Pre-threading study](#discussion-scalability) · [Threading PR #358](https://github.com/rendall/simple-comment/pull/358) · [Raw samples, fixture digests and run conditions](performance-discussion-post-threading.json) · [Reproduction procedure](#reproduce-the-post-threading-comparison)
+
+Both builds used the frozen lockfile, Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The `simple-comment-codex-cloud-2026-12` profile used Linux 6.18.64 x86-64 on an AMD EPYC 9V74, five visible logical CPUs with a four-CPU quota, and a 16 GiB memory limit. Headless Chromium 156.0.8078.79 ran in UTC with a 1280 × 900 viewport, fresh contexts and HTTP caching disabled. The fixture server used loopback HTTP and gzip level 6.
+
+The table gives before → after medians in milliseconds. Reader intervals start at the topic response end. Host blocking is the embed-on minus embed-off delta in the first 1,000 ms of navigation. Reply runs in a separate visit, and the initialization interval includes the automated click delay.
+
+| Discussion                       | Response to readable | Response to Markdown | Reply click to composer | Initialization to composer | Host blocking delta |
+| -------------------------------- | -------------------: | -------------------: | ----------------------: | -------------------------: | ------------------: |
+| 20 top-level                     |         107.2 → 97.3 |        133.2 → 129.8 |             12.2 → 12.8 |              206.5 → 198.8 |         17.0 → 16.0 |
+| 736 top-level                    |        631.7 → 658.4 |        862.9 → 845.9 |            75.9 → 126.5 |          1,039.9 → 1,164.7 |       637.0 → 610.0 |
+| 2,000 top-level                  |    1,766.7 → 1,462.3 |    2,249.1 → 1,842.0 |           149.6 → 133.5 |          2,169.1 → 2,067.2 |       845.9 → 838.8 |
+| One root and 735 direct replies  |        583.5 → 653.4 |        766.5 → 847.3 |             78.9 → 85.5 |          1,162.9 → 1,038.4 |       561.0 → 615.0 |
+| 736 in chains up to depth 64     |        789.9 → 720.9 |      1,048.7 → 994.6 |             93.7 → 95.1 |          1,374.6 → 1,405.4 |       731.0 → 678.0 |
+| 736 top-level with longer bodies |        749.7 → 584.9 |      1,059.1 → 907.8 |             65.0 → 79.8 |          1,314.3 → 1,298.8 |       747.0 → 647.0 |
+
+Each passive embed-on visit made five widget requests. Compressed topic sizes matched the earlier six cases. The compressed initial JavaScript grew by one byte, from 67,049 to 67,050 bytes. The stylesheet and deferred Markdown response sizes matched. The 2,000-comment visits all reached readability after the host window ended. Their reader timings are retained at full length, while their blocking measurements cover only the fixed window. [Earlier six cases](#results-across-the-six-cases)
+
+The results are generally positive. The optimization removed quadratic copying during grouping and reduced isolated helper time most in the larger cases. In the deep-chain fixture, all three browser pairs reached readability sooner by 26–194 ms and showed 29–95 ms less host blocking. The largest flat discussion and the long-body case had lower startup medians with mixed pair directions. The three pairs per case and the variability observed in the visibility-probe check leave the other startup and interaction changes uncertain. Use these measurements as a historical comparison point. [Isolated threading measurements](performance-threading-helper.json)
+
+The single wide thread was initially slower to read in all three pairs. One confirmatory series reused the same builds, fixture and settings. The after-minus-before readability differences were −126.1, +165.9 and +50.2 ms. The confirmatory ranges overlapped (491.4–759.7 ms before and 541.6–686.8 ms after), leaving the possible slowdown inconclusive. The investigation stopped after that series. [Initial and confirmatory samples](performance-discussion-post-threading.json)
+
+For #356, pin one revision containing the threading optimization for both comparison builds and vary only the date formatter. This isolates the date-formatting effect from the threading change. [Date formatting investigation #356](https://github.com/rendall/simple-comment/issues/356)
+
+### Reproduce the post-threading comparison
+
+Build the revisions with the settings above. From the `3508474` checkout, set `before_dist` and `after_dist` to the corresponding absolute build paths and `chromium_path` to the Chromium executable. Extract the archived responses and run the paired browser diagnostic. [Paired production build procedure](#compare-production-revisions)
+
+```sh
+reference_dir=$(mktemp -d)
+tar -xzf docs/archive/discussion-scalability-reproduction.tar.gz -C "$reference_dir" ./replay
+for fixture in wide-20 wide-736 wide-2000 thread-736 chains-736 long-736; do
+  TZ=UTC yarn --silent perf:browser \
+    --base-dir "$before_dist" --base-revision d6708b99611d00b4c4329ce8204ef2414ea9888b \
+    --build-dir "$after_dist" --revision 35084740566fc898780ab86c5146ce75c041f40a \
+    --topic-fixture "$reference_dir/replay/$fixture.json" --iterations 3 \
+    --environment simple-comment-codex-cloud-2026-12 --browser "$chromium_path" \
+    > "$reference_dir/browser-$fixture.json"
+done
+```
+
+The reference used `--no-sandbox` in the isolated environment. To reproduce the confirmatory series, run the same command for `thread-736` alone and save it under a distinct filename.
+
 ## Performance records
 
 This guide is the index for reference baselines, targets, approved budgets and approved exceptions. Keep earlier references and their measurement conditions accessible when adding a new reference. Link raw observations and summaries from each baseline entry. Record targets, budgets and exceptions here as they are agreed.
