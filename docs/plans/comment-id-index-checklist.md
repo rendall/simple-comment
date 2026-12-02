@@ -50,8 +50,9 @@ The maintainer approved this scope at [`3609130`](https://github.com/rendall/sim
     - “Compare the real GET for an individual comment, one existing-ID lookup used by edit and delete, and one guarded moderation query.” (Validation Strategy)
     - “Verify read and permission parity and run the existing write smoke tests.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Verify the documented selective check, apply, and verification commands on disposable MongoDB. Confirm the parent index stays in place and the documentation identifies what to do when the ID preflight reports a conflict.
+- [x] T03 `[validation]` Verify the documented selective check, apply, and verification commands on disposable MongoDB. Confirm the parent index stays in place and the documentation identifies what to do when the ID preflight reports a conflict.
   - Depends on: C03, T01.
+  - Evidence: The documented selective check, apply, and check sequence passed on disposable MongoDB, with the original parent index in place. The command reported missing before apply and verified the compatible ID index afterward. The guide covers conflict review and reuses the shared rollback procedure.
   - Trace:
     - “Keep the parent index in place and independently verify or roll back the added ID index.” (Staging and Rollout)
     - “Extend the shared upgrade instructions with selective check and apply for `comments.id` and the response to an ID conflict.” (In Scope)
