@@ -20,9 +20,10 @@ Source plan: [Investigate deferring avatar generation](avatar-generation-investi
     - “Reuse the built-in 736-comment `stress` fixture and derive one control from its served body.” (Comparison)
     - “Within each case the base and candidate receive the same captured bytes.” (Comparison)
 
-- [ ] C01 `[experiment]` Prepare one disposable candidate in `src/components/CommentDisplay.svelte` and any necessary observer support in the scratch copy. Reserve each avatar box and use one shared `IntersectionObserver` to call the existing generator when the box enters the viewport. Release observations after generation or header removal. Preserve the existing eager path when the API is unavailable. Save the exact candidate diff.
+- [x] C01 `[experiment]` Prepare one disposable candidate in `src/components/CommentDisplay.svelte` and any necessary observer support in the scratch copy. Reserve each avatar box and use one shared `IntersectionObserver` to call the existing generator when the box enters the viewport. Release observations after generation or header removal. Preserve the existing eager path when the API is unavailable. Save the exact candidate diff.
   - Depends on T01.
   - Validate with T02, T03 and T04.
+  - Evidence — Prepared one scratch-only change in `src/components/CommentDisplay.svelte`. A shared observer, same-size transparent placeholder and existing generator are active during the regular render. The action releases observations on generation and destruction and uses the eager path with the API absent. Saved the exact patch and built both embeds using the same production flags.
   - Trace
     - “Compare the current header with one disposable prototype that runs the same avatar generator when a reserved avatar box enters the viewport.” (In Scope)
     - “Share an `IntersectionObserver`, release observations after generation or when the header is removed, and use eager generation when the API is absent.” (In Scope)
