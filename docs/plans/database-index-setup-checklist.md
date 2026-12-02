@@ -86,8 +86,9 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “An index with uncertain attribution stays in place pending review.” (Staging and Rollout)
     - “An unscoped apply would recreate the withheld index, so reserve it until rollout is approved again.” (Staging and Rollout)
 
-- [ ] T05 `[validation]` Run `yarn run ci:local` and record the result for the implementation PR together with the disposable validation evidence.
+- [x] T05 `[validation]` Run `yarn run ci:local` and record the result for the implementation PR together with the disposable validation evidence.
   - Depends on: T01, T02, T03, T04.
+  - Evidence: `yarn run ci:local` passed the frozen install, lint, formatting, type checks, builds, and all 1,202 tests on Node.js 22.22.0 with disposable MongoDB 8.2.1. A prior attempt hit the existing randomized edit test, which can select a deleted author. The full retry passed without test changes. The setup scripts also passed standalone strict TypeScript checking.
   - Trace:
     - “Run `yarn run ci:local` for the implementation PR.” (Validation Strategy)
     - “Disposable-database validation and local CI establish implementation acceptance.” (Acceptance Criteria)
