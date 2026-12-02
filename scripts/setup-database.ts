@@ -131,6 +131,18 @@ const checkUserIdShape = async (users: Collection) => {
   }
 }
 
+const checkDuplicateUserIds = async (users: Collection) => {
+  const pipeline = [
+    { $group: { _id: "$id", records: { $sum: 1 } } },
+    { $match: { records: { $gt: 1 } } },
+    { $count: "groups" },
+  ]
+  const duplicates = await users.aggregate<{ groups: number }>(pipeline).next()
+  if (duplicates) {
+    return `Duplicate user ID group count under the collection's default collation is ${duplicates.groups}. Review the stored IDs before applying.`
+  }
+}
+
 const inspectRequiredIndex = async (
   db: Db,
   requirement: DatabaseIndexRequirement
@@ -238,7 +250,9 @@ const inspectRequiredIndex = async (
       if (detail) return { requirement, status: "conflict", detail }
     }
     if (uniqueUserId) {
-      const detail = await checkUserIdShape(collection)
+      const detail =
+        (await checkUserIdShape(collection)) ??
+        (await checkDuplicateUserIds(collection))
       if (detail) return { requirement, status: "conflict", detail }
     }
     return missing

@@ -36,7 +36,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Check ID shape when inspecting an eligible missing index and when reusing a compatible unique index.” (In Scope)
     - “Report the malformed record count without exposing IDs or records.” (In Scope)
 
-- [ ] C04 `[tooling]` Count duplicate stored user IDs in `inspectRequiredIndex` in `scripts/setup-database.ts`. After the shape check passes for a missing unique `users.id` index, count duplicate groups under the collection's default collation. Report the group count without IDs and let a conflict block all selected builds.
+- [x] C04 `[tooling]` Count duplicate stored user IDs in `inspectRequiredIndex` in `scripts/setup-database.ts`. After the shape check passes for a missing unique `users.id` index, count duplicate groups under the collection's default collation. Report the group count without IDs and let a conflict block all selected builds.
   - Depends on: C03.
   - Validation: T02.
   - Trace:
