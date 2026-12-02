@@ -28,7 +28,7 @@ The maintainer approved this scope at [`3609130`](https://github.com/rendall/sim
     - “Report the conflict category without printing affected records or IDs.” (In Scope)
     - “Leave all stored records intact.” (In Scope)
 
-- [ ] C03 `[docs]` Extend `docs/INSTALLATION.md` with the selective `comments.id` upgrade and verification commands. Describe ID conflict review and refer operators to the existing rollback and withholding procedure.
+- [x] C03 `[docs]` Extend `docs/INSTALLATION.md` with the selective `comments.id` upgrade and verification commands. Describe ID conflict review and refer operators to the existing rollback and withholding procedure.
   - Depends on: C02.
   - Validation: T03.
   - Trace:

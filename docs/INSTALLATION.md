@@ -52,6 +52,16 @@ yarn setup:database --only=comments.parentId
 yarn setup:database --check --only=comments.parentId
 ```
 
+After the parent index is in place, use the same sequence for the comment and topic ID index. [Comment ID rollout procedure](plans/comment-id-index.md#staging-and-rollout)
+
+```sh
+yarn setup:database --check --only=comments.id
+yarn setup:database --only=comments.id
+yarn setup:database --check --only=comments.id
+```
+
+Before a new ID index is built, the command checks for missing or non-string IDs, including arrays, and duplicate IDs under the collection's default collation. If it reports an ID conflict, keep the existing indexes and records in place and review the data on a staging copy before retrying.
+
 If rollback is warranted, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
 
 ### Configure the frontend API URL
