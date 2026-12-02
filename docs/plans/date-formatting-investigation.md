@@ -1,6 +1,6 @@
 # Investigate date formatting cost in large discussions
 
-**Refined plan for checklist review.**
+**Approved with the checklist at `ae1f2d0`.**
 
 [Issue #356](https://github.com/rendall/simple-comment/issues/356) · [Scalability evidence](../PERFORMANCE.md#discussion-scalability) · [Performance policy](../PERFORMANCE_POLICY.md) · [Planning conventions](../norms/plan.md)
 

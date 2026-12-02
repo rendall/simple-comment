@@ -1,6 +1,6 @@
 # Date formatting investigation checklist
 
-Status — Proposed for approval
+Status — Approved for investigation at `ae1f2d0`
 
 Source plan: [Investigate date formatting cost in large discussions](date-formatting-investigation.md) · [Issue #356](https://github.com/rendall/simple-comment/issues/356)
 
