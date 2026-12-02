@@ -37,8 +37,9 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “Exercise reuse, the eight-entry bound, time-zone keys and microtask cleanup.” (Validation Strategy)
     - “Verify that missing or incomplete API support invokes the native formatting path without adding formatter constructions or cleanup work.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Verify rendered date parity in both production builds. Compare a visible short date and title and a deleted-comment date with Temporal available and with it absent. If a browser with native absence is readily available, check the fallback rendering there once and record the version and detected capability. Record the coverage limit when the feature-disabled Chromium check supplies the browser fallback evidence.
+- [x] T03 `[validation]` Verify rendered date parity in both production builds. Compare a visible short date and title and a deleted-comment date with Temporal available and with it absent. If a browser with native absence is readily available, check the fallback rendering there once and record the version and detected capability. Record the coverage limit when the feature-disabled Chromium check supplies the browser fallback evidence.
   - Depends on T02.
+  - Evidence — Both production builds rendered the same visible date and title and the same deleted-parent date in both capability modes. The document-start probe verified the expected mode in all eight visits. The available Chromium supplied the feature-disabled fallback check. A natively unsupported browser was unavailable in this environment.
   - Trace
     - “Compare a visible comment's short label and title and a deleted-comment date in the two production builds.” (Validation Strategy)
     - “Check the supported and fallback paths under matched settings before timing.” (Validation Strategy)
