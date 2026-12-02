@@ -53,8 +53,9 @@ Source plan: [Investigate date formatting cost in large discussions](date-format
     - “Record the first readable frame from navigation and from the topic response end.” (Comparison)
     - “Confirm the paired browser visits reach readability and that Reply still opens an editable composer.” (Validation Strategy)
 
-- [ ] T05 `[measurement]` Take one focused Chromium CPU profile per build on the 736-comment fixture after format parity passes. Map sampled work between topic response completion and readability using each build's source map. Include formatter setup, lookup and refresh in the attribution and report any profiling limits with the raw observations.
+- [x] T05 `[measurement]` Take one focused Chromium CPU profile per build on the 736-comment fixture after format parity passes. Map sampled work between topic response completion and readability using each build's source map. Include formatter setup, lookup and refresh in the attribution and report any profiling limits with the raw observations.
   - Depends on T03.
+  - Evidence — Captured one Chromium CPU profile per production build. Between response end and the first readable frame on `wide-736`, source-mapped date work accounted for 243.6 ms on the base stack and 22.0 ms on the prototype stack, including the reuse helper. These are sampled attributions from individual visits. The evidence retains the source ranges and raw traces.
   - Trace
     - “Use one targeted profile per build on the large fixture to inspect work in the date functions before readability.” (Comparison)
     - “Attribute sampled stacks using the source map for each build and account for any formatter setup, lookup and refresh work introduced by the prototype.” (Comparison)
