@@ -567,7 +567,7 @@ describe("Database setup recovery with synthetic requirements", () => {
     MongoNetworkError,
     MongoServerError,
   } = nativeRequire("mongodb") as typeof import("mongodb")
-  const { applyRequiredIndexes } = nativeRequire(
+  const { applyRequiredIndexes, inspectRequiredIndexes } = nativeRequire(
     resolve(projectRoot, "scripts/setup-database.ts")
   ) as typeof import("../../../scripts/setup-database")
 
@@ -737,4 +737,54 @@ describe("Database setup recovery with synthetic requirements", () => {
     ])
     expect(await collection.find().toArray()).toEqual(documents)
   })
+
+  test.each([
+    ["unsupported coexistence", 85, /MongoDB rejected.*code 85/],
+    [
+      "a late duplicate key",
+      11000,
+      /Duplicate keys prevented the unique user ID build/,
+    ],
+  ] as const)(
+    "preserves user records and the legacy index after %s",
+    async (_, code, diagnostic) => {
+      const users = db.collection("users")
+      await users.insertOne({ id: "existing-account" })
+      await users.createIndex({ id: 1 }, { name: "legacy_user_id" })
+      const indexes = await users.indexes()
+      const documents = await users.find().toArray()
+      const selection = [
+        { collection: "users", field: "id", name: "id_unique", unique: true },
+      ]
+      jest.spyOn(db, "collection").mockReturnValue(users)
+      const builds = jest.spyOn(users, "createIndex").mockRejectedValueOnce(
+        new MongoServerError({
+          code,
+          errmsg: "private-server-build-detail",
+        })
+      )
+
+      const [rejected] = await applyRequiredIndexes(db, selection)
+
+      expect(builds).toHaveBeenCalledTimes(1)
+      expect(rejected.status).toBe("missing")
+      expect(rejected.detail).toMatch(diagnostic)
+      expect(rejected.detail).toContain("Run --check before retrying setup")
+      expect(rejected.detail).not.toContain("private-server-build-detail")
+      expect(await users.indexes()).toEqual(indexes)
+      expect(await users.find().toArray()).toEqual(documents)
+
+      const [checked] = await inspectRequiredIndexes(db, selection)
+      expect(checked.status).toBe("missing")
+      expect(builds).toHaveBeenCalledTimes(1)
+
+      const [retried] = await applyRequiredIndexes(db, selection)
+      expect(retried).toMatchObject({ status: "compatible", name: "id_unique" })
+      expect(await users.indexes()).toEqual([
+        ...indexes,
+        expect.objectContaining({ name: "id_unique", unique: true }),
+      ])
+      expect(await users.find().toArray()).toEqual(documents)
+    }
+  )
 })

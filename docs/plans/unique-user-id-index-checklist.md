@@ -91,8 +91,9 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Verify the shape check with a compatible index already present.” (Validation Strategy)
     - “A data conflict preserves records and indexes, blocks other selected builds, and reports counts without account IDs.” (Validation Strategy)
 
-- [ ] T03 `[tests]` Verify rejected builds in `src/tests/backend/setup-database.test.ts` using the existing recovery harness. Simulate an unsupported coexistence build and a late duplicate-key rejection after clean preflight. Assert actionable, sanitized output, preserved existing definitions and records, and safe reinspection before retry.
+- [x] T03 `[tests]` Verify rejected builds in `src/tests/backend/setup-database.test.ts` using the existing recovery harness. Simulate an unsupported coexistence build and a late duplicate-key rejection after clean preflight. Assert actionable, sanitized output, preserved existing definitions and records, and safe reinspection before retry.
   - Depends on: C02, C05.
+  - Evidence: All 38 setup tests passed. Simulated unsupported coexistence and late duplicate-key failures preserved records and indexes, reported sanitized diagnostics, and allowed reinspection followed by safe retry.
   - Trace:
     - “Simulate a server rejection after preflight to verify the build-failure report and safe reinspection.” (Validation Strategy)
     - “Report a rejected build and preserve existing definitions.” (In Scope)
