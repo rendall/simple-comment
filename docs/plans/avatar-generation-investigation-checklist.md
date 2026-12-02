@@ -62,8 +62,9 @@ Source plan: [Investigate deferring avatar generation](avatar-generation-investi
     - “Use the repeated-seed control to check whether fewer misses change the startup effect.” (Comparison)
     - “Use separate observations for generation counting where the probe would affect the startup comparison.” (Validation Strategy)
 
-- [ ] T06 `[measurement]` Decide whether one repeat could change the recommendation. If warranted, repeat that series once under the same settings and retain both sets of results. Record why the investigation stopped and any remaining uncertainty or correctness blocker.
+- [x] T06 `[measurement]` Decide whether one repeat could change the recommendation. If warranted, repeat that series once under the same settings and retain both sets of results. Record why the investigation stopped and any remaining uncertainty or correctness blocker.
   - Depends on the disposition of T03 through T05.
+  - Evidence — Repeated only the eight-seed startup case to check whether observer overhead could change the recommendation where the base already memoizes most avatars. The response-to-readable paired differences were −200.3, +0.1 and −165.0 ms. Both control series had lower candidate medians with mixed pairs. The small control effect remains uncertain. The investigation stopped after this repeat.
   - Trace
     - “Repeat at most one decision-critical series with the same settings.” (Validation Strategy)
     - “Record unresolved measurements as inconclusive.” (Validation Strategy)
