@@ -16,7 +16,13 @@ import type {
 } from "../../../src/lib/simple-comment-types"
 import { Privilege } from "../../../src/lib/simple-comment-types"
 import { MongodbService } from "../../../src/lib/MongodbService"
-import { Collection, Db, FindOneAndUpdateOptions, MongoClient } from "mongodb"
+import {
+  Collection,
+  Db,
+  FindOneAndUpdateOptions,
+  MongoClient,
+  MongoServerError,
+} from "mongodb"
 import {
   error401BadCredentials,
   error401UserNotAuthenticated,
@@ -60,6 +66,105 @@ import {
 declare const global: { __MONGO_URI__: string; __MONGO_DB_NAME__: string }
 const MONGO_URI = global.__MONGO_URI__
 const MONGO_DB = global.__MONGO_DB_NAME__
+
+describe("User ID uniqueness", () => {
+  const service = new MongodbService(MONGO_URI, `${MONGO_DB}-unique-user-ids`)
+  const registration = {
+    id: "concurrent-signup",
+    name: "Test Account",
+    email: "account@example.com",
+    password: mockPassword(),
+  }
+  let db: Db
+  let users: Collection
+
+  beforeAll(async () => {
+    db = await service.getDb()
+    users = db.collection("users")
+    await users.createIndex(
+      { id: 1 },
+      { name: "custom_account_id", unique: true }
+    )
+  })
+
+  beforeEach(async () => {
+    await users.deleteMany({})
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  afterAll(async () => {
+    await db.dropDatabase()
+    await service.close()
+  })
+
+  const waitForBothInserts = () => {
+    const insertOne = Collection.prototype.insertOne
+    let release!: () => void
+    const bothReady = new Promise<void>(resolve => {
+      release = resolve
+    })
+    let attempts = 0
+    return jest
+      .spyOn(Collection.prototype, "insertOne")
+      .mockImplementation(async function (this: Collection, ...args) {
+        attempts += 1
+        if (attempts === 2) release()
+        await bothReady
+        return insertOne.apply(this, args)
+      })
+  }
+
+  test.each([
+    ["ordinary", undefined],
+    ["guest", "guest-ab123-abcde"],
+  ] as const)(
+    "returns the existing conflict when two %s registrations reach the insert",
+    async (_, authUserId) => {
+      const id = authUserId ?? registration.id
+      const payload = {
+        ...registration,
+        id,
+        password: authUserId ? "" : registration.password,
+      }
+      const inserts = waitForBothInserts()
+
+      const responses = await Promise.all([
+        service.userPOST(payload, authUserId),
+        service.userPOST(payload, authUserId),
+      ])
+      const [created, conflict] = responses.sort(
+        (left, right) => left.statusCode - right.statusCode
+      )
+
+      expect(inserts).toHaveBeenCalledTimes(2)
+      expect(created).toMatchObject({ statusCode: 201, body: { id } })
+      expect(conflict).toEqual({
+        ...error409UserExists,
+        body: `UserId '${id}' exists`,
+      })
+      expect(await users.countDocuments({ id })).toBe(1)
+    }
+  )
+
+  test.each([
+    ["an unrelated key", { email: 1 }],
+    ["a compound key", { id: 1, email: 1 }],
+    ["missing key metadata", undefined],
+  ] as const)("preserves an insert error with %s", async (_, keyPattern) => {
+    const failure = new MongoServerError({
+      code: 11000,
+      errmsg: "test duplicate key",
+      ...(keyPattern && { keyPattern }),
+    })
+    jest.spyOn(Collection.prototype, "insertOne").mockRejectedValueOnce(failure)
+
+    await expect(service.userPOST(registration)).rejects.toBe(failure)
+    expect(await users.countDocuments()).toBe(0)
+  })
+})
 
 describe("Account privilege persistence and administration", () => {
   const service = new MongodbService(MONGO_URI, `${MONGO_DB}-account-privilege`)

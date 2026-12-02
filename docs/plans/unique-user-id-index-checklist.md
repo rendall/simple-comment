@@ -98,8 +98,9 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Simulate a server rejection after preflight to verify the build-failure report and safe reinspection.” (Validation Strategy)
     - “Report a rejected build and preserve existing definitions.” (In Scope)
 
-- [ ] T04 `[tests]` Verify ordinary and guest insert-time conflicts in `src/tests/backend/MongodbService.test.ts` with a verified unique index on disposable MongoDB. Make both competing calls reach the insert. Assert one `201`, one response matching the existing `409` contract, and one stored account for each path. Verify that an unrelated key pattern and ambiguous duplicate-key metadata follow the existing database error path.
+- [x] T04 `[tests]` Verify ordinary and guest insert-time conflicts in `src/tests/backend/MongodbService.test.ts` with a verified unique index on disposable MongoDB. Make both competing calls reach the insert. Assert one `201`, one response matching the existing `409` contract, and one stored account for each path. Verify that an unrelated key pattern and ambiguous duplicate-key metadata follow the existing database error path.
   - Depends on: C01, C06.
+  - Evidence: Two calls reached the actual insert for each ordinary and guest case. Each pair returned one 201 and one existing 409 with one stored record. Unrelated or ambiguous duplicate-key errors propagated unchanged.
   - Trace:
     - “With the verified index in place, make the tests reach the insert-time conflict paths deterministically.” (Validation Strategy)
     - “Confirm one `201`, one existing `409` response, and one stored account for each registration path.” (Validation Strategy)
