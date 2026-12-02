@@ -64,8 +64,9 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “On an empty database, check mode reports a missing index without creating a collection.” (Acceptance Criteria)
     - “An incompatible definition produces a clear conflict and leaves the target unchanged.” (Acceptance Criteria)
 
-- [ ] T02 `[tests]` Verify failure recovery in `src/tests/backend/setup-database.test.ts`. Exercise preflight with a conflicting selection, a simulated partial apply followed by retry, an index established concurrently or after a lost acknowledgement, and an unavailable verification. Check return status, attribution, and preservation of existing definitions and documents.
+- [x] T02 `[tests]` Verify failure recovery in `src/tests/backend/setup-database.test.ts`. Exercise preflight with a conflicting selection, a simulated partial apply followed by retry, an index established concurrently or after a lost acknowledgement, and an unavailable verification. Check return status, attribution, and preservation of existing definitions and documents.
   - Depends on: C03.
+  - Evidence: Five synthetic-requirement cases passed for whole-selection preflight, partial retry, concurrent creation, lost acknowledgement, and unavailable verification. A separate disposable MongoDB 8.2.1 probe paused a real index build after its metadata appeared. Check returned unknown until the query planner could use the index.
   - Trace:
     - “A retry after a staged failure converges to the intended definitions.” (Acceptance Criteria)
     - “Check concurrent creation and a lost build acknowledgement for conservative attribution and correct exit status.” (Validation Strategy)

@@ -214,3 +214,185 @@ describe("Database setup command", () => {
     expect(output).not.toContain(connection.password)
   })
 })
+
+describe("Database setup recovery with synthetic requirements", () => {
+  // Load the native ESM CLI and its MongoDB driver outside Jest's TypeScript transform.
+  const nativeRequire = process
+    .getBuiltinModule("module")!
+    .createRequire(resolve(projectRoot, "package.json"))
+  const {
+    MongoClient: SetupMongoClient,
+    MongoNetworkError,
+    MongoServerError,
+  } = nativeRequire("mongodb") as typeof import("mongodb")
+  const { applyRequiredIndexes } = nativeRequire(
+    resolve(projectRoot, "scripts/setup-database.ts")
+  ) as typeof import("../../../scripts/setup-database")
+
+  const requirements = ["lookup", "rank", "label"].map(field => ({
+    collection: "synthetic",
+    field,
+    name: `${field}_1`,
+    unique: false,
+  }))
+  let client: MongoClient
+  let db: Db
+
+  beforeAll(() => {
+    client = new SetupMongoClient(global.__MONGO_URI__)
+    db = client.db(`${global.__MONGO_DB_NAME__}-setup-recovery`)
+  })
+
+  afterEach(async () => {
+    jest.restoreAllMocks()
+    await db.dropDatabase()
+  })
+
+  afterAll(async () => {
+    await client.close()
+  })
+
+  const seed = async () => {
+    const collection = db.collection("synthetic")
+    await collection.insertOne({ lookup: "value", rank: 1, label: "record" })
+    await collection.createIndex({ legacy: 1 }, { name: "legacy" })
+    return collection
+  }
+
+  test("preflights the entire selection before building any index", async () => {
+    const collection = await seed()
+    await collection.createIndex({ legacy: -1 }, { name: "label_1" })
+    const indexes = await collection.indexes()
+    const documents = await collection.find().toArray()
+
+    const results = await applyRequiredIndexes(db, requirements)
+
+    expect(results.map(index => index.status)).toEqual([
+      "missing",
+      "missing",
+      "conflict",
+    ])
+    expect(results[2].name).toBe("label_1")
+    expect(await collection.indexes()).toEqual(indexes)
+    expect(await collection.find().toArray()).toEqual(documents)
+  })
+
+  test("reports partial results and resumes with only the missing indexes", async () => {
+    const collection = await seed()
+    const documents = await collection.find().toArray()
+    const createIndex = collection.createIndex.bind(collection)
+    jest.spyOn(db, "collection").mockReturnValue(collection)
+    const builds = jest
+      .spyOn(collection, "createIndex")
+      .mockImplementationOnce(createIndex)
+      .mockRejectedValueOnce(new MongoNetworkError("private-build-detail"))
+
+    const partial = await applyRequiredIndexes(db, requirements)
+
+    expect(partial.map(index => index.status)).toEqual([
+      "compatible",
+      "missing",
+      "missing",
+    ])
+    expect(partial[1].detail).toContain("Run --check before retrying setup")
+    expect(JSON.stringify(partial)).not.toContain("private-build-detail")
+    expect((await collection.indexes()).map(index => index.name)).toEqual([
+      "_id_",
+      "legacy",
+      "lookup_1",
+    ])
+
+    const resumed = await applyRequiredIndexes(db, requirements)
+
+    expect(resumed.map(index => index.status)).toEqual([
+      "compatible",
+      "compatible",
+      "compatible",
+    ])
+    expect(resumed[0].detail).toContain("Compatible index is present")
+    expect(builds.mock.calls.map(([key]) => key)).toEqual([
+      { lookup: 1 },
+      { rank: 1 },
+      { rank: 1 },
+      { label: 1 },
+    ])
+    expect((await collection.indexes()).map(index => index.name)).toEqual([
+      "_id_",
+      "legacy",
+      "lookup_1",
+      "rank_1",
+      "label_1",
+    ])
+    expect(await collection.find().toArray()).toEqual(documents)
+  })
+
+  test.each(["a concurrent build", "a lost acknowledgement"])(
+    "verifies an index after %s without claiming creation",
+    async scenario => {
+      const collection = await seed()
+      const documents = await collection.find().toArray()
+      const anotherInvocation = client
+        .db(db.databaseName)
+        .collection("synthetic")
+      const createIndex = collection.createIndex.bind(collection)
+      jest.spyOn(db, "collection").mockReturnValue(collection)
+      jest
+        .spyOn(collection, "createIndex")
+        .mockImplementationOnce(async (key, options) => {
+          if (scenario === "a concurrent build") {
+            await anotherInvocation.createIndex(key, {
+              ...options,
+              name: "other_lookup",
+            })
+            throw new MongoServerError({ code: 85, errmsg: "concurrent index" })
+          }
+          await createIndex(key, options)
+          throw new MongoNetworkError("acknowledgement lost")
+        })
+
+      const [result] = await applyRequiredIndexes(db, requirements.slice(0, 1))
+
+      expect(result.status).toBe("compatible")
+      expect(result.name).toBe(
+        scenario === "a concurrent build" ? "other_lookup" : "lookup_1"
+      )
+      expect(result.detail).toContain("Verified present")
+      expect(result.detail).toContain("Creation is unattributed")
+      expect(await collection.find().toArray()).toEqual(documents)
+    }
+  )
+
+  test("reports unknown state when a listed index cannot be verified", async () => {
+    const collection = await seed()
+    const documents = await collection.find().toArray()
+    const createIndex = collection.createIndex.bind(collection)
+    jest.spyOn(db, "collection").mockReturnValue(collection)
+    const builds = jest
+      .spyOn(collection, "createIndex")
+      .mockImplementationOnce(async (key, options) => {
+        const name = await createIndex(key, options)
+        jest.spyOn(collection, "find").mockImplementationOnce(() => {
+          throw new MongoNetworkError("private-verification-detail")
+        })
+        return name
+      })
+
+    const [unknown, pending] = await applyRequiredIndexes(
+      db,
+      requirements.slice(0, 2)
+    )
+
+    expect(unknown).toMatchObject({ status: "unknown", name: "lookup_1" })
+    expect(unknown.detail).toContain("readiness is unverified")
+    expect(unknown.detail).not.toContain("private-verification-detail")
+    expect(unknown.detail).not.toContain("Verified present")
+    expect(pending.status).toBe("missing")
+    expect(builds).toHaveBeenCalledTimes(1)
+    expect((await collection.indexes()).map(index => index.name)).toEqual([
+      "_id_",
+      "legacy",
+      "lookup_1",
+    ])
+    expect(await collection.find().toArray()).toEqual(documents)
+  })
+})
