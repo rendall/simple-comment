@@ -1,0 +1,79 @@
+# Avatar generation investigation checklist
+
+Status — Proposed for approval
+
+Source plan: [Investigate deferring avatar generation](avatar-generation-investigation.md) · [Issue #354](https://github.com/rendall/simple-comment/issues/354)
+
+## Scope Lock
+
+- Start both builds from one revision containing the merged #371 formatter change. Compare the current header with one disposable avatar-deferral prototype.
+- Preserve avatar identity, accessible names, layout, memoization and the eager fallback. Include observer registration, placeholder creation and lifecycle work in the candidate's measured startup.
+- Use two fixed cold cases and one defined scroll sequence on the stress fixture. Repeat at most one decision-critical series.
+- Publish matched evidence and a recommendation about a separate production change. [Plan scope](avatar-generation-investigation.md#in-scope) · [Plan boundaries](avatar-generation-investigation.md#out-of-scope)
+
+## Atomic Checklist
+
+- [ ] T01 `[validation]` Pin the comparison source and fixtures. Verify the common `master` revision contains `8934d46`. Capture the served 736-comment `stress` response and derive the control by mapping existing author IDs to eight repeated IDs. Preserve names, comment order, content, dates, structure and anonymous fallback. Record the fixture digests, payload sizes, effective seed counts and common build and browser settings.
+  - Trace
+    - “Use one common source revision containing the merged #371 formatter change for both builds.” (In Scope)
+    - “Reuse the built-in 736-comment `stress` fixture and derive one control from its served body.” (Comparison)
+    - “Within each case the base and candidate receive the same captured bytes.” (Comparison)
+
+- [ ] C01 `[experiment]` Prepare one disposable candidate in `src/components/CommentDisplay.svelte` and any necessary observer support in the scratch copy. Reserve each avatar box and use one shared `IntersectionObserver` to call the existing generator when the box enters the viewport. Release observations after generation or header removal. Preserve the existing eager path when the API is unavailable. Save the exact candidate diff.
+  - Depends on T01.
+  - Validate with T02, T03 and T04.
+  - Trace
+    - “Compare the current header with one disposable prototype that runs the same avatar generator when a reserved avatar box enters the viewport.” (In Scope)
+    - “Share an `IntersectionObserver`, release observations after generation or when the header is removed, and use eager generation when the API is absent.” (In Scope)
+    - “Confine the prototype to `CommentDisplay.svelte` and any small observer support it requires in the scratch copy.” (In Scope)
+
+- [ ] T02 `[validation]` Check rendered avatar parity before timing. Compare the same visible and later comments, including an anonymous seed. Verify the expected data URL and accessible name, the box dimensions and nearby content position before and after the image appears, and existing deleted or hidden comment handling. Check observation cleanup and verify eager generation in one controlled visit with the API unavailable. Resolve mismatches within scope or record the blocker before collecting times.
+  - Depends on C01.
+  - Trace
+    - “Preserve the seed rules, the generated URL for each seed, accessible names, current avatar dimensions and the existing handling of deleted or hidden comments.” (In Scope)
+    - “Compare generated URLs and accessible names for the same visible and later comments, including an anonymous seed.” (Validation Strategy)
+    - “Check the reserved box and nearby content position before and after the avatar appears.” (Validation Strategy)
+    - “Verify the eager fallback in one controlled visit with the API unavailable.” (Validation Strategy)
+
+- [ ] T03 `[measurement]` Run the existing browser diagnostics for three alternating pairs in each cold case after parity passes. Use fresh contexts, the full candidate startup path and a 1,000 ms host window. Include observer setup and registration, placeholder creation and lifecycle work as they execute within the measured intervals. Record readability from navigation and response end, host blocking and both Reply intervals. Retain the Markdown mark and automated click delay.
+  - Depends on T02.
+  - Trace
+    - “Use the existing #260 browser diagnostics for three alternating pairs per case in fresh contexts with a 1,000 ms host window.” (Comparison)
+    - “Measure the full candidate startup, including observer setup and registration, placeholder creation and lifecycle work within the recorded intervals.” (Comparison)
+    - “Record first readability from navigation and topic response end, host blocking and both Reply intervals.” (Comparison)
+
+- [ ] T04 `[measurement]` Measure the defined scroll sequence in three separate matched pairs on the stress fixture after parity passes. Visit a fixed off-screen target after startup, scroll away and revisit in the same page. Record avatar readiness and long tasks on first visit and revisit. Compare the avatar and header bounds at a fixed scroll position before and after the image appears.
+  - Depends on T02.
+  - Trace
+    - “In three separate matched pairs on the stress fixture, visit one selected off-screen comment after startup, then scroll away and revisit it in the same page.” (Comparison)
+    - “Record time to its avatar, long tasks and the avatar and header geometry.” (Comparison)
+    - “Use the same target and actions for both builds.” (Comparison)
+
+- [ ] T05 `[measurement]` Count PNG generations in matching diagnostic observations before readability, on the first scroll and on revisit. Use the repeated-seed control to interpret cache misses and the startup difference. Use separate observations where counting would affect the startup comparison.
+  - Depends on T03 and T04.
+  - Trace
+    - “Count PNG generations before readability, during the first scroll and on revisit in matching diagnostic observations.” (Comparison)
+    - “Use the repeated-seed control to check whether fewer misses change the startup effect.” (Comparison)
+    - “Use separate observations for generation counting where the probe would affect the startup comparison.” (Validation Strategy)
+
+- [ ] T06 `[measurement]` Decide whether one repeat could change the recommendation. If warranted, repeat that series once under the same settings and retain both sets of results. Record why the investigation stopped and any remaining uncertainty or correctness blocker.
+  - Depends on the disposition of T03 through T05.
+  - Trace
+    - “Repeat at most one decision-critical series with the same settings.” (Validation Strategy)
+    - “Record unresolved measurements as inconclusive.” (Validation Strategy)
+
+- [ ] C02 `[docs]` Publish the investigation report through `docs/PERFORMANCE.md`. Link the exact scratch diff, raw samples, fixture digests, settings and reproduction steps. Weigh startup savings against observer and placeholder costs, visible avatar latency, work shifted to scrolling and layout stability. Record the limits of the evidence and whether it justifies a separate production proposal. Verify the links and figures against the saved evidence.
+  - Depends on T06 and the evidence or blocker from T02 through T05.
+  - Trace
+    - “Publish the evidence, its limitations and a recommendation about a separate production change.” (In Scope)
+    - “Record revisions, the exact prototype diff, fixture digests, browser settings, individual pairs, medians and ranges.” (Validation Strategy)
+    - “The recommendation weighs the observed startup benefit against visible avatar latency, scroll work and layout stability.” (Acceptance Criteria)
+
+## Behavior Slices
+
+| Goal | Items | Type |
+| --- | --- | --- |
+| Establish the common base and fixture inputs. | T01 | mechanical |
+| Defer generation while preserving avatar behavior. | C01, T02 | behavior |
+| Measure startup and follow the deferred work into scrolling. | T03, T04, T05, T06 | mechanical |
+| Record the evidence and recommendation. | C02 | mechanical |
