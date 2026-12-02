@@ -69,8 +69,9 @@ Source plan: [Investigate deferring avatar generation](avatar-generation-investi
     - “Repeat at most one decision-critical series with the same settings.” (Validation Strategy)
     - “Record unresolved measurements as inconclusive.” (Validation Strategy)
 
-- [ ] C02 `[docs]` Publish the investigation report through `docs/PERFORMANCE.md`. Link the exact scratch diff, raw samples, fixture digests, settings and reproduction steps. Weigh startup savings against observer and placeholder costs, visible avatar latency, work shifted to scrolling and layout stability. Record the limits of the evidence and whether it justifies a separate production proposal. Verify the links and figures against the saved evidence.
+- [x] C02 `[docs]` Publish the investigation report through `docs/PERFORMANCE.md`. Link the exact scratch diff, raw samples, fixture digests, settings and reproduction steps. Weigh startup savings against observer and placeholder costs, visible avatar latency, work shifted to scrolling and layout stability. Record the limits of the evidence and whether it justifies a separate production proposal. Verify the links and figures against the saved evidence.
   - Depends on T06 and the evidence or blocker from T02 through T05.
+  - Evidence — Published the matched evidence, limitations and recommendation for a separate production proposal. The reproduction archive includes both exact fixture bodies, the scratch-only patch and probe scripts. Reapplied the saved patch and verified the captures, raw report and guide against the measured inputs and figures. [Avatar investigation](../PERFORMANCE.md#avatar-generation-investigation)
   - Trace
     - “Publish the evidence, its limitations and a recommendation about a separate production change.” (In Scope)
     - “Record revisions, the exact prototype diff, fixture digests, browser settings, individual pairs, medians and ranges.” (Validation Strategy)
