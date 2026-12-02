@@ -36,8 +36,9 @@ The maintainer approved this scope at [`3609130`](https://github.com/rendall/sim
 
 ## Validation Items
 
-- [ ] T01 `[tests]` Extend `src/tests/backend/setup-database.test.ts` to cover fresh selective setup, repeated apply, and reuse under a compatible custom name. Use disposable fixtures to verify that missing and non-string IDs, duplicate IDs across topics, live comments, and deleted records, and IDs equivalent under a custom collation report a conflict. Check that failed preflight preserves data and existing indexes, leaves the entire selection unwritten, and omits the conflicting IDs from diagnostics.
+- [x] T01 `[tests]` Extend `src/tests/backend/setup-database.test.ts` to cover fresh selective setup, repeated apply, and reuse under a compatible custom name. Use disposable fixtures to verify that missing and non-string IDs, duplicate IDs across topics, live comments, and deleted records, and IDs equivalent under a custom collation report a conflict. Check that failed preflight preserves data and existing indexes, leaves the entire selection unwritten, and omits the conflicting IDs from diagnostics.
   - Depends on: C02.
+  - Evidence: The CLI, service, and moderation suites passed all 174 tests on disposable MongoDB 8.2.1. The setup suite included arrays containing strings, custom collation, compatible reuse, and whole-selection rejection without changes to data or indexes.
   - Trace:
     - “Use the shared command tests with disposable databases for fresh setup, reuse under a custom name, and populated data conflicts.” (Validation Strategy)
     - “Verify that an ID conflict blocks writes to the selected index set.” (Validation Strategy)
