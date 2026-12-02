@@ -50,7 +50,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “If the server rejects the build for duplicate keys and the index remains unavailable, report the duplicate-key failure even if subsequent inspection sees different data.” (In Scope)
     - “Use the shared reinspection, safe retry, and creation attribution rules.” (In Scope)
 
-- [ ] C06 `[backend]` Handle an ID collision from `users.insertOne` in `MongodbService.userPOST` in `src/lib/MongodbService.ts`. Match a MongoDB duplicate-key error with code `11000` and exact structured key pattern `{ id: 1 }`. Return the existing registration conflict response for ordinary and guest accounts. Propagate other errors through the existing error path.
+- [x] C06 `[backend]` Handle an ID collision from `users.insertOne` in `MongodbService.userPOST` in `src/lib/MongodbService.ts`. Match a MongoDB duplicate-key error with code `11000` and exact structured key pattern `{ id: 1 }`. Return the existing registration conflict response for ordinary and guest accounts. Propagate other errors through the existing error path.
   - Validation: T04.
   - Trace:
     - “Preserve the existing `409 Conflict` response for an ordinary or guest registration that collides on the user ID.” (In Scope)
