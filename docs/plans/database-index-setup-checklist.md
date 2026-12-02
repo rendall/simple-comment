@@ -71,8 +71,9 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “A retry after a staged failure converges to the intended definitions.” (Acceptance Criteria)
     - “Check concurrent creation and a lost build acknowledgement for conservative attribution and correct exit status.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Run one matched, disposable deep-topic comparison and record the explain evidence and response parity. Check public and privileged visibility, legacy roots, held comments, tombstones, and distinct-timestamp order. Reuse existing smoke coverage or a focused fixture to verify topic discovery, reply creation, and edit.
+- [x] T03 `[validation]` Run one matched, disposable deep-topic comparison and record the explain evidence and response parity. Check public and privileged visibility, legacy roots, held comments, tombstones, and distinct-timestamp order. Reuse existing smoke coverage or a focused fixture to verify topic discovery, reply creation, and edit.
   - Depends on: C03.
+  - Evidence: On disposable MongoDB 8.2.1, the compiled topic aggregation examined 498,157 documents before setup and 107,723 after setup on the 736-reply chain case. Index keys examined rose from zero to 1,470. Normalized payloads, distinct-timestamp presentation order, public and privileged visibility, and topic discovery matched. The fixture included held replies, tombstones, and legacy roots with missing and null parent IDs. Reply creation and edit succeeded and appeared in the indexed topic read.
   - Trace:
     - “Use one disposable deep-thread explain and compare topic output with and without the index on matched data.” (Validation Strategy)
     - “Verify topic discovery, a new reply, and an edit through existing smoke coverage or a focused fixture.” (Validation Strategy)
