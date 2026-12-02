@@ -501,8 +501,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     const users = await this.getAccounts()
-    const user = await users.findOne({ id: targetUserId })
-    if (isAccountReservation(user)) return error404UserUnknown
+    let user = await users.findOne({ id: targetUserId })
 
     if (!user) {
       const isModerator =
@@ -523,12 +522,17 @@ export class MongodbService extends AbstractDbService {
         hash,
         email: simpleCommentModeratorEmail,
       }
-      await users.insertOne(adminUser)
-
-      // Big Moderator is created, let's return it
-      const body = toAdminSafeUser(adminUser)
-      return { ...success200OK, body }
+      try {
+        await users.insertOne(adminUser)
+        return { ...success200OK, body: toAdminSafeUser(adminUser) }
+      } catch (error) {
+        if (!isDuplicateUserIdError(error)) throw error
+        user = await users.findOne({ id: targetUserId })
+        if (!user) throw error
+      }
     }
+
+    if (isAccountReservation(user)) return error404UserUnknown
 
     if (
       targetUserId === simpleCommentModeratorId &&

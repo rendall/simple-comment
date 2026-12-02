@@ -57,7 +57,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Classify a failed user insert by MongoDB code `11000` and the structured single-field `{ id: 1 }` key pattern.” (In Scope)
     - “Preserve the existing error path for other constraints and errors without that metadata.” (In Scope)
 
-- [ ] C07 `[backend]` Recover from a user-ID duplicate during configured-owner creation in `MongodbService.userGET` in `src/lib/MongodbService.ts`. Reuse the classifier from C06 and re-read the account using its current lookup. Route the active result through the existing response rules, return the existing unknown-user response for a reservation, and propagate the original insert error if the record is absent. Preserve the existing path for unrelated insert errors.
+- [x] C07 `[backend]` Recover from a user-ID duplicate during configured-owner creation in `MongodbService.userGET` in `src/lib/MongodbService.ts`. Reuse the classifier from C06 and re-read the account using its current lookup. Route the active result through the existing response rules, return the existing unknown-user response for a reservation, and propagate the original insert error if the record is absent. Preserve the existing path for unrelated insert errors.
   - Depends on: C06.
   - Validation: T05.
   - Trace:
