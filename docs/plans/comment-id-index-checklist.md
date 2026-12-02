@@ -6,7 +6,7 @@ Source plan: [Comment and topic ID index](comment-id-index.md) · [Issue #362](h
 
 ## Scope Lock
 
-- Start from `master` after [#368](https://github.com/rendall/simple-comment/pull/368) merges. Its current CI blocker is tracked in [#370](https://github.com/rendall/simple-comment/issues/370).
+- Start from `master` after [#368](https://github.com/rendall/simple-comment/pull/368) merges. The standalone fixture correction landed through [#372](https://github.com/rendall/simple-comment/pull/372).
 - Extend `yarn setup:database` with the non-unique `comments.id` definition and its read-only preflight. Preserve existing records, indexes, IDs, and API responses. The `users.id` definition and timestamp tie ordering belong to their own issues.
 - Use disposable databases for implementation validation. The operator owns staging, live rollout, and rollback under the [shared procedure](https://github.com/rendall/simple-comment/blob/b4343918f8c6804e4ed3cd79ca4bfcad126da8c6/docs/plans/database-index-setup.md#staging-and-rollout).
 
