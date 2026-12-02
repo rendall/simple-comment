@@ -19,9 +19,10 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “Pin one current `master` revision containing the threading optimization as the common source for both builds.” (Validation Strategy)
     - “Use the same frozen lockfile, production flags, relative functions URL and archived `wide-736` response.” (Validation Strategy)
 
-- [ ] C01 `[frontend]` Implement bounded formatter reuse in `shortFormatDate()`, `longFormatDate()` and their formatter support in `src/frontend-utilities.ts`. Guard the time-zone capability and keep unsupported execution on the native Date methods without cache work. Add focused regression cases for the cache and native fallback in `src/tests/frontend/frontend-utilities.test.ts`, reusing the existing date assertions for covered behavior.
+- [x] C01 `[frontend]` Implement bounded formatter reuse in `shortFormatDate()`, `longFormatDate()` and their formatter support in `src/frontend-utilities.ts`. Guard the time-zone capability and keep unsupported execution on the native Date methods without cache work. Add focused regression cases for the cache and native fallback in `src/tests/frontend/frontend-utilities.test.ts`, reusing the existing date assertions for covered behavior.
   - Depends on T01.
   - Validate with T02, T03, T04 and T06.
+  - Evidence — The module selects the native formatter once when the capability is absent. On the supported path a live zone key and microtask cleanup bound reuse to at most eight retained formatters. Added nine focused tests. The three cache checks failed against the original implementation, then all 112 utility tests passed with the change.
   - Trace
     - “Limit the runtime change to `shortFormatDate()`, `longFormatDate()` and their formatter support in `src/frontend-utilities.ts`.” (In Scope)
     - “Keep at most eight cached formatters, keyed by format, requested locale and the live time-zone identifier.” (In Scope)
