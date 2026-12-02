@@ -28,7 +28,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Keep the shared conflict rules for naming collisions and any other overlapping definition.” (In Scope)
     - “Report a rejected build and preserve existing definitions.” (In Scope)
 
-- [ ] C03 `[tooling]` Add the stored user ID shape check to `inspectRequiredIndex` in `scripts/setup-database.ts` for eligible missing and reusable unique `users.id` indexes. Inspect active records and reservations together. Test the whole value with the aggregation type expression and check string length only for scalar strings. Return a conflict and the malformed record count with no account IDs.
+- [x] C03 `[tooling]` Add the stored user ID shape check to `inspectRequiredIndex` in `scripts/setup-database.ts` for eligible missing and reusable unique `users.id` indexes. Inspect active records and reservations together. Test the whole value with the aggregation type expression and check string length only for scalar strings. Return a conflict and the malformed record count with no account IDs.
   - Depends on: C01.
   - Validation: T02.
   - Trace:

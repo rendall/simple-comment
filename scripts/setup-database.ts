@@ -115,6 +115,22 @@ const checkCommentIds = async (comments: Collection) => {
   }
 }
 
+const checkUserIdShape = async (users: Collection) => {
+  // Match the BSON value itself and use length so collation cannot affect emptiness.
+  const malformed = await users.countDocuments({
+    $expr: {
+      $cond: [
+        { $eq: [{ $type: "$id" }, "string"] },
+        { $eq: [{ $strLenBytes: "$id" }, 0] },
+        true,
+      ],
+    },
+  })
+  if (malformed) {
+    return `Malformed user IDs affect ${malformed} of the inspected records. IDs must be nonempty strings. Review the stored IDs before applying.`
+  }
+}
+
 const inspectRequiredIndex = async (
   db: Db,
   requirement: DatabaseIndexRequirement
@@ -139,6 +155,7 @@ const inspectRequiredIndex = async (
     }
 
     const collection = db.collection(requirement.collection)
+    const uniqueUserId = isUniqueUserIdRequirement(requirement)
     const indexes = (await collection.listIndexes().toArray()) as ListedIndex[]
     const collectionCollation = effectiveCollation(info.options?.collation)
     const candidates = indexes.map(index => ({
@@ -172,6 +189,10 @@ const inspectRequiredIndex = async (
         name
       )
       if (unverified) return unverified
+      if (uniqueUserId) {
+        const detail = await checkUserIdShape(collection)
+        if (detail) return { requirement, name, status: "conflict", detail }
+      }
       return {
         requirement,
         status: "compatible",
@@ -190,9 +211,7 @@ const inspectRequiredIndex = async (
           "The required index name is in use with a different definition. Review that definition before applying.",
       }
     }
-    const legacy = isUniqueUserIdRequirement(requirement)
-      ? findMatchingIndex(false)
-      : undefined
+    const legacy = uniqueUserId ? findMatchingIndex(false) : undefined
     const covering = candidates.find(
       candidate =>
         candidate !== legacy && candidate.key[0]?.[0] === requirement.field
@@ -216,6 +235,10 @@ const inspectRequiredIndex = async (
     }
     if (requirement.collection === "comments" && requirement.field === "id") {
       const detail = await checkCommentIds(collection)
+      if (detail) return { requirement, status: "conflict", detail }
+    }
+    if (uniqueUserId) {
+      const detail = await checkUserIdShape(collection)
       if (detail) return { requirement, status: "conflict", detail }
     }
     return missing
