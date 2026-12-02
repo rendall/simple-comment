@@ -20,7 +20,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Register an ascending, unique, visible, full `{ id: 1 }` index on `users` in the canonical setup command.” (In Scope)
     - “Use the collection's default collation and the default name `id_unique`.” (In Scope)
 
-- [ ] C02 `[tooling]` Extend `inspectRequiredIndex` in `scripts/setup-database.ts` to allow a ready non-unique legacy index beside a missing unique `users.id` requirement. Exempt only a full, visible ascending `{ id: 1 }` definition with the same collation and a distinct name. Keep a naming collision or any other incompatible overlapping definition blocking. Use the existing readiness and reinspection rules and preserve the legacy definition.
+- [x] C02 `[tooling]` Extend `inspectRequiredIndex` in `scripts/setup-database.ts` to allow a ready non-unique legacy index beside a missing unique `users.id` requirement. Exempt only a full, visible ascending `{ id: 1 }` definition with the same collation and a distinct name. Keep a naming collision or any other incompatible overlapping definition blocking. Use the existing readiness and reinspection rules and preserve the legacy definition.
   - Depends on: C01.
   - Validation: T01, T03.
   - Trace:

@@ -28,6 +28,13 @@ type ListedIndex = IndexDescription & { name: string; prepareUnique?: boolean }
 const requirementName = ({ collection, field }: DatabaseIndexRequirement) =>
   `${collection}.${field}`
 
+const isUniqueUserIdRequirement = ({
+  collection,
+  field,
+  unique,
+}: DatabaseIndexRequirement) =>
+  collection === "users" && field === "id" && unique
+
 // Some server responses represent simple collation by omitting the field.
 const effectiveCollation = (collation?: CollationOptions) =>
   collation?.locale === "simple" ? undefined : collation
@@ -54,6 +61,35 @@ const describeMongoFailure = (error: unknown) => {
     }
   }
   return "MongoDB operation failed. Verify the target database and permissions."
+}
+
+const inspectIndexReadiness = async (
+  collection: Collection,
+  requirement: DatabaseIndexRequirement,
+  name: string
+): Promise<IndexInspection | undefined> => {
+  // listIndexes can include builds the query planner cannot yet use.
+  const unverified = {
+    requirement,
+    name,
+    status: "unknown",
+    detail:
+      "The index is listed, but its readiness is unverified. If a build is in progress, retry after it completes.",
+  } as const
+  try {
+    const explanation = await collection
+      .find({ [requirement.field]: { $exists: true } })
+      .hint(name)
+      .limit(1)
+      .explain("queryPlanner")
+    if (!usesIndex(explanation.queryPlanner?.winningPlan, name))
+      return unverified
+  } catch (error) {
+    return {
+      ...unverified,
+      detail: `${unverified.detail} ${describeMongoFailure(error)}`,
+    }
+  }
 }
 
 const checkCommentIds = async (comments: Collection) => {
@@ -110,46 +146,32 @@ const inspectRequiredIndex = async (
       key:
         index.key instanceof Map ? [...index.key] : Object.entries(index.key),
     }))
-    const compatible = candidates.find(
-      ({ index, key }) =>
-        key.length === 1 &&
-        key[0][0] === requirement.field &&
-        key[0][1] === 1 &&
-        Boolean(index.unique) === requirement.unique &&
-        !index.prepareUnique &&
-        !index.hidden &&
-        !index.sparse &&
-        index.partialFilterExpression === undefined &&
-        index.expireAfterSeconds === undefined &&
-        isDeepStrictEqual(
-          effectiveCollation(index.collation),
-          collectionCollation
-        )
-    )
+    const findMatchingIndex = (unique: boolean) =>
+      candidates.find(
+        ({ index, key }) =>
+          key.length === 1 &&
+          key[0][0] === requirement.field &&
+          key[0][1] === 1 &&
+          Boolean(index.unique) === unique &&
+          !index.prepareUnique &&
+          !index.hidden &&
+          !index.sparse &&
+          index.partialFilterExpression === undefined &&
+          index.expireAfterSeconds === undefined &&
+          isDeepStrictEqual(
+            effectiveCollation(index.collation),
+            collectionCollation
+          )
+      )
+    const compatible = findMatchingIndex(requirement.unique)
     if (compatible) {
       const { name } = compatible.index
-      // listIndexes can include builds the query planner cannot yet use.
-      const unverified = {
+      const unverified = await inspectIndexReadiness(
+        collection,
         requirement,
-        name,
-        status: "unknown",
-        detail:
-          "The index is listed, but its readiness is unverified. If a build is in progress, retry after it completes.",
-      } as const
-      try {
-        const explanation = await collection
-          .find({ [requirement.field]: { $exists: true } })
-          .hint(name)
-          .limit(1)
-          .explain("queryPlanner")
-        if (!usesIndex(explanation.queryPlanner?.winningPlan, name))
-          return unverified
-      } catch (error) {
-        return {
-          ...unverified,
-          detail: `${unverified.detail} ${describeMongoFailure(error)}`,
-        }
-      }
+        name
+      )
+      if (unverified) return unverified
       return {
         requirement,
         status: "compatible",
@@ -168,8 +190,12 @@ const inspectRequiredIndex = async (
           "The required index name is in use with a different definition. Review that definition before applying.",
       }
     }
+    const legacy = isUniqueUserIdRequirement(requirement)
+      ? findMatchingIndex(false)
+      : undefined
     const covering = candidates.find(
-      ({ key }) => key[0]?.[0] === requirement.field
+      candidate =>
+        candidate !== legacy && candidate.key[0]?.[0] === requirement.field
     )
     if (covering) {
       return {
@@ -179,6 +205,14 @@ const inspectRequiredIndex = async (
         detail:
           "An existing index leads with this field. Review its coverage and options before applying.",
       }
+    }
+    if (legacy) {
+      const unverified = await inspectIndexReadiness(
+        collection,
+        requirement,
+        legacy.index.name
+      )
+      if (unverified) return unverified
     }
     if (requirement.collection === "comments" && requirement.field === "id") {
       const detail = await checkCommentIds(collection)
