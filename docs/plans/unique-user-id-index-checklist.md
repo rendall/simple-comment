@@ -14,7 +14,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
 
 ## Implementation Items
 
-- [ ] C01 `[tooling]` Register the full, visible, unique ascending `users.id` index named `id_unique` in `requiredDatabaseIndexes` in `scripts/database-indexes.ts`. Use the shared command's selection and collection-default collation.
+- [x] C01 `[tooling]` Register the full, visible, unique ascending `users.id` index named `id_unique` in `requiredDatabaseIndexes` in `scripts/database-indexes.ts`. Use the shared command's selection and collection-default collation.
   - Validation: T01.
   - Trace:
     - “Register an ascending, unique, visible, full `{ id: 1 }` index on `users` in the canonical setup command.” (In Scope)
