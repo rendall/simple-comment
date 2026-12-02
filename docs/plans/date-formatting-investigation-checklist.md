@@ -37,8 +37,9 @@ Source plan: [Investigate date formatting cost in large discussions](date-format
     - “Also check that reused formatters honor a change to the default time zone on later calls.” (Validation Strategy)
     - “Preserve the existing same-day locale choice and run the current date utility tests against both copies.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Check rendered dates in both production builds before timing. Use the same lockfile, build flags and relative functions URL. Under matched clock, locale and time zone conditions, compare a visible comment's short label and title and verify the long date used for deleted comments through the same helper. Resolve differences within scope or record the blocker and defer the timed comparison.
+- [x] T03 `[validation]` Check rendered dates in both production builds before timing. Use the same lockfile, build flags and relative functions URL. Under matched clock, locale and time zone conditions, compare a visible comment's short label and title and verify the long date used for deleted comments through the same helper. Resolve differences within scope or record the blocker and defer the timed comparison.
   - Depends on T02.
+  - Evidence — Both production Vite builds used the pinned lockfile, flags and functions URL. Chromium matched the exact dates and titles of the selected `small` and `wide-736` comments at a fixed clock in `en-US` and UTC. A correctness-only fixture retained a deleted parent above its live reply and rendered identical deletion text in both builds.
   - Trace
     - “Build the base and disposable prototype with the same lockfile, build flags and relative functions URL.” (Comparison)
     - “Confirm a representative visible comment has the same short text and title in both builds while the clock and locale conditions match.” (Validation Strategy)
