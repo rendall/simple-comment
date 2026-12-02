@@ -38,8 +38,9 @@ Source plan: [Investigate deferring avatar generation](avatar-generation-investi
     - “Check the reserved box and nearby content position before and after the avatar appears.” (Validation Strategy)
     - “Verify the eager fallback in one controlled visit with the API unavailable.” (Validation Strategy)
 
-- [ ] T03 `[measurement]` Run the existing browser diagnostics for three alternating pairs in each cold case after parity passes. Use fresh contexts, the full candidate startup path and a 1,000 ms host window. Include observer setup and registration, placeholder creation and lifecycle work as they execute within the measured intervals. Record readability from navigation and response end, host blocking and both Reply intervals. Retain the Markdown mark and automated click delay.
+- [x] T03 `[measurement]` Run the existing browser diagnostics for three alternating pairs in each cold case after parity passes. Use fresh contexts, the full candidate startup path and a 1,000 ms host window. Include observer setup and registration, placeholder creation and lifecycle work as they execute within the measured intervals. Record readability from navigation and response end, host blocking and both Reply intervals. Retain the Markdown mark and automated click delay.
   - Depends on T02.
+  - Evidence — Three alternating pairs per cold case yielded 12 valid samples with matching topic transfers and editable Reply composers. The full candidate startup included observer setup, registration, placeholders and lifecycle work. Response-to-readable medians were 694.1 → 459.8 ms on stress and 443.3 → 414.5 ms on the repeated-author control, with mixed control pairs. Saved both Reply intervals, host blocking and reader marks.
   - Trace
     - “Use the existing #260 browser diagnostics for three alternating pairs per case in fresh contexts with a 1,000 ms host window.” (Comparison)
     - “Measure the full candidate startup, including observer setup and registration, placeholder creation and lifecycle work within the recorded intervals.” (Comparison)
