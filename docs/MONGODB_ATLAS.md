@@ -52,3 +52,7 @@ Follow these steps. If something is confusing or out of date, please [let us kno
       * Example: `DB_CONNECTION_STRING=mongodb+srv://hangtheadmin:K2216xwxkYUjdib@cluster0.ypopp.mongodb.net/simple-comment-db?retryWrites=true`
 * Congratulations! You have your own cloud database cluster!
   * You can log out and close all windows
+
+## Simple Comment database setup
+
+After configuring the connection and database name, run the [database setup command](INSTALLATION.md#database-setup) from your Simple Comment checkout. For an existing cluster, follow the [upgrade procedure](INSTALLATION.md#upgrading-an-existing-installation).

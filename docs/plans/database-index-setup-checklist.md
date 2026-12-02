@@ -46,7 +46,7 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “Add `yarn setup:database` as an explicit Node.js 22 command, with the existing MongoDB driver and `.env` loading convention.” (In Scope)
     - “Index administration belongs to the explicit command and its operator credentials.” (In Scope)
 
-- [ ] C05 `[docs]` Finalize the supported setup procedure in `docs/INSTALLATION.md` and `docs/MONGODB_ATLAS.md`. Document one apply on an empty database, check and selective apply for upgrades, and how to verify attribution before rollback and keep a rolled-back index withheld.
+- [x] C05 `[docs]` Finalize the supported setup procedure in `docs/INSTALLATION.md` and `docs/MONGODB_ATLAS.md`. Document one apply on an empty database, check and selective apply for upgrades, and how to verify attribution before rollback and keep a rolled-back index withheld.
   - Depends on: C04.
   - Validation: T04.
   - Trace:

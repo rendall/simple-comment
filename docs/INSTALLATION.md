@@ -24,6 +24,7 @@ Follow these instructions. If anything is unclear, please [create a new issue](h
 1. sign up for a free MongoDB Atlas account
    1. [Follow these instructions](MONGODB_ATLAS.md)
    1. In `.env` add the proper `DB_CONNECTION_STRING`
+1. Complete [database setup](#database-setup) in your local checkout.
 1. Sign up for a Netlify account, create a site, and connect your fork of the repository.
    1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions, and make notification settings available to Builds as well as Functions when notifications are enabled.
    1. Use your own secrets and credentials, not the sample values in `example.env`. Keep your local `.env` file out of Git and do not publish it on your website.
@@ -32,6 +33,26 @@ Follow these instructions. If anything is unclear, please [create a new issue](h
 1. Add Simple Comment to your website by following the [embedding instructions](#embed-the-widget).
 1. Verify that you can read and post comments from the actual website where the widget will run.
 1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
+
+### Database setup
+
+Use the Node.js version in `.nvmrc` and install the checkout's dependencies with `yarn install --frozen-lockfile`. Set `DB_CONNECTION_STRING` and `DATABASE_NAME` in the project root's `.env` or in your shell. Shell values take precedence. The setup account needs permission to list collections and indexes, explain a query, and create indexes in the target database. If the Netlify runtime account has fewer privileges, supply maintenance credentials only when running setup.
+
+For a new, empty database, run `yarn setup:database` once before deployment. The command creates missing required indexes and verifies that MongoDB can use them. It reuses compatible indexes under their existing names and is safe to repeat.
+
+Use `yarn setup:database --check` for read-only inspection. It exits with a nonzero status if a required index is missing, incompatible, or still unverified. Missing indexes are expected on a new database. If setup reports a conflict, review the named definition before applying again. If a build is still in progress or its outcome is unknown, check again before retrying.
+
+### Upgrading an existing installation
+
+Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)
+
+```sh
+yarn setup:database --check --only=comments.parentId
+yarn setup:database --only=comments.parentId
+yarn setup:database --check --only=comments.parentId
+```
+
+If rollback is warranted, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
 
 ### Configure the frontend API URL
 
