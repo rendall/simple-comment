@@ -106,8 +106,9 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Confirm one `201`, one existing `409` response, and one stored account for each registration path.” (Validation Strategy)
     - “Verify that a different key pattern or missing structured metadata preserves the existing database error path.” (Validation Strategy)
 
-- [ ] T05 `[tests]` Verify configured-owner insert recovery in `src/tests/backend/MongodbService.test.ts` using a verified unique index. Make competing owner initialization calls reach the insert and verify both return the same active account and only one record is stored. Exercise reservation and no-match results on the re-read and an unrelated duplicate-key error. Confirm the existing reservation response and that an absent record or unrelated error preserves the original insert error.
+- [x] T05 `[tests]` Verify configured-owner insert recovery in `src/tests/backend/MongodbService.test.ts` using a verified unique index. Make competing owner initialization calls reach the insert and verify both return the same active account and only one record is stored. Exercise reservation and no-match results on the re-read and an unrelated duplicate-key error. Confirm the existing reservation response and that an absent record or unrelated error preserves the original insert error.
   - Depends on: C01, C07.
+  - Evidence: Two owner initializations reached MongoDB and returned the same stored account. A distinct stored profile and a winning reservation retained their existing responses. No-match and unrelated errors propagated. The three focused suites passed all 159 tests.
   - Trace:
     - “Confirm competing owner initialization calls return the same stored active account.” (Validation Strategy)
     - “Exercise reservation and no-match outcomes on the owner re-read.” (Validation Strategy)

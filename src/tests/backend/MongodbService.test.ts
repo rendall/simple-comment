@@ -69,6 +69,7 @@ const MONGO_DB = global.__MONGO_DB_NAME__
 
 describe("User ID uniqueness", () => {
   const service = new MongodbService(MONGO_URI, `${MONGO_DB}-unique-user-ids`)
+  const ownerId = getBackendEnv().moderatorId
   const registration = {
     id: "concurrent-signup",
     name: "Test Account",
@@ -164,6 +165,88 @@ describe("User ID uniqueness", () => {
     await expect(service.userPOST(registration)).rejects.toBe(failure)
     expect(await users.countDocuments()).toBe(0)
   })
+
+  test("returns the same stored owner when both initializations reach the insert", async () => {
+    const inserts = waitForBothInserts()
+
+    const [first, second] = await Promise.all([
+      service.userGET(ownerId, ownerId),
+      service.userGET(ownerId, ownerId),
+    ])
+
+    const accounts = await users.find<User>({ id: ownerId }).toArray()
+    expect(inserts).toHaveBeenCalledTimes(2)
+    expect(accounts).toHaveLength(1)
+    expect(first).toMatchObject({
+      statusCode: 200,
+      body: toAdminSafeUser(accounts[0]),
+    })
+    expect(second).toEqual(first)
+  })
+
+  const arrangeWinningRecord = (
+    record: User | { id: string; dateDeleted: Date }
+  ) => {
+    // Let the owner lookup see no record, then insert the fixture before its write.
+    const insertOne = Collection.prototype.insertOne
+    jest
+      .spyOn(Collection.prototype, "insertOne")
+      .mockImplementationOnce(async function (this: Collection, ...args) {
+        await insertOne.call(this, { ...record })
+        return insertOne.apply(this, args)
+      })
+  }
+
+  test("uses the stored owner profile after an insert collision", async () => {
+    const winner: User = {
+      id: ownerId,
+      name: "Existing Owner Profile",
+      email: "stored-owner@example.com",
+      hash: "stored-owner-hash",
+      privilege: Privilege.Admin,
+    }
+    arrangeWinningRecord(winner)
+
+    expect(await service.userGET(ownerId, ownerId)).toMatchObject({
+      statusCode: 200,
+      body: toAdminSafeUser(winner),
+    })
+    expect(
+      await users.find({ id: ownerId }, { projection: { _id: 0 } }).toArray()
+    ).toEqual([winner])
+  })
+
+  test("preserves a reservation when owner initialization collides with it", async () => {
+    const reservation = { id: ownerId, dateDeleted: new Date("2026-01-01") }
+    arrangeWinningRecord(reservation)
+
+    expect(await service.userGET(ownerId, ownerId)).toBe(error404UserUnknown)
+    expect(
+      await users.find({ id: ownerId }, { projection: { _id: 0 } }).toArray()
+    ).toEqual([reservation])
+  })
+
+  test.each([
+    ["the owner re-read has no match", { id: 1 }, 2],
+    ["the error is for another field", { email: 1 }, 1],
+  ] as const)(
+    "preserves the owner insert error when %s",
+    async (_, keyPattern, lookups) => {
+      const failure = new MongoServerError({
+        code: 11000,
+        errmsg: "test owner insert error",
+        keyPattern,
+      })
+      const reads = jest.spyOn(Collection.prototype, "findOne")
+      jest
+        .spyOn(Collection.prototype, "insertOne")
+        .mockRejectedValueOnce(failure)
+
+      await expect(service.userGET(ownerId, ownerId)).rejects.toBe(failure)
+      expect(reads).toHaveBeenCalledTimes(lookups)
+      expect(await users.countDocuments()).toBe(0)
+    }
+  )
 })
 
 describe("Account privilege persistence and administration", () => {
