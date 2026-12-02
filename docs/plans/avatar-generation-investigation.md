@@ -1,6 +1,6 @@
 # Investigate deferring avatar generation
 
-**Proposed for scope review.**
+**Approved for checklist authoring at `1b116c7`.**
 
 [Issue #354](https://github.com/rendall/simple-comment/issues/354) · [Scalability evidence](../PERFORMANCE.md#database-and-browser-attribution) · [Performance policy](../PERFORMANCE_POLICY.md)
 
@@ -20,7 +20,7 @@ Regular headers call `idIconDataUrl()` while rendering. The generator already re
 
 - Compare the current header with one disposable prototype that runs the same avatar generator when a reserved avatar box enters the viewport. Share an `IntersectionObserver`, release observations after generation or when the header is removed, and use eager generation when the API is absent.
 - Preserve the seed rules, the generated URL for each seed, accessible names, current avatar dimensions and the existing handling of deleted or hidden comments. Keep the existing memoization and compare how often it has to produce a PNG.
-- Use one common source revision for both builds after the formatter work is resolved. Include #371 in both builds if it is merged. Confine the prototype to `CommentDisplay.svelte` and any small observer support it requires in the scratch copy.
+- Use one common source revision containing the merged #371 formatter change for both builds. Confine the prototype to `CommentDisplay.svelte` and any small observer support it requires in the scratch copy. [Formatter merge](https://github.com/rendall/simple-comment/pull/373)
 - Measure startup and one defined scroll sequence. Publish the evidence, its limitations and a recommendation about a separate production change.
 
 ## Out of Scope
@@ -31,7 +31,7 @@ Regular headers call `idIconDataUrl()` while rendering. The generator already re
 ## Comparison
 
 - **Two fixed cold cases.** Reuse the built-in 736-comment `stress` fixture and derive one control from its served body. In the control, map existing author IDs to eight repeated IDs while retaining anonymous fallback, names, text, dates, structure and order. Within each case the base and candidate receive the same captured bytes. Record the payload sizes and effective seed counts after current visibility rules.
-- **Startup.** Use the existing #260 browser diagnostics for three alternating pairs per case in fresh contexts with a 1,000 ms host window. Record first readability from navigation and topic response end, host blocking and both Reply intervals. Keep the Markdown milestone and existing automated click delay available in the raw results.
+- **Startup.** Use the existing #260 browser diagnostics for three alternating pairs per case in fresh contexts with a 1,000 ms host window. Measure the full candidate startup, including observer setup and registration, placeholder creation and lifecycle work within the recorded intervals. Record first readability from navigation and topic response end, host blocking and both Reply intervals. Keep the Markdown milestone and existing automated click delay available in the raw results.
 - **Scroll and reuse.** In three separate matched pairs on the stress fixture, visit one selected off-screen comment after startup, then scroll away and revisit it in the same page. Record time to its avatar, long tasks and the avatar and header geometry. Use the same target and actions for both builds. Count PNG generations before readability, during the first scroll and on revisit in matching diagnostic observations. Use the repeated-seed control to check whether fewer misses change the startup effect.
 
 ## Validation Strategy
