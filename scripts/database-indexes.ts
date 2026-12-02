@@ -1,0 +1,15 @@
+export type DatabaseIndexRequirement = {
+  collection: string
+  field: string
+  name: string
+  unique: boolean
+}
+
+export const requiredDatabaseIndexes: readonly DatabaseIndexRequirement[] = [
+  {
+    collection: "comments",
+    field: "parentId",
+    name: "parentId_1",
+    unique: false,
+  },
+]
