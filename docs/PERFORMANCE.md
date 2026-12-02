@@ -301,6 +301,50 @@ DATE_CHROMIUM=/path/to/chromium bash "$study_dir/reproduce.sh" "$PWD"
 
 The reference used `DATE_NO_SANDBOX=1` in the isolated environment. The archive retains the original helper results and capability checks in `reference/`.
 
+## Avatar generation investigation
+
+Issue #354 used `8934d4689d9c550da688a8c31f6c1bd7c2e74550` as the common source for the base and candidate. This revision includes formatter reuse. The disposable candidate keeps the existing avatar generator and memoization. It reserves the image box with a transparent placeholder, uses one `IntersectionObserver` to generate visible avatars, releases observations on generation or removal, and generates eagerly without the API. The archive retains the exact scratch diff in `src/components/CommentDisplay.svelte`. [Approved checklist](plans/avatar-generation-investigation-checklist.md) · [Raw observations](performance-avatar-generation.json) · [Reproduction archive](archive/avatar-generation-reproduction.tar.gz)
+
+Both cases replay the same 736-comment structure with 730 rendered avatar boxes. The captured stress case has 572 effective seeds. The control maps existing author IDs to eight repeated IDs while keeping names, content, dates, structure, order and anonymous fallback. Each base and candidate pair received identical topic bytes. The archived topic bodies contain 73,585 and 64,218 gzip bytes respectively. [Fixture digests and run conditions](performance-avatar-generation.json)
+
+The December 2, 2026 measurements used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used Chromium 156.0.8078.79, UTC, a 1280 × 900 viewport, fresh contexts, disabled HTTP cache and loopback gzip level 6. The startup comparison uses the full render path, including any observer setup and registration, placeholder creation, callbacks and lifecycle work within the measured intervals. The correctness and scroll probes wait for the existing anonymous-header transition to settle.
+
+The two builds matched sampled generated URLs, browser-computed accessible names and geometry in both fixtures. The off-screen placeholder retained the avatar's name and bounds through image replacement. A correctness-only topic verified a visible anonymous avatar, deleted and hidden comments, and eager fallback with `IntersectionObserver` disabled. The candidate used one observer and registered 730 avatar nodes per timing fixture in the correctness checks. Browser observations confirmed release on generation, and the scratch action check verified release after removal and use of the latest seed.
+
+### Startup and first use
+
+The following are medians in milliseconds, base → candidate. Each row represents three alternating pairs. Readable frames are paint proxies. Host blocking covers the first 1,000 ms of navigation as the embed-on minus embed-off delta. Initialization-to-composer includes the automated click delay.
+
+| Fixture | Navigation to readable | Topic response to readable | Host blocking delta | Click to composer | Initialization to composer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stress, 572 seeds | 754.9 → 544.0 | 694.1 → 459.8 | 728.0 → 466.0 | 59.9 → 96.9 | 1,307.6 → 1,087.6 |
+| Control, eight seeds | 554.1 → 475.2 | 443.3 → 414.5 | 508.0 → 483.0 | 76.7 → 98.8 | 1,075.8 → 932.0 |
+| Control repeat, eight seeds | 639.0 → 515.9 | 551.7 → 460.5 | 558.0 → 463.0 | 98.2 → 93.1 | 988.0 → 981.4 |
+
+The stress median from response end to readability fell by 234.3 ms, about 34%. All three pairs reached readability sooner, had less host blocking and reached an editable Reply composer sooner from initialization. The narrower click-to-composer interval had mixed pairs and a higher median on stress. The control's lower readability and blocking medians came with mixed pairs. The repeat checked the case where memoization already keeps generation cheap. The startup effect in the control and the click-to-composer effect across fixtures remain uncertain. The investigation stopped after that one repeat. [Individual pairs, medians and ranges](performance-avatar-generation.json)
+
+### Scrolling and reuse
+
+In three matched stress sequences, the base image was ready at first scroll. The median time from scroll to the first sampled frame with the ready avatar was 15.1 ms for the base and 33.1 ms for the candidate. The candidate added 16.6–19.5 ms across the pairs. The avatar and nearby content kept the same geometry when the image appeared. The avatar was ready at revisit in both builds, with a median ready frame of 0.8 ms in each. The 1,000 ms first-scroll and revisit windows contained zero Long Task entries for both builds. These observations cover one target and one browser profile. [Scroll observations and bounds](performance-avatar-generation.json)
+
+The separate matched counting visits recorded 572 → 0 completed PNG generations by the first-readable mark on stress and eight → zero on the control. On stress the candidate generated two PNGs before the first scroll, five in the first-scroll window and zero on revisit. The base generated zero new PNGs in the two scroll windows. The counting results show that some visible avatar work follows the readable frame and that the first scroll can require additional generation. [Diagnostic counts and timestamps](performance-avatar-generation.json)
+
+### Recommendation
+
+The consistent startup improvement on the many-author fixture and the bounded measured first-scroll cost justify a separate production proposal. That proposal should preserve the identity, accessibility and geometry checks and evaluate visible-avatar readiness and Reply latency in both author distributions. The measured benefits and costs describe this synthetic workload and Chromium profile. [Issue #354](https://github.com/rendall/simple-comment/issues/354)
+
+### Reproduce the avatar comparison
+
+Extract the archive from a checkout containing `8934d46`. The script rebuilds both artifacts from the frozen source and lockfile, applies the prototype patch in the scratch copy and verifies the replay captures. It runs the parity checks, both cold cases, the scroll and generation observations and the recorded control repeat. Keep competing workloads idle during the timing runs. [Reproduction archive](archive/avatar-generation-reproduction.tar.gz)
+
+```sh
+study_dir=$(mktemp -d)
+tar -xzf docs/archive/avatar-generation-reproduction.tar.gz -C "$study_dir"
+AVATAR_CHROMIUM=/path/to/chromium bash "$study_dir/reproduce.sh" "$PWD"
+```
+
+The reference used `AVATAR_NO_SANDBOX=1` in the isolated environment. The archive keeps the original fixture inputs in `reference/fixtures/`.
+
 ## Performance records
 
 This guide is the index for reference baselines, targets, approved budgets and approved exceptions. Keep earlier references and their measurement conditions accessible when adding a new reference. Link raw observations and summaries from each baseline entry. Record targets, budgets and exceptions here as they are agreed.
