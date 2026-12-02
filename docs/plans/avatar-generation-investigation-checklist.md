@@ -54,8 +54,9 @@ Source plan: [Investigate deferring avatar generation](avatar-generation-investi
     - “Record time to its avatar, long tasks and the avatar and header geometry.” (Comparison)
     - “Use the same target and actions for both builds.” (Comparison)
 
-- [ ] T05 `[measurement]` Count PNG generations in matching diagnostic observations before readability, on the first scroll and on revisit. Use the repeated-seed control to interpret cache misses and the startup difference. Use separate observations where counting would affect the startup comparison.
+- [x] T05 `[measurement]` Count PNG generations in matching diagnostic observations before readability, on the first scroll and on revisit. Use the repeated-seed control to interpret cache misses and the startup difference. Use separate observations where counting would affect the startup comparison.
   - Depends on T03 and T04.
+  - Evidence — Separate matched counting visits recorded 572 → 0 completed PNG generations before readability on stress and eight → zero on the repeated-author control. The stress candidate generated two PNGs before the first scroll, five in the first-scroll window and zero on revisit. The base generated zero new PNGs in either scroll window.
   - Trace
     - “Count PNG generations before readability, during the first scroll and on revisit in matching diagnostic observations.” (Comparison)
     - “Use the repeated-seed control to check whether fewer misses change the startup effect.” (Comparison)
