@@ -67,8 +67,9 @@ Source plan: [Investigate date formatting cost in large discussions](date-format
     - “If a repeat could change the recommendation, run one confirming series with the same conditions.” (Validation Strategy)
     - “The investigation finishes after that comparison and at most one confirming series.” (Acceptance Criteria)
 
-- [ ] C02 `[docs]` Publish the investigation report and recommendation through `docs/PERFORMANCE.md`. Link the exact prototype diff, paired observations and profile evidence with reproduction conditions. Qualify page-level timing differences against the observed spread and distinguish them from sampled date-formatting work. Include unresolved parity, measurement or attribution limits. Verify the guide links and figures against the raw data, and check that the publication diff contains only documentation and evidence.
+- [x] C02 `[docs]` Publish the investigation report and recommendation through `docs/PERFORMANCE.md`. Link the exact prototype diff, paired observations and profile evidence with reproduction conditions. Qualify page-level timing differences against the observed spread and distinguish them from sampled date-formatting work. Include unresolved parity, measurement or attribution limits. Verify the guide links and figures against the raw data, and check that the publication diff contains only documentation and evidence.
   - Depends on T06 and the evidence or blocker from T02 through T05.
+  - Evidence — Published the paired results, compatibility limits and recommendation for a separate production proposal. Reapplied the archived patch to the pinned source and confirmed it matches the measured prototype exactly. Checked the guide links and medians against the raw evidence. [Report](../PERFORMANCE.md#date-formatter-reuse-investigation) · [Raw observations](../performance-date-formatting.json)
   - Trace
     - “Link the report and its reproduction instructions from the performance guide.” (Delivery)
     - “Record revisions, fixture identities, environment, individual paired observations, medians and ranges.” (Validation Strategy)
