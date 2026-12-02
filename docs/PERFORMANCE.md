@@ -233,6 +233,40 @@ done
 
 The reference used `--no-sandbox` in the isolated environment. To reproduce the confirmatory series, run the same command for `thread-736` alone and save it under a distinct filename.
 
+## Date formatter reuse investigation
+
+Issue #356 compared the existing embed with a disposable formatter-reuse prototype. Both builds started from `463006d1ad0a85e36a7a5808be0bfa740a86681d`, which includes the threading optimization. The prototype changes only date formatting in `src/frontend-utilities.ts`. It retains up to eight `Intl.DateTimeFormat` instances until a microtask clears them. The lookup keys include the display format, requested locale and live `Temporal.Now.timeZoneId()`. The native Date methods handle invalid dates and runtimes without that time-zone API. [Approved plan and checklist](plans/date-formatting-investigation-checklist.md) · [Raw browser data and conditions](performance-date-formatting.json) · [Prototype patch and raw profiles](archive/date-formatting-reproduction.tar.gz)
+
+Both copies passed 103 utility tests. All 1,680 helper result comparisons matched in Node and Chromium. The checks cover returned text and exceptions, default and explicit locales, same-day labels, local midnight and New Year, missing and invalid values, and default time-zone changes in the same process or page. The Chromium probe confirmed reuse on repeated calls and matched output after an in-page locale change. The two production builds rendered the same visible dates and titles and the same deleted-comment date. [Parity results and reproduction drivers](archive/date-formatting-reproduction.tar.gz)
+
+The December 2, 2026 runs used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used headless Chromium 156.0.8078.79, `en-US` and UTC, a 1280 × 900 viewport, fresh contexts with HTTP cache disabled, and loopback HTTP with gzip level 6. The live clock put the January 2026 fixture dates on the same-year formatting path. Each series used five pairs with alternating build order. The larger fixture replays #230's captured 736-comment top-level topic with eight authors. All 30 samples recorded the reader milestones and a Reply composer that accepted input. [Run settings, fixture hash and individual outcomes](performance-date-formatting.json)
+
+Medians are in milliseconds, base → prototype. Readable frames are paint proxies. Host blocking is the embed-on minus embed-off delta in the first 1,000 ms of navigation. Reply runs in a separate visit. The initialization-to-composer interval includes the automated click delay.
+
+| Fixture | Navigation to readable | Topic response to readable | Host blocking delta | Click to composer | Initialization to composer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 20-comment control | 156.3 → 154.2 | 88.8 → 78.7 | 3.0 → 0.0 | 9.8 → 12.9 | 180.2 → 182.1 |
+| 736 top-level | 626.3 → 485.3 | 566.5 → 423.1 | 579.0 → 411.0 | 83.4 → 73.6 | 1,027.3 → 879.5 |
+| 20-comment control repeat | 169.8 → 173.7 | 89.9 → 85.6 | 9.0 → 11.0 | 10.9 → 12.0 | 192.5 → 190.8 |
+
+On 736 comments, the median time from topic response to readability fell by 143.4 ms, about 25%. Four pairs improved by 37.7–326.8 ms and one was 40.2 ms slower. All five initialization-to-composer pairs were faster. The host-blocking median was lower, with improvement in three pairs. One source-mapped CPU profile per build attributed 243.6 ms and 22.0 ms to the date code before readability, including the prototype's formatter setup and lookup. Those single visits support the startup finding as attribution evidence. The matched browser series independently measures the elapsed time.
+
+The small control's Reply-click interval increased by 0.9–5.5 ms in all five initial pairs. The one confirmatory series was faster in three pairs and slower in two, with differences from −4.6 to +1.3 ms. The small startup and Reply effects remain inconclusive. Both builds made five widget requests per passive visit. Gzipped initial JavaScript increased by 172 bytes, from 67,050 to 67,222 bytes. Topic, stylesheet and deferred Markdown response sizes matched. The investigation stopped after the small repeat.
+
+**Recommendation.** A separate production implementation is justified by the large-fixture startup improvement, reduced sampled date work and exact parity in the tested cases. Retain the native fallback and check browser support for the time-zone API when evaluating that implementation. The measured gain applies to a synthetic discussion in one Chromium environment where that API was available. [Issue #356](https://github.com/rendall/simple-comment/issues/356)
+
+### Reproduce the date formatting comparison
+
+From a checkout containing `463006d`, use the pinned Node and Yarn versions. The archive applies the prototype patch to a scratch copy of the base, builds both copies, checks parity, and runs the browser series and profiles. Keep competing workloads idle. Record the current calendar year because it determines the short-format branch used for the January 2026 fixtures. [Reproduction archive](archive/date-formatting-reproduction.tar.gz)
+
+```sh
+study_dir=$(mktemp -d)
+tar -xzf docs/archive/date-formatting-reproduction.tar.gz -C "$study_dir"
+DATE_CHROMIUM=/path/to/chromium bash "$study_dir/reproduce.sh" "$PWD"
+```
+
+Set `DATE_NO_SANDBOX=1` only in an isolated environment that requires it, as in the reference run. The archive keeps the original parity records and CPU profiles in `reference/`.
+
 ## Performance records
 
 This guide is the index for reference baselines, targets, approved budgets and approved exceptions. Keep earlier references and their measurement conditions accessible when adding a new reference. Link raw observations and summaries from each baseline entry. Record targets, budgets and exceptions here as they are agreed.
