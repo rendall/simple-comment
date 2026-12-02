@@ -78,8 +78,9 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “Use one disposable deep-thread explain and compare topic output with and without the index on matched data.” (Validation Strategy)
     - “Verify topic discovery, a new reply, and an edit through existing smoke coverage or a focused fixture.” (Validation Strategy)
 
-- [ ] T04 `[validation]` Verify the installation and upgrade examples against the CLI contract and the operator procedure. Check the fresh-install instructions on a disposable empty target. Review the rollback instructions for attribution and withholding.
+- [x] T04 `[validation]` Verify the installation and upgrade examples against the CLI contract and the operator procedure. Check the fresh-install instructions on a disposable empty target. Review the rollback instructions for attribution and withholding.
   - Depends on: C05, T01, T02.
+  - Evidence: Ran the documented initial apply on an empty disposable database using a temporary root `.env`. Shell settings selected a separate upgrade database for the check, apply, and check sequence. After a disposable rollback, inspection reported the missing index and the records remained intact. The guide covers attribution and selective apply while the index is withheld.
   - Trace:
     - “An empty installation can run `yarn setup:database` once after configuration and deploy when it succeeds.” (Acceptance Criteria)
     - “An index with uncertain attribution stays in place pending review.” (Staging and Rollout)
