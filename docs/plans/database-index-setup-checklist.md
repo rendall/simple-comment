@@ -1,8 +1,10 @@
 # Database index setup and comment parent index checklist
 
-Status — Draft for checklist approval
+Status — Approved for implementation
 
 Source plan: [Database index setup and comment parent index](database-index-setup.md) · [Issue #361](https://github.com/rendall/simple-comment/issues/361)
+
+The maintainer approved the plan and checklist at [`70491db`](https://github.com/rendall/simple-comment/commit/70491db) and approved synthetic requirements for multi-index tests.
 
 ## Scope Lock
 

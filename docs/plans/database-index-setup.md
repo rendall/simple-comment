@@ -1,6 +1,6 @@
 # Database index setup and comment parent index
 
-Status — Approved for checklist authoring
+Status — Approved for implementation
 
 [#361](https://github.com/rendall/simple-comment/issues/361) · [Investigation #360](https://github.com/rendall/simple-comment/issues/360)
 
@@ -21,11 +21,11 @@ An installation owner can run the same command after connecting a new database o
 - Add `yarn setup:database` as an explicit Node.js 22 command, with the existing MongoDB driver and `.env` loading convention. Read `DB_CONNECTION_STRING` and `DATABASE_NAME` from the process environment or the root `.env`, with process values taking precedence. Require both to be nonempty and connect to the named database. The command needs database credentials only. Use `scripts/setup-database.ts` with one small, version-controlled list of index definitions in `scripts/database-indexes.ts`.
 - `yarn setup:database` establishes the requirements shipped in the checked-out release. `--check` inspects them without creating collections or indexes. `--only=collection.field` selects one shipped index for independent verification, apply, and rollout. Validate arguments and configuration before connecting. Index administration belongs to the explicit command and its operator credentials. App startup, Netlify build, and request handling continue to use their existing database access.
 - Add the ascending, non-unique `{ parentId: 1 }` definition on `comments`, conventionally `parentId_1`. Use a visible, full index and the collection's default collation. Repeated parent IDs, legacy roots with null or missing parent IDs, and deleted and held replies stay eligible for their existing queries.
-- Use one shared command and compatibility policy for [#362](comment-id-index.md) and [#294](unique-user-id-index.md). Add each definition only in the change that owns it. Update the [installation and upgrade guide](../INSTALLATION.md#database-setup) and [Atlas guide](../MONGODB_ATLAS.md#simple-comment-database-setup) with the release's supported workflow.
+- Use one shared command and compatibility policy for [#362](https://github.com/rendall/simple-comment/issues/362) and [#294](https://github.com/rendall/simple-comment/issues/294). Add each definition only in the change that owns it. Update the [installation and upgrade guide](../INSTALLATION.md#database-setup) and [Atlas guide](../MONGODB_ATLAS.md#simple-comment-database-setup) with the release's supported workflow.
 
 ## Out of Scope
 
-- Index definitions for [comment and topic IDs](comment-id-index.md) and [unique account IDs](unique-user-id-index.md) belong to their own plans and approvals.
+- Index definitions for [comment and topic IDs](https://github.com/rendall/simple-comment/issues/362) and [unique account IDs](https://github.com/rendall/simple-comment/issues/294) belong to their own plans and approvals.
 - [Timestamp ties in reply ordering](https://github.com/rendall/simple-comment/issues/363) and [incremental discussion loading](https://github.com/rendall/simple-comment/issues/282) have separate scopes.
 - General migration tracking, application data rewrites, and automated production deployment are separate decisions.
 
@@ -65,8 +65,8 @@ Record a withheld index in the operator's rollout notes. Use `yarn setup:databas
 
 1. The maintainer approved the standalone release-scoped command, the proposed files, read-only `--check`, selective `--only`, definition matching, conflict reporting, and safe retries. Reuse the current driver, environment configuration, and test harness.
 2. #361 owns the shared tool. If #294 is ready sooner, land the reviewed shared tooling from #361 as a small prerequisite so #294 can ship independently. The first index PR to ship exposes and documents the command with its first requirement. #362 reuses the tool and follows #361 for the comment rollout.
-3. Unique-user index specifics remain for the [#294 plan review](unique-user-id-index.md). The hosted inventory and change window are the operator's responsibility before live rollout.
+3. Unique-user index specifics remain for the [#294 plan review](https://github.com/rendall/simple-comment/issues/294). The hosted inventory and change window are the operator's responsibility before live rollout.
 
 ## Checklist Handoff
 
-The recorded refinements resolve the #361 plan review. Implementation and disposable validation are covered by the [draft checklist](database-index-setup-checklist.md). The live rollout procedure remains in **Staging and Rollout** for separate operator approval. [Plan conventions](../norms/plan.md) · [Checklist conventions](../norms/checklist.md)
+The recorded refinements resolve the #361 plan review. Implementation and disposable validation are covered by the [approved checklist](database-index-setup-checklist.md). The live rollout procedure remains in **Staging and Rollout** for separate operator approval. [Plan conventions](../norms/plan.md) · [Checklist conventions](../norms/checklist.md)
