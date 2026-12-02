@@ -295,7 +295,12 @@ export const applyRequiredIndexes = async (
         .collection(collection)
         .createIndex({ [field]: 1 }, { name, unique })
     } catch (error) {
-      buildFailure = describeMongoFailure(error)
+      buildFailure =
+        isUniqueUserIdRequirement(requirement) &&
+        error instanceof MongoServerError &&
+        error.code === 11000
+          ? "Duplicate keys prevented the unique user ID build. Review the stored IDs."
+          : describeMongoFailure(error)
     }
 
     const verified = await inspectRequiredIndex(db, requirement)

@@ -43,7 +43,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Before building a missing unique index, count duplicate ID groups under the collection's default collation once the shape check passes.” (In Scope)
     - “Report group counts without IDs and block the entire selected index set on a known conflict.” (In Scope)
 
-- [ ] C05 `[tooling]` Report a duplicate-key rejection of the unique `users.id` build in `applyRequiredIndexes` in `scripts/setup-database.ts`. If reinspection cannot verify the index, retain a sanitized duplicate-key diagnostic even when a subsequent scan sees different data. Use the existing reinspection and attribution rules.
+- [x] C05 `[tooling]` Report a duplicate-key rejection of the unique `users.id` build in `applyRequiredIndexes` in `scripts/setup-database.ts`. If reinspection cannot verify the index, retain a sanitized duplicate-key diagnostic even when a subsequent scan sees different data. Use the existing reinspection and attribution rules.
   - Depends on: C04.
   - Validation: T03.
   - Trace:
