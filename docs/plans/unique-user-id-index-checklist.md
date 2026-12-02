@@ -76,8 +76,9 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
 
 ## Validation Items
 
-- [ ] T01 `[tests]` Cover index establishment and definition matching in `src/tests/backend/setup-database.test.ts`. On disposable MongoDB, verify default fresh setup, fresh selective apply and rerun, compatible unique reuse under a custom name, and legacy coexistence with the inherited collation. Verify a conflicting name or overlapping definition blocks a build, including when a compatible legacy index is also present. Check the existing index inventory after each case.
+- [x] T01 `[tests]` Cover index establishment and definition matching in `src/tests/backend/setup-database.test.ts`. On disposable MongoDB, verify default fresh setup, fresh selective apply and rerun, compatible unique reuse under a custom name, and legacy coexistence with the inherited collation. Verify a conflicting name or overlapping definition blocks a build, including when a compatible legacy index is also present. Check the existing index inventory after each case.
   - Depends on: C01, C02.
+  - Evidence: Six focused CLI cases passed on disposable MongoDB 8.2.1, covering default and selective setup, custom-name reuse, legacy coexistence, and blocking name and key conflicts.
   - Trace:
     - “Verify the default fresh setup, fresh selective apply and rerun, compatible reuse under a custom name, and additive coexistence with a legacy index.” (Validation Strategy)
     - “Check that an incompatible definition blocks creation even when a legacy coexistence candidate is present.” (Validation Strategy)
