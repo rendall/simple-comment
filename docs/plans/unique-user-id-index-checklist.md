@@ -114,8 +114,9 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Exercise reservation and no-match outcomes on the owner re-read.” (Validation Strategy)
     - “Verify that a different key pattern or missing structured metadata preserves the existing database error path.” (Validation Strategy)
 
-- [ ] T06 `[validation]` Rehearse the documented selective check, apply, and verification commands against disposable databases. Confirm the missing-to-ready path and a conflict that leaves the upgrade blocked. Verify that the guide covers all account writers, verifies the index before restoring writes, and retains uniqueness during application rollback.
+- [x] T06 `[validation]` Rehearse the documented selective check, apply, and verification commands against disposable databases. Confirm the missing-to-ready path and a conflict that leaves the upgrade blocked. Verify that the guide covers all account writers, verifies the index before restoring writes, and retains uniqueness during application rollback.
   - Depends on: C08, T01, T02.
+  - Evidence: The documented selective check reported missing, apply established the unique index, and the final check verified it on populated disposable MongoDB. A conflicting upgrade preserved the accounts, reservations, and index inventory. The guide covers the write gate and retention on application rollback.
   - Trace:
     - “Rehearse the documented selective check, apply, and verification commands against disposable databases.” (Validation Strategy)
     - “Include a conflict that leaves the upgrade blocked and verify that the guide retains the unique index on application rollback.” (Validation Strategy)
