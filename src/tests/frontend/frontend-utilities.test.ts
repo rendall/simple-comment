@@ -400,3 +400,138 @@ describe("longFormatDate", () => {
     expect(result).toBe("Invalid Date")
   })
 })
+
+describe("comment date formatter reuse", () => {
+  const date = "2025-02-11T13:42:00.000Z"
+  const originalTemporal = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "Temporal"
+  )
+
+  const loadDateHelpers = (temporal: unknown) => {
+    Object.defineProperty(globalThis, "Temporal", {
+      configurable: true,
+      value: temporal,
+    })
+    let helpers!: typeof import("../../frontend-utilities")
+    jest.isolateModules(() => {
+      helpers = jest.requireActual("../../frontend-utilities")
+    })
+    return helpers
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+    jest.useRealTimers()
+    if (originalTemporal)
+      Object.defineProperty(globalThis, "Temporal", originalTemporal)
+    else Reflect.deleteProperty(globalThis, "Temporal")
+  })
+
+  it("reuses a formatter for matching formats, locales and live zones", () => {
+    const now = {
+      zone: "UTC",
+      timeZoneId() {
+        return this.zone
+      },
+    }
+    const helpers = loadDateHelpers({ Now: now })
+    const construct = jest.spyOn(Intl, "DateTimeFormat")
+
+    const first = helpers.longFormatDate(date)
+    expect(helpers.longFormatDate(date)).toBe(first)
+    expect(construct).toHaveBeenCalledTimes(1)
+
+    helpers.longFormatDate(date, "en-GB")
+    helpers.shortFormatDate(date)
+    now.zone = "America/Los_Angeles"
+    helpers.longFormatDate(date)
+    expect(construct).toHaveBeenCalledTimes(4)
+  })
+
+  it("evicts cached formatters when the eight-entry bound is exceeded", () => {
+    const helpers = loadDateHelpers({ Now: { timeZoneId: () => "UTC" } })
+    const construct = jest.spyOn(Intl, "DateTimeFormat")
+    const locales = [
+      "en-US",
+      "en-GB",
+      "de-DE",
+      "es-ES",
+      "fr-FR",
+      "it-IT",
+      "ja-JP",
+      "ko-KR",
+    ]
+
+    for (const locale of locales) helpers.longFormatDate(date, locale)
+    helpers.longFormatDate(date, locales[0])
+    expect(construct).toHaveBeenCalledTimes(8)
+
+    helpers.longFormatDate(date, "nl-NL")
+    helpers.longFormatDate(date, locales[0])
+    expect(construct).toHaveBeenCalledTimes(10)
+  })
+
+  it("clears the cache in a microtask", async () => {
+    const helpers = loadDateHelpers({ Now: { timeZoneId: () => "UTC" } })
+    const construct = jest.spyOn(Intl, "DateTimeFormat")
+    const cleanup = jest.spyOn(globalThis, "queueMicrotask")
+
+    helpers.longFormatDate(date)
+    helpers.longFormatDate(date)
+    expect(construct).toHaveBeenCalledTimes(1)
+    expect(cleanup).toHaveBeenCalledTimes(1)
+
+    await Promise.resolve()
+
+    helpers.longFormatDate(date)
+    expect(construct).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    ["absent Temporal", undefined],
+    ["missing Now", {}],
+    ["a non-callable method", { Now: { timeZoneId: "UTC" } }],
+    ["an empty time-zone result", { Now: { timeZoneId: () => "" } }],
+    [
+      "a throwing method",
+      {
+        Now: {
+          timeZoneId: () => {
+            throw new Error("Unavailable time zone")
+          },
+        },
+      },
+    ],
+  ])("uses native formatting for %s without cache work", (_label, temporal) => {
+    const expected = longFormatDate(date, "en-US")
+    const helpers = loadDateHelpers(temporal)
+    const construct = jest.spyOn(Intl, "DateTimeFormat")
+    const cleanup = jest.spyOn(globalThis, "queueMicrotask")
+    const native = jest.spyOn(Date.prototype, "toLocaleDateString")
+
+    expect(helpers.longFormatDate(date, "en-US")).toBe(expected)
+    expect(native).toHaveBeenCalledTimes(1)
+    expect(construct).not.toHaveBeenCalled()
+    expect(cleanup).not.toHaveBeenCalled()
+  })
+
+  it("preserves same-day locale choice and native invalid-input behavior", () => {
+    const today = new Date("2026-02-11T13:42:00.000Z")
+    jest.useFakeTimers({ now: today, doNotFake: ["queueMicrotask"] })
+    const helpers = loadDateHelpers({ Now: { timeZoneId: () => "UTC" } })
+
+    expect(helpers.shortFormatDate(today, "bad_locale")).toBe(
+      today.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    )
+    expect(helpers.shortFormatDate(undefined)).toBe("unknown")
+    expect(helpers.longFormatDate("")).toBe("unknown")
+    expect(helpers.shortFormatDate("invalid", "bad_locale")).toBe(
+      "Invalid Date"
+    )
+    expect(helpers.longFormatDate(new Date(NaN), "bad_locale")).toBe(
+      "Invalid Date"
+    )
+    expect(() => helpers.longFormatDate(date, "bad_locale")).toThrow(RangeError)
+  })
+})

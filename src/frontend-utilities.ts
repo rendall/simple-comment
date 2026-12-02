@@ -204,6 +204,75 @@ export const debounceFunc = <T extends (...args: any[]) => void>(
   }
 }
 
+type CommentDateFormat = "today" | "same-year" | "other-year" | "long"
+
+const formatNativeCommentDate = (
+  date: Date,
+  locale: string | undefined,
+  format: CommentDateFormat,
+  options: Intl.DateTimeFormatOptions
+) =>
+  format === "today"
+    ? date.toLocaleTimeString([], options)
+    : date.toLocaleDateString(locale, options)
+
+const selectCommentDateFormatter = () => {
+  let readTimeZone: () => string
+  try {
+    const now = (
+      globalThis as typeof globalThis & {
+        Temporal?: { Now?: { timeZoneId?: () => string } }
+      }
+    ).Temporal?.Now
+    const timeZoneId = now?.timeZoneId
+    if (typeof timeZoneId !== "function") return formatNativeCommentDate
+    readTimeZone = timeZoneId.bind(now)
+  } catch {
+    return formatNativeCommentDate
+  }
+
+  let formatters: Map<string, Intl.DateTimeFormat> | undefined
+  return (
+    date: Date,
+    locale: string | undefined,
+    format: CommentDateFormat,
+    options: Intl.DateTimeFormatOptions
+  ) => {
+    if (
+      !Number.isFinite(date.getTime()) ||
+      (locale !== undefined && typeof locale !== "string")
+    )
+      return formatNativeCommentDate(date, locale, format, options)
+
+    let timeZone: string
+    try {
+      timeZone = readTimeZone()
+    } catch {
+      return formatNativeCommentDate(date, locale, format, options)
+    }
+    if (typeof timeZone !== "string" || !timeZone)
+      return formatNativeCommentDate(date, locale, format, options)
+
+    // Let subsequent turns resolve fresh locale defaults.
+    if (!formatters) {
+      formatters = new Map()
+      queueMicrotask(() => {
+        formatters = undefined
+      })
+    }
+    const key = JSON.stringify([format, locale, timeZone])
+    let formatter = formatters.get(key)
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, options)
+      if (formatters.size >= 8) formatters.clear()
+      formatters.set(key, formatter)
+    }
+    return formatter.format(date)
+  }
+}
+
+const formatCommentDate = selectCommentDateFormatter()
+
 export const shortFormatDate = (
   date: Date | string | undefined,
   locale?: string
@@ -218,18 +287,22 @@ export const shortFormatDate = (
     now.getDate() === dateObj.getDate()
 
   if (isToday)
-    return new Date(date).toLocaleTimeString([], {
+    return formatCommentDate(new Date(date), undefined, "today", {
       hour: "numeric",
       minute: "2-digit",
     })
-  else
-    return new Date(date).toLocaleDateString(locale, {
+  return formatCommentDate(
+    new Date(date),
+    locale,
+    isThisYear ? "same-year" : "other-year",
+    {
       year: isThisYear ? undefined : "numeric",
       month: isToday ? undefined : "short",
       day: isToday ? undefined : "numeric",
       hour: isToday ? "numeric" : undefined,
       minute: isToday ? "numeric" : undefined,
-    })
+    }
+  )
 }
 
 export const longFormatDate = (
@@ -237,7 +310,7 @@ export const longFormatDate = (
   locale?: string
 ) =>
   date
-    ? new Date(date).toLocaleDateString(locale, {
+    ? formatCommentDate(new Date(date), locale, "long", {
         year: "numeric",
         month: "long",
         day: "numeric",
