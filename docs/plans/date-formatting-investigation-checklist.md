@@ -13,7 +13,8 @@ Source plan: [Investigate date formatting cost in large discussions](date-format
 
 ## Atomic Checklist
 
-- [ ] T01 `[validation]` Pin the common source and comparison inputs. Record the full `master` SHA and verify that it includes `3508474`. Record the diagnostic revision, #260 `small` fixture, archived `wide-736` response digest and agreed browser and build settings. Use this same source, fixture content and diagnostic runner throughout the comparison.
+- [x] T01 `[validation]` Pin the common source and comparison inputs. Record the full `master` SHA and verify that it includes `3508474`. Record the diagnostic revision, #260 `small` fixture, archived `wide-736` response digest and agreed browser and build settings. Use this same source, fixture content and diagnostic runner throughout the comparison.
+  - Evidence — Pinned source and browser runner to `463006d1ad0a85e36a7a5808be0bfa740a86681d`, which contains `3508474`. The #260 `small` fixture is built into that runner. The archived `wide-736` topic body matches SHA-256 `129bc86b18a3bcf7536a10842dcf7b6b5f75bb6adf1631da60c8975836de56` after replay validation. The pinned base passed all 103 targeted utility tests. The evidence records the build flags, lockfile and initial browser conditions.
   - Trace
     - “Pin one `master` revision that includes the #353 threading optimization as the common source for both builds.” (Comparison)
     - “Use the #260 small control and the archived #230 736-comment top-level response with eight authors.” (Comparison)
