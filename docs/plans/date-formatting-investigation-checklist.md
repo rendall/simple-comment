@@ -19,9 +19,10 @@ Source plan: [Investigate date formatting cost in large discussions](date-format
     - “Pin one `master` revision that includes the #353 threading optimization as the common source for both builds.” (Comparison)
     - “Use the #260 small control and the archived #230 736-comment top-level response with eight authors.” (Comparison)
 
-- [ ] C01 `[experiment]` Prepare one disposable `Intl.DateTimeFormat` reuse prototype confined to `shortFormatDate()`, `longFormatDate()` and their formatter support in `src/frontend-utilities.ts`. Record its exact diff, the cache bounds, and how it selects and refreshes the effective locale and time zone. Leave the prototype in a scratch source copy and retain its diff as evidence for the report.
+- [x] C01 `[experiment]` Prepare one disposable `Intl.DateTimeFormat` reuse prototype confined to `shortFormatDate()`, `longFormatDate()` and their formatter support in `src/frontend-utilities.ts`. Record its exact diff, the cache bounds, and how it selects and refreshes the effective locale and time zone. Leave the prototype in a scratch source copy and retain its diff as evidence for the report.
   - Depends on T01.
   - Validate with T02 and T03.
+  - Evidence — Prepared a disposable patch confined to the date helper block in `src/frontend-utilities.ts`. Its SHA-256 is `690b97b68dbf4398a5ed9b2d1a86a775a2922aee8be370481288d011a4f383c1`. It uses up to eight formatters per synchronous turn, keys by format, requested locale and the live Temporal time-zone ID, and retains native formatting for invalid dates and unavailable time-zone detection.
   - Trace
     - “Keep the prototype confined to the date-formatting work in `src/frontend-utilities.ts`.” (In Scope)
     - “Record the cache's bounds, locale and effective time zone selection, and refresh behavior.” (Comparison)
