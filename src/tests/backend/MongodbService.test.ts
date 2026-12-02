@@ -1283,32 +1283,49 @@ describe("Full API service test", () => {
     )
     expect(e).toHaveProperty("statusCode", 404)
   })
-  test("PUT comment to /comment/{commentId} returns the saved comment with 200 OK", () => {
-    const targetComment = chooseRandomElement(
-      testComments.filter(isComment).filter(c => c.userId !== null)
-    ) as Comment & { userId: string }
-    const updatedComment = {
-      id: targetComment.id,
-      text: randomString(alphaUserInput, 500),
+  test("PUT comment to /comment/{commentId} returns the saved comment with 200 OK", async () => {
+    const author: User = {
+      id: "comment-edit-fixture-author",
+      name: "Comment Edit Fixture Author",
+      email: "comment-edit-fixture@example.test",
+      privilege: Privilege.User,
     }
-    const userId = targetComment.userId
-    return service
-      .commentPUT(updatedComment.id, updatedComment.text, userId)
-      .then((res: Success<Comment> | Error) => {
-        expect(res).toEqual(
-          expect.objectContaining({
-            body: expect.objectContaining({
-              dateCreated: expect.any(Object),
-              id: targetComment.id,
-              parentId: targetComment.parentId,
-              text: updatedComment.text,
-              user: expect.objectContaining({ id: userId }),
-              userId,
-            }),
-            statusCode: 200,
-          })
-        )
-      })
+    const targetComment: Comment = {
+      id: "comment-edit-fixture",
+      parentId: testTopics[0].id,
+      userId: author.id,
+      dateCreated: new Date("2026-01-01T00:00:00.000Z"),
+      text: "Original comment text.",
+    }
+    const updatedText = "Updated comment text."
+    const users = db.collection<User>("users")
+    const comments = db.collection<Comment>("comments")
+
+    try {
+      await users.insertOne(author)
+      await comments.insertOne(targetComment)
+
+      expect(
+        await service.commentPUT(targetComment.id, updatedText, author.id)
+      ).toEqual(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            dateCreated: expect.any(Object),
+            id: targetComment.id,
+            parentId: targetComment.parentId,
+            text: updatedText,
+            user: expect.objectContaining({ id: author.id }),
+            userId: author.id,
+          }),
+          statusCode: 200,
+        })
+      )
+    } finally {
+      await Promise.all([
+        comments.deleteOne({ id: targetComment.id }),
+        users.deleteOne({ id: author.id }),
+      ])
+    }
   })
 
   // Comment Delete
