@@ -21,7 +21,7 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “Add the ascending, non-unique `{ parentId: 1 }` definition on `comments`, conventionally `parentId_1`.” (In Scope)
     - “Use a visible, full index and the collection's default collation.” (In Scope)
 
-- [ ] C02 `[tooling]` Implement `inspectRequiredIndexes` and the read-only CLI path in `scripts/setup-database.ts`. Validate the database configuration and `--only` selection before connecting, inspect the selected definitions, and report missing requirements, compatible names, conflicts, and inspection failures with the specified exit status and redacted diagnostics.
+- [x] C02 `[tooling]` Implement `inspectRequiredIndexes` and the read-only CLI path in `scripts/setup-database.ts`. Validate the database configuration and `--only` selection before connecting, inspect the selected definitions, and report missing requirements, compatible names, conflicts, and inspection failures with the specified exit status and redacted diagnostics.
   - Depends on: C01.
   - Validation: T01.
   - Trace:

@@ -1,0 +1,275 @@
+import { fileURLToPath } from "node:url"
+import { isDeepStrictEqual, parseArgs } from "node:util"
+import { configDotenv } from "dotenv"
+import {
+  MongoClient,
+  MongoNetworkError,
+  MongoServerError,
+  MongoServerSelectionError,
+} from "mongodb"
+import type { CollationOptions, Db, IndexDescription } from "mongodb"
+import { requiredDatabaseIndexes } from "./database-indexes.ts"
+import type { DatabaseIndexRequirement } from "./database-indexes.ts"
+
+type IndexInspection = {
+  requirement: DatabaseIndexRequirement
+  status: "compatible" | "missing" | "conflict" | "unknown"
+  detail: string
+  name?: string
+}
+
+type ListedIndex = IndexDescription & { name: string; prepareUnique?: boolean }
+
+const requirementName = ({ collection, field }: DatabaseIndexRequirement) =>
+  `${collection}.${field}`
+
+// Some server responses represent simple collation by omitting the field.
+const effectiveCollation = (collation?: CollationOptions) =>
+  collation?.locale === "simple" ? undefined : collation
+
+const usesIndex = (plan: unknown, name: string): boolean =>
+  typeof plan === "object" &&
+  plan !== null &&
+  (("indexName" in plan && plan.indexName === name) ||
+    Object.values(plan).some(stage => usesIndex(stage, name)))
+
+const describeMongoFailure = (error: unknown) => {
+  if (
+    error instanceof MongoNetworkError ||
+    error instanceof MongoServerSelectionError
+  ) {
+    return "Could not reach MongoDB. Verify DB_CONNECTION_STRING and network access."
+  }
+  if (error instanceof MongoServerError) {
+    if (error.code === 13 || error.code === 18) {
+      return "MongoDB rejected the operation. Verify credentials and database privileges."
+    }
+    if (typeof error.code === "number") {
+      return `MongoDB rejected the operation (code ${error.code}). Review the target database logs.`
+    }
+  }
+  return "MongoDB operation failed. Verify the target database and permissions."
+}
+
+const inspectRequiredIndex = async (
+  db: Db,
+  requirement: DatabaseIndexRequirement
+): Promise<IndexInspection> => {
+  const missing = {
+    requirement,
+    status: "missing",
+    detail: "Required index is missing.",
+  } as const
+
+  try {
+    const info = await db
+      .listCollections({ name: requirement.collection }, { nameOnly: false })
+      .next()
+    if (!info) return missing
+    if (info.type !== "collection") {
+      return {
+        requirement,
+        status: "conflict",
+        detail: "Expected a regular collection.",
+      }
+    }
+
+    const collection = db.collection(requirement.collection)
+    const indexes = (await collection.listIndexes().toArray()) as ListedIndex[]
+    const collectionCollation = effectiveCollation(info.options?.collation)
+    const candidates = indexes.map(index => ({
+      index,
+      key:
+        index.key instanceof Map ? [...index.key] : Object.entries(index.key),
+    }))
+    const compatible = candidates.find(
+      ({ index, key }) =>
+        key.length === 1 &&
+        key[0][0] === requirement.field &&
+        key[0][1] === 1 &&
+        Boolean(index.unique) === requirement.unique &&
+        !index.prepareUnique &&
+        !index.hidden &&
+        !index.sparse &&
+        index.partialFilterExpression === undefined &&
+        index.expireAfterSeconds === undefined &&
+        isDeepStrictEqual(
+          effectiveCollation(index.collation),
+          collectionCollation
+        )
+    )
+    if (compatible) {
+      const { name } = compatible.index
+      // listIndexes can include builds the query planner cannot yet use.
+      const unverified = {
+        requirement,
+        name,
+        status: "unknown",
+        detail:
+          "The index is listed, but its readiness is unverified. If a build is in progress, retry after it completes.",
+      } as const
+      try {
+        const explanation = await collection
+          .find({ [requirement.field]: { $exists: true } })
+          .hint(name)
+          .limit(1)
+          .explain("queryPlanner")
+        if (!usesIndex(explanation.queryPlanner?.winningPlan, name))
+          return unverified
+      } catch (error) {
+        return {
+          ...unverified,
+          detail: `${unverified.detail} ${describeMongoFailure(error)}`,
+        }
+      }
+      return {
+        requirement,
+        status: "compatible",
+        name,
+        detail: "Compatible index is present.",
+      }
+    }
+
+    const sameName = indexes.find(index => index.name === requirement.name)
+    if (sameName) {
+      return {
+        requirement,
+        status: "conflict",
+        name: sameName.name,
+        detail:
+          "The required index name is in use with a different definition. Review that definition before applying.",
+      }
+    }
+    const covering = candidates.find(
+      ({ key }) => key[0]?.[0] === requirement.field
+    )
+    if (covering) {
+      return {
+        requirement,
+        status: "conflict",
+        name: covering.index.name,
+        detail:
+          "An existing index leads with this field. Review its coverage and options before applying.",
+      }
+    }
+    return missing
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 26) return missing
+    return {
+      requirement,
+      status: "unknown",
+      detail: describeMongoFailure(error),
+    }
+  }
+}
+
+export const inspectRequiredIndexes = (
+  db: Db,
+  requirements: readonly DatabaseIndexRequirement[]
+) =>
+  Promise.all(
+    requirements.map(requirement => inspectRequiredIndex(db, requirement))
+  )
+
+const reportInspection = ({
+  requirement,
+  status,
+  name,
+  detail,
+}: IndexInspection) => {
+  const indexName = name === undefined ? "" : ` (${JSON.stringify(name)})`
+  console.info(
+    `${requirementName(requirement)}${indexName} — ${status}. ${detail}`
+  )
+}
+
+const readSelection = (args: string[]) => {
+  const { values } = parseArgs({
+    args,
+    options: {
+      check: { type: "boolean" },
+      only: { type: "string", multiple: true },
+    },
+  })
+  const selections = values.only ?? []
+  const requirements = selections.length
+    ? requiredDatabaseIndexes.filter(
+        index => requirementName(index) === selections[0]
+      )
+    : requiredDatabaseIndexes
+  if (selections.length > 1 || requirements.length === 0) {
+    throw new Error("Invalid index selection")
+  }
+  return { check: values.check ?? false, requirements }
+}
+
+const main = async (args: string[]) => {
+  let selection
+  try {
+    selection = readSelection(args)
+  } catch {
+    console.error(
+      "Usage: yarn setup:database [--check] [--only=collection.field]"
+    )
+    console.error(
+      `Available indexes: ${requiredDatabaseIndexes.map(requirementName).join(", ")}`
+    )
+    return 1
+  }
+
+  const localEnv: Record<string, string> = {}
+  const { error } = configDotenv({
+    path: fileURLToPath(new URL("../.env", import.meta.url)),
+    processEnv: localEnv,
+  })
+  if (error && (!("code" in error) || error.code !== "ENOENT")) {
+    console.error(
+      "Could not read the repository's .env file. Check its permissions."
+    )
+    return 1
+  }
+  const uri = process.env.DB_CONNECTION_STRING ?? localEnv.DB_CONNECTION_STRING
+  const database = process.env.DATABASE_NAME ?? localEnv.DATABASE_NAME
+  if (!uri?.trim() || !database?.trim()) {
+    console.error(
+      "Set DB_CONNECTION_STRING and DATABASE_NAME to nonempty values before running setup."
+    )
+    return 1
+  }
+
+  if (!selection.check) {
+    console.error("Use --check to inspect database indexes.")
+    return 1
+  }
+
+  let client: MongoClient | undefined
+  try {
+    client = new MongoClient(uri, { readPreference: "primary" })
+    const db = client.db(database)
+    console.info(`Database ${JSON.stringify(db.databaseName)}`)
+    const results = await inspectRequiredIndexes(db, selection.requirements)
+    results.forEach(reportInspection)
+    return results.every(index => index.status === "compatible") ? 0 : 1
+  } catch {
+    console.error(
+      "Database setup failed. Verify DB_CONNECTION_STRING and DATABASE_NAME."
+    )
+    return 1
+  } finally {
+    await client?.close()
+  }
+}
+
+if (import.meta.main) {
+  main(process.argv.slice(2)).then(
+    code => {
+      process.exitCode = code
+    },
+    () => {
+      console.error(
+        "Database setup failed. Verify the target database and network access."
+      )
+      process.exitCode = 1
+    }
+  )
+}
