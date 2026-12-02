@@ -60,8 +60,9 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “Assess the supported gain and fallback cost against the spread of matched pairs.” (Validation Strategy)
     - “If a repeat could change the decision, repeat only one affected series with the same settings.” (Validation Strategy)
 
-- [ ] T06 `[validation]` Compare the two builds with `perf:assets`. Record initial and deferred raw and gzip bytes, accounting for the shipped cost to fallback browsers. Verify the browser entry points, build targets and locked dependency set against the base.
+- [x] T06 `[validation]` Compare the two builds with `perf:assets`. Record initial and deferred raw and gzip bytes, accounting for the shipped cost to fallback browsers. Verify the browser entry points, build targets and locked dependency set against the base.
   - Depends on C01 and T03.
+  - Evidence — The initial embed measured 217,077 → 217,705 raw bytes and 69,468 → 69,692 gzip bytes. The entire increase is in initial JavaScript, +224 gzip bytes. Both builds reported 42,163 gzip bytes for deferred assets, with identical entry points, build targets and lockfile.
   - Trace
     - “Compare production initial and deferred assets with `perf:assets`, including gzip bytes, and account for any increase paid by fallback browsers.” (Validation Strategy)
     - “Preserve the browser entry points and confirm the locked dependency set.” (Validation Strategy)
