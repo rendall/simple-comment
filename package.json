@@ -38,6 +38,7 @@
     "posttest": "rimraf ./globalConfig.json",
     "prebuild": "rimraf ./functions && rimraf ./dist/js && mkdir -p ./dist/js",
     "prebuild:netlify": "yarn run validate:moderation-terms",
+    "setup:database": "node ./scripts/setup-database.ts",
     "start:db": "sudo systemctl start mongod",
     "start:backend": "yarn run build:backend && netlify functions:serve --functions functions --port 9999",
     "start:frontend": "yarn run build:frontend && vite preview --config ./vite.config.ts --host 0.0.0.0 --port 5000",

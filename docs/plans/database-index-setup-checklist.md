@@ -39,7 +39,7 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
     - “Report it as verified present with creation unattributed whenever responsibility is uncertain.” (Command Behavior)
     - “If inspection remains unavailable, report the state as unknown and exit nonzero.” (Command Behavior)
 
-- [ ] C04 `[tooling]` Expose the standalone `yarn setup:database` command in `package.json` using the existing Node.js runner for `scripts/setup-database.ts`.
+- [x] C04 `[tooling]` Expose the standalone `yarn setup:database` command in `package.json` using the existing Node.js runner for `scripts/setup-database.ts`.
   - Depends on: C03.
   - Validation: T01, T05.
   - Trace:
