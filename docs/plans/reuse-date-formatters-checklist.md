@@ -13,7 +13,8 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
 
 ## Atomic Checklist
 
-- [ ] T01 `[validation]` Pin the comparison source and inputs. Verify that the current `master` SHA includes `3508474`. Record the archived `wide-736` response digest and the matched production and browser settings. Run `yarn run test:frontend:unit --runTestsByPath src/tests/frontend/frontend-utilities.test.ts` against the pinned source to establish the base behavior.
+- [x] T01 `[validation]` Pin the comparison source and inputs. Verify that the current `master` SHA includes `3508474`. Record the archived `wide-736` response digest and the matched production and browser settings. Run `yarn run test:frontend:unit --runTestsByPath src/tests/frontend/frontend-utilities.test.ts` against the pinned source to establish the base behavior.
+  - Evidence — Pinned `cdf21ee2178cb8c198846cb68c31628f485e4889` and confirmed ancestry of `3508474`. The archived `wide-736` response matched SHA-256 `129bc86b18a3bcf7536a10842dcf7b6b5f75bb6b6adf1631da60c8975836de56`. The base passed all 103 utility tests. Both builds use the recorded production and browser settings.
   - Trace
     - “Pin one current `master` revision containing the threading optimization as the common source for both builds.” (Validation Strategy)
     - “Use the same frozen lockfile, production flags, relative functions URL and archived `wide-736` response.” (Validation Strategy)
