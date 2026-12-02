@@ -57,8 +57,9 @@ The maintainer approved this scope at [`3609130`](https://github.com/rendall/sim
     - “Keep the parent index in place and independently verify or roll back the added ID index.” (Staging and Rollout)
     - “Extend the shared upgrade instructions with selective check and apply for `comments.id` and the response to an ID conflict.” (In Scope)
 
-- [ ] T04 `[validation]` Run `yarn run ci:local` and record the result and disposable evidence in the #362 implementation PR.
+- [x] T04 `[validation]` Run `yarn run ci:local` and record the result and disposable evidence in the #362 implementation PR.
   - Depends on: T01, T02, T03.
+  - Evidence: `yarn run ci:local` passed lint, formatting, type checks, both builds, and all 1,211 tests. The database validation used disposable MongoDB 8.2.1.
   - Trace:
     - “Run `yarn run ci:local` for the implementation PR.” (Validation Strategy)
 
