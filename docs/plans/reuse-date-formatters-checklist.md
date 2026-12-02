@@ -1,6 +1,6 @@
 # Date formatter reuse implementation checklist
 
-Status — Proposed for approval
+Status — Approved for implementation at `2bfb0f8`
 
 Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.md) · [Issue #371](https://github.com/rendall/simple-comment/issues/371)
 

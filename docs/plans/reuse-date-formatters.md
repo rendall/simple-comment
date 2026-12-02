@@ -1,6 +1,6 @@
 # Reuse date formatters in large discussions
 
-**Proposed for approval.**
+**Approved with the checklist at `2bfb0f8`.**
 
 [Issue #371](https://github.com/rendall/simple-comment/issues/371) · [Investigation and evidence](../PERFORMANCE.md#date-formatter-reuse-investigation) · [Performance policy](../PERFORMANCE_POLICY.md)
 
