@@ -45,8 +45,9 @@ Source plan: [Investigate date formatting cost in large discussions](date-format
     - “Confirm a representative visible comment has the same short text and title in both builds while the clock and locale conditions match.” (Validation Strategy)
     - “If a parity failure prevents a comparable timing run, the report records the differing output and the affected case.” (Acceptance Criteria)
 
-- [ ] T04 `[measurement]` Run `perf:browser` in paired mode on both fixtures after format parity passes. Record five alternating build pairs per fixture with the same settings, a 1,000 ms host window and any marks beyond it. Record navigation-to-readable and topic-response-to-readable, host blocking and the raw observations. Check that the selected comment is readable and its Reply composer accepts input in both builds.
+- [x] T04 `[measurement]` Run `perf:browser` in paired mode on both fixtures after format parity passes. Record five alternating build pairs per fixture with the same settings, a 1,000 ms host window and any marks beyond it. Record navigation-to-readable and topic-response-to-readable, host blocking and the raw observations. Check that the selected comment is readable and its Reply composer accepts input in both builds.
   - Depends on T03.
+  - Evidence — Five alternating pairs per fixture yielded 20 usable samples. Each reached readability and Markdown formatting and accepted Reply text. The 736-comment case reached readability sooner after the response in four pairs, with medians of 566.5 ms and 423.1 ms. The raw report retains the variations in host blocking and Reply timings and marks beyond the observation window.
   - Trace
     - “Run five alternating pairs per case with the same Chromium version, viewport, fresh contexts, serving setup and locale and time zone settings.” (Comparison)
     - “Record the first readable frame from navigation and from the topic response end.” (Comparison)
