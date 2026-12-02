@@ -53,8 +53,9 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “For the fallback series, register a document-start probe in a scratch copy of the runner that makes Temporal unavailable before page scripts execute in both builds.” (Validation Strategy)
     - “The existing runner's editable Reply check verifies the interaction path.” (Validation Strategy)
 
-- [ ] T05 `[measurement]` Decide whether one repeat of a comparison could change the supported-path or fallback conclusion. If warranted, repeat that series once under the same conditions and retain both runs. Record the reason for stopping and any remaining uncertainty.
+- [x] T05 `[measurement]` Decide whether one repeat of a comparison could change the supported-path or fallback conclusion. If warranted, repeat that series once under the same conditions and retain both runs. Record the reason for stopping and any remaining uncertainty.
   - Depends on T04.
+  - Evidence — Repeated only the absent mode. The response-to-readable differences were −108.0, +20.7, +85.1, −75.8 and +60.9 ms. Both series had slower candidate medians, while two repeat pairs were faster. The fallback timing remains inconclusive and is recorded for maintainer disposition before merge. The matched runs stopped after this repeat.
   - Trace
     - “Assess the supported gain and fallback cost against the spread of matched pairs.” (Validation Strategy)
     - “If a repeat could change the decision, repeat only one affected series with the same settings.” (Validation Strategy)
