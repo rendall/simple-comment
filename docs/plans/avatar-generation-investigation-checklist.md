@@ -13,7 +13,8 @@ Source plan: [Investigate deferring avatar generation](avatar-generation-investi
 
 ## Atomic Checklist
 
-- [ ] T01 `[validation]` Pin the comparison source and fixtures. Verify the common `master` revision contains `8934d46`. Capture the served 736-comment `stress` response and derive the control by mapping existing author IDs to eight repeated IDs. Preserve names, comment order, content, dates, structure and anonymous fallback. Record the fixture digests, payload sizes, effective seed counts and common build and browser settings.
+- [x] T01 `[validation]` Pin the comparison source and fixtures. Verify the common `master` revision contains `8934d46`. Capture the served 736-comment `stress` response and derive the control by mapping existing author IDs to eight repeated IDs. Preserve names, comment order, content, dates, structure and anonymous fallback. Record the fixture digests, payload sizes, effective seed counts and common build and browser settings.
+  - Evidence — Pinned `8934d4689d9c550da688a8c31f6c1bd7c2e74550`, the merged formatter revision. Both 736-comment bodies retain the same 730 rendered avatar slots and differ only in author IDs. The stress and repeated-author cases have 572 and eight effective seeds. Saved the exact captures, digests and settings. The base passed 121 targeted utility tests.
   - Trace
     - “Use one common source revision containing the merged #371 formatter change for both builds.” (In Scope)
     - “Reuse the built-in 736-comment `stress` fixture and derive one control from its served body.” (Comparison)
