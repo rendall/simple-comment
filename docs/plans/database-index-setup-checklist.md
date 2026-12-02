@@ -15,7 +15,7 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
 
 ## Implementation Items
 
-- [ ] C01 `[tooling]` Register `comments.parentId` in `requiredDatabaseIndexes` in `scripts/database-indexes.ts` as a full, visible, non-unique ascending index named `parentId_1` with the collection's default collation.
+- [x] C01 `[tooling]` Register `comments.parentId` in `requiredDatabaseIndexes` in `scripts/database-indexes.ts` as a full, visible, non-unique ascending index named `parentId_1` with the collection's default collation.
   - Validation: T01, T03.
   - Trace:
     - “Add the ascending, non-unique `{ parentId: 1 }` definition on `comments`, conventionally `parentId_1`.” (In Scope)
