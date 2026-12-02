@@ -18,6 +18,7 @@ It applies equally to human and automated contributors, maintainers and reviewer
 - **Use resources efficiently.** Minimize unnecessary computation, data transfer, memory consumption and infrastructure demands so that Simple Comment remains economical to use and operate as discussions grow.
 - **Measure performance objectively.** Ground performance assessments and decisions in concrete, reproducible measurements. The evidence should be appropriate to the conclusions drawn from it.
 - **Favor understandable solutions.** Balance performance improvements against the complexity they introduce. Prefer approaches whose performance characteristics contributors can understand, measure, maintain and improve with confidence.
+- **Favor read performance over write performance.** Simple Comment is predominantly a read-oriented application.
 
 ## Scope of Performance
 
