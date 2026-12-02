@@ -46,8 +46,9 @@ Source plan: [Investigate deferring avatar generation](avatar-generation-investi
     - “Measure the full candidate startup, including observer setup and registration, placeholder creation and lifecycle work within the recorded intervals.” (Comparison)
     - “Record first readability from navigation and topic response end, host blocking and both Reply intervals.” (Comparison)
 
-- [ ] T04 `[measurement]` Measure the defined scroll sequence in three separate matched pairs on the stress fixture after parity passes. Visit a fixed off-screen target after startup, scroll away and revisit in the same page. Record avatar readiness and long tasks on first visit and revisit. Compare the avatar and header bounds at a fixed scroll position before and after the image appears.
+- [x] T04 `[measurement]` Measure the defined scroll sequence in three separate matched pairs on the stress fixture after parity passes. Visit a fixed off-screen target after startup, scroll away and revisit in the same page. Record avatar readiness and long tasks on first visit and revisit. Compare the avatar and header bounds at a fixed scroll position before and after the image appears.
   - Depends on T02.
+  - Evidence — The three matched stress scroll sequences used one fixed target and stable geometry. The first-scroll avatar frame medians were 15.1 ms for the base and 33.1 ms for the candidate. Both builds had ready avatars on revisit and zero long tasks across the six first-scroll and six revisit windows. The saved observations retain arrival times and the before and after bounds.
   - Trace
     - “In three separate matched pairs on the stress fixture, visit one selected off-screen comment after startup, then scroll away and revisit it in the same page.” (Comparison)
     - “Record time to its avatar, long tasks and the avatar and header geometry.” (Comparison)
