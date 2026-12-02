@@ -14,7 +14,7 @@ The maintainer approved this scope at [`3609130`](https://github.com/rendall/sim
 
 ## Implementation Items
 
-- [ ] C01 `[tooling]` Register the full, visible, non-unique ascending `comments.id` index named `id_1` in `requiredDatabaseIndexes` in `scripts/database-indexes.ts`. Reuse the shared matching and verification logic for `--only=comments.id`.
+- [x] C01 `[tooling]` Register the full, visible, non-unique ascending `comments.id` index named `id_1` in `requiredDatabaseIndexes` in `scripts/database-indexes.ts`. Reuse the shared matching and verification logic for `--only=comments.id`.
   - Validation: T01, T02.
   - Trace:
     - “Register an ascending, non-unique, visible, full `{ id: 1 }` definition for `comments`, conventionally `id_1`, in the shared command.” (In Scope)
