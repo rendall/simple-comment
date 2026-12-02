@@ -83,8 +83,9 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Verify the default fresh setup, fresh selective apply and rerun, compatible reuse under a custom name, and additive coexistence with a legacy index.” (Validation Strategy)
     - “Check that an incompatible definition blocks creation even when a legacy coexistence candidate is present.” (Validation Strategy)
 
-- [ ] T02 `[tests]` Verify stored-data conflicts in `src/tests/backend/setup-database.test.ts` with check and apply. Include missing, empty, non-string, and string-array IDs, including a malformed reservation. Verify shape rejection with a ready unique index in place. Seed an active account and reservation whose IDs compare equal under a custom collation. Assert the reported counts, absence of account IDs in diagnostics, preservation of records and indexes, and that conflicts block other selected builds.
+- [x] T02 `[tests]` Verify stored-data conflicts in `src/tests/backend/setup-database.test.ts` with check and apply. Include missing, empty, non-string, and string-array IDs, including a malformed reservation. Verify shape rejection with a ready unique index in place. Seed an active account and reservation whose IDs compare equal under a custom collation. Assert the reported counts, absence of account IDs in diagnostics, preservation of records and indexes, and that conflicts block other selected builds.
   - Depends on: C03, C04.
+  - Evidence: The CLI reported five malformed records, rejected an array-valued reservation under an existing unique index, and counted two duplicate groups under an inherited collation. Check and apply preserved every record and index and blocked the other selections.
   - Trace:
     - “Exercise malformed IDs and collated duplicate groups in check and apply, including arrays containing strings and a duplicate shared by an account and a reservation.” (Validation Strategy)
     - “Verify the shape check with a compatible index already present.” (Validation Strategy)

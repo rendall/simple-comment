@@ -471,6 +471,90 @@ describe("User ID index setup", () => {
     expect(await users.indexes()).toEqual(indexes)
     expect(await users.find().toArray()).toEqual(documents)
   })
+
+  test("reports all malformed IDs and blocks other selected builds", async () => {
+    const users = db.collection("users")
+    const privateId = "private-reservation-array"
+    await users.insertMany([
+      { id: "valid-account" },
+      { email: "fixture@example.com" },
+      { id: "" },
+      { id: 42 },
+      { id: null },
+      { id: [privateId], dateDeleted: new Date("2026-01-01") },
+    ])
+    await users.createIndex({ email: 1 }, { name: "existing_email" })
+    const documents = await users.find().toArray()
+    const indexes = await users.indexes()
+
+    const check = runSetup(db.databaseName, ["--check", selection])
+    const applyAll = runSetup(db.databaseName)
+
+    for (const result of [check, applyAll]) {
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(/users\.id.*conflict.*affect 5 of/)
+      expect(result.stdout + result.stderr).not.toContain(privateId)
+      expect(result.stdout + result.stderr).not.toContain("fixture@example.com")
+    }
+    expect(await db.listCollections({ name: "comments" }).toArray()).toEqual([])
+    expect(await users.indexes()).toEqual(indexes)
+    expect(await users.find().toArray()).toEqual(documents)
+  })
+
+  test("reports an array-valued reservation with a ready unique index", async () => {
+    const users = db.collection("users")
+    const privateId = "private-indexed-reservation"
+    await users.createIndex({ id: 1 }, { name: "custom_user_id", unique: true })
+    await users.insertOne({
+      id: [privateId],
+      dateDeleted: new Date("2026-01-01"),
+    })
+    const documents = await users.find().toArray()
+    const indexes = await users.indexes()
+
+    for (const args of [["--check", selection], [selection]]) {
+      const result = runSetup(db.databaseName, args)
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(/custom_user_id.*conflict.*affect 1 of/)
+      expect(result.stdout + result.stderr).not.toContain(privateId)
+    }
+    expect(await users.indexes()).toEqual(indexes)
+    expect(await users.find().toArray()).toEqual(documents)
+  })
+
+  test("counts duplicate groups using the inherited collation", async () => {
+    const users = await db.createCollection("users", {
+      collation: { locale: "en", strength: 2 },
+    })
+    const firstId = "private-case-sensitive-id"
+    const otherId = "private-second-group"
+    await users.insertMany([
+      { id: firstId },
+      { id: firstId.toUpperCase(), dateDeleted: new Date("2026-01-01") },
+      { id: otherId },
+      { id: otherId },
+      { id: "valid-account" },
+    ])
+    await users.createIndex({ id: 1 }, { name: "legacy_user_id" })
+    const documents = await users.find().toArray()
+    const indexes = await users.indexes()
+
+    const check = runSetup(db.databaseName, ["--check", selection])
+    const applyAll = runSetup(db.databaseName)
+
+    for (const result of [check, applyAll]) {
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(
+        /users\.id.*conflict.*group count under the collection's default collation is 2/
+      )
+      for (const id of [firstId, firstId.toUpperCase(), otherId]) {
+        expect(result.stdout + result.stderr).not.toContain(id)
+      }
+    }
+    expect(await db.listCollections({ name: "comments" }).toArray()).toEqual([])
+    expect(await users.indexes()).toEqual(indexes)
+    expect(await users.find().toArray()).toEqual(documents)
+  })
 })
 
 describe("Database setup recovery with synthetic requirements", () => {
