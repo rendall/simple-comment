@@ -60,8 +60,9 @@ Source plan: [Investigate date formatting cost in large discussions](date-format
     - “Use one targeted profile per build on the large fixture to inspect work in the date functions before readability.” (Comparison)
     - “Attribute sampled stacks using the source map for each build and account for any formatter setup, lookup and refresh work introduced by the prototype.” (Comparison)
 
-- [ ] T06 `[measurement]` Decide whether one confirmatory browser series could change the recommendation. If so, repeat the decision-critical comparison once with the same settings and retain both series. Otherwise record why the initial comparison or correctness blocker is sufficient to stop.
+- [x] T06 `[measurement]` Decide whether one confirmatory browser series could change the recommendation. If so, repeat the decision-critical comparison once with the same settings and retain both series. Otherwise record why the initial comparison or correctness blocker is sufficient to stop.
   - Depends on the disposition of T04 and T05.
+  - Evidence — Repeated only the small control because all five initial Reply-click pairs took longer. Its confirmatory click differences were −4.6, −0.6, +1.1, −0.8 and +1.3 ms. This leaves the small-case click cost inconclusive. The investigation stopped with both series retained.
   - Trace
     - “If a repeat could change the recommendation, run one confirming series with the same conditions.” (Validation Strategy)
     - “The investigation finishes after that comparison and at most one confirming series.” (Acceptance Criteria)
