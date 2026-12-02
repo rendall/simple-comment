@@ -121,8 +121,9 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
     - “Rehearse the documented selective check, apply, and verification commands against disposable databases.” (Validation Strategy)
     - “Include a conflict that leaves the upgrade blocked and verify that the guide retains the unique index on application rollback.” (Validation Strategy)
 
-- [ ] T07 `[validation]` Run `yarn run ci:local` and record the result and disposable evidence in the #294 implementation PR.
+- [x] T07 `[validation]` Run `yarn run ci:local` and record the result and disposable evidence in the #294 implementation PR.
   - Depends on: T01, T02, T03, T04, T05, T06.
+  - Evidence: `yarn run ci:local` passed lint, formatting, type checks, both builds, and all 1,240 tests. Database validation used disposable MongoDB 8.2.1.
   - Trace:
     - “Run `yarn run ci:local` for the implementation PR.” (Validation Strategy)
     - “Implementation acceptance uses disposable database evidence.” (Acceptance Criteria)
