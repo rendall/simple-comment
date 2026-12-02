@@ -16,9 +16,10 @@ import {
   type ReaderMilestones,
 } from "./performance/browser-measurements.ts"
 import {
+  readTopicFixture,
   scenarios,
   startFixtureServer,
-  type Scenario,
+  type TopicFixture,
 } from "./performance/fixture-server.ts"
 
 type ProtocolEvent = { method: string; params: unknown; sessionId?: string }
@@ -239,7 +240,7 @@ export const viewport = {
 
 type Fixture = Awaited<
   ReturnType<typeof startFixtureServer>
->["fixtures"][Scenario]
+>["fixtures"][string]
 
 const navigate = async (page: Page, url: string) => {
   const { errorText } = await page.send<{ errorText?: string }>(
@@ -397,7 +398,7 @@ const measureScenario = async ({
 }: {
   browser: Browser
   server: FixtureServer
-  scenario: Scenario
+  scenario: string
   deferredAssets: ReadonlySet<string>
   hostWindowMs: number
   timeoutMs: number
@@ -477,7 +478,7 @@ const measureScenario = async ({
 type Build = { role: "base" | "candidate"; directory: string; revision: string }
 type Sample = Awaited<ReturnType<typeof measureScenario>> & {
   role: Build["role"]
-  scenario: Scenario
+  scenario: string
   iteration: number
   passiveFirst: "on" | "off"
 }
@@ -564,7 +565,8 @@ const summarizeScenario = (samples: Sample[], paired: boolean) => {
 
 export const measureEmbedBrowser = async (options: {
   builds: Build[]
-  selectedScenarios: Scenario[]
+  selectedScenarios: string[]
+  topicFixture?: TopicFixture
   iterations: number
   hostWindowMs: number
   timeoutMs: number
@@ -587,7 +589,10 @@ export const measureEmbedBrowser = async (options: {
             file => "/" + file.path
           )
         )
-        const server = await startFixtureServer(build.directory)
+        const server = await startFixtureServer(
+          build.directory,
+          options.topicFixture
+        )
         targets.push({ build, server, deferredAssets })
       } catch (error) {
         throw new Error(
@@ -605,7 +610,7 @@ export const measureEmbedBrowser = async (options: {
       const samples: Sample[] = []
       const errors: {
         role: Build["role"]
-        scenario: Scenario
+        scenario: string
         iteration: number
         message: string
       }[] = []
@@ -707,6 +712,7 @@ const browserOptions = {
   "base-dir": { type: "string" },
   "base-revision": { type: "string" },
   scenario: { type: "string" },
+  "topic-fixture": { type: "string" },
   iterations: { type: "string" },
   "host-window-ms": { type: "string" },
   "timeout-ms": { type: "string" },
@@ -718,14 +724,16 @@ const browserOptions = {
 
 const help = `Usage: yarn --silent perf:browser --build-dir DIR --revision REV
   [--base-dir DIR --base-revision REV] [--iterations N]
-  [--scenario empty|small|stress] [--browser PATH] [--no-sandbox]
+  [--scenario empty|small|stress | --topic-fixture FILE]
+  [--browser PATH] [--no-sandbox]
   [--host-window-ms MS] [--timeout-ms MS] [--environment LABEL]
 
 The defaults are empty and small, 10 iterations each, a 1000 ms host window
 and a 30000 ms per-visit diagnostic timeout. Use production builds configured
 for /.netlify/functions. Chromium is resolved from PATH by default. Use
 --no-sandbox only if the environment isolates browser processes and Chromium
-requires it.`
+requires it. A topic fixture is a JSON object with name, topic, commentId
+and marker. The topic is the response body to replay.`
 
 const positiveInteger = (
   name: string,
@@ -751,9 +759,14 @@ const main = async () => {
   const revision = values.revision
   if (!directory || !revision)
     throw new Error("Provide --build-dir DIR and --revision REV. See --help.")
-  const scenario = values.scenario as Scenario | undefined
-  if (scenario !== undefined && !scenarios.includes(scenario))
+  const scenario = values.scenario
+  const fixtureFile = values["topic-fixture"]
+  if (scenario !== undefined && !scenarios.some(name => name === scenario))
     throw new Error("Use --scenario empty, small or stress.")
+  if (scenario !== undefined && fixtureFile !== undefined)
+    throw new Error("Choose either --scenario or --topic-fixture.")
+  const topicFixture =
+    fixtureFile === undefined ? undefined : await readTopicFixture(fixtureFile)
   const baseDirectory = values["base-dir"]
   const baseRevision = values["base-revision"]
   if (
@@ -782,7 +795,12 @@ const main = async () => {
     throw new Error("--timeout-ms must exceed --host-window-ms.")
   const report = await measureEmbedBrowser({
     builds,
-    selectedScenarios: scenario === undefined ? ["empty", "small"] : [scenario],
+    selectedScenarios: topicFixture
+      ? [topicFixture.name]
+      : scenario === undefined
+        ? ["empty", "small"]
+        : [scenario],
+    topicFixture,
     iterations: positiveInteger("iterations", values.iterations, 10),
     hostWindowMs,
     timeoutMs,

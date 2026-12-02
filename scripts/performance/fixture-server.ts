@@ -20,7 +20,63 @@ type FixtureComment = {
   user?: { id: string; name: string }
 }
 
-const makeFixture = (scenario: Scenario, comments: FixtureComment[] = []) => {
+type TopicBody = {
+  id: string
+  replies?: { id: string }[]
+  [key: string]: unknown
+}
+
+export type TopicFixture = {
+  name: string
+  commentId: string
+  marker: string
+  topic: TopicBody
+}
+
+type ServedFixture = {
+  id: string
+  topicPath: string
+  commentId: string | null
+  commentCount: number
+  marker: string
+  body: TopicBody
+}
+
+export const readTopicFixture = async (
+  filename: string
+): Promise<TopicFixture> => {
+  const fixture = JSON.parse(
+    await readFile(filename, "utf8")
+  ) as Partial<TopicFixture> | null
+  if (
+    typeof fixture?.name !== "string" ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fixture.name) ||
+    scenarios.some(name => name === fixture.name) ||
+    typeof fixture.topic?.id !== "string" ||
+    !/^[a-z0-9][a-z0-9._-]*$/i.test(fixture.topic.id) ||
+    typeof fixture.commentId !== "string" ||
+    !fixture.commentId ||
+    typeof fixture.marker !== "string" ||
+    !fixture.marker ||
+    !Array.isArray(fixture.topic.replies) ||
+    !fixture.topic.replies.some(comment => comment?.id === fixture.commentId)
+  ) {
+    throw new Error(
+      `Invalid topic fixture ${filename}. Provide a distinct name, topic with replies, commentId and marker.`
+    )
+  }
+  return {
+    name: fixture.name,
+    topic: fixture.topic,
+    commentId: fixture.commentId,
+    marker: fixture.marker,
+  }
+}
+
+const makeFixture = (
+  scenario: Scenario,
+  comments: FixtureComment[] = []
+): ServedFixture => {
   const id = `performance-${scenario}`
   const first = comments[0]
   return {
@@ -158,11 +214,26 @@ const send = (
   res.end(body)
 }
 
-export const startFixtureServer = async (directory: string) => {
-  const [fixtures, assets] = await Promise.all([
-    makeFixtures(),
+export const startFixtureServer = async (
+  directory: string,
+  customFixture?: TopicFixture
+) => {
+  const [builtIns, assets] = await Promise.all([
+    customFixture ? {} : makeFixtures(),
     readAssets(directory),
   ])
+  const fixtures: Record<string, ServedFixture> = { ...builtIns }
+  if (customFixture) {
+    const { name, topic, commentId, marker } = customFixture
+    fixtures[name] = {
+      id: topic.id,
+      topicPath: `/.netlify/functions/topic/${topic.id}`,
+      commentId,
+      commentCount: topic.replies?.length ?? 0,
+      marker,
+      body: topic,
+    }
+  }
   const topics = new Map(
     Object.values(fixtures).map(fixture => [
       fixture.topicPath,
@@ -174,8 +245,7 @@ export const startFixtureServer = async (directory: string) => {
     { level: 6 }
   )
   const pages = new Map<string, string>(
-    scenarios.flatMap(scenario => {
-      const id = fixtures[scenario].id
+    Object.entries(fixtures).flatMap(([scenario, { id }]) => {
       return [
         [`/fixture/${scenario}/off`, hostPage(id, false)],
         [`/fixture/${scenario}/on`, hostPage(id, true)],
@@ -212,7 +282,7 @@ export const startFixtureServer = async (directory: string) => {
   return {
     origin,
     fixtures,
-    url: (scenario: Scenario, embed: boolean) =>
+    url: (scenario: string, embed: boolean) =>
       `${origin}/fixture/${scenario}/${embed ? "on" : "off"}`,
     close: () =>
       new Promise<void>((done, fail) => {
