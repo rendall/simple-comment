@@ -29,8 +29,9 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “Clear the cache in a microtask so subsequent turns pick up locale defaults.” (In Scope)
     - “Detect the callable time-zone method and route missing or unusable capability to the native Date methods.” (In Scope)
 
-- [ ] T02 `[validation]` Verify exact helper parity against the pinned base for both capability paths. Compare returned text and exceptions for the #356 cases, including valid `Date` and string inputs, missing and invalid values, default and explicit locales, same-day locale choice, local midnight and New Year, and time-zone changes on later calls. Verify formatter reuse, the eight-entry bound and microtask clearance. Check that the missing or incomplete capability case adds no formatter constructions or cleanup work, and run the focused utility suite.
+- [x] T02 `[validation]` Verify exact helper parity against the pinned base for both capability paths. Compare returned text and exceptions for the #356 cases, including valid `Date` and string inputs, missing and invalid values, default and explicit locales, same-day locale choice, local midnight and New Year, and time-zone changes on later calls. Verify formatter reuse, the eight-entry bound and microtask clearance. Check that the missing or incomplete capability case adds no formatter constructions or cleanup work, and run the focused utility suite.
   - Depends on C01.
+  - Evidence — All 112 focused utility tests passed. The pinned base and candidate matched on 672 Node comparisons and 1,008 Chromium comparisons in each capability mode, including exact exceptions and in-page locale and time-zone changes. The supported Chromium probe constructed one formatter across three calls. The absent-mode probe constructed none.
   - Trace
     - “Compare exact text and exceptions against the pinned base for the #356 input cases, including different locales, a time-zone change in the same process or page, and local midnight and New Year.” (Validation Strategy)
     - “Exercise reuse, the eight-entry bound, time-zone keys and microtask cleanup.” (Validation Strategy)
