@@ -43,8 +43,9 @@ The maintainer approved this scope at [`3609130`](https://github.com/rendall/sim
     - “Use the shared command tests with disposable databases for fresh setup, reuse under a custom name, and populated data conflicts.” (Validation Strategy)
     - “Verify that an ID conflict blocks writes to the selected index set.” (Validation Strategy)
 
-- [ ] T02 `[validation]` Run one matched disposable comparison using the real individual comment GET, the ID lookup shared by edit and delete, and one guarded moderation query. Hold the data and other indexes fixed. Check documents examined and response and permission parity. Use existing edit, delete, and moderation smoke coverage for the write paths.
+- [x] T02 `[validation]` Run one matched disposable comparison using the real individual comment GET, the ID lookup shared by edit and delete, and one guarded moderation query. Hold the data and other indexes fixed. Check documents examined and response and permission parity. Use existing edit, delete, and moderation smoke coverage for the write paths.
   - Depends on: C02.
+  - Evidence: On the matched disposable 6,010-document fixture, the compiled comment GET examined 275 documents after setup, down from 6,284. The edit and delete lookup went from 3,953 to one, and the guarded moderation predicate went from 1,754 to one. Public and owner visibility matched, including for a held comment. Existing edit, delete, and moderation tests passed.
   - Trace:
     - “Compare the real GET for an individual comment, one existing-ID lookup used by edit and delete, and one guarded moderation query.” (Validation Strategy)
     - “Verify read and permission parity and run the existing write smoke tests.” (Validation Strategy)
