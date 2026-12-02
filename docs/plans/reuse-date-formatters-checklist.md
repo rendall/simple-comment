@@ -45,8 +45,9 @@ Source plan: [Reuse date formatters in large discussions](reuse-date-formatters.
     - “Check the supported and fallback paths under matched settings before timing.” (Validation Strategy)
     - “If a browser with native absence is readily available, run one rendered fallback smoke there and record its actual capability.” (Validation Strategy)
 
-- [ ] T04 `[measurement]` Measure the two matched modes on `wide-736` using the existing browser runner. Verify the capability state before the embed starts. Run five alternating pairs with Temporal available and five with Temporal hidden by the same document-start probe in both builds. Keep the production artifacts and fixture identical between modes. Record first readability from navigation and response end, host blocking in the 1,000 ms window, and the editable Reply check. Retain the full pairs and conditions.
+- [x] T04 `[measurement]` Measure the two matched modes on `wide-736` using the existing browser runner. Verify the capability state before the embed starts. Run five alternating pairs with Temporal available and five with Temporal hidden by the same document-start probe in both builds. Keep the production artifacts and fixture identical between modes. Record first readability from navigation and response end, host blocking in the 1,000 ms window, and the editable Reply check. Retain the full pairs and conditions.
   - Depends on T03.
+  - Evidence — The two initial five-pair series produced 20 valid browser samples and 60 verified document-start capability observations. All samples reached the readable and Markdown milestones and accepted Reply text. The supported response-to-readable median fell from 553.3 to 449.9 ms. All five absent-mode response-to-readable pairs were slower, warranting one repeat.
   - Trace
     - “Use five alternating pairs on `wide-736` with Temporal available and five pairs with the method absent in both builds.” (Validation Strategy)
     - “For the fallback series, register a document-start probe in a scratch copy of the runner that makes Temporal unavailable before page scripts execute in both builds.” (Validation Strategy)
