@@ -7,7 +7,12 @@ import {
   MongoServerError,
   MongoServerSelectionError,
 } from "mongodb"
-import type { CollationOptions, Db, IndexDescription } from "mongodb"
+import type {
+  CollationOptions,
+  Collection,
+  Db,
+  IndexDescription,
+} from "mongodb"
 import { requiredDatabaseIndexes } from "./database-indexes.ts"
 import type { DatabaseIndexRequirement } from "./database-indexes.ts"
 
@@ -49,6 +54,29 @@ const describeMongoFailure = (error: unknown) => {
     }
   }
   return "MongoDB operation failed. Verify the target database and permissions."
+}
+
+const checkCommentIds = async (comments: Collection) => {
+  // The aggregation expression checks the whole value, including arrays.
+  const malformed = await comments.countDocuments(
+    { $expr: { $ne: [{ $type: "$id" }, "string"] } },
+    { limit: 1 }
+  )
+  if (malformed) {
+    return "A comment or topic has a missing or non-string ID. Review the stored IDs before applying."
+  }
+
+  const duplicate = await comments
+    .aggregate([
+      { $group: { _id: "$id", count: { $sum: 1 } } },
+      { $match: { count: { $gt: 1 } } },
+      { $limit: 1 },
+      { $project: { _id: 0, count: 1 } },
+    ])
+    .hasNext()
+  if (duplicate) {
+    return "Duplicate comment or topic IDs match under the collection's default collation. Review the stored IDs before applying."
+  }
 }
 
 const inspectRequiredIndex = async (
@@ -151,6 +179,10 @@ const inspectRequiredIndex = async (
         detail:
           "An existing index leads with this field. Review its coverage and options before applying.",
       }
+    }
+    if (requirement.collection === "comments" && requirement.field === "id") {
+      const detail = await checkCommentIds(collection)
+      if (detail) return { requirement, status: "conflict", detail }
     }
     return missing
   } catch (error) {

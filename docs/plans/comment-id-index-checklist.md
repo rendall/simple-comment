@@ -19,7 +19,7 @@ The maintainer approved this scope at [`3609130`](https://github.com/rendall/sim
   - Trace:
     - “Register an ascending, non-unique, visible, full `{ id: 1 }` definition for `comments`, conventionally `id_1`, in the shared command.” (In Scope)
 
-- [ ] C02 `[tooling]` Add the ID preflight in `scripts/setup-database.ts` to `inspectRequiredIndex` for an eligible missing `comments.id` definition on an existing collection. Detect missing or non-string IDs, including arrays, and duplicate strings using the collection's default collation. Return a data conflict before apply can create any selected index. Keep diagnostic results bounded and report the conflict category. Preserve the shared handling of inspection errors, compatible indexes, and missing collections.
+- [x] C02 `[tooling]` Add the ID preflight in `scripts/setup-database.ts` to `inspectRequiredIndex` for an eligible missing `comments.id` definition on an existing collection. Detect missing or non-string IDs, including arrays, and duplicate strings using the collection's default collation. Return a data conflict before apply can create any selected index. Keep diagnostic results bounded and report the conflict category. Preserve the shared handling of inspection errors, compatible indexes, and missing collections.
   - Depends on: C01.
   - Validation: T01.
   - Trace:
