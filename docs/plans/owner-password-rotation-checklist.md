@@ -59,7 +59,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
     - “Add a fail-first MongoDB regression in `src/tests/backend/MongodbService.test.ts`.” (Validation Strategy)
     - “Assert owner token identity and verify that login leaves the stored hash untouched.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Smoke-test HTTP Basic `POST /auth` and the owner self-profile request on a disposable deployment or local backend. Bootstrap the owner with a synthetic secret, then restart with a replacement and the same database. From fresh requests, verify 200 and the usual session cookie with the current password by ID and stored email, 401 with no new session cookie with the old password, and ordinary-user sign-in. Check public build artifacts, responses, and captured logs for absence of the synthetic secret.
+- [x] T03 `[validation]` Smoke-test HTTP Basic `POST /auth` and the owner self-profile request on a disposable deployment or local backend. Bootstrap the owner with a synthetic secret, then restart with a replacement and the same database. From fresh requests, verify 200 and the usual session cookie with the current password by ID and stored email, 401 with no new session cookie with the old password, and ordinary-user sign-in. Check public build artifacts, responses, and captured logs for absence of the synthetic secret.
   - Depends on C02 and C03.
   - Trace
     - “Confirm 200 and a session cookie for current credentials, 401 with no new session cookie for old credentials, and unchanged ordinary-user sign-in.” (Validation Strategy)
