@@ -149,7 +149,20 @@ Keep the database name consistent in all the following steps. If you already use
 
 Prepare your new database before deploying. The setup command creates indexes: structures that help MongoDB find comments and accounts efficiently and ensure that account IDs are unique. There is no need to enter database records by hand.
 
-In the main project folder, create a plain-text file named `.env` (including the leading dot, with no `.txt` extension). Add these lines:
+##### Understanding environment variables
+
+Simple Comment needs some information that is specific to your installation, such as the name of your database and the password needed to connect to it. Rather than putting that information in the software's source code, we supply it through **environment variables**. These are named settings that a program can read when it runs or is built.
+
+A file called `.env` is a convenient way to supply these settings to programs on your computer. Each line contains a setting name, an equals sign and its value. You'll find two closely related filenames in this guide:
+
+- [`example.env`](../example.env) is the example file included with the project on GitHub. It shows the settings and their example values. Never put your real passwords or keys in this file or use its sample secrets for your installation.
+- `.env` is your own local configuration file, containing your actual settings. The project's [`.gitignore`](../.gitignore) tells Git not to add this file when it is untracked. That helps prevent accidental publication, but does not encrypt the file or protect a file already tracked by Git.
+
+GitHub holds the software; your private settings belong on your computer or in the environment-variable settings of your hosting provider. Keeping them separate means you can use the same software without sharing your passwords with anyone who can see your repository.
+
+##### Enter your database settings
+
+In the main project folder, create a plain-text file named `.env` (including the leading dot, with no `.txt` extension). You only need the following two settings for database setup:
 
 ```dotenv
 DB_CONNECTION_STRING=YOUR_PRIVATE_MONGODB_CONNECTION_STRING
@@ -158,9 +171,9 @@ DATABASE_NAME=simple-comment-db
 
 Replace `YOUR_PRIVATE_MONGODB_CONNECTION_STRING` by pasting the connection string you copied from the **Connect → Drivers** instructions in Atlas. You do not need to construct the address yourself. Fill in any remaining username or password placeholders as directed by Atlas, including [encoding special characters](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password) if necessary. Replace `simple-comment-db` with your chosen database name if you used a different one.
 
-Each line assigns a setting a value. The setup command reads this local file; it does not configure Netlify. If either setting is already defined in your terminal's environment, that value takes precedence. Confirm that both point to the intended new database.
+The setup command reads this local file. If either setting is already defined in your terminal's environment, that value takes precedence. Confirm that both point to the intended new database.
 
-Keep `.env` private. Git normally ignores it, but never commit it, upload it to your website, or include it in an issue report. These two settings are sufficient for database setup.
+**Keep secrets private.** Never commit a populated `.env` file, paste credentials into public issue reports, or upload them to your website's public files. If you accidentally publish a password or key, treat it as compromised and revoke or replace it. Update the affected configuration and redeploy as needed. Deleting the file from GitHub is not enough: older versions or copies may still contain the secret. See [GitHub's guidance on exposed secrets](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
 The database user used for setup needs permission to list collections and indexes, read records for validation, explain a query, and create indexes in the target database. If you have separate maintenance and runtime credentials, use the maintenance credentials only for setup.
 
@@ -198,7 +211,9 @@ Netlify may start a deployment during project creation, before you have supplied
 
 #### Prepare your settings
 
-Your comment service needs a few settings before it can run. Netlify calls these _environment variables_. They are named values that the software reads when it is built or runs. Your local `.env` file is not sent to Netlify automatically.
+Earlier, you supplied environment variables to the database setup program on your computer using a `.env` file. Now you need to supply settings to Simple Comment on Netlify. Your local file does not configure Netlify automatically; the hosting provider needs its own copy of the appropriate settings.
+
+Some settings are needed when Netlify builds the software, while others are needed when your comment service is running. For example, the widget needs to know the public address of your comment service, but only the service itself needs the database password.
 
 Here is a template for an installation where your website is hosted separately. You can paste it into Netlify's import form in the next step, or enter each setting individually.
 
