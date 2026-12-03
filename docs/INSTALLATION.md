@@ -10,13 +10,13 @@ This guide walks you through setting up your own comment service, adding a comme
 
 Simple Comment brings several services together. In the recommended installation, you create or use your own accounts with these providers, then configure the services to work together.
 
-| Service | What you use it for |
-| --- | --- |
-| [GitHub](https://github.com/) | Keep your own copy of Simple Comment. |
-| [Netlify](https://www.netlify.com/) | Build and host your comment service. |
-| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store comments and user accounts. |
-| [Resend](https://resend.com/) or [SendGrid](https://sendgrid.com/) | Send email notifications (optional). |
-| Your website | Display the comments on the pages you choose. |
+| Service                                                            | What you use it for                           |
+| ------------------------------------------------------------------ | --------------------------------------------- |
+| [GitHub](https://github.com/)                                      | Keep your own copy of Simple Comment.         |
+| [Netlify](https://www.netlify.com/)                                | Build and host your comment service.          |
+| [MongoDB Atlas](https://www.mongodb.com/atlas)                     | Store comments and user accounts.             |
+| [Resend](https://resend.com/) or [SendGrid](https://sendgrid.com/) | Send email notifications (optional).          |
+| Your website                                                       | Display the comments on the pages you choose. |
 
 GitHub, Netlify and Atlas are needed for the installation described here. You can leave email notifications off. If you already have accounts with these providers, you can reuse them, with a separate project or database for this installation.
 
@@ -240,7 +240,7 @@ IS_CROSS_SITE=false
 VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
-This works only if your website serves the API at that path. The path pattern in `ALLOW_ORIGIN` allows new discussions to be created on pages beneath that host when the browser sends the full page address.
+This works only if your website serves the API at that path. The path pattern in `ALLOW_ORIGIN` is for allowing new discussions on pages beneath that host when the browser sends the full page address.
 
 The origin is the part of your website's address up to (but not including) the first path, for example `https://blog.example.com`. Include the scheme and any non-default port. For cross-origin requests, use the exact origin; if your site sends the full referring page address, a matching page pattern may also be needed. See the [environment contract](#environment-contract-backendfunctions-runtime) for more detail. Do not use a blanket wildcard (`*`) to resolve access errors.
 
@@ -335,7 +335,7 @@ Before adding the widget to the rest of your website, try it as both an ordinary
 1. Open a new discussion page while signed out. The widget should load and let you participate. With the default settings, visitors can read discussions, post as guests or register for an account.
 2. Enter a short test comment, select **Guest**, fill in a display name and an email address you control, and select **Add comment**. Post a reply, then reload the page. Both comments should still be there.
 3. As that ordinary user, post a comment containing a harmless example link such as `https://example.com/`. With the default moderation behavior, it should be held for review rather than immediately published to other readers. Check from a separate signed-out browser session that the held text is not public.
-4. Sign out, or open a separate browser session, and select **Login** in the widget. Enter your owner username (such as `site-owner`) and the password you set earlier. Select **Log in**. Simple Comment sets up your owner account on the first sign-in; there is no need to sign up for it separately.
+4. Sign out, or open a separate browser session, and select **Login** in the widget. Leave the comment field empty, enter your owner username (such as `site-owner`) and the password you set earlier, then select **Log in**. Simple Comment sets up your owner account on the first sign-in; there is no need to sign up for it separately.
 5. Confirm you can see your owner profile and review the held comment. Approve the comment using its action menu. Sign out and confirm that the approved comment is visible to an ordinary reader. A comment posted by the owner would not be a valid test of an automatic hold, because moderators bypass automatic holds.
 6. Try a second, previously unused page on your website. It should have its own discussion. Make sure a reader can post and sign in there as well.
 
