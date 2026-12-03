@@ -66,7 +66,8 @@ Source plan: [Defer comment avatar generation until visible](defer-comment-avata
     - “Label unresolved results as inconclusive.” (Validation Strategy)
     - “Preserve the #354 findings and reproduction record.” (Validation Strategy)
 
-- [ ] T06 `[validation]` Compare both production artifacts with `perf:assets`. Record initial and deferred raw and gzip JavaScript and CSS totals and deltas. Verify the embed entry points and locked dependency set against the base.
+- [x] T06 `[validation]` Compare both production artifacts with `perf:assets`. Record initial and deferred raw and gzip JavaScript and CSS totals and deltas. Verify the embed entry points and locked dependency set against the base.
+  - Evidence. Initial JavaScript grew by 827 raw bytes and 403 gzip bytes, including for browsers using the eager fallback. Initial CSS and deferred Markdown were byte-identical. Embed entry points and locked dependencies matched.
   - Depends on T02.
   - Trace
     - “Compare initial and deferred JavaScript and CSS with `perf:assets`, recording raw and gzip byte totals and deltas.” (Validation Strategy)
