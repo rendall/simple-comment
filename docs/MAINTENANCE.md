@@ -2,6 +2,42 @@
 
 This guide is for installations that already have comments or accounts. For a fresh installation, follow [Installation](INSTALLATION.md).
 
+## Keep your installation healthy
+
+You own the installation, including its provider accounts and data. Periodically check your Netlify and Atlas usage, availability and billing, your moderation queue and your backups. Review the [configuration reference](CONFIGURATION.md) before changing settings, and keep a private record of the deployed revision, project, cluster, database name, website addresses and where credentials are stored. Do not put credential values in that record.
+
+## Back up your data
+
+Your GitHub fork contains the application, not the comments and accounts in MongoDB. A Netlify deploy is not a database backup.
+
+Choose a backup method for your Atlas tier and the amount of data you are willing to lose if something goes wrong. See [Atlas backup and restore options](https://www.mongodb.com/docs/atlas/backup-restore-cluster/). Some tiers offer managed snapshots. Atlas also describes [an optional paid backup subscription for Free clusters](https://www.mongodb.com/docs/atlas/backup/cloud-backup/free-cluster-backup/) as a limited-availability preview; do not assume it is enabled or available in your account.
+
+For a small installation without managed backups, use MongoDB Database Tools, including `mongodump` and `mongorestore`. These produce and restore BSON data and index metadata, rather than a spreadsheet or JSON export of visible comments.
+
+1. Install the [MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/installation/). In Atlas, open the intended cluster's [Command Line Tools instructions](https://www.mongodb.com/docs/atlas/command-line-tools/) and follow the binary export instructions. Choose your actual `DATABASE_NAME`, including both the `comments` and `users` collections. Check the [mongodump documentation](https://www.mongodb.com/docs/database-tools/mongodump/) for options such as a compressed archive.
+2. Use suitable backup credentials and restrict network access where possible. Prefer a password prompt or the tool's protected configuration mechanism to embedding credentials in commands, shell history or filenames. Keep any administrative restore credentials separate from the deployed application's credentials.
+3. For a consistent manual backup, pause all writers and let in-flight requests finish before dumping. Free and Flex clusters do not support the oplog options for a consistent live-write dump and replay; see [Atlas command limitations](https://www.mongodb.com/docs/atlas/unsupported-commands/). For a planned index upgrade, take the backup during the maintenance window after writes have drained.
+4. Check that the backup command finished successfully. Keep the archive in encrypted, access-controlled storage, separate from the live database and your repository. Record the date, release and target database without recording secrets.
+5. Rehearse restoring the backup using [mongorestore](https://www.mongodb.com/docs/database-tools/mongorestore/) or the [Atlas restore instructions](https://www.mongodb.com/docs/atlas/import/mongorestore/). Choose an isolated, compatible cluster or database, never your live target for a rehearsal. Atlas's restore instructions may require a separate administrative database user. Verify the destination carefully, check record counts and indexes, and test the matching application against the restored data. Protect this copy as you would production data; keep it private and do not send real moderation emails from it.
+
+A backup is useful only if you can restore it. Repeat the rehearsal after material changes to your backup process. Schedule regular backups and take a fresh recoverable one before a significant upgrade. Database Tools commands and privileges vary by provider and tier; this guide does not prescribe a universal restore command.
+
+## Update your installation
+
+1. Review the changes you intend to deploy, including any [moderation upgrade guidance](MODERATION.md#upgrading-an-existing-installation) and database requirements below. Record the current deployed commit and keep the matching widget files.
+2. Confirm backup and restore readiness. Test the new release on an isolated installation, with its own database and credentials, before introducing it to your community. Do not run first-time setup against an existing live database indiscriminately.
+3. Update your fork deliberately. GitHub explains [how to sync a fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork). Review incoming changes and retain your own customization. If your production branch is linked to Netlify, updating that branch may trigger a live deploy; plan the timing and [lock or control production publishing](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#locked-deploys) if needed. Do not discard local customizations to resolve a conflict.
+4. Apply only the required database changes using the matching release checkout. For the unique user ID index, follow the account-write gate below.
+5. Publish the compatible release and verify your own demonstration page. If you publish widget files separately on your website, replace the whole generated asset set with files from the same build. Check a fresh discussion, guest or ordinary-user posting, owner login and moderation visibility using the [installation smoke checks](INSTALLATION.md#5-check-your-installation). If notifications are enabled, check delivery as well.
+
+## If an update goes wrong
+
+**Application rollback is not data rollback.** Netlify can [republish a previous successful deploy](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#rollbacks). It does not undo changes made to your external MongoDB database. Review the older release's compatibility with the current data and indexes, and restore matching widget assets on your website. Check the active configuration too, particularly after credential changes. A later automatic deploy can overwrite the rolled-back version.
+
+**Do not roll back across the moderation release casually.** Older versions do not respect moderation holds and may expose unpublished comments. See [the moderation rollback warning](MODERATION.md#upgrading-an-existing-installation). Keep the required unique user ID index in place and keep account writes paused if the restored version cannot safely handle duplicate IDs.
+
+Restoring a database can discard newer comments and account changes. Isolate writers, preserve the current data if safe to do so, and verify a recovery copy before choosing whether to restore or repair the live data. Follow the provider's recovery instructions for your actual tier, and confirm the application is compatible with the restored data before reopening access. Do not delete records, indexes or reservations as a generic recovery step.
+
 ## Upgrading an existing installation
 
 Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)
