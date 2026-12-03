@@ -16,21 +16,30 @@ A Free cluster has [storage, usage and feature limits](https://www.mongodb.com/d
 
 **Checkpoint:** You should see your intended cluster in the Atlas project, with the selected tier and region. Choose a database name for Simple Comment, for example `simple-comment-db`. This name identifies the database inside the cluster; you do not need to create collections or sample records by hand.
 
-* Click the *connect* button
-* Under *Add a connection IP address* click *Allow Access from Anywhere*
-  * This can be changed when you have more information
-  * The form adds `0.0.0.0/0` and click *Add IP Address* to add it
-* Under *Create a Database User*
-  * Enter a database admin name
-  * Enter a password
-    * Create your own, or better:
-    * Click *Autogenerate Secure Password*
-    * Click *Show*
-    * Copy the password from the field
-  * Add the password as the value in the `DATABASE_ADMIN_PASSWORD` field in `.env`
-    * That line would look something like this
-      * `DATABASE_ADMIN_PASSWORD=K2216xwxkYUjdib`
-  * Click *Create Database User*
+## Create a database user
+
+The account you used to sign into Atlas manages the database service. Simple Comment needs different credentials: a database username and password. These are also different from the Simple Comment owner username and password you will use later.
+
+Follow [Atlas's database user instructions](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) to create a password-authenticated user for Simple Comment. You can configure it in **Database & Network Access** rather than accepting a broadly privileged administrator from the cluster's quickstart.
+
+- Choose a database username, such as `simple-comment-app`, and generate a strong, unique password. Keep it private.
+- Under **Specific Privileges**, select the `readWrite` role for just the database you named above (for example `simple-comment-db`). Leave the collection unspecified so it covers the database. Remove any default broader roles. Restrict access to your intended cluster if offered.
+- Simple Comment needs to read and write its comments and account collections. Its database setup command also needs to list collections and indexes, inspect existing records, explain a query, and create indexes. The [documented readWrite privileges](https://www.mongodb.com/docs/manual/reference/built-in-roles/?deployment-type=self) cover those operations on the selected database. This is the straightforward database-scoped starting role for setup and runtime; verify it with the setup/check commands and hosted smoke test. Do not assign project-wide database administration or access to unrelated databases just to resolve a permission error.
+
+You can separate a maintenance user with index-creation access from a more narrowly privileged runtime user if you manage custom roles. In that case, keep the maintenance credential out of Netlify and verify both sets of permissions separately. If the quickstart created an unused database administrator, remove it once you have confirmed the intended user works and no other application depends on it.
+
+## Allow network access
+
+Atlas has an IP access list: it decides which network addresses can attempt to connect to the database. Follow the [Atlas IP access list instructions](https://www.mongodb.com/docs/atlas/security/add-ip-address-to-list/).
+
+- For the setup command on your computer, add your current public IP address. This is enough for the local setup stage, but not for Netlify's hosted functions.
+- Before deploying, arrange access for your Netlify Functions. [Netlify documents that the default outbound IP addresses change](https://docs.netlify.com/manage/security/private-connectivity/). If your hosting arrangement provides fixed outbound addresses or compatible private connectivity, restrict database access to those addresses or networks. Fixed-IP Private Connectivity is not included in the ordinary free deployment.
+- With the ordinary Netlify/Atlas combination, you may need to allow connections from any IPv4 address (`0.0.0.0/0`). This is a security trade-off, not a harmless default: anyone on the internet can attempt to connect, although valid database credentials are still required. Use a dedicated project and database-scoped user, a strong unique password, and keep the URI private. If that exposure is not acceptable, choose hosting with a restricted network-access arrangement before deploying.
+
+When you have more restrictive access available, add and verify the intended addresses before removing the broad entry. Remove temporary or unused access entries when they are no longer needed. Do not weaken other security settings or give the database user broader privileges to fix a connectivity failure.
+
+**Checkpoint:** Your intended cluster has a dedicated database user, and you have arranged access for your setup command and eventual hosted service. Keep the password in your password manager or another private location.
+
 * Click *Choose a connection method*
   * Click *Connect your application*
     * Under *Select your driver and version* select *Node.js* and *3.6 or later*
