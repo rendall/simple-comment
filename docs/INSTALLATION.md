@@ -244,7 +244,7 @@ IS_CROSS_SITE=true
 VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
 ```
 
-Replace every `YOUR_...` placeholder and both example web addresses with your own values before saving the settings. Leave optional email-provider settings out for now.
+Fill in the template using the instructions below. Leave optional email-provider settings out for now.
 
 - **Database:** Use the connection string from Atlas and the database name you used in step 2. If you created separate credentials for database setup, use the runtime connection string in Netlify instead.
 - **Your owner account:** You can use `site-owner` as your username. Choose a different one if you prefer. It is not a secret, but your password is: generate a strong, unique password and store it somewhere safe, ideally in a password manager. Enter an email address you control, even if you don't plan to receive comment notifications.
@@ -275,6 +275,15 @@ This works only if your website serves the API at that path. The path pattern in
 The origin is the part of your website's address up to (but not including) the first path, for example `https://blog.example.com`. Include the scheme and any non-default port. For cross-origin requests, use the exact origin; if your site sends the full referring page address, a matching page pattern may also be needed. See the [environment contract](#environment-contract-backendfunctions-runtime) for more detail. Do not use a blanket wildcard (`*`) to resolve access errors.
 
 The API URL must not end with a slash. It is a public address, included in the widget when Netlify builds it. If you change it later, you will need to rebuild and publish the widget again.
+
+**Checkpoint:** Your configuration is ready! Check your prepared settings (or your private `.env` file, if you are using one) before moving on:
+
+- Every `YOUR_...` placeholder has been replaced with a real value.
+- The database name matches the database you prepared in step 2.
+- The website and comment service addresses match your chosen hosting arrangement.
+- Your password and signing key are set, and optional email-provider settings are left out.
+
+Once these are in place, you have everything you need to configure your Netlify project.
 
 #### Save your settings in Netlify
 
