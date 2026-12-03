@@ -28,7 +28,11 @@ flowchart TD
     Service -.->|Alerts| Email["Optional email"]
 ```
 
-GitHub is involved when you deploy a new version. When someone visits your site, the widget talks to your running comment service, which in turn reads and writes to your database. The widget never needs your database password; visitors do not connect to your database directly.
+GitHub is involved when you deploy a new version. When someone opens a page on your website, the comment section asks your Simple Comment service on Netlify to retrieve the comments from your database. When someone posts a comment, the service saves it in the database and sends a response back to the page.
+
+This communication takes place through what is called an **API** (application programming interface). Think of it as the way your website's comment section asks the service to do things on its behalf. The service handles access to the database, so the widget never needs your database password.
+
+You don't need to know how to program an API to install Simple Comment. If you're interested in the technical details, see the [API reference](API.md).
 
 The steps below include links to the providers' own instructions. We explain what to choose for Simple Comment and what you should have when you return. If a link or instruction becomes confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues/new), without including passwords or other private information.
 
