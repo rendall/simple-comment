@@ -1,4 +1,36 @@
-# Installation
+# Install Simple Comment
+
+Add a comment section to your own website, with comments and user accounts stored in a database you control. You can try the [live demo](https://simple-comment.netlify.app/) before installing anything. Your own installation will be independent of that demo.
+
+![An illustrated Simple Comment discussion with nested replies](images/discussion.svg)
+
+This guide walks you through setting up your own comment service, adding it to one page of your website, and checking that it works. You do not need to move your website to a new host, provided your existing host supports the integration described below.
+
+## How the parts fit together
+
+Simple Comment brings several services together. In the recommended installation, you create or use your own accounts with these providers, then configure the services to work together.
+
+| Service | What you use it for |
+| --- | --- |
+| [GitHub](https://github.com/) | Keep your own copy of the Simple Comment software. |
+| [Netlify](https://www.netlify.com/) | Build that copy, publish the widget files, and run the comment service (the API). |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store your visitors' comments and accounts in your own hosted database. |
+| [Resend](https://resend.com/) or [SendGrid](https://sendgrid.com/) | Optional: send you email when comments are posted or edited. Choose at most one. |
+| Your website | Display the comments on the pages you choose. |
+
+GitHub, Netlify and Atlas are needed for the installation described here. You can leave email notifications off. If you already have accounts with these providers, you can reuse them, with a separate project or database for this installation.
+
+```mermaid
+flowchart TD
+    Code["GitHub — your copy of the software"] -->|Netlify builds your copy| Service["Netlify — your comment API and widget files"]
+    Widget["Your website — widget in a visitor's browser"] <-->|Read and post comments over HTTPS| Service
+    Service <-->|Read and save data| Database["MongoDB Atlas — your database"]
+    Service -.->|Optional notifications| Email["Resend or SendGrid"]
+```
+
+GitHub is involved when you deploy a new version. When someone visits your site, the widget talks to your running comment service, which in turn reads and writes to your database. The database password stays on the server; visitors do not connect to your database directly.
+
+The steps below include links to the providers' own instructions. We explain what to choose for Simple Comment and what you should have when you return. If a link or instruction becomes confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues/new), without including passwords or other private information.
 
 ## Setup
 
