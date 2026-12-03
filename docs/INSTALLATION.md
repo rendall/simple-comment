@@ -4,19 +4,19 @@ Add a comment section to your own website, with comments and user accounts store
 
 ![An illustrated Simple Comment discussion with nested replies](images/discussion.svg)
 
-This guide walks you through setting up your own comment service, adding it to one page of your website, and checking that it works. You do not need to move your website to a new host, provided your existing host supports the integration described below.
+This guide walks you through setting up your own comment service, adding a comment section (called a _widget_) to one page of your website, and checking that it works. You can keep your website with its existing host, provided it supports the integration described below.
 
 ## How the parts fit together
 
 Simple Comment brings several services together. In the recommended installation, you create or use your own accounts with these providers, then configure the services to work together.
 
-| Service                                                            | What you use it for                                                               |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| [GitHub](https://github.com/)                                      | Keep your own copy of the Simple Comment software.                                |
-| [Netlify](https://www.netlify.com/)                                | Build that copy, publish the widget files, and run the comment service (the API). |
-| [MongoDB Atlas](https://www.mongodb.com/atlas)                     | Store your visitors' comments and accounts in your own hosted database.           |
-| [Resend](https://resend.com/) or [SendGrid](https://sendgrid.com/) | Optional: send you email when comments are posted or edited. Choose at most one.  |
-| Your website                                                       | Display the comments on the pages you choose.                                     |
+| Service | What you use it for |
+| --- | --- |
+| [GitHub](https://github.com/) | Keep your own copy of Simple Comment. |
+| [Netlify](https://www.netlify.com/) | Build and host your comment service. |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store comments and user accounts. |
+| [Resend](https://resend.com/) or [SendGrid](https://sendgrid.com/) | Send email notifications (optional). |
+| Your website | Display the comments on the pages you choose. |
 
 GitHub, Netlify and Atlas are needed for the installation described here. You can leave email notifications off. If you already have accounts with these providers, you can reuse them, with a separate project or database for this installation.
 
@@ -50,7 +50,7 @@ Make sure you have:
 
 **Your responsibilities.** You control the service accounts, the comments and account data, and who can participate. You are responsible for moderation, keeping credentials private, choosing where data is hosted, monitoring usage, backups and software updates. The providers still operate the infrastructure that processes your data. If you want a service that someone else runs and maintains for you, see the [alternatives survey](ALTERNATIVES.md).
 
-There are three main milestones: prepare your software and database, deploy the comment service, then add a widget to a test page and check it. You can work through the stages separately. A database or a successful build alone is not a finished installation.
+You can work through the installation in stages and come back to it later. The goal is to have a working comment section on one test page before adding it to the rest of your website.
 
 ### Decide where the comment service will run
 
@@ -72,7 +72,15 @@ Whichever arrangement you choose, test sign-in and posting on one page of your w
 
 ## Setup
 
-Follow these steps for a new installation. If you already have a Simple Comment database with accounts or comments, use the [existing-installation upgrade instructions](#upgrading-an-existing-installation) instead of treating it as a new database.
+Follow these five steps for a new installation:
+
+1. [Prepare your own copy of Simple Comment](#1-prepare-your-own-copy-of-simple-comment).
+2. [Create your database](#2-create-your-database).
+3. [Deploy your comment service on Netlify](#3-deploy-your-comment-service-on-netlify).
+4. [Add comments to your website](#4-add-comments-to-your-website).
+5. [Check your installation](#5-check-your-installation).
+
+If you already have a Simple Comment database with accounts or comments, follow the [existing-installation upgrade instructions](#upgrading-an-existing-installation) instead of treating it as a new database.
 
 ### 1. Prepare your own copy of Simple Comment
 
@@ -93,7 +101,7 @@ You need three tools to make the local copy and run the database setup:
 - [Node.js](https://nodejs.org/en/download/), which runs the setup program. Use the version recorded in [`.nvmrc`](../.nvmrc) in your fork, currently 22.22.0. Select that version in the download archive or use a Node version manager.
 - [Yarn Classic (1.x)](https://classic.yarnpkg.com/en/docs/install), which installs the project's dependencies and runs its commands. Node includes the package manager npm, which you can use to install Yarn if needed.
 
-Open a terminal (an application for running text commands) after installing Git and Node. Check that they are available:
+Open a terminal (an application for running text commands) after installing Git and Node. Run each line below separately to check that the tools are available:
 
 ```sh
 git --version
@@ -107,17 +115,17 @@ If you do not have Yarn Classic, install it using:
 npm install --global yarn@1
 ```
 
-Check that `yarn --version` reports a version starting with `1.`. Resolve any missing-command or version problems before continuing. These commands are intended for a Unix-like terminal such as macOS, Linux or Windows Subsystem for Linux (WSL). The project does not establish a native Windows installation path here.
+Run `yarn --version` and check that the version starts with `1.`. If a command isn't found, or the version is wrong, resolve that before continuing. The commands in this guide are intended for a macOS, Linux or Windows Subsystem for Linux (WSL) terminal. A native Windows installation has not been verified.
 
-Now [clone your fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo#cloning-your-forked-repository). For example, copy the HTTPS repository address from the **Code** menu on your fork and run the following in a folder where you want to keep Simple Comment, replacing `YOUR-USERNAME` with your GitHub username:
+Now [clone your fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo#cloning-your-forked-repository). For example, copy the HTTPS repository address from the **Code** menu on your fork and run the following in a folder where you want to keep Simple Comment, replacing `YOUR-USERNAME` with your GitHub username. Run one line at a time, stopping if there is an error:
 
 ```sh
 git clone https://github.com/YOUR-USERNAME/simple-comment.git
 cd simple-comment
-yarn install --frozen-lockfile
+yarn install --frozen-lockfile --production=false
 ```
 
-If you chose a different repository name, adjust the address and folder name. The last command downloads the dependencies specified by the project. Run it in the main project folder, where `package.json`, `yarn.lock` and `example.env` are located.
+If you chose a different repository name, adjust the address and folder name. The last command downloads the libraries and tools Simple Comment needs. Run it in the main project folder, where `package.json`, `yarn.lock` and `example.env` are located.
 
 **Checkpoint:** The clone and dependency installation should finish without errors. Keep the terminal in this folder for the next steps. You do not need to install or run MongoDB on your computer, because you will use Atlas. You also do not need to run the application locally for this installation.
 
@@ -165,7 +173,9 @@ yarn setup:database --check
 
 The first command creates missing required indexes and verifies them. It is safe to repeat on a compatible database and reuses compatible indexes under their existing names. The second command checks the result without making changes.
 
-**Checkpoint:** Both commands must succeed, with all three required indexes verified: `comments.parentId`, `comments.id` and the unique `users.id` index. A check that reports missing, incompatible or unverified indexes exits with a nonzero status (an unsuccessful result). Do not enable public account writes until setup verifies the unique account index. If a build is still in progress or its outcome is unknown, check again before retrying. If setup reports a conflict, review the named definition before applying again; do not delete records or indexes to get past an error.
+**Checkpoint:** Look for the word `compatible` next to all three entries in the result of the check: `comments.parentId`, `comments.id` and `users.id`. Both commands must finish successfully before you deploy. In particular, do not make the account service public until the unique `users.id` index is verified.
+
+If the check reports `missing`, `conflict` or `unknown`, stop here. If an index build is still in progress or its outcome is unknown, check again before retrying. If setup reports a conflict, review the named definition before applying again. Do not delete records or indexes to get past an error.
 
 If the command cannot connect, check the selected cluster and database, connection string, password encoding, database permissions and Atlas network access. Successful local setup does not establish that Netlify can reach the same database.
 
@@ -184,7 +194,7 @@ In the import process:
 - Use the build settings supplied in [`netlify.toml`](../netlify.toml): the publish directory is `dist` and the functions directory is `functions`. The repository supplies the build command, Node version and other build settings. Do not use manual drag-and-drop deployment, which does not establish this Git-connected build.
 - Choose or note the project's Netlify hostname, for example `your-comment-project.netlify.app`. Replace this illustrative name with your actual project name throughout the guide.
 
-Netlify may start a deployment during project creation. If configuration is not complete, that is only a preliminary deploy; do not treat it as a working installation. Keep access restricted until setup and configuration are complete. If the project is initially private, leave it private while preparing it; arrange public access only when you are ready to test the widget. Database setup must already have succeeded before account endpoints become publicly accessible.
+Netlify may start a deployment during project creation, before you have supplied the settings below. Don't worry if this first build fails because a required setting is missing. You will configure the project and deploy again. Keep the project private while preparing it if Netlify offers that option; your database must be initialized and your settings complete before opening the service to visitors.
 
 #### Prepare your settings
 
@@ -207,7 +217,7 @@ VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/fu
 Replace every `YOUR_...` placeholder and both example web addresses with your own values before saving the settings. Leave optional email-provider settings out for now.
 
 - **Database:** Use the connection string from Atlas and the database name you used in step 2. If you created separate credentials for database setup, use the runtime connection string in Netlify instead.
-- **Your owner account:** You can use `site-owner` as your username. Choose a different one if you prefer. It is not a secret, but your password is: generate a strong, unique password and save it in your password manager. Enter an email address you control, even if you don't plan to receive comment notifications.
+- **Your owner account:** You can use `site-owner` as your username. Choose a different one if you prefer. It is not a secret, but your password is: generate a strong, unique password and store it somewhere safe, ideally in a password manager. Enter an email address you control, even if you don't plan to receive comment notifications.
 - **Signing key:** The service needs its own private random key, called `JWT_SECRET`, to recognize valid login sessions. Generate one by running the following command in your terminal:
 
 ```sh
@@ -220,9 +230,9 @@ Copy the value printed by the command into the `JWT_SECRET` setting. Keep it pri
 
 The widget needs to know where to send its requests. The last three settings connect your website to your service.
 
-**If your website and comment service have different addresses**, the template above shows the right arrangement. Replace `https://blog.example.com` with the actual origin of your website, and replace `your-comment-project.netlify.app` with the actual hostname of your Netlify project. Keep `IS_CROSS_SITE=true`. If you use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first.
+**If your website and comment service have different hostnames or ports**, the template above shows the right arrangement. Replace `https://blog.example.com` with the actual origin of your website, and replace `your-comment-project.netlify.app` with the actual hostname of your Netlify project. Keep `IS_CROSS_SITE=true`. If you use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first.
 
-**If both are served from the same address**, use these three settings instead, adapting the website name:
+**If both are served from the same origin**, use these three settings instead, adapting the website name:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**
@@ -244,7 +254,7 @@ To import, open **Project configuration → Environment variables → Add a vari
 
 Check the values before confirming the import. If a password contains special characters that could be interpreted as part of the file format, you can enter that setting separately in Netlify's name and value fields instead.
 
-Use these settings for your **Production** deployment. If Netlify offers a scope selector, make the backend settings available to **Functions**, the public API URL to **Builds**, and the owner username to both **Builds** and **Functions**. Import settings in groups with matching scopes or enter them individually. If your plan does not offer a scope selector, use the default availability. Avoid sharing production credentials with preview deployments. See [Netlify's scope and deployment-context guidance](https://docs.netlify.com/build/environment-variables/overview/).
+Use these settings for your **Production** deployment (your live service). Avoid sharing production credentials with preview deployments. On the Free plan, use the default scope. If your plan lets you choose scopes, follow the [scope guidance in the configuration reference](#environment-contract-backendfunctions-runtime) and import settings in groups with matching scopes, or enter them individually.
 
 Mark sensitive values as secrets where Netlify offers that option. Never put them in a variable whose name starts with `VITE_`, in `netlify.toml`, in your GitHub repository, or in your public website files.
 
@@ -323,10 +333,10 @@ By default, the widget derives a discussion identifier from the current page URL
 Before adding the widget to the rest of your website, try it as both an ordinary reader and as the installation owner. These checks exercise the running API and database, not just the published files.
 
 1. Open a new discussion page while signed out. The widget should load and let you participate. With the default settings, visitors can read discussions, post as guests or register for an account.
-2. As a guest or ordinary registered user, post a short, harmless text comment and a reply. Reload the page. Both should still be there.
+2. Enter a short test comment, select **Guest**, fill in a display name and an email address you control, and select **Add comment**. Post a reply, then reload the page. Both comments should still be there.
 3. As that ordinary user, post a comment containing a harmless example link such as `https://example.com/`. With the default moderation behavior, it should be held for review rather than immediately published to other readers. Check from a separate signed-out browser session that the held text is not public.
-4. Sign out, or open a separate browser session, and select **Login** in the widget. Enter the user handle and password you set in `SIMPLE_COMMENT_MODERATOR_ID` and `SIMPLE_COMMENT_MODERATOR_PASSWORD`. Do not register a new account for the configured owner. The widget initializes the owner account when it loads the owner profile after first sign-in, if that account does not yet exist.
-5. In the discussion, confirm you can review the held comment and approve it using its action menu. Sign out and confirm that the approved comment is visible to an ordinary reader. A comment posted by the owner would not be a valid test of an automatic hold, because moderators bypass automatic holds.
+4. Sign out, or open a separate browser session, and select **Login** in the widget. Enter your owner username (such as `site-owner`) and the password you set earlier. Select **Log in**. Simple Comment sets up your owner account on the first sign-in; there is no need to sign up for it separately.
+5. Confirm you can see your owner profile and review the held comment. Approve the comment using its action menu. Sign out and confirm that the approved comment is visible to an ordinary reader. A comment posted by the owner would not be a valid test of an automatic hold, because moderators bypass automatic holds.
 6. Try a second, previously unused page on your website. It should have its own discussion. Make sure a reader can post and sign in there as well.
 
 Repeat the basic read, post and sign-in checks in the browsers and privacy settings your visitors are likely to use. This matters particularly if your API runs on a different site. If you can read but cannot post, or a login does not persist, check your origin configuration and browser cookie restrictions; do not ask readers to disable their privacy protections. See [Troubleshooting](#troubleshooting) if any check fails.
@@ -341,6 +351,8 @@ Keep your owner password private. To change it, update `SIMPLE_COMMENT_MODERATOR
 
 You can also customize the appearance or enable email notifications after your installation works. Neither is needed to start a discussion. Keep a recoverable backup of your data, review changes before updating your fork, and consult the [existing-installation instructions](#existing-installations) before upgrading.
 
+## Optional next steps
+
 ### Customize the appearance
 
 The supplied stylesheet is a starting point. Add your own CSS after it to customize the widget to match your website. Most of the supplied styles are scoped to the `.simple-comment` class.
@@ -348,6 +360,16 @@ The supplied stylesheet is a starting point. Add your own CSS after it to custom
 The source of the default stylesheet is [`src/scss/simple-comment-style.scss`](../src/scss/simple-comment-style.scss). If you prefer to customize that source instead of overriding its CSS, rebuild the frontend and publish the resulting stylesheet.
 
 For more detail, see the [styling guide](STYLING.md).
+
+### Email notifications
+
+Simple Comment can email your moderators when someone posts a comment or reply or changes its text. Notifications are **off until you configure an email provider**.
+
+We recommend Resend for getting started, and SendGrid is also supported. Existing SendGrid installations can keep their provider, API key, and verified sender, including its display name.
+
+See the [notification guide](NOTIFICATIONS.md) for setup instructions, switching providers, turning notifications off, and troubleshooting.
+
+## Configuration reference
 
 ### Environment Contract (Backend/Functions Runtime)
 
@@ -362,6 +384,8 @@ Required variables:
 - `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL`
 
 The owner username (`SIMPLE_COMMENT_MODERATOR_ID`) is required, but you can use the suggested value `site-owner`. If you choose another name, use 5–36 lowercase English letters, digits, hyphens or underscores, not an email address. Netlify's build checks this value. Keep your owner username consistent after the first sign-in.
+
+Netlify's environment-variable scopes determine where a setting is available. **Builds** means when Netlify prepares the application; **Functions** means when the comment service is running. On plans with a scope selector, use Functions for the required backend variables listed above and `IS_CROSS_SITE`, both Builds and Functions for `SIMPLE_COMMENT_MODERATOR_ID` (the build validates it), and Builds for `VITE_SIMPLE_COMMENT_API_URL`. When email notifications are enabled, give their settings and recipient address access to both Builds and Functions. On plans without scope selection, use the default availability. See [Netlify's environment variable guidance](https://docs.netlify.com/build/environment-variables/overview/).
 
 The older API URL setting `SIMPLE_COMMENT_API_URL` is supported for existing installations; `VITE_SIMPLE_COMMENT_API_URL` takes precedence when both are set.
 
@@ -378,14 +402,6 @@ Optional variables:
 Writes authenticated by a session cookie must come from the API's origin or, with `IS_CROSS_SITE=true`, an origin explicitly listed in `ALLOW_ORIGIN`. Use full origins with scheme, host, and any non-default port for trusted embeds. Wildcards and referer patterns grant no write access. A cookie-authenticated write without trusted origin evidence returns `403`. Bearer-only clients continue to use the existing token authorization.
 
 Configure only one email provider. Leave all provider settings unset to keep notifications off. An incomplete configuration, empty values, or settings for both providers produce an error. See the [notification guide](NOTIFICATIONS.md) for examples and configuration rules.
-
-### Email notifications
-
-Simple Comment can email your moderators when someone posts a comment or reply or changes its text. Notifications are **off until you configure an email provider**.
-
-We recommend Resend for getting started, and SendGrid is also supported. Existing SendGrid installations can keep their provider, API key, and verified sender, including its display name.
-
-See the [notification guide](NOTIFICATIONS.md) for setup instructions, switching providers, turning notifications off, and troubleshooting.
 
 ## Existing installations
 
@@ -428,11 +444,10 @@ Keep account writes paused while setup reports a conflict or an unverified index
 
 Retain the unique `users.id` index during ordinary application rollback. Keep account writes paused if the restored release cannot handle a duplicate-key conflict correctly. Resume after restoring a compatible release or completing an approved recovery.
 
-### Troubleshooting
+## Troubleshooting
 
-- Error: `Refused to connect to 'api/auth' because it violates the following Content Security Policy directive: connect-src 'self'`
-  - Add `https://<your-comment-app>.netlify.app` to your Content Security Policy header next to `connect-src` (q.v.
-    <https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/connect-src>)
-- Error:
-  `Access to fetch at 'https://<your-comment-app>.netlify.app/.netlify/functions/' from origin '<your-website>' has been blocked by CORS policy...`
-  - Add `<your-website>` to the `ALLOW_ORIGIN` key in `.env` and as a Netlify environmental variable
+If you cannot load comments or sign in, check the browser's developer console for errors. In Netlify, you can also check your deployment log and [function logs](https://docs.netlify.com/build/functions/logs/). Do not include passwords, connection strings or private user information when sharing error details.
+
+- A **Content Security Policy** error may mean your website does not allow connections to the comment service. If you manage that policy, allow your actual comment-service origin in its `connect-src` directive. See [MDN's explanation of connect-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/connect-src).
+- A **CORS** error may mean the service has not been configured to accept requests from your website. Check the API URL and the exact origin of your website in `ALLOW_ORIGIN` in Netlify. Redeploy after changing the settings. Editing only your local `.env` file will not change the hosted service.
+- If an existing discussion works but a new page cannot start its own discussion, check the referrer and page-pattern requirements in the [configuration reference](#environment-contract-backendfunctions-runtime). Do not use a blanket wildcard or disable browser protections to make it work.
