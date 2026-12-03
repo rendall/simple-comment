@@ -153,7 +153,11 @@ On your computer, you can supply these settings in a plain-text file. There are 
 
 Your private settings belong on your computer or in your hosting provider's environment-variable settings, not in the software you share on GitHub. Never commit a populated `.env` file, publish it on your website, or share its secrets in issue reports, screenshots or logs.
 
-**What if a secret gets out?** Treat it as compromised. Revoke or replace the exposed password or key, update the affected configuration and redeploy as needed. Simply deleting it from GitHub is not enough: older versions or copies may still contain it. See [GitHub's guidance on exposed secrets](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). For more about protecting your installation and responding to a leaked credential, we recommend reading [Installation security](INSTALLATION_SECURITY.md).
+**Installing with AI assistance?** Sign in to your service accounts yourself. Never paste passwords, verification codes, database connection strings or other secrets into an AI conversation. If your agent needs a secret to complete a task, use a secure credential-entry mechanism, such as Cloud Vault, a secrets manager or a secure environment variable binding, where available.
+
+**What if a secret gets out?** Treat it as compromised. Revoke or replace the exposed password or key, update the affected configuration and redeploy as needed. Simply deleting it from GitHub is not enough: older versions or copies may still contain it. See [GitHub's guidance on exposed secrets](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
+For more about protecting your installation or responding to a leaked credential, we recommend reading [Installation security](INSTALLATION_SECURITY.md).
 
 ### 2. Create your database
 
