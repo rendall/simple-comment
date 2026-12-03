@@ -62,7 +62,7 @@ Keep the completed string private. You will use it as `DB_CONNECTION_STRING` in 
 
 ## Simple Comment database setup
 
-Return to the [database setup instructions](INSTALLATION.md#database-setup) to enter these settings, run the setup command and verify the required indexes. For an existing installation with data, follow the [upgrade procedure](INSTALLATION.md#upgrading-an-existing-installation) instead.
+Return to the [database setup instructions](INSTALLATION.md#database-setup) to enter these settings, run the setup command and verify the required indexes. For an existing installation with data, follow the [upgrade procedure](MAINTENANCE.md#upgrading-an-existing-installation) instead.
 
 If the setup command cannot connect, check the selected project, database user, IP access list and connection string. See [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/). Do not proceed to deployment until database setup succeeds. The later Netlify demonstration-page checkpoint separately verifies hosted connectivity.
 
