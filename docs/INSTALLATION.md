@@ -10,13 +10,13 @@ This guide walks you through setting up your own comment service, adding it to o
 
 Simple Comment brings several services together. In the recommended installation, you create or use your own accounts with these providers, then configure the services to work together.
 
-| Service | What you use it for |
-| --- | --- |
-| [GitHub](https://github.com/) | Keep your own copy of the Simple Comment software. |
-| [Netlify](https://www.netlify.com/) | Build that copy, publish the widget files, and run the comment service (the API). |
-| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store your visitors' comments and accounts in your own hosted database. |
-| [Resend](https://resend.com/) or [SendGrid](https://sendgrid.com/) | Optional: send you email when comments are posted or edited. Choose at most one. |
-| Your website | Display the comments on the pages you choose. |
+| Service                                                            | What you use it for                                                               |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| [GitHub](https://github.com/)                                      | Keep your own copy of the Simple Comment software.                                |
+| [Netlify](https://www.netlify.com/)                                | Build that copy, publish the widget files, and run the comment service (the API). |
+| [MongoDB Atlas](https://www.mongodb.com/atlas)                     | Store your visitors' comments and accounts in your own hosted database.           |
+| [Resend](https://resend.com/) or [SendGrid](https://sendgrid.com/) | Optional: send you email when comments are posted or edited. Choose at most one.  |
+| Your website                                                       | Display the comments on the pages you choose.                                     |
 
 GitHub, Netlify and Atlas are needed for the installation described here. You can leave email notifications off. If you already have accounts with these providers, you can reuse them, with a separate project or database for this installation.
 
@@ -28,7 +28,7 @@ flowchart TD
     Service -.->|Optional notifications| Email["Resend or SendGrid"]
 ```
 
-GitHub is involved when you deploy a new version. When someone visits your site, the widget talks to your running comment service, which in turn reads and writes to your database. The database password stays on the server; visitors do not connect to your database directly.
+GitHub is involved when you deploy a new version. When someone visits your site, the widget talks to your running comment service, which in turn reads and writes to your database. The widget never needs your database password; visitors do not connect to your database directly.
 
 The steps below include links to the providers' own instructions. We explain what to choose for Simple Comment and what you should have when you return. If a link or instruction becomes confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues/new), without including passwords or other private information.
 
@@ -54,10 +54,10 @@ A browser treats two addresses as the same **origin** only when their scheme (su
 
 For example, suppose your blog is at `https://blog.example.com`:
 
-| Arrangement | Example API address | What to consider |
-| --- | --- | --- |
-| Same origin | `https://blog.example.com/.netlify/functions` | Preferred for sign-in reliability, if your website can serve or route requests to the comment API at that address. |
-| Different origin, same site | `https://comments.example.com/.netlify/functions` | Different hostnames require cross-origin configuration, even though they share the same HTTPS site. You need control of your domain and the hosting configuration. |
+| Arrangement                      | Example API address                                           | What to consider                                                                                                                                                                       |
+| -------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Same origin                      | `https://blog.example.com/.netlify/functions`                 | Preferred for sign-in reliability, if your website can serve or route requests to the comment API at that address.                                                                     |
+| Different origin, same site      | `https://comments.example.com/.netlify/functions`             | Different hostnames require cross-origin configuration, even though they share the same HTTPS site. You need control of your domain and the hosting configuration.                     |
 | Different origin, different site | `https://your-comment-project.netlify.app/.netlify/functions` | Keeps the blog on its existing host and uses your Netlify address. Some browsers or privacy settings may prevent sign-in or posting because the API's cookies are third-party cookies. |
 
 The default Netlify deployment publishes a test page and the API on its own origin. To use that same-origin arrangement on an existing website, the website must actually serve the API or forward its requests to it. Merely hosting both sites on Netlify is not enough. How to arrange this depends on your website host.
@@ -77,7 +77,7 @@ Start with GitHub. Netlify will use your copy of the Simple Comment software to 
 
 **Checkpoint:** You should be able to open your own repository on GitHub, at an address such as `https://github.com/YOUR-USERNAME/simple-comment`, and see files including `package.json` and `example.env`. Keep that repository address handy for Netlify.
 
-Next, you will make a local copy of your fork (a *clone*) to prepare the database from your computer. The local clone is separate from the online fork.
+Next, you will make a local copy of your fork (a _clone_) to prepare the database from your computer. The local clone is separate from the online fork.
 
 #### Prepare your computer
 
@@ -129,9 +129,7 @@ Use the [MongoDB Atlas setup guide](MONGODB_ATLAS.md) to create the account and 
 
 Keep the database name consistent in all the following steps. If you already use Atlas for other applications, do not point Simple Comment at their database.
 
-### Database setup
-
-This completes step 2: creating and preparing your database.
+#### Database setup
 
 Prepare your new database before deploying. The setup command creates indexes: structures that help MongoDB find comments and accounts efficiently and ensure that account IDs are unique. There is no need to enter database records by hand.
 
@@ -186,17 +184,17 @@ Enter the variable name and its value separately. Do not copy the whole local fi
 
 For the first installation, leave optional email-provider settings unset. Enter the following:
 
-| Name | What to enter |
-| --- | --- |
-| `DB_CONNECTION_STRING` | Your private MongoDB connection string for the runtime database user. If you used separate maintenance credentials for setup, use the runtime credentials here. |
-| `DATABASE_NAME` | The name you used when preparing the database, such as `simple-comment-db`. |
-| `JWT_SECRET` | A new, private random signing key for login sessions. Generate it locally as explained below. |
-| `SIMPLE_COMMENT_MODERATOR_ID` | The username you want to use as the installation owner, for example `site-owner`. |
-| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | A new, strong, unique password for your Simple Comment owner account. |
-| `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` | Your contact email address, required even if email notifications are off. |
-| `ALLOW_ORIGIN` | The trusted website origin and, when needed, the page patterns for creating discussions. See [Configure the frontend API URL](#configure-the-frontend-api-url). |
-| `IS_CROSS_SITE` | `true` for direct requests from a different origin; `false` or unset for same-origin requests. |
-| `VITE_SIMPLE_COMMENT_API_URL` | The public address of your comment API, configured as described in the next section. |
+| Name                                     | What to enter                                                                                                                                                   |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB_CONNECTION_STRING`                   | Your private MongoDB connection string for the runtime database user. If you used separate maintenance credentials for setup, use the runtime credentials here. |
+| `DATABASE_NAME`                          | The name you used when preparing the database, such as `simple-comment-db`.                                                                                     |
+| `JWT_SECRET`                             | A new, private random signing key for login sessions. Generate it locally as explained below.                                                                   |
+| `SIMPLE_COMMENT_MODERATOR_ID`            | The username you want to use as the installation owner, for example `site-owner`.                                                                               |
+| `SIMPLE_COMMENT_MODERATOR_PASSWORD`      | A new, strong, unique password for your Simple Comment owner account.                                                                                           |
+| `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` | Your contact email address, required even if email notifications are off.                                                                                       |
+| `ALLOW_ORIGIN`                           | The trusted website origin and, when needed, the page patterns for creating discussions. See [Configure the frontend API URL](#configure-the-frontend-api-url). |
+| `IS_CROSS_SITE`                          | `true` for direct requests from a different origin; `false` or unset for same-origin requests.                                                                  |
+| `VITE_SIMPLE_COMMENT_API_URL`            | The public address of your comment API, configured as described in the next section.                                                                            |
 
 Create the signing key using Node in your local terminal:
 
@@ -238,19 +236,19 @@ If your project is private, consult [Netlify's project visibility guide](https:/
 
 You may also open the demonstration page on your own deployment to inspect it. It may not be configured as an allowed origin when your real website is hosted elsewhere; do not broaden access merely to make the demonstration page work.
 
-### Embed the widget
-
-Step 4: add the widget to your website.
+### 4. Add comments to your website
 
 Now add Simple Comment to one page of your website, rather than all of your pages at once.
 
-#### Get the widget files
+#### Embed the widget
+
+##### Get the widget files
 
 The widget consists of a JavaScript module, a stylesheet and their supporting files. If your website is served from the same Simple Comment deployment, these files are already available at the paths used below.
 
-For a separate website, you can obtain the complete set from your own successful Netlify deployment using [Netlify's download-a-deploy instructions](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#download-a-deploy). Extract the ZIP and use the public widget files from that deployment, not from the project's public demo.
+For a separate website, use the public widget files from the same version of your own deployment, not from the project's public demo. Netlify provides a [download-a-deploy option](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#download-a-deploy) for successful deploys. If you use it, extract the ZIP and check that all the files described below are present. If the archive is unavailable or incomplete, use the local build method.
 
-Alternatively, build the files locally. In the local project folder, make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the same public API URL you set on Netlify to your local `.env` file:
+To build the files locally, open your local project folder and make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the same public API URL you set on Netlify to your local `.env` file:
 
 ```dotenv
 VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
@@ -268,7 +266,7 @@ From the same build, publish the generated `js/` and `css/` directories, any gen
 
 **Checkpoint:** The JavaScript entry point, stylesheet and supporting files should be available on your website. Do not mix files from different builds.
 
-#### Make a test page
+##### Make a test page
 
 Here is a complete example of a small HTML page. You can use it as a new test page, for example at `https://blog.example.com/articles/comment-test.html`, or adapt the three widget elements to an existing page.
 
@@ -276,10 +274,10 @@ Here is a complete example of a small HTML page. You can use it as a new test pa
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My first discussion</title>
-    <link rel="stylesheet" href="/css/simple-comment-style.css">
+    <link rel="stylesheet" href="/css/simple-comment-style.css" />
   </head>
   <body>
     <h1>My first discussion</h1>
@@ -302,8 +300,8 @@ Before adding the widget to the rest of your website, try it as both an ordinary
 
 1. Open a new discussion page while signed out. The widget should load and let you participate. With the default settings, visitors can read discussions, post as guests or register for an account.
 2. As a guest or ordinary registered user, post a short, harmless text comment and a reply. Reload the page. Both should still be there.
-3. As that ordinary user, post a comment containing a harmless example link such as `https://example.com/`. With the default moderation behavior, it should be held for review rather than immediately published to other readers.
-4. Sign out, or open a separate browser session, and use the widget's login form to sign in with the username and password you set in `SIMPLE_COMMENT_MODERATOR_ID` and `SIMPLE_COMMENT_MODERATOR_PASSWORD`. Do not register a new account for the configured owner. The first successful owner login initializes the owner account if it does not yet exist.
+3. As that ordinary user, post a comment containing a harmless example link such as `https://example.com/`. With the default moderation behavior, it should be held for review rather than immediately published to other readers. Check from a separate signed-out browser session that the held text is not public.
+4. Sign out, or open a separate browser session, and select **Login** in the widget. Enter the user handle and password you set in `SIMPLE_COMMENT_MODERATOR_ID` and `SIMPLE_COMMENT_MODERATOR_PASSWORD`. Do not register a new account for the configured owner. The widget initializes the owner account when it loads the owner profile after first sign-in, if that account does not yet exist.
 5. In the discussion, confirm you can review the held comment and approve it using its action menu. Sign out and confirm that the approved comment is visible to an ordinary reader. A comment posted by the owner would not be a valid test of an automatic hold, because moderators bypass automatic holds.
 6. Try a second, previously unused page on your website. It should have its own discussion. Make sure a reader can post and sign in there as well.
 
