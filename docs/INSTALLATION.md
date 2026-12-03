@@ -210,50 +210,90 @@ On plans that offer custom environment-variable scopes, give the backend setting
 
 Mark sensitive settings as secret where the provider offers that option, and never put them in a variable whose name starts with `VITE_` or in public frontend files. Read the [environment contract](#environment-contract-backendfunctions-runtime) for additional details.
 
-1. Add Simple Comment to your website by following the [embedding instructions](#embed-the-widget).
-1. Verify that you can read and post comments from the actual website where the widget will run.
-1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
+#### Configure the frontend API URL
 
-### Configure the frontend API URL
+The widget needs to know where its API is. Choose the settings for the hosting arrangement you decided on earlier.
 
-The JavaScript widget needs to know where the Simple Comment backend is hosted. Set `VITE_SIMPLE_COMMENT_API_URL` in the Netlify build environment before deploying, or in your local `.env` when building the frontend yourself.
+- **Same origin:** Set `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` and leave `IS_CROSS_SITE` unset or set it to `false`. This requires the website to serve the API at that path.
+- **Different origins:** Set `VITE_SIMPLE_COMMENT_API_URL` to the complete API address, such as `https://your-comment-project.netlify.app/.netlify/functions`, and set `IS_CROSS_SITE=true`. If you are using a custom subdomain such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) and verify its HTTPS address before using it as the API hostname.
 
-- **Same origin:** Use `/.netlify/functions` when the website serves the Simple Comment API at that path.
-- **Different origins:** Use an absolute URL, such as `https://your-comment-app.netlify.app/.netlify/functions`, when the website and API are hosted on different origins and the website does not proxy the API.
+Do not include a trailing slash in the API URL. The widget adds endpoint paths such as `/topic`. This is public configuration, embedded in the frontend when it is built. The older setting `SIMPLE_COMMENT_API_URL` is also supported, but `VITE_SIMPLE_COMMENT_API_URL` takes precedence. If you change the API URL, you must rebuild the frontend and publish the resulting widget files again.
 
-Do not include a trailing slash. The widget adds endpoint paths such as `/topic` to this URL.
+Set `ALLOW_ORIGIN` to the exact origin of your website, for example `https://blog.example.com` (include the scheme and any non-default port, but no page path or trailing slash). It is required even for a same-origin installation. This setting serves two purposes:
 
-The older variable `SIMPLE_COMMENT_API_URL`, shown in `example.env`, is also supported. If both variables are defined, `VITE_SIMPLE_COMMENT_API_URL` takes precedence. The value is embedded in the frontend at build time; rebuild and redeploy the widget when it changes. This URL is public configuration, not a secret.
+- It identifies trusted origins for cross-origin requests and cookie-authenticated writes. For these requests, use exact origins, not wildcards.
+- It also determines which referring pages are allowed to create new discussions. When the browser sends a full page address as its referrer, an exact origin alone may not match the page's path. For example, an entry such as `blog.example.com/**` can match paths beneath that host; add it alongside the exact origin, separated by a comma, if needed. These patterns do not grant permission for cross-origin cookie-authenticated writes.
 
-For direct requests to an API on another origin, set `IS_CROSS_SITE=true` in the backend environment and include the website's exact origin (for example, `https://blog.example.com`) in `ALLOW_ORIGIN`. Include the scheme and any non-default port. For same-origin deployments, leave `IS_CROSS_SITE` unset or set it to `false`. Browser restrictions on cross-site cookies can affect authentication, so verify posting and signing in on the actual website, not just on the Simple Comment deployment.
+Do not use `*` to make the installation work. The browser's [referrer policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy) affects what address, if any, is sent to the API. A page that suppresses the referrer can fail to create a new discussion. Test a new nested page, not just an existing discussion.
+
+#### Deploy and check the result
+
+Once your settings are ready, [trigger a new production deploy from your fork](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#retry-deploy-from-latest-branch-commit). Netlify uses the values available at deployment time. If you change them later, deploy again.
+
+**Checkpoint:** In Netlify, you should see a successful published deploy and its HTTPS address. If the build fails, check the deploy log for the first reported error. A successful build does not verify the database connection, login or posting. You will test those from your actual website.
+
+If your project is private, consult [Netlify's project visibility guide](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/) when you are ready to test the widget: visitors must be able to reach the API without signing in to Netlify. If making the project public changes its hostname, update the API URL (and allowed origins if applicable) and deploy again before copying the widget. Confirm that your database setup succeeded first.
+
+You may also open the demonstration page on your own deployment to inspect it. It may not be configured as an allowed origin when your real website is hosted elsewhere; do not broaden access merely to make the demonstration page work.
 
 ### Embed the widget
 
-The frontend build produces a JavaScript module and a separate CSS stylesheet. If your website is served from the Simple Comment deployment, these files are already available at the paths below.
+Now add Simple Comment to one page of your website, rather than all of your pages at once.
 
-If you host your website separately, obtain the frontend assets from your configured deployment or build them locally from your fork. For a local build, install dependencies and run the frontend build with the API URL configured as described above:
+#### Get the widget files
+
+The widget consists of a JavaScript module, a stylesheet and their supporting files. If your website is served from the same Simple Comment deployment, these files are already available at the paths used below.
+
+For a separate website, you can obtain the complete set from your own successful Netlify deployment using [Netlify's download-a-deploy instructions](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#download-a-deploy). Extract the ZIP and use the public widget files from that deployment, not from the project's public demo.
+
+Alternatively, build the files locally. In the local project folder, make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the same public API URL you set on Netlify to your local `.env` file:
+
+```dotenv
+VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
+```
+
+Replace the example with your actual API URL, or use `/.netlify/functions` for a same-origin installation. Check that your terminal does not override this value. Then run:
 
 ```sh
-yarn install --frozen-lockfile
 yarn build:frontend
 ```
 
-The generated frontend files are in `dist/`. Publish the widget's generated `js/` and `css/` directories, along with any generated `assets/` directory and other supporting assets they reference, on your website. Preserve their relative directory layout and use files from the same build. The JavaScript entry point may import other generated modules, so copying only `simple-comment.js` is not sufficient. You do not need to replace your website's HTML pages with the demonstration pages from `dist/`.
+The generated frontend files are in the `dist/` folder. This step does not require the deployment's owner password or JWT secret on your computer.
 
-For each page that should have a discussion, add the following stylesheet link in the HTML `<head>`:
+From the same build, publish the generated `js/` and `css/` directories, any generated `assets/` directory, and any other supporting public assets they reference on your website. Preserve the relative directory structure. The entry module can import other generated modules, so copying only `simple-comment.js` is not sufficient. Do not copy backend packages, your source checkout, `.env`, or private moderation files. You do not need to replace your website's HTML pages with the demonstration pages.
+
+**Checkpoint:** The JavaScript entry point, stylesheet and supporting files should be available on your website. Do not mix files from different builds.
+
+#### Make a test page
+
+Here is a complete example of a small HTML page. You can use it as a new test page, for example at `https://blog.example.com/articles/comment-test.html`, or adapt the three widget elements to an existing page.
 
 ```html
-<link rel="stylesheet" href="/css/simple-comment-style.css">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My first discussion</title>
+    <link rel="stylesheet" href="/css/simple-comment-style.css">
+  </head>
+  <body>
+    <h1>My first discussion</h1>
+    <p>Let's try the new comment section.</p>
+    <div id="simple-comment"></div>
+    <script type="module" src="/js/simple-comment.js"></script>
+  </body>
+</html>
 ```
 
-Add the discussion container where you want the widget to appear, and load the JavaScript module in the page:
+The stylesheet controls the appearance. The `div` is the place where the discussion appears. The script loads the widget as a JavaScript module. The paths beginning with `/` are relative to the root of your website. If you uploaded the files to a subfolder, change both paths accordingly.
 
-```html
-<div id="simple-comment"></div>
-<script type="module" src="/js/simple-comment.js"></script>
-```
+By default, the widget derives a discussion identifier from the current page URL and uses the page title. Different articles normally have separate discussions. Changing page addresses or using different URL variants can change which discussion appears, so use consistent page addresses.
 
-These example URLs assume that the assets are served from the root of your website. Adapt the URLs if you publish the assets under a different directory. The script must be loaded as a module, not as a classic script.
+**Checkpoint:** Open the test page over HTTPS. You should see a styled discussion area with the option to participate. If it is blank or cannot load a discussion, check that the files and any imported modules load, that the API URL and trusted origins are correct, and that your site's Content Security Policy permits the API connection. See [Troubleshooting](#troubleshooting).
+
+1. Verify that you can read and post comments from the actual website where the widget will run.
+1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
 
 ### Customize the appearance
 
