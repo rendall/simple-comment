@@ -504,9 +504,4 @@ Retain the unique `users.id` index during ordinary application rollback. Keep ac
 
 ## Troubleshooting
 
-If you cannot load comments or sign in, check the browser's developer console for errors. In Netlify, you can also check your deployment log and [function logs](https://docs.netlify.com/build/functions/logs/). Do not include passwords, connection strings or private user information when sharing error details.
-
-- A **Content Security Policy** error may mean your website does not allow connections to the comment service. If you manage that policy, allow your actual comment-service origin in its `connect-src` directive. See [MDN's explanation of connect-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/connect-src).
-- A **CORS** error may mean the service has not been configured to accept requests from your website. Check the API URL and the exact origin of your website in `ALLOW_ORIGIN` in Netlify. Redeploy after changing the settings. Editing only your local `.env` file will not change the hosted service.
-- If an existing discussion works but a new page cannot start its own discussion, check the referrer and page-pattern requirements in the [configuration reference](CONFIGURATION.md#allowed-origins-and-new-discussions). Do not use a blanket wildcard or disable browser protections to make it work.
-- If the discussion loads but signing in does not persist, check that the widget uses your configured API address, not the old Netlify address from your first deployment. Verify that the website and API belong to the same site, that you have set the correct `IS_CROSS_SITE` and exact `ALLOW_ORIGIN` values, and that you redeployed and published the updated widget. See [step 4](#4-add-comments-to-your-website).
+If a checkpoint fails, stop there. The [troubleshooting guide](TROUBLESHOOTING.md) helps you distinguish local setup, database, deployment, website integration, sign-in and moderation problems. It also explains how to report errors without sharing private information.
