@@ -115,20 +115,20 @@ If you chose a different repository name, adjust the address and folder name. Th
 
 **Checkpoint:** The clone and dependency installation should finish without errors. Keep the terminal in this folder for the next steps. You do not need to install or run MongoDB on your computer, because you will use Atlas. You also do not need to run the application locally for this installation.
 
-1. Copy [`example.env`](../example.env) into the same, project root directory and rename it to be `.env`
-1. In `.env`, enter your own values for the required backend runtime variables (replace everything to the right of `=`):
-   - `DB_CONNECTION_STRING`
-   - `DATABASE_NAME`
-   - `JWT_SECRET`
-   - `ALLOW_ORIGIN`
-   - `SIMPLE_COMMENT_MODERATOR_ID`
-   - `SIMPLE_COMMENT_MODERATOR_PASSWORD`
-   - `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` (one administrator contact address, or a comma-separated list of notification recipients)
-   - Optional:
-   - `IS_CROSS_SITE` (`true` for direct requests from a different origin; otherwise `false`)
-1. sign up for a free MongoDB Atlas account
-   1. [Follow these instructions](MONGODB_ATLAS.md)
-   1. In `.env` add the proper `DB_CONNECTION_STRING`
+### 2. Create your database
+
+MongoDB Atlas provides the database where Simple Comment will store comments and user accounts. You will create a hosted database deployment (called a cluster), a database user and credentials that allow Simple Comment to connect to it. Your Atlas account signs you into the management dashboard; the database credentials are different from your Atlas login and from the owner password you will choose for Simple Comment.
+
+Use the [MongoDB Atlas setup guide](MONGODB_ATLAS.md) to create the account and cluster, and obtain the connection string. Select an appropriate plan and region, and make sure the database user has access only to the data and operations it needs. Review the network-access choices carefully: allowing connections from anywhere exposes the database to connection attempts from the internet, even though credentials are still required. Use strong, unique credentials and restrict access where your deployment permits.
+
+**Checkpoint:** Before returning here, you should have:
+
+- Your own Atlas project and cluster, with network access arranged for setup and your eventual hosted API.
+- A MongoDB connection string (the database address including its access credentials). Keep the entire string private.
+- A name for the database that belongs to this installation, for example `simple-comment-db`.
+
+Keep the database name consistent in all the following steps. If you already use Atlas for other applications, do not point Simple Comment at their database.
+
 1. Complete [database setup](#database-setup) in your local checkout.
 1. Sign up for a Netlify account, create a site, and connect your fork of the repository.
    1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions, and make notification settings available to Builds as well as Functions when notifications are enabled.
