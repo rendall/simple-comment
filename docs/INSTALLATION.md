@@ -463,44 +463,15 @@ See the [configuration reference](CONFIGURATION.md) for all environment variable
 
 ## Existing installations
 
-The following procedures are for installations that already have a database and data. Skip them for a fresh installation.
+For routine updates, backups and existing-database procedures, see [Maintenance](MAINTENANCE.md). These steps are not required for a fresh installation.
 
 ### Upgrading an existing installation
 
-Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)
-
-```sh
-yarn setup:database --check --only=comments.parentId
-yarn setup:database --only=comments.parentId
-yarn setup:database --check --only=comments.parentId
-```
-
-After the parent index is in place, use the same sequence for the comment and topic ID index. [Comment ID rollout procedure](plans/comment-id-index.md#staging-and-rollout)
-
-```sh
-yarn setup:database --check --only=comments.id
-yarn setup:database --only=comments.id
-yarn setup:database --check --only=comments.id
-```
-
-Before a new ID index is built, the command checks for missing or non-string IDs, including arrays, and duplicate IDs under the collection's default collation. If it reports an ID conflict, keep the existing indexes and records in place and review the data on a staging copy before retrying.
-
-For a comment index rollback, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
+See [existing database index upgrades](MAINTENANCE.md#upgrading-an-existing-installation).
 
 ### Upgrading the user ID index
 
-Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](plans/unique-user-id-index.md#account-write-gate-and-rollback)
-
-Use the deployment's controls to suspend the account endpoint, including its direct routes, and drain work already in flight. Cover ordinary and guest registration, account updates, deletion into a reservation, and authenticated owner GETs that can create the owner or initialize a missing privilege. Pause other writers that target the accounts collection too. If the account endpoint cannot be isolated, use a short API maintenance window.
-
-```sh
-yarn setup:database --only=users.id
-yarn setup:database --check --only=users.id
-```
-
-Keep account writes paused while setup reports a conflict or an unverified index. Review the report and run check again before retrying. After verification, deploy or confirm the compatible application release and pass a controlled account smoke check before reopening public account writes.
-
-Retain the unique `users.id` index during ordinary application rollback. Keep account writes paused if the restored release cannot handle a duplicate-key conflict correctly. Resume after restoring a compatible release or completing an approved recovery.
+See [the user ID index upgrade procedure](MAINTENANCE.md#upgrading-the-user-id-index), including its account-write pause and rollback safeguards.
 
 ## Troubleshooting
 
