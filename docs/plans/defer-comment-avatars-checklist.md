@@ -58,7 +58,8 @@ Source plan: [Defer comment avatar generation until visible](defer-comment-avata
     - “Use a fixed 1,000 ms observation tail after each gesture.” (Validation Strategy)
     - “Keep lifecycle and generator counting in correctness visits and limit frame sampling to the selected images.” (Validation Strategy)
 
-- [ ] T05 `[measurement]` Apply the production stopping rule. Review the paired observations and repeat one affected series only if the repeat could change the decision. Retain the original and any repeat, documenting the reason for stopping and the remaining uncertainty.
+- [x] T05 `[measurement]` Apply the production stopping rule. Review the paired observations and repeat one affected series only if the repeat could change the decision. Retain the original and any repeat, documenting the reason for stopping and the remaining uncertainty.
+  - Evidence. Repeated the eight-seed startup and Reply series once because all three initial click-to-composer pairs were slower. The repeat was mixed. The repeated-author startup and click-to-composer effects remain inconclusive, and sampling stopped.
   - Depends on T03 and T04.
   - Trace
     - “Repeat at most one decision-critical production series under the same settings, preserving the original observations.” (Validation Strategy)
