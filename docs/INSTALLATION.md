@@ -4,6 +4,8 @@ Add a comment section to your own website, with comments and user accounts store
 
 ![An illustrated Simple Comment discussion with nested replies](images/discussion.svg)
 
+Use this guide with the matching version of Simple Comment. If you are installing an older release, consult its own documentation.
+
 This guide walks you through setting up your own comment service, adding a comment section (called a _widget_) to one page of your website, and checking that it works. You can keep your website with its existing host, provided it supports the integration described below.
 
 ## How Simple Comment works
@@ -305,6 +307,8 @@ A working demonstration page confirms that the comment service can read and writ
 
 Your demonstration page is working. Now it's time to connect Simple Comment to your website. Start with one page rather than all of your pages at once.
 
+#### Configure the frontend API URL
+
 Earlier, you [decided where your comment service would run](#decide-where-the-comment-service-will-run). This is where that decision makes a difference.
 
 - If you control your own domain and will give the comment service its own subdomain, follow [4.1 — Use your own domain](#41-use-your-own-domain).
@@ -356,7 +360,7 @@ Use exact origins, including the scheme and any non-default port, for trusted cr
 
 The API URL must not end with a slash. It is included in the widget when Netlify builds it. This is why you need to deploy again before obtaining the widget files for your website.
 
-If your Netlify project is private, consult [Netlify's project visibility guide](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/): your visitors must be able to reach the comment service without signing in to Netlify.
+If your Netlify project is private, consult [Netlify's project visibility guide](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/): your visitors must be able to reach the comment service without signing in to Netlify. Keep the configured project hostname when making it public. If you change the hostname and use that address for your website or API, update the affected environment variables before redeploying.
 
 **Checkpoint:** Save the updated settings and trigger a new deploy. Confirm that your demonstration page still works. If you chose a subdomain, test the demonstration page at that new HTTPS address, not at the original Netlify address. Use the files from this new, successful deploy in the next step, not the files from your initial deployment.
 

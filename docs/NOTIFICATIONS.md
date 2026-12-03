@@ -272,7 +272,7 @@ Notification results distinguish general provider failures, account or sender re
 
 `yarn test:environment` runs an ordinary Jest test against the actual `process.env`. Locally, an optional `.env` file supplies settings that are not already in the environment. Netlify supplies its environment variables directly; it does not need a `.env` file. This check does not use the backend tests' `example.env` defaults.
 
-Local and GitHub CI run the check through `yarn test`. Netlify runs `yarn test:environment && yarn build`, so a failed check stops publication. Running `yarn build` alone does not run this check. The backend tests separately cover valid and invalid combinations with synthetic settings.
+Local and GitHub CI run the check through `yarn test`. Netlify runs `yarn test:environment` before fetching private moderation terms (if configured) and building the project, as specified in [`netlify.toml`](../netlify.toml). A failed check stops publication. Running `yarn build` alone does not run this check. The backend tests separately cover valid and invalid combinations with synthetic settings.
 
 At runtime, `getNotificationService()` uses `readNotificationConfiguration()` to read settings and construct the provider. The reader and build validator share provider selection and recipient parsing. The reader trusts the check, which is why each deployment needs the same notification settings in **Builds** and **Functions**.
 
