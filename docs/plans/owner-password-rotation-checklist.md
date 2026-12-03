@@ -65,7 +65,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
     - “Confirm 200 and a session cookie for current credentials, 401 with no new session cookie for old credentials, and unchanged ordinary-user sign-in.” (Validation Strategy)
     - “Use a synthetic secret to check public build output, response data, and captured logs for absence of the configured value.” (Validation Strategy)
 
-- [ ] T04 `[validation]` Run `yarn run ci:local` and record the gate, regression, and HTTP smoke evidence in the implementation PR without credential values.
+- [x] T04 `[validation]` Run `yarn run ci:local` and record the gate, regression, and HTTP smoke evidence in the implementation PR without credential values.
   - Depends on C04 and T01–T03.
   - Trace
     - “Run `yarn run ci:local` for PR readiness and record the results without credential values.” (Validation Strategy)
