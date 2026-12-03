@@ -34,37 +34,39 @@ A comment section should be part of your website, not someone else's platform.
 
 |                                               | Feature                             | What it offers                                                                                          |
 | :-------------------------------------------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| ![](docs/images/icons/plug.svg)               | Flexible integration                | Add Simple Comment to a website you control, subject to the hosting requirements below.                 |
-| ![](docs/images/icons/messages-square.svg)    | Threaded discussions                | Nested replies, comment editing and deletion.                                                           |
-| ![](docs/images/icons/shield.svg)             | Privacy-conscious design            | Your users' data stays with you, not with an opaque third-party service.                                |
-| ![](docs/images/icons/house.svg)              | Self-hosted                         | Run your own independent installation. Choose your own hosting and database providers.                  |
-| ![](docs/images/icons/database.svg)           | Data ownership                      | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
-| ![](docs/images/icons/cloud-lightning.svg)    | Serverless architecture             | No traditional application server to maintain.                                                          |
-| ![](docs/images/icons/wallet.svg)             | Free-tier deployment                | Small installations may fit within the providers' free plans.                                           |
-| ![](docs/images/icons/code-xml.svg)           | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                            |
-| ![](docs/images/icons/lock-open.svg)          | No vendor lock-in                   | Change hosting providers or move your installation without losing your community.                       |
+|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Add Simple Comment to a website you control, subject to the hosting requirements below.                 |
+|  ![](docs/images/icons/messages-square.svg)   | Threaded discussions                | Nested replies, comment editing and deletion.                                                           |
+|       ![](docs/images/icons/shield.svg)       | Privacy-conscious design            | Your users' data stays with you, not with an opaque third-party service.                                |
+|       ![](docs/images/icons/house.svg)        | Self-hosted                         | Run your own independent installation. Choose your own hosting and database providers.                  |
+|      ![](docs/images/icons/database.svg)      | Data ownership                      | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
+|  ![](docs/images/icons/cloud-lightning.svg)   | Serverless architecture             | No traditional application server to maintain.                                                          |
+|       ![](docs/images/icons/wallet.svg)       | Free-tier deployment                | Small installations may fit within the providers' free plans.                                           |
+|      ![](docs/images/icons/code-xml.svg)      | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                            |
+|     ![](docs/images/icons/lock-open.svg)      | No vendor lock-in                   | Change hosting providers or move your installation without losing your community.                       |
 | ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                          |
-| ![](docs/images/icons/shield-check.svg)       | Human moderation                    | Manually review, hide, approve and remove comments directly in discussions.                             |
-| ![](docs/images/icons/link.svg)               | Link moderation                     | Automatically hold comments for review if they contain links.                                           |
-| ![](docs/images/icons/funnel.svg)             | Custom moderation filters           | Automatically hold comments for review if they contain words or phrases you specify.                    |
-| ![](docs/images/icons/user-round.svg)         | Guest participation                 | Optionally let readers comment without registering.                                                     |
-| ![](docs/images/icons/users.svg)              | Registered accounts                 | Give regular contributors a persistent identity and control over their own comments.                    |
-| ![](docs/images/icons/contact.svg)            | User account management             | Let registered users manage their own profiles, data, and participation.                                |
-| ![](docs/images/icons/feather.svg)            | Lightweight frontend                | Minimize the overhead imposed on your host website.                                                     |
-| ![](docs/images/icons/file-json.svg)          | OpenAPI 3 specification             | Integrate with the well documented REST API to develop your own alternative frontends and backends.     |
-| ![](docs/images/icons/palette.svg)            | Full customizability                | Adapt the appearance, functionality and behavior to suit your website.                                  |
-| ![](docs/images/icons/pilcrow.svg)            | Markdown formatting                 | Format comments with emphasis, lists, quotations, inline code, visible links and Unicode emoji.         |
-| ![](docs/images/icons/mail.svg)               | Email notifications                 | Optionally receive notifications about new comments and edits through Resend or SendGrid.               |
-| ![](docs/images/icons/smartphone.svg)         | Responsive layout                   | Accommodate mobile and desktop readers.                                                                 |
+|    ![](docs/images/icons/shield-check.svg)    | Human moderation                    | Manually review, hide, approve and remove comments directly in discussions.                             |
+|        ![](docs/images/icons/link.svg)        | Link moderation                     | Automatically hold comments for review if they contain links.                                           |
+|       ![](docs/images/icons/funnel.svg)       | Custom moderation filters           | Automatically hold comments for review if they contain words or phrases you specify.                    |
+|     ![](docs/images/icons/user-round.svg)     | Guest participation                 | Optionally let readers comment without registering.                                                     |
+|       ![](docs/images/icons/users.svg)        | Registered accounts                 | Give regular contributors a persistent identity and control over their own comments.                    |
+|      ![](docs/images/icons/contact.svg)       | User account management             | Let registered users manage their own profiles, data, and participation.                                |
+|      ![](docs/images/icons/feather.svg)       | Lightweight frontend                | Minimize the overhead imposed on your host website.                                                     |
+|     ![](docs/images/icons/file-json.svg)      | OpenAPI 3 specification             | Integrate with the well documented REST API to develop your own alternative frontends and backends.     |
+|      ![](docs/images/icons/palette.svg)       | Full customizability                | Adapt the appearance, functionality and behavior to suit your website.                                  |
+|      ![](docs/images/icons/pilcrow.svg)       | Markdown formatting                 | Format comments with emphasis, lists, quotations, inline code, visible links and Unicode emoji.         |
+|        ![](docs/images/icons/mail.svg)        | Email notifications                 | Optionally receive notifications about new comments and edits through Resend or SendGrid.               |
+|     ![](docs/images/icons/smartphone.svg)     | Responsive layout                   | Accommodate mobile and desktop readers.                                                                 |
+
 ### A closer look
 
-| Joining the conversation                                                                                       | Formatting comments                                                                                         |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340">            | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340"> |
-|                                                                                                                |                                                                                                             |
-| Moderating a discussion                                                                                        | On mobile                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------        |
-| <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340">        |
+| Joining the conversation                                                                            | Formatting comments                                                                                         |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| <img src="docs/images/posting.svg" alt="Illustration of a visitor composing a comment" width="340"> | <img src="docs/images/formatting.svg" alt="Illustration of a comment with Markdown formatting" width="340"> |
+
+| Moderating a discussion                                                                                        | On mobile                                                                                            |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340"> |
+
 Explore the [live demo](https://simple-comment.netlify.app/) yourself.
 
 ## Getting started
@@ -127,6 +129,7 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 | [Troubleshooting](docs/TROUBLESHOOTING.md)             | Diagnose installation problems and report them safely.                                |
 | [Maintenance](docs/MAINTENANCE.md)                     | Backups, updates, existing database upgrades and recovery.                            |
 | [Installation security](docs/INSTALLATION_SECURITY.md) | Protect your credentials and data, and recover from a disclosure.                     |
+
 ### Customize and moderate
 
 | Guide                                               | Description                                                           |
@@ -136,6 +139,7 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 | [Styling](docs/STYLING.md)                          | Customize the widget with ordinary CSS.                               |
 | [Email notifications](docs/NOTIFICATIONS.md)        | Optionally configure Resend or SendGrid.                              |
 | [Comment formatting](docs/FORMATTING.md)            | Supported Markdown syntax and rendering behavior.                     |
+
 ### Develop and contribute
 
 | Guide                                    | Description                                                       |
@@ -143,6 +147,7 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 | [API reference](docs/API.md)             | Endpoint overview and links to the API specification.             |
 | [Development guide](docs/DEVELOPMENT.md) | Local development, testing and build workflows.                   |
 | [Contributing](CONTRIBUTING.md)          | Reporting issues, proposing changes and submitting pull requests. |
+
 ## Reliability and development
 
 Simple Comment is actively developed. Pull requests are validated through automated linting, formatting checks, TypeScript type checking, builds, backend tests, and frontend unit and component tests. Contributors can run the same required validation path locally with `yarn run ci:local`. Cypress browser tests are also available as a separate check.
