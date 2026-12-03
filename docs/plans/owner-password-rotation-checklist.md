@@ -6,7 +6,9 @@ Source plan: [Approved implementation plan](https://github.com/rendall/simple-co
 
 ### Scope
 
-Cover owner password sign-in, the owner ID build gate, and installation guidance. Leave existing sessions, account creation rules, client behavior, and stored data outside the change.
+Cover owner password sign-in and the owner ID build gate. Leave existing sessions, account creation rules, client behavior, and stored data outside the change.
+
+The [installation guide refresh (#382)](https://github.com/rendall/simple-comment/issues/382) owns documentation of the owner ID requirements and password rotation. This supersedes the installation-guide item in the source plan.
 
 ### Implementation items
 
@@ -28,12 +30,6 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
   - Trace
     - “Keep the existing ID and stored-email lookup rules.” (In Scope)
     - “Remove the special email-shaped owner-ID lookup in `authPOST`.” (In Scope)
-
-- [x] C04 `[docs]` Document the owner ID requirement in Setup in `docs/INSTALLATION.md`. Specify 5–36 characters using lowercase ASCII letters, digits, hyphens, and underscores. Give `editor-in-chief` as a valid example and explain that email addresses and guest-shaped IDs are invalid as the owner ID. Tell Netlify operators to supply the same owner ID to Builds and Functions and explain that invalid configuration stops the build.
-  - Depends on C01.
-  - Validation — Compare the guide with `validateUserId` and the diagnostic from T01.
-  - Trace
-    - “Document the owner ID format requirement and the Netlify build check in `docs/INSTALLATION.md`.” (In Scope)
 
 ### Validation items
 
@@ -66,7 +62,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
     - “Use a synthetic secret to check public build output, response data, and captured logs for absence of the configured value.” (Validation Strategy)
 
 - [x] T04 `[validation]` Run `yarn run ci:local` and record the gate, regression, and HTTP smoke evidence in the implementation PR without credential values.
-  - Depends on C04 and T01–T03.
+  - Depends on T01–T03.
   - Trace
     - “Run `yarn run ci:local` for PR readiness and record the results without credential values.” (Validation Strategy)
 
@@ -74,16 +70,16 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
 
 | Goal | Items | Type |
 | --- | --- | --- |
-| Reject invalid deployment owner IDs and document the setting. | C01, T01, C04 | behavior |
+| Reject invalid deployment owner IDs. | C01, T01 | behavior |
 | Authenticate the owner against the current deployment password. | C02, C03, T02, T03 | behavior |
 | Record implementation readiness. | T04 | mechanical |
 
 ### Conformance QC
 
 - **Missing from plan** — None.
-- **Extra beyond plan** — None. The approved plan includes the requested installation-guide update.
-- **Atomicity fixes needed** — None. The build check, password source, lookup cleanup, and documentation each have their own item.
-- **Validation mapping gaps** — None. Each implementation item maps to a command, regression, smoke check, or documentation check.
+- **Extra beyond plan** — None. Installation guidance was transferred to #382.
+- **Atomicity fixes needed** — None. The build check, password source, and lookup cleanup each have their own item.
+- **Validation mapping gaps** — None. Each implementation item maps to a command, regression, or smoke check.
 - **Pass/Fail: checklist achieves plan goals** — Pass.
 
 The maintainer approved implementation with the refinements above.
