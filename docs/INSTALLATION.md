@@ -32,6 +32,22 @@ GitHub is involved when you deploy a new version. When someone visits your site,
 
 The steps below include links to the providers' own instructions. We explain what to choose for Simple Comment and what you should have when you return. If a link or instruction becomes confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues/new), without including passwords or other private information.
 
+## Before you install
+
+You don't need to write an application from scratch. You do need to be comfortable following terminal commands, managing accounts with online services, editing a small HTML file and uploading files to your website.
+
+Make sure you have:
+
+- Access to a computer where you can install Git, Node.js and Yarn (we explain these tools below).
+- An existing website served over HTTPS. You must be able to add HTML containing a JavaScript module and stylesheet, publish the accompanying files, and allow connections to your comment service. Some website builders restrict these features.
+- The ability to create or use the GitHub, Netlify and Atlas accounts above. You do not need to have created them yet. Use a strong, distinct password or another secure sign-in method for each service, and enable two-factor authentication where available.
+
+**Costs.** Simple Comment is free, open-source software. Small installations may fit within the providers' free plans. Check the [Netlify plan allowances](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [Atlas Free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) before starting. Hosting credits can run out and [projects can be paused](https://docs.netlify.com/manage/accounts-and-billing/billing/resume-paused-projects/); an unused Atlas Free cluster can also [pause](https://www.mongodb.com/docs/atlas/pause-terminate-cluster/). Storage, traffic, backups and optional email may have costs or limits. There is no guaranteed number of comments or visitors that can be served for free.
+
+**Your responsibilities.** You control the service accounts, the comments and account data, and who can participate. You are responsible for moderation, keeping credentials private, choosing where data is hosted, monitoring usage, backups and software updates. The providers still operate the infrastructure that processes your data. If you want a service that someone else runs and maintains for you, see the [alternatives survey](ALTERNATIVES.md).
+
+There are three main milestones: prepare your software and database, deploy the comment service, then add a widget to a test page and check it. You can work through the stages separately. A database or a successful build alone is not a finished installation.
+
 ## Setup
 
 _Simple Comment_ can be run on the same server as your website or on a separate, cross-domain server
