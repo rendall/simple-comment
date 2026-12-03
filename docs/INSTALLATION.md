@@ -151,7 +151,7 @@ On your computer, you can supply these settings in a plain-text file. There are 
 
 Your private settings belong on your computer or in your hosting provider's environment-variable settings, not in the software you share on GitHub. Never commit a populated `.env` file, publish it on your website, or share its secrets in issue reports, screenshots or logs.
 
-**What if a secret gets out?** Treat it as compromised. Revoke or replace the exposed password or key, update the affected configuration and redeploy as needed. Simply deleting it from GitHub is not enough: older versions or copies may still contain it. See [GitHub's guidance on exposed secrets](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+**What if a secret gets out?** Treat it as compromised. Revoke or replace the exposed password or key, update the affected configuration and redeploy as needed. Simply deleting it from GitHub is not enough: older versions or copies may still contain it. See [GitHub's guidance on exposed secrets](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). For more about protecting your installation and responding to a leaked credential, we recommend reading [Installation security](INSTALLATION_SECURITY.md).
 
 ### 2. Create your database
 
@@ -463,50 +463,16 @@ See the [configuration reference](CONFIGURATION.md) for all environment variable
 
 ## Existing installations
 
-The following procedures are for installations that already have a database and data. Skip them for a fresh installation.
+For routine updates, backups and existing-database procedures, see [Maintenance](MAINTENANCE.md). These steps are not required for a fresh installation.
 
 ### Upgrading an existing installation
 
-Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)
-
-```sh
-yarn setup:database --check --only=comments.parentId
-yarn setup:database --only=comments.parentId
-yarn setup:database --check --only=comments.parentId
-```
-
-After the parent index is in place, use the same sequence for the comment and topic ID index. [Comment ID rollout procedure](plans/comment-id-index.md#staging-and-rollout)
-
-```sh
-yarn setup:database --check --only=comments.id
-yarn setup:database --only=comments.id
-yarn setup:database --check --only=comments.id
-```
-
-Before a new ID index is built, the command checks for missing or non-string IDs, including arrays, and duplicate IDs under the collection's default collation. If it reports an ID conflict, keep the existing indexes and records in place and review the data on a staging copy before retrying.
-
-For a comment index rollback, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
+See [existing database index upgrades](MAINTENANCE.md#upgrading-an-existing-installation).
 
 ### Upgrading the user ID index
 
-Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](plans/unique-user-id-index.md#account-write-gate-and-rollback)
-
-Use the deployment's controls to suspend the account endpoint, including its direct routes, and drain work already in flight. Cover ordinary and guest registration, account updates, deletion into a reservation, and authenticated owner GETs that can create the owner or initialize a missing privilege. Pause other writers that target the accounts collection too. If the account endpoint cannot be isolated, use a short API maintenance window.
-
-```sh
-yarn setup:database --only=users.id
-yarn setup:database --check --only=users.id
-```
-
-Keep account writes paused while setup reports a conflict or an unverified index. Review the report and run check again before retrying. After verification, deploy or confirm the compatible application release and pass a controlled account smoke check before reopening public account writes.
-
-Retain the unique `users.id` index during ordinary application rollback. Keep account writes paused if the restored release cannot handle a duplicate-key conflict correctly. Resume after restoring a compatible release or completing an approved recovery.
+See [the user ID index upgrade procedure](MAINTENANCE.md#upgrading-the-user-id-index), including its account-write pause and rollback safeguards.
 
 ## Troubleshooting
 
-If you cannot load comments or sign in, check the browser's developer console for errors. In Netlify, you can also check your deployment log and [function logs](https://docs.netlify.com/build/functions/logs/). Do not include passwords, connection strings or private user information when sharing error details.
-
-- A **Content Security Policy** error may mean your website does not allow connections to the comment service. If you manage that policy, allow your actual comment-service origin in its `connect-src` directive. See [MDN's explanation of connect-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/connect-src).
-- A **CORS** error may mean the service has not been configured to accept requests from your website. Check the API URL and the exact origin of your website in `ALLOW_ORIGIN` in Netlify. Redeploy after changing the settings. Editing only your local `.env` file will not change the hosted service.
-- If an existing discussion works but a new page cannot start its own discussion, check the referrer and page-pattern requirements in the [configuration reference](CONFIGURATION.md#allowed-origins-and-new-discussions). Do not use a blanket wildcard or disable browser protections to make it work.
-- If the discussion loads but signing in does not persist, check that the widget uses your configured API address, not the old Netlify address from your first deployment. Verify that the website and API belong to the same site, that you have set the correct `IS_CROSS_SITE` and exact `ALLOW_ORIGIN` values, and that you redeployed and published the updated widget. See [step 4](#4-add-comments-to-your-website).
+If a checkpoint fails, stop there. The [troubleshooting guide](TROUBLESHOOTING.md) helps you distinguish local setup, database, deployment, website integration, sign-in and moderation problems. It also explains how to report errors without sharing private information.

@@ -28,19 +28,19 @@ A comment section should be part of your website, not someone else's platform.
 - **No server to maintain.** The default deployment uses serverless functions and a hosted database, making it a practical option even for static websites.
 - **Make it your own.** Configure participation and moderation policies, customize the frontend, or build your own client against the documented API.
 - **Free as in freedom.** You can inspect, modify, and run the software under its open-source license.
-- **Free as in beer.** Simple Comment costs nothing, and all the services needed to run it have free tiers.
+- **Free as in beer.** Simple Comment costs nothing to use. The recommended hosting and database providers offer free plans that may be enough for a small installation.
 
 ## Features
 
 |                                               | Feature                             | What it offers                                                                                          |
 | :-------------------------------------------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Add Simple Comment to any website you own.                                                              |
+|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Add Simple Comment to a website you control, subject to the hosting requirements below.                 |
 |  ![](docs/images/icons/messages-square.svg)   | Threaded discussions                | Nested replies, comment editing and deletion.                                                           |
 |       ![](docs/images/icons/shield.svg)       | Privacy-conscious design            | Your users' data stays with you, not with an opaque third-party service.                                |
 |       ![](docs/images/icons/house.svg)        | Self-hosted                         | Run your own independent installation. Choose your own hosting and database providers.                  |
 |      ![](docs/images/icons/database.svg)      | Data ownership                      | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
 |  ![](docs/images/icons/cloud-lightning.svg)   | Serverless architecture             | No traditional application server to maintain.                                                          |
-|       ![](docs/images/icons/wallet.svg)       | Zero-cost deployment                | Run smaller installations entirely on free hosting tiers.                                               |
+|       ![](docs/images/icons/wallet.svg)       | Free-tier deployment                | Small installations may fit within the providers' free plans.                                           |
 |      ![](docs/images/icons/code-xml.svg)      | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                            |
 |     ![](docs/images/icons/lock-open.svg)      | No vendor lock-in                   | Change hosting providers or move your installation without losing your community.                       |
 | ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                          |
@@ -71,13 +71,15 @@ Explore the [live demo](https://simple-comment.netlify.app/) yourself.
 
 ## Getting started
 
-The default installation uses Netlify for hosting and serverless functions, and MongoDB for persistent storage. You will need a GitHub account, a MongoDB database, a Netlify account, and a website served over HTTPS. All of these can be obtained for free, making it possible to run Simple Comment at no cost.
+The [installation guide](docs/INSTALLATION.md) walks you through setting up your own independent installation with GitHub, Netlify and MongoDB Atlas. You will need accounts with those services, a computer where you can install Git, Node.js and Yarn, and a website where you can add HTML and publish widget files.
 
-1. Fork this repository.
-2. Set up a MongoDB database.
-3. Connect your fork to Netlify and configure the required environment variables.
-4. Deploy Simple Comment.
-5. Add the comment widget to your website.
+**Check your hosting first.** For the recommended installation, you must be able to give Simple Comment a subdomain of your website's own domain, or publish your website and Simple Comment from the same Netlify project. Two separate `netlify.app` projects do not meet that requirement. This avoids dependence on third-party cookies. See [Before you install](docs/INSTALLATION.md#before-you-install) before creating accounts or provisioning services.
+
+1. Fork this repository and prepare your local tools.
+2. Create and initialize your MongoDB Atlas database.
+3. Configure and deploy your comment service on Netlify. Sign in and post on your own demonstration page to confirm it works.
+4. Connect your website and add the widget to a test page.
+5. Verify the installation before adding it to your other pages.
 
 Once your installation is configured, include the widget's stylesheet, container, and JavaScript module on your page:
 
@@ -87,9 +89,9 @@ Once your installation is configured, include the widget's stylesheet, container
 <script type="module" src="/js/simple-comment.js"></script>
 ```
 
-These paths assume that the generated frontend assets are available on your website. Keep the module's supporting files from the same build alongside it. See the [installation guide](docs/INSTALLATION.md#embed-the-widget) for asset placement, API URL configuration, and cross-origin deployments. You can customize the appearance with your own CSS.
+These paths assume that the generated frontend assets are available on your website. Keep the module's supporting files from the same build alongside it. See the [installation guide](docs/INSTALLATION.md#embed-the-widget) for asset placement and the appropriate API settings for your hosting arrangement. You can customize the appearance with your own CSS.
 
-**Hosting costs:** Simple Comment is free software. Netlify and MongoDB Atlas offer free tiers that may be sufficient for smaller sites; hosting, database and optional email costs depend on your providers and usage.
+**Hosting costs:** Simple Comment is free software. Netlify and MongoDB Atlas offer free plans that may be sufficient for smaller sites. Storage, traffic, backups and optional email have limits and may incur costs; a service may pause when its allowance is exhausted. Check the [provider limits in the installation guide](docs/INSTALLATION.md#before-you-install).
 
 ## How it works
 
@@ -117,18 +119,34 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 
 ## Documentation
 
-| Guide                                                  | Description                                                           |
-| ------------------------------------------------------ | --------------------------------------------------------------------- |
-| [Installation and configuration](docs/INSTALLATION.md) | Deployment, environment variables, embedding and troubleshooting.     |
-| [Styling](docs/STYLING.md)                             | Customize the widget with CSS and understand the styling approach.    |
-| [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)           | Set up a hosted database.                                             |
-| [Moderation](docs/MODERATION.md)                       | Automatic holds, review controls, private terms and upgrade guidance. |
-| [Comment formatting](docs/FORMATTING.md)               | Supported Markdown syntax and rendering behavior.                     |
-| [Email notifications](docs/NOTIFICATIONS.md)           | Configure Resend or SendGrid, or leave notifications disabled.        |
-| [Participation and access policies](docs/POLICY.md)    | Configure guest access, account permissions and comment length.       |
-| [API reference](docs/API.md)                           | Endpoint overview and links to the API specification.                 |
-| [Development guide](docs/DEVELOPMENT.md)               | Local development, testing and build workflows.                       |
-| [Contributing](CONTRIBUTING.md)                        | Reporting issues, proposing changes and submitting pull requests.     |
+### Install and operate
+
+| Guide                                                  | Description                                                                           |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| [Installation](docs/INSTALLATION.md)                   | The first-time installation journey, from prerequisites to a working comment section. |
+| [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)           | Provision your hosted database.                                                       |
+| [Configuration reference](docs/CONFIGURATION.md)       | Environment variables, secrets, scopes and website/API settings.                      |
+| [Troubleshooting](docs/TROUBLESHOOTING.md)             | Diagnose installation problems and report them safely.                                |
+| [Maintenance](docs/MAINTENANCE.md)                     | Backups, updates, existing database upgrades and recovery.                            |
+| [Installation security](docs/INSTALLATION_SECURITY.md) | Protect your credentials and data, and recover from a disclosure.                     |
+
+### Customize and moderate
+
+| Guide                                               | Description                                                           |
+| --------------------------------------------------- | --------------------------------------------------------------------- |
+| [Moderation](docs/MODERATION.md)                    | Automatic holds, review controls, private terms and upgrade guidance. |
+| [Participation and access policies](docs/POLICY.md) | Configure guest access, account permissions and comment length.       |
+| [Styling](docs/STYLING.md)                          | Customize the widget with ordinary CSS.                               |
+| [Email notifications](docs/NOTIFICATIONS.md)        | Optionally configure Resend or SendGrid.                              |
+| [Comment formatting](docs/FORMATTING.md)            | Supported Markdown syntax and rendering behavior.                     |
+
+### Develop and contribute
+
+| Guide                                    | Description                                                       |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| [API reference](docs/API.md)             | Endpoint overview and links to the API specification.             |
+| [Development guide](docs/DEVELOPMENT.md) | Local development, testing and build workflows.                   |
+| [Contributing](CONTRIBUTING.md)          | Reporting issues, proposing changes and submitting pull requests. |
 
 ## Reliability and development
 
@@ -138,7 +156,7 @@ See the [GitHub Actions validation workflow](https://github.com/rendall/simple-c
 
 Security-related behavior includes server-side input validation, authentication, and origin restrictions on cookie-authenticated writes. Please report vulnerabilities privately using the contact options in the [security policy](SECURITY.md).
 
-Before updating an existing installation, review the [moderation upgrade guidance](docs/MODERATION.md#upgrading-an-existing-installation) and back up your database. In particular, older versions do not respect moderation holds, so rolling back across the moderation release can expose unpublished comments.
+Before updating an existing installation, follow the [maintenance guide](docs/MAINTENANCE.md) and review the [moderation upgrade guidance](docs/MODERATION.md#upgrading-an-existing-installation). In particular, older versions do not respect moderation holds, so rolling back across the moderation release can expose unpublished comments.
 
 ## Contributing
 

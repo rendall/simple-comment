@@ -1,6 +1,27 @@
 # Policy
 
-`policy` is an [object holding key-value pairs](../src/policy.json) that governs how _Simple Comment_ behaves, determining for instance maximum comment length or whether ordinary users can delete themselves.
+Simple Comment lets you decide how visitors participate in your discussions. You do not need to configure a participation policy to complete the [first installation](INSTALLATION.md).
+
+## Default policy
+
+With the supplied policy, visitors can:
+
+- Read discussions and user profiles without signing in.
+- Start a discussion when a permitted page is visited for the first time.
+- Comment using guest accounts or register their own accounts.
+- Delete their own accounts.
+
+The default maximum comment length is 5,000 characters. These participation settings do not turn off automatic link or private-term holds; see [Moderation](MODERATION.md).
+
+## Change the policy
+
+The current release reads the policy from [`src/policy.json`](../src/policy.json). To change it, edit that file in your own fork, keeping the values valid JSON, and review the changes before deploying. There is no separate policy-settings interface in the widget.
+
+Use `true` or `false` for the switches, and a number for the comment length. For example, to require a registered account for commenting, set `isGuestAccountAllowed` to `false`. Changing who can create or read discussions or accounts can also affect the first-visit and registration flows.
+
+Rebuild and deploy the changed release, then use its matching widget assets on your website if you publish those files separately. Recheck the intended reader, guest, registered-user and owner journeys on a test page, and test that disallowed actions are rejected. Avoid testing restrictive settings on your live community first. See [Maintenance](MAINTENANCE.md#update-your-installation).
+
+## Policy fields
 
 ```ts
 {
