@@ -1,6 +1,6 @@
 # Comment avatar deferral implementation checklist
 
-**Proposed for approval.**
+**Approved at `fef122a`. Completed.**
 
 Source plan: [Defer comment avatar generation until visible](defer-comment-avatars.md) · [Issue #378](https://github.com/rendall/simple-comment/issues/378)
 
@@ -82,7 +82,8 @@ Source plan: [Defer comment avatar generation until visible](defer-comment-avata
     - “Record raw samples in `docs/performance-avatar-deferral.json` and archive the passive probe with its replay instructions.” (Validation Strategy)
     - “Resolve a credible material deterioration within scope or record the product decision before merge.” (Acceptance Criteria)
 
-- [ ] T07 `[validation]` Run `yarn run ci:local` and record the result for the implementation PR against `master`.
+- [x] T07 `[validation]` Run `yarn run ci:local` and record the result for the implementation PR against `master`.
+  - Evidence. `yarn run ci:local` passed on the implementation snapshot using the Cloud environment's MongoDB 8.2.1 binary. All 1,244 tests passed (9 environment, 960 backend, 225 frontend unit and 50 component).
   - Depends on C02.
   - Trace
     - “Run `yarn run ci:local` before opening the standalone implementation PR against `master`.” (Validation Strategy)
