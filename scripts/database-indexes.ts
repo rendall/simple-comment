@@ -18,4 +18,10 @@ export const requiredDatabaseIndexes: readonly DatabaseIndexRequirement[] = [
     name: "id_1",
     unique: false,
   },
+  {
+    collection: "users",
+    field: "id",
+    name: "id_unique",
+    unique: true,
+  },
 ]

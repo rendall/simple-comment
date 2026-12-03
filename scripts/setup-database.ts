@@ -28,6 +28,13 @@ type ListedIndex = IndexDescription & { name: string; prepareUnique?: boolean }
 const requirementName = ({ collection, field }: DatabaseIndexRequirement) =>
   `${collection}.${field}`
 
+const isUniqueUserIdRequirement = ({
+  collection,
+  field,
+  unique,
+}: DatabaseIndexRequirement) =>
+  collection === "users" && field === "id" && unique
+
 // Some server responses represent simple collation by omitting the field.
 const effectiveCollation = (collation?: CollationOptions) =>
   collation?.locale === "simple" ? undefined : collation
@@ -56,6 +63,35 @@ const describeMongoFailure = (error: unknown) => {
   return "MongoDB operation failed. Verify the target database and permissions."
 }
 
+const inspectIndexReadiness = async (
+  collection: Collection,
+  requirement: DatabaseIndexRequirement,
+  name: string
+): Promise<IndexInspection | undefined> => {
+  // listIndexes can include builds the query planner cannot yet use.
+  const unverified = {
+    requirement,
+    name,
+    status: "unknown",
+    detail:
+      "The index is listed, but its readiness is unverified. If a build is in progress, retry after it completes.",
+  } as const
+  try {
+    const explanation = await collection
+      .find({ [requirement.field]: { $exists: true } })
+      .hint(name)
+      .limit(1)
+      .explain("queryPlanner")
+    if (!usesIndex(explanation.queryPlanner?.winningPlan, name))
+      return unverified
+  } catch (error) {
+    return {
+      ...unverified,
+      detail: `${unverified.detail} ${describeMongoFailure(error)}`,
+    }
+  }
+}
+
 const checkCommentIds = async (comments: Collection) => {
   // The aggregation expression checks the whole value, including arrays.
   const malformed = await comments.countDocuments(
@@ -76,6 +112,34 @@ const checkCommentIds = async (comments: Collection) => {
     .hasNext()
   if (duplicate) {
     return "Duplicate comment or topic IDs match under the collection's default collation. Review the stored IDs before applying."
+  }
+}
+
+const checkUserIdShape = async (users: Collection) => {
+  // Match the BSON value itself and use length so collation cannot affect emptiness.
+  const malformed = await users.countDocuments({
+    $expr: {
+      $cond: [
+        { $eq: [{ $type: "$id" }, "string"] },
+        { $eq: [{ $strLenBytes: "$id" }, 0] },
+        true,
+      ],
+    },
+  })
+  if (malformed) {
+    return `Malformed user IDs affect ${malformed} of the inspected records. IDs must be nonempty strings. Review the stored IDs before applying.`
+  }
+}
+
+const checkDuplicateUserIds = async (users: Collection) => {
+  const pipeline = [
+    { $group: { _id: "$id", records: { $sum: 1 } } },
+    { $match: { records: { $gt: 1 } } },
+    { $count: "groups" },
+  ]
+  const duplicates = await users.aggregate<{ groups: number }>(pipeline).next()
+  if (duplicates) {
+    return `Duplicate user ID group count under the collection's default collation is ${duplicates.groups}. Review the stored IDs before applying.`
   }
 }
 
@@ -103,6 +167,7 @@ const inspectRequiredIndex = async (
     }
 
     const collection = db.collection(requirement.collection)
+    const uniqueUserId = isUniqueUserIdRequirement(requirement)
     const indexes = (await collection.listIndexes().toArray()) as ListedIndex[]
     const collectionCollation = effectiveCollation(info.options?.collation)
     const candidates = indexes.map(index => ({
@@ -110,45 +175,35 @@ const inspectRequiredIndex = async (
       key:
         index.key instanceof Map ? [...index.key] : Object.entries(index.key),
     }))
-    const compatible = candidates.find(
-      ({ index, key }) =>
-        key.length === 1 &&
-        key[0][0] === requirement.field &&
-        key[0][1] === 1 &&
-        Boolean(index.unique) === requirement.unique &&
-        !index.prepareUnique &&
-        !index.hidden &&
-        !index.sparse &&
-        index.partialFilterExpression === undefined &&
-        index.expireAfterSeconds === undefined &&
-        isDeepStrictEqual(
-          effectiveCollation(index.collation),
-          collectionCollation
-        )
-    )
+    const findMatchingIndex = (unique: boolean) =>
+      candidates.find(
+        ({ index, key }) =>
+          key.length === 1 &&
+          key[0][0] === requirement.field &&
+          key[0][1] === 1 &&
+          Boolean(index.unique) === unique &&
+          !index.prepareUnique &&
+          !index.hidden &&
+          !index.sparse &&
+          index.partialFilterExpression === undefined &&
+          index.expireAfterSeconds === undefined &&
+          isDeepStrictEqual(
+            effectiveCollation(index.collation),
+            collectionCollation
+          )
+      )
+    const compatible = findMatchingIndex(requirement.unique)
     if (compatible) {
       const { name } = compatible.index
-      // listIndexes can include builds the query planner cannot yet use.
-      const unverified = {
+      const unverified = await inspectIndexReadiness(
+        collection,
         requirement,
-        name,
-        status: "unknown",
-        detail:
-          "The index is listed, but its readiness is unverified. If a build is in progress, retry after it completes.",
-      } as const
-      try {
-        const explanation = await collection
-          .find({ [requirement.field]: { $exists: true } })
-          .hint(name)
-          .limit(1)
-          .explain("queryPlanner")
-        if (!usesIndex(explanation.queryPlanner?.winningPlan, name))
-          return unverified
-      } catch (error) {
-        return {
-          ...unverified,
-          detail: `${unverified.detail} ${describeMongoFailure(error)}`,
-        }
+        name
+      )
+      if (unverified) return unverified
+      if (uniqueUserId) {
+        const detail = await checkUserIdShape(collection)
+        if (detail) return { requirement, name, status: "conflict", detail }
       }
       return {
         requirement,
@@ -168,8 +223,10 @@ const inspectRequiredIndex = async (
           "The required index name is in use with a different definition. Review that definition before applying.",
       }
     }
+    const legacy = uniqueUserId ? findMatchingIndex(false) : undefined
     const covering = candidates.find(
-      ({ key }) => key[0]?.[0] === requirement.field
+      candidate =>
+        candidate !== legacy && candidate.key[0]?.[0] === requirement.field
     )
     if (covering) {
       return {
@@ -180,8 +237,22 @@ const inspectRequiredIndex = async (
           "An existing index leads with this field. Review its coverage and options before applying.",
       }
     }
+    if (legacy) {
+      const unverified = await inspectIndexReadiness(
+        collection,
+        requirement,
+        legacy.index.name
+      )
+      if (unverified) return unverified
+    }
     if (requirement.collection === "comments" && requirement.field === "id") {
       const detail = await checkCommentIds(collection)
+      if (detail) return { requirement, status: "conflict", detail }
+    }
+    if (uniqueUserId) {
+      const detail =
+        (await checkUserIdShape(collection)) ??
+        (await checkDuplicateUserIds(collection))
       if (detail) return { requirement, status: "conflict", detail }
     }
     return missing
@@ -224,7 +295,12 @@ export const applyRequiredIndexes = async (
         .collection(collection)
         .createIndex({ [field]: 1 }, { name, unique })
     } catch (error) {
-      buildFailure = describeMongoFailure(error)
+      buildFailure =
+        isUniqueUserIdRequirement(requirement) &&
+        error instanceof MongoServerError &&
+        error.code === 11000
+          ? "Duplicate keys prevented the unique user ID build. Review the stored IDs."
+          : describeMongoFailure(error)
     }
 
     const verified = await inspectRequiredIndex(db, requirement)

@@ -60,17 +60,25 @@ describe("Database setup command", () => {
     })
     const comments = db.collection("comments")
     const established = await comments.indexes()
+    const userIndexes = await db.collection("users").indexes()
 
     expect(first.status).toBe(0)
     expect(first.stdout).toMatch(/parentId_1.*Verified present/)
+    expect(first.stdout).toMatch(/id_unique.*Verified present/)
     expect(established).toMatchObject([
       { name: "_id_", key: { _id: 1 } },
       { name: "parentId_1", key: { parentId: 1 } },
       { name: "id_1", key: { id: 1 } },
     ])
+    expect(userIndexes).toMatchObject([
+      { name: "_id_", key: { _id: 1 } },
+      { name: "id_unique", key: { id: 1 }, unique: true },
+    ])
     expect(
-      (await db.listCollections().toArray()).map(collection => collection.name)
-    ).toEqual(["comments"])
+      (await db.listCollections().toArray())
+        .map(collection => collection.name)
+        .sort()
+    ).toEqual(["comments", "users"])
 
     const repeated = runSetup(db.databaseName, ["--only=comments.parentId"])
     const verified = runSetup(db.databaseName, [
@@ -354,6 +362,201 @@ describe("Comment ID index setup", () => {
   )
 })
 
+describe("User ID index setup", () => {
+  const selection = "--only=users.id"
+  let client: MongoClient
+  let db: Db
+
+  beforeAll(() => {
+    client = new MongoClient(global.__MONGO_URI__)
+    db = client.db(`${global.__MONGO_DB_NAME__}-setup-user-id`)
+  })
+
+  afterEach(async () => {
+    await db.dropDatabase()
+  })
+
+  afterAll(async () => {
+    await client.close()
+  })
+
+  test("establishes and reuses only the selected index on an empty database", async () => {
+    const check = runSetup(db.databaseName, ["--check", selection])
+    expect(check.status).toBe(1)
+    expect(check.stdout).toMatch(/users\.id.*missing/)
+    expect(await db.listCollections().toArray()).toEqual([])
+
+    const created = runSetup(db.databaseName, [selection])
+    expect(created.status).toBe(0)
+    expect(created.stdout).toMatch(/id_unique.*Verified present/)
+
+    const users = db.collection("users")
+    const indexes = await users.indexes()
+    expect(indexes).toMatchObject([
+      { name: "_id_", key: { _id: 1 } },
+      { name: "id_unique", key: { id: 1 }, unique: true },
+    ])
+    expect((await db.listCollections().toArray()).map(x => x.name)).toEqual([
+      "users",
+    ])
+
+    for (const args of [[selection], ["--check", selection]]) {
+      const reused = runSetup(db.databaseName, args)
+      expect(reused.status).toBe(0)
+      expect(reused.stdout).toMatch(/id_unique.*Compatible index is present/)
+    }
+    expect(await users.indexes()).toEqual(indexes)
+  })
+
+  test("reuses a custom unique name with the collection's default collation", async () => {
+    const users = await db.createCollection("users", {
+      collation: {
+        locale: "en",
+        strength: 1,
+        alternate: "shifted",
+        maxVariable: "punct",
+      },
+    })
+    // This nonempty legacy ID compares equal to an empty string in this collation.
+    await users.insertOne({ id: "!" })
+    expect(await users.countDocuments({ id: "" })).toBe(1)
+    await users.createIndex({ id: 1 }, { name: "custom_user_id", unique: true })
+    const indexes = await users.indexes()
+
+    const reused = runSetup(db.databaseName, [selection])
+
+    expect(reused.status).toBe(0)
+    expect(reused.stdout).toMatch(/custom_user_id.*Compatible index is present/)
+    expect(await users.indexes()).toEqual(indexes)
+  })
+
+  test("adds the unique index beside a legacy index with the same collation", async () => {
+    const users = await db.createCollection("users", {
+      collation: { locale: "en", strength: 2 },
+    })
+    await users.insertOne({ id: "existing-account" })
+    await users.createIndex({ id: 1 }, { name: "legacy_user_id" })
+    const original = await users.indexes()
+
+    const result = runSetup(db.databaseName, [selection])
+
+    expect(result.status).toBe(0)
+    expect(result.stdout).toMatch(/id_unique.*Verified present/)
+    expect(await users.indexes()).toEqual([
+      ...original,
+      expect.objectContaining({
+        name: "id_unique",
+        key: { id: 1 },
+        unique: true,
+        collation: original[1].collation,
+      }),
+    ])
+  })
+
+  test.each<[string, string, IndexSpecification]>([
+    ["the required name", "id_unique", { email: 1 }],
+    ["a leading compound key", "compound_id", { id: 1, email: 1 }],
+  ])("blocks a build when another definition uses %s", async (_, name, key) => {
+    const users = db.collection("users")
+    await users.insertOne({ id: "existing-account" })
+    await users.createIndex({ id: 1 }, { name: "legacy_user_id" })
+    await users.createIndex(key, { name })
+    const documents = await users.find().toArray()
+    const indexes = await users.indexes()
+
+    const result = runSetup(db.databaseName, [selection])
+
+    expect(result.status).toBe(1)
+    expect(result.stdout).toContain(`users.id ("${name}") — conflict`)
+    expect(await users.indexes()).toEqual(indexes)
+    expect(await users.find().toArray()).toEqual(documents)
+  })
+
+  test("reports all malformed IDs and blocks other selected builds", async () => {
+    const users = db.collection("users")
+    const privateId = "private-reservation-array"
+    await users.insertMany([
+      { id: "valid-account" },
+      { email: "fixture@example.com" },
+      { id: "" },
+      { id: 42 },
+      { id: null },
+      { id: [privateId], dateDeleted: new Date("2026-01-01") },
+    ])
+    await users.createIndex({ email: 1 }, { name: "existing_email" })
+    const documents = await users.find().toArray()
+    const indexes = await users.indexes()
+
+    const check = runSetup(db.databaseName, ["--check", selection])
+    const applyAll = runSetup(db.databaseName)
+
+    for (const result of [check, applyAll]) {
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(/users\.id.*conflict.*affect 5 of/)
+      expect(result.stdout + result.stderr).not.toContain(privateId)
+      expect(result.stdout + result.stderr).not.toContain("fixture@example.com")
+    }
+    expect(await db.listCollections({ name: "comments" }).toArray()).toEqual([])
+    expect(await users.indexes()).toEqual(indexes)
+    expect(await users.find().toArray()).toEqual(documents)
+  })
+
+  test("reports an array-valued reservation with a ready unique index", async () => {
+    const users = db.collection("users")
+    const privateId = "private-indexed-reservation"
+    await users.createIndex({ id: 1 }, { name: "custom_user_id", unique: true })
+    await users.insertOne({
+      id: [privateId],
+      dateDeleted: new Date("2026-01-01"),
+    })
+    const documents = await users.find().toArray()
+    const indexes = await users.indexes()
+
+    for (const args of [["--check", selection], [selection]]) {
+      const result = runSetup(db.databaseName, args)
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(/custom_user_id.*conflict.*affect 1 of/)
+      expect(result.stdout + result.stderr).not.toContain(privateId)
+    }
+    expect(await users.indexes()).toEqual(indexes)
+    expect(await users.find().toArray()).toEqual(documents)
+  })
+
+  test("counts duplicate groups using the inherited collation", async () => {
+    const users = await db.createCollection("users", {
+      collation: { locale: "en", strength: 2 },
+    })
+    const firstId = "private-case-sensitive-id"
+    const otherId = "private-second-group"
+    await users.insertMany([
+      { id: firstId },
+      { id: firstId.toUpperCase(), dateDeleted: new Date("2026-01-01") },
+      { id: otherId },
+      { id: otherId },
+      { id: "valid-account" },
+    ])
+    await users.createIndex({ id: 1 }, { name: "legacy_user_id" })
+    const documents = await users.find().toArray()
+    const indexes = await users.indexes()
+
+    const check = runSetup(db.databaseName, ["--check", selection])
+    const applyAll = runSetup(db.databaseName)
+
+    for (const result of [check, applyAll]) {
+      expect(result.status).toBe(1)
+      expect(result.stdout).toMatch(
+        /users\.id.*conflict.*group count under the collection's default collation is 2/
+      )
+      for (const id of [firstId, firstId.toUpperCase(), otherId]) {
+        expect(result.stdout + result.stderr).not.toContain(id)
+      }
+    }
+    expect(await db.listCollections({ name: "comments" }).toArray()).toEqual([])
+    expect(await users.indexes()).toEqual(indexes)
+    expect(await users.find().toArray()).toEqual(documents)
+  })
+})
+
 describe("Database setup recovery with synthetic requirements", () => {
   // Load the native ESM CLI and its MongoDB driver outside Jest's TypeScript transform.
   const nativeRequire = process
@@ -364,7 +567,7 @@ describe("Database setup recovery with synthetic requirements", () => {
     MongoNetworkError,
     MongoServerError,
   } = nativeRequire("mongodb") as typeof import("mongodb")
-  const { applyRequiredIndexes } = nativeRequire(
+  const { applyRequiredIndexes, inspectRequiredIndexes } = nativeRequire(
     resolve(projectRoot, "scripts/setup-database.ts")
   ) as typeof import("../../../scripts/setup-database")
 
@@ -534,4 +737,54 @@ describe("Database setup recovery with synthetic requirements", () => {
     ])
     expect(await collection.find().toArray()).toEqual(documents)
   })
+
+  test.each([
+    ["unsupported coexistence", 85, /MongoDB rejected.*code 85/],
+    [
+      "a late duplicate key",
+      11000,
+      /Duplicate keys prevented the unique user ID build/,
+    ],
+  ] as const)(
+    "preserves user records and the legacy index after %s",
+    async (_, code, diagnostic) => {
+      const users = db.collection("users")
+      await users.insertOne({ id: "existing-account" })
+      await users.createIndex({ id: 1 }, { name: "legacy_user_id" })
+      const indexes = await users.indexes()
+      const documents = await users.find().toArray()
+      const selection = [
+        { collection: "users", field: "id", name: "id_unique", unique: true },
+      ]
+      jest.spyOn(db, "collection").mockReturnValue(users)
+      const builds = jest.spyOn(users, "createIndex").mockRejectedValueOnce(
+        new MongoServerError({
+          code,
+          errmsg: "private-server-build-detail",
+        })
+      )
+
+      const [rejected] = await applyRequiredIndexes(db, selection)
+
+      expect(builds).toHaveBeenCalledTimes(1)
+      expect(rejected.status).toBe("missing")
+      expect(rejected.detail).toMatch(diagnostic)
+      expect(rejected.detail).toContain("Run --check before retrying setup")
+      expect(rejected.detail).not.toContain("private-server-build-detail")
+      expect(await users.indexes()).toEqual(indexes)
+      expect(await users.find().toArray()).toEqual(documents)
+
+      const [checked] = await inspectRequiredIndexes(db, selection)
+      expect(checked.status).toBe("missing")
+      expect(builds).toHaveBeenCalledTimes(1)
+
+      const [retried] = await applyRequiredIndexes(db, selection)
+      expect(retried).toMatchObject({ status: "compatible", name: "id_unique" })
+      expect(await users.indexes()).toEqual([
+        ...indexes,
+        expect.objectContaining({ name: "id_unique", unique: true }),
+      ])
+      expect(await users.find().toArray()).toEqual(documents)
+    }
+  )
 })

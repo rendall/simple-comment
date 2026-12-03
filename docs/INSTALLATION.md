@@ -36,9 +36,9 @@ Follow these instructions. If anything is unclear, please [create a new issue](h
 
 ### Database setup
 
-Use the Node.js version in `.nvmrc` and install the checkout's dependencies with `yarn install --frozen-lockfile`. Set `DB_CONNECTION_STRING` and `DATABASE_NAME` in the project root's `.env` or in your shell. Shell values take precedence. The setup account needs permission to list collections and indexes, explain a query, and create indexes in the target database. If the Netlify runtime account has fewer privileges, supply maintenance credentials only when running setup.
+Use the Node.js version in `.nvmrc` and install the checkout's dependencies with `yarn install --frozen-lockfile`. Set `DB_CONNECTION_STRING` and `DATABASE_NAME` in the project root's `.env` or in your shell. Shell values take precedence. The setup account needs permission to list collections and indexes, read records for validation, explain a query, and create indexes in the target database. If the Netlify runtime account has fewer privileges, supply maintenance credentials only when running setup.
 
-For a new, empty database, run `yarn setup:database` once before deployment. The command creates missing required indexes and verifies that MongoDB can use them. It reuses compatible indexes under their existing names and is safe to repeat.
+For a new, empty database, run `yarn setup:database` once before deployment. The command creates missing required indexes and verifies that MongoDB can use them. It reuses compatible indexes under their existing names and is safe to repeat. Enable account writes only after setup verifies the unique `users.id` index.
 
 Use `yarn setup:database --check` for read-only inspection. It exits with a nonzero status if a required index is missing, incompatible, or still unverified. Missing indexes are expected on a new database. If setup reports a conflict, review the named definition before applying again. If a build is still in progress or its outcome is unknown, check again before retrying.
 
@@ -62,7 +62,22 @@ yarn setup:database --check --only=comments.id
 
 Before a new ID index is built, the command checks for missing or non-string IDs, including arrays, and duplicate IDs under the collection's default collation. If it reports an ID conflict, keep the existing indexes and records in place and review the data on a staging copy before retrying.
 
-If rollback is warranted, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
+For a comment index rollback, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
+
+### Upgrading the user ID index
+
+Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](plans/unique-user-id-index.md#account-write-gate-and-rollback)
+
+Use the deployment's controls to suspend the account endpoint, including its direct routes, and drain work already in flight. Cover ordinary and guest registration, account updates, deletion into a reservation, and authenticated owner GETs that can create the owner or initialize a missing privilege. Pause other writers that target the accounts collection too. If the account endpoint cannot be isolated, use a short API maintenance window.
+
+```sh
+yarn setup:database --only=users.id
+yarn setup:database --check --only=users.id
+```
+
+Keep account writes paused while setup reports a conflict or an unverified index. Review the report and run check again before retrying. After verification, deploy or confirm the compatible application release and pass a controlled account smoke check before reopening public account writes.
+
+Retain the unique `users.id` index during ordinary application rollback. Keep account writes paused if the restored release cannot handle a duplicate-key conflict correctly. Resume after restoring a compatible release or completing an approved recovery.
 
 ### Configure the frontend API URL
 

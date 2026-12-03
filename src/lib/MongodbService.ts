@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
   Comment,
@@ -21,7 +22,7 @@ import type {
 import { Action, Privilege } from "./simple-comment-types"
 import { isUserAllowedTo } from "./policyEnforcement"
 import type { Collection, Db, WithId } from "mongodb"
-import { MongoClient } from "mongodb"
+import { MongoClient, MongoServerError } from "mongodb"
 import { AbstractDbService } from "./AbstractDbService"
 import {
   adminOnlyModifiableUserProperties,
@@ -104,6 +105,11 @@ const activeAccountFilter = { dateDeleted: { $exists: false } }
 const isAccountReservation = (
   account: StoredAccount | null
 ): account is AccountReservation => account !== null && "dateDeleted" in account
+
+const isDuplicateUserIdError = (error: unknown) =>
+  error instanceof MongoServerError &&
+  error.code === 11000 &&
+  isDeepStrictEqual(error.keyPattern, { id: 1 })
 
 const firstActiveCommentAuthor = (users: string) => ({
   $arrayElemAt: [
@@ -458,9 +464,12 @@ export class MongodbService extends AbstractDbService {
       ? { ...userDetails, challenge: generateGuestChallenge() }
       : { ...userDetails, hash }
 
-    const result = await users.insertOne(user)
-    if (!result.acknowledged) {
-      return error500UpdateError
+    try {
+      const result = await users.insertOne(user)
+      if (!result.acknowledged) return error500UpdateError
+    } catch (error) {
+      if (isDuplicateUserIdError(error)) return userExists
+      throw error
     }
     const body = toAdminSafeUser(user)
     return { ...success201UserCreated, body }
@@ -492,8 +501,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     const users = await this.getAccounts()
-    const user = await users.findOne({ id: targetUserId })
-    if (isAccountReservation(user)) return error404UserUnknown
+    let user = await users.findOne({ id: targetUserId })
 
     if (!user) {
       const isModerator =
@@ -514,12 +522,17 @@ export class MongodbService extends AbstractDbService {
         hash,
         email: simpleCommentModeratorEmail,
       }
-      await users.insertOne(adminUser)
-
-      // Big Moderator is created, let's return it
-      const body = toAdminSafeUser(adminUser)
-      return { ...success200OK, body }
+      try {
+        await users.insertOne(adminUser)
+        return { ...success200OK, body: toAdminSafeUser(adminUser) }
+      } catch (error) {
+        if (!isDuplicateUserIdError(error)) throw error
+        user = await users.findOne({ id: targetUserId })
+        if (!user) throw error
+      }
     }
+
+    if (isAccountReservation(user)) return error404UserUnknown
 
     if (
       targetUserId === simpleCommentModeratorId &&
