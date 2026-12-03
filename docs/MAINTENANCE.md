@@ -4,7 +4,7 @@ This guide is for installations that already have comments or accounts. For a fr
 
 ## Keep your installation healthy
 
-You own the installation, including its provider accounts and data. Periodically check your Netlify and Atlas usage, availability and billing, your moderation queue and your backups. Review the [configuration reference](CONFIGURATION.md) before changing settings, and keep a private record of the deployed revision, project, cluster, database name, website addresses and where credentials are stored. Do not put credential values in that record.
+You own the installation, including its provider accounts and data. Periodically check your Netlify and Atlas usage, availability and billing, your moderation queue and your backups. Review the [configuration reference](CONFIGURATION.md) before changing settings and [Installation security](INSTALLATION_SECURITY.md) for advice on protecting credentials and backups, and keep a private record of the deployed revision, project, cluster, database name, website addresses and where credentials are stored. Do not put credential values in that record.
 
 ## Back up your data
 

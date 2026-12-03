@@ -119,13 +119,14 @@ See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to webs
 
 ### Install and operate
 
-| Guide                                            | Description                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| [Installation](docs/INSTALLATION.md)             | The first-time installation journey, from prerequisites to a working comment section. |
-| [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)     | Provision your hosted database.                                                       |
-| [Configuration reference](docs/CONFIGURATION.md) | Environment variables, secrets, scopes and website/API settings.                      |
-| [Troubleshooting](docs/TROUBLESHOOTING.md)       | Diagnose installation problems and report them safely.                                |
-| [Maintenance](docs/MAINTENANCE.md)               | Backups, updates, existing database upgrades and recovery.                            |
+| Guide                                                  | Description                                                                           |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| [Installation](docs/INSTALLATION.md)                   | The first-time installation journey, from prerequisites to a working comment section. |
+| [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)           | Provision your hosted database.                                                       |
+| [Configuration reference](docs/CONFIGURATION.md)       | Environment variables, secrets, scopes and website/API settings.                      |
+| [Troubleshooting](docs/TROUBLESHOOTING.md)             | Diagnose installation problems and report them safely.                                |
+| [Maintenance](docs/MAINTENANCE.md)                     | Backups, updates, existing database upgrades and recovery.                            |
+| [Installation security](docs/INSTALLATION_SECURITY.md) | Protect your credentials and data, and recover from a disclosure.                     |
 ### Customize and moderate
 
 | Guide                                               | Description                                                           |

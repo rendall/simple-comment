@@ -160,6 +160,6 @@ Netlify runs `yarn test:environment` before building. It checks the configured o
 
 The backend reads required settings at initialization. The required-value check detects missing variables; do not assume it detects every empty value, malformed URI or incorrect credential. The database setup/check commands verify the required indexes for the database you actually connected to. A successful local setup does not prove the hosted functions can reach it.
 
-For a real installation, complete the [Netlify demonstration-page checkpoint](INSTALLATION.md#try-your-own-demonstration-page) and the [website smoke checks](INSTALLATION.md#5-check-your-installation). Use a fresh discussion as well as an existing one. See [Troubleshooting](INSTALLATION.md#troubleshooting) if any check fails.
+For a real installation, complete the [Netlify demonstration-page checkpoint](INSTALLATION.md#try-your-own-demonstration-page) and the [website smoke checks](INSTALLATION.md#5-check-your-installation). Use a fresh discussion as well as an existing one. See [Troubleshooting](TROUBLESHOOTING.md) if any check fails. For more about protecting your settings and responding to an exposed credential, see [Installation security](INSTALLATION_SECURITY.md).
 
 If you run backend tests locally, their test bootstrap reads the fixture values from `example.env`. The environment check instead reads the real environment, with an optional local `.env` file. Do not use test success as evidence that your live configuration is correct.
