@@ -59,7 +59,17 @@ Make sure you have:
 
 You can work through the installation in stages and come back to it later. The goal is to have a working comment section on one test page before adding it to the rest of your website.
 
-If your website and comment service run on different sites, browser restrictions can affect sign-in. See the [hosting arrangements](#decide-where-the-comment-service-will-run) before starting if you are unsure whether your website supports the integration. You do not need to configure that connection until your own Simple Comment deployment is working.
+### Decide where the comment service will run
+
+Before you begin, decide how you want Simple Comment to fit into your website. There are two main ways to arrange it.
+
+**Separate addresses (cross-origin).** Keep your website where it is and run your comment service separately on Netlify. For example, your blog might be at `https://blog.example.com` and your comment service at `https://your-comment-project.netlify.app`. This is a straightforward arrangement to set up, but some browsers may prevent sign-in or posting when the service relies on third-party cookies. If you control your domain, consider using an address such as `https://comments.example.com` for the service instead. It is still a separate address, but belongs to the same site as your blog.
+
+**One address (same-origin).** Make the comment service available at the same address as your website, for example `https://blog.example.com`. This is preferable for reliable sign-in, provided your website host can serve the API or forward requests to it. If you already host your website on Netlify, you may be able to arrange this there. Having two separate Netlify projects does not by itself make them same-origin.
+
+An **origin** is the scheme (such as HTTPS), hostname and port of a web address. Two subdomains can belong to the same site while still being different origins. See [third-party cookies](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies) for more about browser restrictions.
+
+Make a note of your preferred arrangement. You do not need to configure it now: either way, start by getting your own Simple Comment installation running on Netlify. In [step 4](#4-add-comments-to-your-website), you will connect your website to it using the appropriate instructions.
 
 ## Setup
 
@@ -291,31 +301,19 @@ A working demonstration page confirms that the comment service can read and writ
 
 ### 4. Add comments to your website
 
-Now that your demonstration page works, add Simple Comment to one page of your website, rather than all of your pages at once.
+Your demonstration page is working. Now it's time to connect Simple Comment to your website. Start with one page rather than all of your pages at once.
 
-#### Decide where the comment service will run
-
-You now have a working Simple Comment service on Netlify. You can keep it there and add the widget to your existing website, wherever that website is hosted.
-
-If your website is already hosted on Netlify, or you have more control over your web hosting, consider running the comment service alongside your website instead. There is a reason to do this: browsers can restrict the cookies that keep visitors signed in when the comment service runs on a different site.
-
-For example, suppose your blog is at `https://blog.example.com`. There are three possible arrangements:
-
-- **Separate sites:** Your blog stays where it is, and the comment service runs at your own Netlify address, such as `https://your-comment-project.netlify.app`. Some browsers may prevent sign-in or posting because the service's cookies are third-party cookies.
-- **Two addresses on your own domain:** Your blog stays at `https://blog.example.com`, and the comment service runs at `https://comments.example.com`. This requires control of your domain and some additional hosting configuration, but the two addresses belong to the same site.
-- **One address:** Both the blog and the comment service are served from `https://blog.example.com`. This is preferred for sign-in reliability, where your hosting supports it. You need to make the comment API available under the blog's address.
-
-The last arrangement is called **same-origin**. An origin consists of the scheme (such as HTTPS), hostname and port. The first two arrangements have different origins and require cross-origin configuration, even if both addresses belong to the same site. Having two separate projects on Netlify does not by itself make them same-origin.
-
-To use the one-address arrangement on your own website, your website must actually serve the API or forward requests to it. How to arrange this depends on your host.
-
-Whichever arrangement you choose, test sign-in and posting on one page of your website before adding comments throughout the site. A visible comment section is not proof that authentication works. See [third-party cookies](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies) for background. Do not require visitors to disable their privacy protections.
+Before installing, you [decided where your comment service would run](#decide-where-the-comment-service-will-run). That decision determines which of the following instructions to use. Follow **either** step 4.1 or step 4.2, then continue with the widget installation below.
 
 #### Configure the frontend API URL
 
-Your first deployment was set up to let the demonstration page communicate with the API at the same address. Now choose how the widget on your own website will reach the comment service.
+Your first deployment was set up to let the demonstration page communicate with the API at the same address. You may now need to change three environment variables so that the widget on your own website can reach the comment service.
 
-**If your website is hosted separately**, change these three settings in Netlify:
+#### 4.1 Separate addresses (cross-origin)
+
+Use this arrangement if your website and comment service have different origins, even if they are subdomains of the same domain.
+
+Change these three settings in Netlify:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,https://your-comment-project.netlify.app
@@ -325,7 +323,13 @@ VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/fu
 
 Replace `https://blog.example.com` with your website's actual origin and both occurrences of `your-comment-project.netlify.app` with your own Netlify hostname. If you want to use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first. Use the actual service address in both settings.
 
-**If your website serves the API from the same origin**, use these settings instead:
+If your site sends the full referring page address, a matching page pattern in `ALLOW_ORIGIN` may also be needed. See the [configuration reference](#environment-contract-backendfunctions-runtime).
+
+#### 4.2 One address (same-origin)
+
+Use this arrangement only if your website actually serves the comment API at `/.netlify/functions` or forwards requests at that path to it. How you arrange this depends on your website host.
+
+Use these three settings instead:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**,https://your-comment-project.netlify.app
@@ -333,9 +337,11 @@ IS_CROSS_SITE=false
 VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
-This works only if your website serves the API at `/.netlify/functions`. The path pattern in `ALLOW_ORIGIN` is for allowing new discussions on pages beneath that host when the browser sends the full page address. If your website and demonstration page use the same origin, you only need to list that exact origin once.
+Replace the example addresses with your own. The path pattern in `ALLOW_ORIGIN` is for allowing new discussions on pages beneath that host when the browser sends the full page address. If your website and demonstration page use the same origin, you only need to list that exact origin once.
 
-In both arrangements, keep your own demonstration page's actual origin in `ALLOW_ORIGIN` so you can continue testing there. An origin is the part of a URL up to (but not including) the first path, for example `https://blog.example.com`. Include the scheme and any non-default port. For cross-origin requests, use the exact origin; if your site sends the full referring page address, a matching page pattern may also be needed. See the [configuration reference](#environment-contract-backendfunctions-runtime) for more detail. Do not use a blanket wildcard (`*`) to resolve access errors.
+#### Apply your settings
+
+Whichever arrangement you chose, keep your own demonstration page's actual origin in `ALLOW_ORIGIN` so you can continue testing there. Use exact origins, including the scheme and any non-default port, for trusted cross-origin requests. Do not use a blanket wildcard (`*`) to resolve access errors.
 
 The API URL must not end with a slash. It is a public address included in the widget when Netlify builds it. This is why you need to deploy again before obtaining the widget files for your website.
 
