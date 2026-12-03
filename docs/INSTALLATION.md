@@ -79,6 +79,42 @@ Start with GitHub. Netlify will use your copy of the Simple Comment software to 
 
 Next, you will make a local copy of your fork (a *clone*) to prepare the database from your computer. The local clone is separate from the online fork.
 
+#### Prepare your computer
+
+You need three tools to make the local copy and run the database setup:
+
+- [Git](https://git-scm.com/downloads/), which downloads and tracks the repository.
+- [Node.js](https://nodejs.org/en/download/), which runs the setup program. Use the version recorded in [`.nvmrc`](../.nvmrc) in your fork, currently 22.22.0. Select that version in the download archive or use a Node version manager.
+- [Yarn Classic (1.x)](https://classic.yarnpkg.com/en/docs/install), which installs the project's dependencies and runs its commands. Node includes the package manager npm, which you can use to install Yarn if needed.
+
+Open a terminal (an application for running text commands) after installing Git and Node. Check that they are available:
+
+```sh
+git --version
+node --version
+npm --version
+```
+
+If you do not have Yarn Classic, install it using:
+
+```sh
+npm install --global yarn@1
+```
+
+Check that `yarn --version` reports a version starting with `1.`. Resolve any missing-command or version problems before continuing. These commands are intended for a Unix-like terminal such as macOS, Linux or Windows Subsystem for Linux (WSL). The project does not establish a native Windows installation path here.
+
+Now [clone your fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo#cloning-your-forked-repository). For example, copy the HTTPS repository address from the **Code** menu on your fork and run the following in a folder where you want to keep Simple Comment, replacing `YOUR-USERNAME` with your GitHub username:
+
+```sh
+git clone https://github.com/YOUR-USERNAME/simple-comment.git
+cd simple-comment
+yarn install --frozen-lockfile
+```
+
+If you chose a different repository name, adjust the address and folder name. The last command downloads the dependencies specified by the project. Run it in the main project folder, where `package.json`, `yarn.lock` and `example.env` are located.
+
+**Checkpoint:** The clone and dependency installation should finish without errors. Keep the terminal in this folder for the next steps. You do not need to install or run MongoDB on your computer, because you will use Atlas. You also do not need to run the application locally for this installation.
+
 1. Copy [`example.env`](../example.env) into the same, project root directory and rename it to be `.env`
 1. In `.env`, enter your own values for the required backend runtime variables (replace everything to the right of `=`):
    - `DB_CONNECTION_STRING`
