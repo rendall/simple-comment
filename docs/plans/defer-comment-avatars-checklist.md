@@ -12,7 +12,8 @@ Source plan: [Defer comment avatar generation until visible](defer-comment-avata
 
 ## Atomic Checklist
 
-- [ ] T01 `[validation]` Pin the comparison source and inputs. Verify that `master` includes `8934d46` and the #376 merge. Extract `./reference/fixtures/avatar-stress.json` and `./reference/fixtures/avatar-repeated.json` from `docs/archive/avatar-generation-reproduction.tar.gz`. Record their digests and the matched production and browser settings. On the pinned base, run `yarn run test:frontend:components src/tests/frontend/components/DiscussionDisplay.markdown.test.ts src/tests/frontend/components/DiscussionDisplay.moderation.test.ts`.
+- [x] T01 `[validation]` Pin the comparison source and inputs. Verify that `master` includes `8934d46` and the #376 merge. Extract `./reference/fixtures/avatar-stress.json` and `./reference/fixtures/avatar-repeated.json` from `docs/archive/avatar-generation-reproduction.tar.gz`. Record their digests and the matched production and browser settings. On the pinned base, run `yarn run test:frontend:components src/tests/frontend/components/DiscussionDisplay.markdown.test.ts src/tests/frontend/components/DiscussionDisplay.moderation.test.ts`.
+  - Evidence. The approved checklist at `fef122a` runs against common base `dce4ce6`. Both archived topic digests match #354. The base Markdown and moderation run passed all 17 tests.
   - Trace
     - “Pin a current `master` revision containing formatter reuse and the merged #354 record as the common source for both builds.” (Validation Strategy)
     - “Serve identical fixture bytes to both builds within each pair.” (Validation Strategy)
