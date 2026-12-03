@@ -40,19 +40,30 @@ When you have more restrictive access available, add and verify the intended add
 
 **Checkpoint:** Your intended cluster has a dedicated database user, and you have arranged access for your setup command and eventual hosted service. Keep the password in your password manager or another private location.
 
-* Click *Choose a connection method*
-  * Click *Connect your application*
-    * Under *Select your driver and version* select *Node.js* and *3.6 or later*
-    * It will look something like this:
-      * `mongodb+srv://hangtheadmin:<password>@cluster0.ypopp.mongodb.net/<dbname>?retryWrites=true`
-    * Click *Copy* next to the connection string
-    * Paste that string as the value in the `DB_CONNECTION_STRING` in `.env`
-    * Replace the `<password>` part with your `DATABASE_ADMIN_PASSWORD`
-    * Replace the `<dbname>` part with your `DATABASE_NAME`
-      * Example: `DB_CONNECTION_STRING=mongodb+srv://hangtheadmin:K2216xwxkYUjdib@cluster0.ypopp.mongodb.net/simple-comment-db?retryWrites=true`
-* Congratulations! You have your own cloud database cluster!
-  * You can log out and close all windows
+## Get your connection string
+
+The connection string is the address and credentials Simple Comment uses to connect to the database. Treat the entire string as a password.
+
+1. Open your cluster in Atlas, choose **Connect**, and follow the [Drivers connection instructions](https://www.mongodb.com/docs/atlas/driver-connection/). Select Node.js and the driver version corresponding to the MongoDB dependency in [package.json](../package.json) (currently 5.x).
+2. Copy the connection string Atlas supplies. Use the database user you created above, not your Atlas sign-in details. The string usually begins with `mongodb+srv://` and contains the cluster hostname and connection options.
+3. Fill in any remaining username or password placeholders. If the username or password contains reserved URI characters, [percent-encode them as Atlas explains](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password). Do not paste credentials into an online encoding tool. Retain the supplied cluster hostname and options.
+
+For illustration only, a connection string might look like this:
+
+```text
+mongodb+srv://simple-comment-app:<password>@cluster.example.invalid/?retryWrites=true&w=majority
+```
+
+Use the actual string from your Atlas cluster, not this example. Simple Comment selects its application database using the separate `DATABASE_NAME` setting. Do not replace the authentication database or other Atlas-supplied options with the application database name.
+
+Keep the completed string private. You will use it as `DB_CONNECTION_STRING` in your local `.env` file for database setup, and as the runtime database credential in Netlify. If you have separate maintenance and runtime users, keep the corresponding strings separate. No separate `DATABASE_ADMIN_PASSWORD` setting is needed.
+
+**Checkpoint:** You should now have the completed private connection string and the database name you chose earlier. The cluster being ready in Atlas does not yet prove that Simple Comment can connect.
 
 ## Simple Comment database setup
 
-After configuring the connection and database name, run the [database setup command](INSTALLATION.md#database-setup) from your Simple Comment checkout. For an existing cluster, follow the [upgrade procedure](INSTALLATION.md#upgrading-an-existing-installation).
+Return to the [database setup instructions](INSTALLATION.md#database-setup) to enter these settings, run the setup command and verify the required indexes. For an existing installation with data, follow the [upgrade procedure](INSTALLATION.md#upgrading-an-existing-installation) instead.
+
+If the setup command cannot connect, check the selected project, database user, IP access list and connection string. See [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/). Do not proceed to deployment until database setup succeeds. The later Netlify demonstration-page checkpoint separately verifies hosted connectivity.
+
+If something in this guide is confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues) without including private credentials.
