@@ -135,7 +135,11 @@ A stolen password could allow someone to take over your comment section. With th
 
 Passwords, private signing keys and API keys are examples of what we call **secrets**. They are the keys to your installation. Keep them out of your GitHub repository and anything else that is publicly accessible.
 
-So how do you give Simple Comment the information it needs without making it public? Through **environment variables**: named settings that the software reads when it is built or runs. Some settings, such as a database name or a web address, aren't secrets. Others give the software access to protected resources.
+Simple Comment needs secrets to connect to your database, authenticate you as the owner, and keep track of valid login sessions. If you enable email notifications, it also needs a private key to send email through your chosen provider.
+
+Simple Comment is open source: anyone can read its source code. But they should never be able to read your secrets. The code can be public because it contains instructions for using these secrets, not your actual secret values. Your running comment service receives those values separately, and the widget on your website does not need them.
+
+We accomplish this using **environment variables**: named settings that the software reads when it is built or runs. For example, the source code refers to a setting named `DB_CONNECTION_STRING`, but you supply your own database connection string privately. Some settings, such as a database name or a web address, aren't secrets and can be public.
 
 On your computer, you can supply these settings in a plain-text file. There are two filenames to be aware of:
 
