@@ -37,7 +37,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
 
 ### Validation items
 
-- [ ] T01 `[validation]` Exercise the existing environment gate with a valid ID and email-shaped, guest-shaped, too-short, empty, and missing IDs under `NETLIFY=true`. From a clean checkout without deployment configuration, run the following and record the results. Expect success for the first and last commands and a nonzero exit naming the setting and allowed format for the other five. Verify the gate is first in the existing Netlify build command.
+- [x] T01 `[validation]` Exercise the existing environment gate with a valid ID and email-shaped, guest-shaped, too-short, empty, and missing IDs under `NETLIFY=true`. From a clean checkout without deployment configuration, run the following and record the results. Expect success for the first and last commands and a nonzero exit naming the setting and allowed format for the other five. Verify the gate is first in the existing Netlify build command.
   - Depends on C01.
   - Commands
     ```sh
