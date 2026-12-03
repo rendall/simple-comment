@@ -17,6 +17,12 @@ Simple Comment enforces account and moderation permissions on the server. Ordina
 - Give the comment service a dedicated database user limited to its own database. Keep any more privileged maintenance or restore credentials separate. Review the [database access guidance](MONGODB_ATLAS.md#create-a-database-user) and restrict network access where your hosting allows it.
 - Keep your own website and comment service on the recommended same-site arrangement. List only the intended website origins in `ALLOW_ORIGIN`; do not allow every origin to work around an installation error. See the [configuration reference](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
+### Installing with AI assistance
+
+Sign in to your service accounts yourself. Never paste passwords, verification codes, database connection strings or other secrets into an AI conversation. If your agent needs a secret to complete a task, use a secure credential-entry mechanism, such as Cloud Vault, a secrets manager or a secure environment variable binding, where available.
+
+Some agents also support private terminal input, where you can enter a secret without displaying it. Ask your agent to investigate the available mechanisms. Ensure that secrets are not recorded in conversation history, terminal logs or command arguments, and that temporary copies are removed when no longer needed. If no suitable mechanism exists, perform the credential-dependent step yourself.
+
 ## Keep secrets separate from software
 
 Simple Comment is open source. It is normal for your fork and your browser's widget files to be public. Your credentials, however, must remain private.
