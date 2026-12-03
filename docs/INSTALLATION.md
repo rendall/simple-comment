@@ -129,6 +129,23 @@ If you chose a different repository name, adjust the address and folder name. Th
 
 **Checkpoint:** The clone and dependency installation should finish without errors. Keep the terminal in this folder for the next steps. You do not need to install or run MongoDB on your computer, because you will use Atlas. You also do not need to run the application locally for this installation.
 
+#### Secrets
+
+A stolen password could allow someone to take over your comment section. With the right database credentials, they could even read, alter or erase your data.
+
+Passwords, private signing keys and API keys are examples of what we call **secrets**. They are the keys to your installation. Keep them out of your GitHub repository and anything else that is publicly accessible.
+
+So how do you give Simple Comment the information it needs without making it public? Through **environment variables**: named settings that the software reads when it is built or runs. Some settings, such as a database name or a web address, aren't secrets. Others give the software access to protected resources.
+
+On your computer, you can supply these settings in a plain-text file. There are two filenames to be aware of:
+
+- [`example.env`](../example.env) is the example file included with Simple Comment on GitHub. It shows what the settings look like. Never put your real secrets in this file or use its sample secrets for your installation.
+- `.env` is your own local configuration file, containing your actual settings. You'll create it in the next step. Each line contains a setting name, an equals sign and its value. The project's [`.gitignore`](../.gitignore) tells Git to leave this file out of commits as long as it hasn't already been added to Git. This is a safeguard, not encryption.
+
+Your private settings belong on your computer or in your hosting provider's environment-variable settings, not in the software you share on GitHub. Never commit a populated `.env` file, publish it on your website, or share its secrets in issue reports, screenshots or logs.
+
+**What if a secret gets out?** Treat it as compromised. Revoke or replace the exposed password or key, update the affected configuration and redeploy as needed. Simply deleting it from GitHub is not enough: older versions or copies may still contain it. See [GitHub's guidance on exposed secrets](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
 ### 2. Create your database
 
 Comments and user information need a place to be stored so they are still there when someone comes back to your website. That is the database. MongoDB Atlas hosts it for you.
@@ -149,17 +166,6 @@ Keep the database name consistent in all the following steps. If you already use
 
 Prepare your new database before deploying. The setup command creates indexes: structures that help MongoDB find comments and accounts efficiently and ensure that account IDs are unique. There is no need to enter database records by hand.
 
-##### Understanding environment variables
-
-Simple Comment needs some information that is specific to your installation, such as the name of your database and the password needed to connect to it. Rather than putting that information in the software's source code, we supply it through **environment variables**. These are named settings that a program can read when it runs or is built.
-
-A file called `.env` is a convenient way to supply these settings to programs on your computer. Each line contains a setting name, an equals sign and its value. You'll find two closely related filenames in this guide:
-
-- [`example.env`](../example.env) is the example file included with the project on GitHub. It shows the settings and their example values. Never put your real passwords or keys in this file or use its sample secrets for your installation.
-- `.env` is your own local configuration file, containing your actual settings. The project's [`.gitignore`](../.gitignore) tells Git not to add this file when it is untracked. That helps prevent accidental publication, but does not encrypt the file or protect a file already tracked by Git.
-
-GitHub holds the software; your private settings belong on your computer or in the environment-variable settings of your hosting provider. Keeping them separate means you can use the same software without sharing your passwords with anyone who can see your repository.
-
 ##### Enter your database settings
 
 In the main project folder, create a plain-text file named `.env` (including the leading dot, with no `.txt` extension). You only need the following two settings for database setup:
@@ -172,8 +178,6 @@ DATABASE_NAME=simple-comment-db
 Replace `YOUR_PRIVATE_MONGODB_CONNECTION_STRING` by pasting the connection string you copied from the **Connect → Drivers** instructions in Atlas. You do not need to construct the address yourself. Fill in any remaining username or password placeholders as directed by Atlas, including [encoding special characters](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password) if necessary. Replace `simple-comment-db` with your chosen database name if you used a different one.
 
 The setup command reads this local file. If either setting is already defined in your terminal's environment, that value takes precedence. Confirm that both point to the intended new database.
-
-**Keep secrets private.** Never commit a populated `.env` file, paste credentials into public issue reports, or upload them to your website's public files. If you accidentally publish a password or key, treat it as compromised and revoke or replace it. Update the affected configuration and redeploy as needed. Deleting the file from GitHub is not enough: older versions or copies may still contain the secret. See [GitHub's guidance on exposed secrets](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
 The database user used for setup needs permission to list collections and indexes, read records for validation, explain a query, and create indexes in the target database. If you have separate maintenance and runtime credentials, use the maintenance credentials only for setup.
 
