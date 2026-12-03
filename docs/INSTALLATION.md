@@ -239,7 +239,7 @@ JWT_SECRET=YOUR_RANDOM_SIGNING_KEY
 SIMPLE_COMMENT_MODERATOR_ID=site-owner
 SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
 SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=YOUR_EMAIL_ADDRESS
-ALLOW_ORIGIN=https://blog.example.com
+ALLOW_ORIGIN=https://blog.example.com,https://your-comment-project.netlify.app
 IS_CROSS_SITE=true
 VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
 ```
@@ -260,17 +260,19 @@ Copy the value printed by the command into the `JWT_SECRET` setting. Keep it pri
 
 The widget needs to know where to send its requests. The last three settings connect your website to your service.
 
-**If your website and comment service have different hostnames or ports**, the template above shows the right arrangement. Replace `https://blog.example.com` with the actual origin of your website, and replace `your-comment-project.netlify.app` with the actual hostname of your Netlify project. Keep `IS_CROSS_SITE=true`. If you use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first.
+**If your website and comment service have different hostnames or ports**, the template above shows the right arrangement. Replace `https://blog.example.com` with the actual origin of your website, and replace both occurrences of `your-comment-project.netlify.app` with the actual hostname of your Netlify project. Keep `IS_CROSS_SITE=true`. If you use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first and use that address for the service in both settings.
 
 **If both are served from the same origin**, use these three settings instead, adapting the website name:
 
 ```dotenv
-ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**
+ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**,https://your-comment-project.netlify.app
 IS_CROSS_SITE=false
 VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 This works only if your website serves the API at that path. The path pattern in `ALLOW_ORIGIN` is for allowing new discussions on pages beneath that host when the browser sends the full page address.
+
+In both examples, `ALLOW_ORIGIN` includes your website and the address of your own Netlify demonstration page, separated by commas. This lets you try your new installation before adding it to your website. Use the actual HTTPS address where your demonstration page will be served, not the address of the project's public demo. If your website and your demonstration page use the same origin, you only need to list that exact origin once.
 
 The origin is the part of your website's address up to (but not including) the first path, for example `https://blog.example.com`. Include the scheme and any non-default port. For cross-origin requests, use the exact origin; if your site sends the full referring page address, a matching page pattern may also be needed. See the [environment contract](#environment-contract-backendfunctions-runtime) for more detail. Do not use a blanket wildcard (`*`) to resolve access errors.
 
@@ -280,7 +282,7 @@ The API URL must not end with a slash. It is a public address, included in the w
 
 - Every `YOUR_...` placeholder has been replaced with a real value.
 - The database name matches the database you prepared in step 2.
-- The website and comment service addresses match your chosen hosting arrangement.
+- The website and comment service addresses match your chosen hosting arrangement, and `ALLOW_ORIGIN` includes the address of your own demonstration page.
 - Your password and signing key are set, and optional email-provider settings are left out.
 
 Once these are in place, you have everything you need to configure your Netlify project.
@@ -303,15 +305,27 @@ Mark sensitive values as secrets where Netlify offers that option. Never put the
 
 Once your settings are ready, [trigger a new production deploy from your fork](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#retry-deploy-from-latest-branch-commit). Netlify uses the values available at deployment time. If you change them later, deploy again.
 
-**Checkpoint:** In Netlify, you should see a successful published deploy and its HTTPS address. If the build fails, check the deploy log for the first reported error. A successful build does not verify the database connection, login or posting. You will test those from your actual website.
+**Checkpoint:** In Netlify, you should see a successful published deploy and its HTTPS address. If the build fails, check the deploy log for the first reported error. A successful build does not yet mean your comment service is working. You can check that next.
 
 If your project is private, consult [Netlify's project visibility guide](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/) when you are ready to test the widget: visitors must be able to reach the API without signing in to Netlify. If making the project public changes its hostname, update the API URL (and allowed origins if applicable) and deploy again before copying the widget. Confirm that your database setup succeeded first.
 
-You may also open the demonstration page on your own deployment to inspect it. It may not be configured as an allowed origin when your real website is hosted elsewhere; do not broaden access merely to make the demonstration page work.
+#### Try your own demonstration page
+
+Your Netlify deployment comes with a demonstration page, just like the live demo you saw earlier. This is your own installation, connected to your own database. You can try it without making any changes to your website.
+
+1. Open your Netlify project's published HTTPS address in your browser (use your comment service's own domain if you configured one). Find the **Try Simple Comment** section.
+2. Select **Login** in the comment section. Leave the comment field empty and enter your owner username (such as `site-owner`) and the password you set earlier. Select **Log in**.
+3. You should see your owner profile. Write a short test comment, select **Add comment**, and reload the page. Your comment should still be there.
+
+**Checkpoint:** If you can sign in and your test comment is saved, your new comment service is working! You are ready to try it on your website.
+
+If any of these checks fail, stop here. Check that the demonstration page's actual origin is in `ALLOW_ORIGIN`, that the API URL points to your own deployment (or is relative to it), and that the correct database settings and owner credentials are in Netlify. See [Troubleshooting](#troubleshooting), including how to find the service's function logs. Redeploy after correcting settings and try again.
+
+A working demonstration page confirms that the comment service can read and write data and that owner sign-in works there. Your own website may have additional browser or hosting restrictions, so you still need to test the widget on that website.
 
 ### 4. Add comments to your website
 
-Now add Simple Comment to one page of your website, rather than all of your pages at once.
+Now that your demonstration page works, add Simple Comment to one page of your website, rather than all of your pages at once.
 
 #### Embed the widget
 
@@ -369,7 +383,7 @@ By default, the widget derives a discussion identifier from the current page URL
 
 ### 5. Check your installation
 
-Before adding the widget to the rest of your website, try it as both an ordinary reader and as the installation owner. These checks exercise the running API and database, not just the published files.
+You have already tested the comment service on its demonstration page. Now check that it works from your website, both as an ordinary reader and as the installation owner. This is especially important when the two sites have different addresses.
 
 1. Open a new discussion page while signed out. The widget should load and let you participate. With the default settings, visitors can read discussions, post as guests or register for an account.
 2. Enter a short test comment, select **Guest**, fill in a display name and an email address you control, and select **Add comment**. Post a reply, then reload the page. Both comments should still be there.
