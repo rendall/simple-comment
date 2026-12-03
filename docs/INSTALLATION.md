@@ -59,23 +59,7 @@ Make sure you have:
 
 You can work through the installation in stages and come back to it later. The goal is to have a working comment section on one test page before adding it to the rest of your website.
 
-### Decide where the comment service will run
-
-You can set up Simple Comment in a separate Netlify project just for your comments, while keeping your website exactly where it is. This is the most straightforward arrangement if you don't control how your existing website is hosted.
-
-If your website is already hosted on Netlify, or you have more control over your web hosting, consider running the comment service alongside your website instead. There is a reason to do this: browsers can restrict the cookies that keep visitors signed in when the comment service runs on a different site.
-
-For example, suppose your blog is at `https://blog.example.com`. There are three possible arrangements:
-
-- **Separate sites:** Your blog stays where it is, and the comment service runs at your own Netlify address, such as `https://your-comment-project.netlify.app`. Some browsers may prevent sign-in or posting because the service's cookies are third-party cookies.
-- **Two addresses on your own domain:** Your blog stays at `https://blog.example.com`, and the comment service runs at `https://comments.example.com`. This requires control of your domain and some additional hosting configuration, but the two addresses belong to the same site.
-- **One address:** Both the blog and the comment service are served from `https://blog.example.com`. This is preferred for sign-in reliability, where your hosting supports it. You need to make the comment API available under the blog's address.
-
-The last arrangement is called **same-origin**. An origin consists of the scheme (such as HTTPS), hostname and port. The first two arrangements have different origins and require cross-origin configuration, even if both addresses belong to the same site. Having two separate projects on Netlify does not by itself make them same-origin.
-
-Netlify will publish the comment service and a demonstration page together. To use the one-address arrangement on your own website, your website must actually serve the API or forward requests to it. How to arrange this depends on your host.
-
-Whichever arrangement you choose, test sign-in and posting on one page of your website before adding comments throughout the site. A visible comment section is not proof that authentication works. See [third-party cookies](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies) for background. Do not require visitors to disable their privacy protections.
+If your website and comment service run on different sites, browser restrictions can affect sign-in. See the [hosting arrangements](#decide-where-the-comment-service-will-run) before starting if you are unsure whether your website supports the integration. You do not need to configure that connection until your own Simple Comment deployment is working.
 
 ## Setup
 
@@ -209,7 +193,9 @@ If the command cannot connect, check the selected cluster and database, connecti
 
 ### 3. Deploy your comment service on Netlify
 
-You now have your software and a prepared database. Netlify will build your copy of Simple Comment, publish the widget files and run the API that connects the widget to Atlas. You do not need to operate a traditional application server.
+You now have your software and a prepared database. Netlify will build your copy of Simple Comment and run your comment service. It will also publish a demonstration page where you can try your installation.
+
+For this first deployment, everything runs together on Netlify. You do not need to change your existing website yet.
 
 #### Create a project
 
@@ -230,7 +216,7 @@ Earlier, you supplied environment variables to the database setup program on you
 
 Some settings are needed when Netlify builds the software, while others are needed when your comment service is running. For example, the widget needs to know the public address of your comment service, but only the service itself needs the database password.
 
-Here is a template for an installation where your website is hosted separately. You can paste it into Netlify's import form in the next step, or enter each setting individually.
+Here is a template for your first deployment. You can paste it into Netlify's import form in the next step, or enter each setting individually.
 
 ```dotenv
 DB_CONNECTION_STRING=YOUR_PRIVATE_MONGODB_CONNECTION_STRING
@@ -239,9 +225,9 @@ JWT_SECRET=YOUR_RANDOM_SIGNING_KEY
 SIMPLE_COMMENT_MODERATOR_ID=site-owner
 SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
 SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=YOUR_EMAIL_ADDRESS
-ALLOW_ORIGIN=https://blog.example.com,https://your-comment-project.netlify.app
-IS_CROSS_SITE=true
-VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
+ALLOW_ORIGIN=https://your-comment-project.netlify.app
+IS_CROSS_SITE=false
+VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 Fill in the template using the instructions below. Leave optional email-provider settings out for now.
@@ -256,33 +242,13 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Copy the value printed by the command into the `JWT_SECRET` setting. Keep it private and unchanged across routine deployments. Changing it invalidates existing login tokens, so users will need to sign in again.
 
-#### Configure the frontend API URL
-
-The widget needs to know where to send its requests. The last three settings connect your website to your service.
-
-**If your website and comment service have different hostnames or ports**, the template above shows the right arrangement. Replace `https://blog.example.com` with the actual origin of your website, and replace both occurrences of `your-comment-project.netlify.app` with the actual hostname of your Netlify project. Keep `IS_CROSS_SITE=true`. If you use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first and use that address for the service in both settings.
-
-**If both are served from the same origin**, use these three settings instead, adapting the website name:
-
-```dotenv
-ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**,https://your-comment-project.netlify.app
-IS_CROSS_SITE=false
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
-```
-
-This works only if your website serves the API at that path. The path pattern in `ALLOW_ORIGIN` is for allowing new discussions on pages beneath that host when the browser sends the full page address.
-
-In both examples, `ALLOW_ORIGIN` includes your website and the address of your own Netlify demonstration page, separated by commas. This lets you try your new installation before adding it to your website. Use the actual HTTPS address where your demonstration page will be served, not the address of the project's public demo. If your website and your demonstration page use the same origin, you only need to list that exact origin once.
-
-The origin is the part of your website's address up to (but not including) the first path, for example `https://blog.example.com`. Include the scheme and any non-default port. For cross-origin requests, use the exact origin; if your site sends the full referring page address, a matching page pattern may also be needed. See the [environment contract](#environment-contract-backendfunctions-runtime) for more detail. Do not use a blanket wildcard (`*`) to resolve access errors.
-
-The API URL must not end with a slash. It is a public address, included in the widget when Netlify builds it. If you change it later, you will need to rebuild and publish the widget again.
+- **Your Netlify address:** In `ALLOW_ORIGIN`, replace `https://your-comment-project.netlify.app` with your own Netlify project's HTTPS address, without a trailing slash. Leave the last two settings as shown. They let the demonstration page communicate with your comment service.
 
 **Checkpoint:** Your configuration is ready! Check your prepared settings (or your private `.env` file, if you are using one) before moving on:
 
 - Every `YOUR_...` placeholder has been replaced with a real value.
 - The database name matches the database you prepared in step 2.
-- The website and comment service addresses match your chosen hosting arrangement, and `ALLOW_ORIGIN` includes the address of your own demonstration page.
+- `ALLOW_ORIGIN` contains your own Netlify address, and the last two settings match the template.
 - Your password and signing key are set, and optional email-provider settings are left out.
 
 Once these are in place, you have everything you need to configure your Netlify project.
@@ -299,7 +265,7 @@ Use these settings for your **Production** deployment (your live service). Avoid
 
 Mark sensitive values as secrets where Netlify offers that option. Never put them in a variable whose name starts with `VITE_`, in `netlify.toml`, in your GitHub repository, or in your public website files.
 
-**Checkpoint:** In Netlify, you should now see all the settings from the template, with your own values. Check that no placeholders remain, that the database is the one you prepared, and that your API and website addresses match your chosen arrangement.
+**Checkpoint:** In Netlify, you should now see all the settings from the template, with your own values. Check that no placeholders remain, that the database is the one you prepared, and that your Netlify address is correct.
 
 #### Deploy and check the result
 
@@ -307,25 +273,75 @@ Once your settings are ready, [trigger a new production deploy from your fork](h
 
 **Checkpoint:** In Netlify, you should see a successful published deploy and its HTTPS address. If the build fails, check the deploy log for the first reported error. A successful build does not yet mean your comment service is working. You can check that next.
 
-If your project is private, consult [Netlify's project visibility guide](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/) when you are ready to test the widget: visitors must be able to reach the API without signing in to Netlify. If making the project public changes its hostname, update the API URL (and allowed origins if applicable) and deploy again before copying the widget. Confirm that your database setup succeeded first.
+If your Netlify project is private, sign in to Netlify to open its published page. You can leave the project private while you test your installation.
 
 #### Try your own demonstration page
 
 Your Netlify deployment comes with a demonstration page, just like the live demo you saw earlier. This is your own installation, connected to your own database. You can try it without making any changes to your website.
 
-1. Open your Netlify project's published HTTPS address in your browser (use your comment service's own domain if you configured one). Find the **Try Simple Comment** section.
+1. Open your Netlify project's published HTTPS address in your browser. Find the **Try Simple Comment** section.
 2. Select **Login** in the comment section. Leave the comment field empty and enter your owner username (such as `site-owner`) and the password you set earlier. Select **Log in**.
 3. You should see your owner profile. Write a short test comment, select **Add comment**, and reload the page. Your comment should still be there.
 
 **Checkpoint:** If you can sign in and your test comment is saved, your new comment service is working! You are ready to try it on your website.
 
-If any of these checks fail, stop here. Check that the demonstration page's actual origin is in `ALLOW_ORIGIN`, that the API URL points to your own deployment (or is relative to it), and that the correct database settings and owner credentials are in Netlify. See [Troubleshooting](#troubleshooting), including how to find the service's function logs. Redeploy after correcting settings and try again.
+If any of these checks fail, stop here. Check your Netlify address in `ALLOW_ORIGIN`, confirm that the last two settings match the first-deployment template, and check that the correct database settings and owner credentials are in Netlify. See [Troubleshooting](#troubleshooting), including how to find the service's function logs. Redeploy after correcting settings and try again.
 
 A working demonstration page confirms that the comment service can read and write data and that owner sign-in works there. Your own website may have additional browser or hosting restrictions, so you still need to test the widget on that website.
 
 ### 4. Add comments to your website
 
 Now that your demonstration page works, add Simple Comment to one page of your website, rather than all of your pages at once.
+
+#### Decide where the comment service will run
+
+You now have a working Simple Comment service on Netlify. You can keep it there and add the widget to your existing website, wherever that website is hosted.
+
+If your website is already hosted on Netlify, or you have more control over your web hosting, consider running the comment service alongside your website instead. There is a reason to do this: browsers can restrict the cookies that keep visitors signed in when the comment service runs on a different site.
+
+For example, suppose your blog is at `https://blog.example.com`. There are three possible arrangements:
+
+- **Separate sites:** Your blog stays where it is, and the comment service runs at your own Netlify address, such as `https://your-comment-project.netlify.app`. Some browsers may prevent sign-in or posting because the service's cookies are third-party cookies.
+- **Two addresses on your own domain:** Your blog stays at `https://blog.example.com`, and the comment service runs at `https://comments.example.com`. This requires control of your domain and some additional hosting configuration, but the two addresses belong to the same site.
+- **One address:** Both the blog and the comment service are served from `https://blog.example.com`. This is preferred for sign-in reliability, where your hosting supports it. You need to make the comment API available under the blog's address.
+
+The last arrangement is called **same-origin**. An origin consists of the scheme (such as HTTPS), hostname and port. The first two arrangements have different origins and require cross-origin configuration, even if both addresses belong to the same site. Having two separate projects on Netlify does not by itself make them same-origin.
+
+To use the one-address arrangement on your own website, your website must actually serve the API or forward requests to it. How to arrange this depends on your host.
+
+Whichever arrangement you choose, test sign-in and posting on one page of your website before adding comments throughout the site. A visible comment section is not proof that authentication works. See [third-party cookies](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies) for background. Do not require visitors to disable their privacy protections.
+
+#### Configure the frontend API URL
+
+Your first deployment was set up to let the demonstration page communicate with the API at the same address. Now choose how the widget on your own website will reach the comment service.
+
+**If your website is hosted separately**, change these three settings in Netlify:
+
+```dotenv
+ALLOW_ORIGIN=https://blog.example.com,https://your-comment-project.netlify.app
+IS_CROSS_SITE=true
+VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
+```
+
+Replace `https://blog.example.com` with your website's actual origin and both occurrences of `your-comment-project.netlify.app` with your own Netlify hostname. If you want to use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first. Use the actual service address in both settings.
+
+**If your website serves the API from the same origin**, use these settings instead:
+
+```dotenv
+ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**,https://your-comment-project.netlify.app
+IS_CROSS_SITE=false
+VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+```
+
+This works only if your website serves the API at `/.netlify/functions`. The path pattern in `ALLOW_ORIGIN` is for allowing new discussions on pages beneath that host when the browser sends the full page address. If your website and demonstration page use the same origin, you only need to list that exact origin once.
+
+In both arrangements, keep your own demonstration page's actual origin in `ALLOW_ORIGIN` so you can continue testing there. An origin is the part of a URL up to (but not including) the first path, for example `https://blog.example.com`. Include the scheme and any non-default port. For cross-origin requests, use the exact origin; if your site sends the full referring page address, a matching page pattern may also be needed. See the [configuration reference](#environment-contract-backendfunctions-runtime) for more detail. Do not use a blanket wildcard (`*`) to resolve access errors.
+
+The API URL must not end with a slash. It is a public address included in the widget when Netlify builds it. This is why you need to deploy again before obtaining the widget files for your website.
+
+If your Netlify project is private, consult [Netlify's project visibility guide](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/): your visitors must be able to reach the comment service without signing in to Netlify. If you change the service's hostname, update the settings accordingly.
+
+**Checkpoint:** Save the updated settings and trigger a new deploy. Confirm that your own demonstration page still works at the configured service address. Use the files from this new, successful deploy in the next step, not the files from your initial deployment.
 
 #### Embed the widget
 
@@ -335,7 +351,7 @@ The widget consists of a JavaScript module, a stylesheet and their supporting fi
 
 For a separate website, use the public widget files from the same version of your own deployment, not from the project's public demo. Netlify provides a [download-a-deploy option](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#download-a-deploy) for successful deploys. If you use it, extract the ZIP and check that all the files described below are present. If the archive is unavailable or incomplete, use the local build method.
 
-To build the files locally, open your local project folder and make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the same public API URL you set on Netlify to your local `.env` file:
+To build the files locally, open your local project folder and make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the public API URL from your updated Netlify settings to your local `.env` file:
 
 ```dotenv
 VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
