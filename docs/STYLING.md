@@ -8,7 +8,9 @@ If you know CSS, you already know how to style Simple Comment.
 
 ## How styling works
 
-The frontend build provides a default stylesheet:
+First get the widget working on your own website using the [installation guide](INSTALLATION.md#embed-the-widget). Customization is optional.
+
+The frontend build provides a default stylesheet. These examples assume you have published it at the root-relative path shown; use the actual stylesheet address from your installation if it differs.
 
 ```html
 <link rel="stylesheet" href="/css/simple-comment-style.css">

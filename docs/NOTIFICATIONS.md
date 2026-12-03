@@ -4,7 +4,9 @@ Simple Comment can email your moderators when someone posts or edits a comment o
 
 The notification email includes the full comment as plain text, along with the author's name and email address. Edit notices identify the comment as edited and include the updated text. When a saved comment is held for review, the email also includes its hold reason, comment ID, and parent ID. Creation and changed text are the notification events.
 
-Notifications are optional. They stay off until you configure an email provider. We recommend Resend for new installations, and you can also use SendGrid.
+Notifications are optional. First get your [installation working](INSTALLATION.md#5-check-your-installation), then return here if you want email alerts. Leave the provider-specific variables unset until you are ready; keep the required owner contact email configured. We recommend Resend for new installations, and you can also use SendGrid.
+
+Because emails contain comment text, author details and potentially unpublished content, enable notifications only if you are comfortable with your chosen provider processing that information. Limit recipients to authorized people and protect the mailboxes that receive these notices.
 
 _If you do configure notifications, we assume receiving them matters to you._ Simple Comment checks notification settings during local and GitHub CI, and before Netlify builds. Incomplete or conflicting settings halt CI or deployment, with an error explaining what to fix. This check does not send email. Verify delivery after deploying.
 
@@ -28,7 +30,7 @@ Create a key in Resend's **API Keys** area with permission to send email from yo
 
 ### 3. Add your notification settings
 
-For local development, add these settings to your existing `.env` file in the project's main directory. Replace the example values with your own:
+Here are the additional environment variables. Replace the examples with your own values. For your hosted installation, enter them in Netlify as explained in the next step. If you also run Simple Comment locally, you can add them to your private `.env` file:
 
 ```dotenv
 RESEND_API_KEY=your-resend-api-key
@@ -56,7 +58,7 @@ Use plain addresses for moderators, without display names or angle brackets. Spa
 
 Keep your API key out of frontend scripts, public files, and Git commits.
 
-After changing your local settings, check them before starting or restarting the backend:
+If you also run Simple Comment locally, check the local settings before starting or restarting the backend:
 
 ```sh
 yarn test:environment
@@ -72,7 +74,7 @@ Use Node.js 22 for deployment, matching this project's `.nvmrc` and CI. The Rese
 
 Netlify normally selects the Functions runtime from the build's Node.js version. If your site has an old `AWS_LAMBDA_JS_RUNTIME` override, remove it or set it to `nodejs22.x` through Netlify's environment-variable settings before redeploying. That runtime override belongs in Netlify's UI, CLI, or API, not in `netlify.toml`. See [Netlify's runtime configuration guide](https://docs.netlify.com/build/functions/configuration/#node-js-version-for-runtime).
 
-In your Netlify project's environment-variable settings, add the same variable names and their values. Make sure all notification settings, including the moderator recipient addresses, are available to both **Builds** and **Functions** for the deployment you want to configure. Use the same values in both scopes, including when setting up a Deploy Preview.
+In your Netlify project's environment-variable settings, add the variable names and values. If your plan offers scope selection, make all notification settings, including the moderator recipient addresses, available to both **Builds** and **Functions** for the intended deploy context, with the same values in both scopes. Otherwise use the default scope. Use separate credentials and test recipients for any preview deployment rather than sharing production secrets. See [configuration scopes](CONFIGURATION.md#on-netlify).
 
 The build checks those settings before publishing; the function reads them to send notifications. A successful GitHub check only validates the settings available to GitHub, not settings stored separately in Netlify.
 
@@ -270,7 +272,7 @@ Notification results distinguish general provider failures, account or sender re
 
 `yarn test:environment` runs an ordinary Jest test against the actual `process.env`. Locally, an optional `.env` file supplies settings that are not already in the environment. Netlify supplies its environment variables directly; it does not need a `.env` file. This check does not use the backend tests' `example.env` defaults.
 
-Local and GitHub CI run the check through `yarn test`. Netlify runs `yarn test:environment && yarn build`, so a failed check stops publication. Running `yarn build` alone does not run this check. The backend tests separately cover valid and invalid combinations with synthetic settings.
+Local and GitHub CI run the check through `yarn test`. Netlify runs `yarn test:environment` before fetching private moderation terms (if configured) and building the project, as specified in [`netlify.toml`](../netlify.toml). A failed check stops publication. Running `yarn build` alone does not run this check. The backend tests separately cover valid and invalid combinations with synthetic settings.
 
 At runtime, `getNotificationService()` uses `readNotificationConfiguration()` to read settings and construct the provider. The reader and build validator share provider selection and recipient parsing. The reader trusts the check, which is why each deployment needs the same notification settings in **Builds** and **Functions**.
 
