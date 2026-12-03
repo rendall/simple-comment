@@ -190,7 +190,11 @@ Netlify may start a deployment during project creation. If configuration is not 
 
 In Netlify, [create environment variables for your project](https://docs.netlify.com/build/environment-variables/get-started/). Environment variables are named settings that the build or the running API reads. Values in the local `.env` file are not automatically sent to Netlify.
 
-Enter the variable name and its value separately. Do not copy the whole local file into your repository, publish it on your website, or place credentials in `netlify.toml`.
+You can enter the settings one at a time, or save yourself some typing by importing several at once. In Netlify, open **Project configuration → Environment variables → Add a variable → Import from a .env file**. Paste your settings as `NAME=value` pairs, one per line. See [Netlify's instructions for importing a .env file](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui).
+
+Before importing, check that the settings are for your hosted installation, not just your local setup. In particular, use the runtime database credentials, not separate maintenance credentials or sample values from `example.env`. If your plan supports custom scopes, import settings in groups that need the same scopes, or enter them individually. Review the deploy contexts and any existing values before confirming the import.
+
+Whether you import or enter settings individually, keep your secrets private. Never commit a populated `.env` file to Git, publish it on your website, or place credentials in `netlify.toml`.
 
 For the first installation, leave optional email-provider settings unset. Enter the following:
 
