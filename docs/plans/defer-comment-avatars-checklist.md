@@ -40,7 +40,8 @@ Source plan: [Defer comment avatar generation until visible](defer-comment-avata
     - “Cover an anonymous seed and the existing deleted and hidden comment states with the archived correctness case.” (Validation Strategy)
     - “Run a candidate browser smoke with the observer disabled at document start and confirm eager output matches the base.” (Validation Strategy)
 
-- [ ] T03 `[measurement]` Measure matched cold startup and Reply on both archived fixtures. Run `yarn --silent run perf:browser` with both artifact paths and revisions, `--topic-fixture`, `--iterations 3` and `--host-window-ms 1000`. Use fresh contexts in alternating build order. Keep production observer and placeholder work in the measured build. Save readability from navigation and response end, embed-on minus embed-off blocking, both Reply intervals, automation delay and successful text entry.
+- [x] T03 `[measurement]` Measure matched cold startup and Reply on both archived fixtures. Run `yarn --silent run perf:browser` with both artifact paths and revisions, `--topic-fixture`, `--iterations 3` and `--host-window-ms 1000`. Use fresh contexts in alternating build order. Keep production observer and placeholder work in the measured build. Save readability from navigation and response end, embed-on minus embed-off blocking, both Reply intervals, automation delay and successful text entry.
+  - Evidence. All 12 initial build samples reached readability and accepted Reply text. The 572-seed fixture reached readability sooner from the response end in all three pairs. The eight-seed click-to-composer interval increased in the initial pairs.
   - Depends on T02.
   - Trace
     - “Use `perf:browser` for three alternating pairs per fixture in fresh Chromium contexts with the 1,000 ms host window.” (Validation Strategy)
