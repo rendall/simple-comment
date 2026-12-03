@@ -1,0 +1,46 @@
+# Investigate cross-site authentication reliability
+
+**Scope approved for checklist authoring on December 3, 2026.** This plan records the approved investigation and review decisions. The assessment stays in #388. [Issue #388](https://github.com/rendall/simple-comment/issues/388) · [Approved assessment and plan](https://github.com/rendall/simple-comment/issues/388#issuecomment-7395469299) · [Conditional installation wording](https://github.com/rendall/simple-comment/issues/388#issuecomment-7387431287)
+
+## Goal
+
+Establish which hosting arrangements reliably support reading, sign-in and participation with browser privacy protections intact. Determine whether an opt-in partitioned cookie policy earns a small, separate implementation proposal.
+
+## Intent
+
+An adopter can choose a supported arrangement and try a fresh page on their own website. They can create a discussion for that page, sign in, reply, reload and sign out. If a step fails, they can tell which settings or browser behavior to check.
+
+## In Scope
+
+- **Base comparison.** Pin one source revision and build settings. Use a disposable database, test identities and nested HTTPS pages with the real widget. Compare the API's own page, different origins on the same HTTPS site, and an unrelated site in a current Chromium profile with ordinary third-party cookies blocked. Use known-readable discussions for the session comparison.
+- **Discussion identity and creation.** Verify that two nested pages can use distinct, explicit stable discussion IDs. Reuse an ID at a different allowed URL and confirm that it selects the same discussion. Keep the existing URL-derived default as a control. Test first-topic creation with the browser's actual origin-only, full and missing referrer cases, using exact origin entries and a scoped page pattern where relevant. Assess an explicit site-wide policy for trusted origins alongside existing page-path restrictions as a design option. A discussion ID chooses the discussion. Creation permission is a separate server-side decision.
+- **One scratch candidate.** Compare one fresh-install opt-in partitioned-cookie policy using the same API and widget. Apply the partition attribute on both issuers and on the matching expiry response. Preserve the existing cookie security attributes, token contract, CORS, trusted-origin and moderation rules, routes and request sequence. Keep the candidate in a disposable copy of the source.
+- **Session behavior.** Exercise ordinary signup and sign-in, first-time owner sign-in, new guest bootstrap, reload and navigation, authenticated post and reply, and logout verified after reload. Cover one test of session expiry, one moderation visibility check and the supported same-site arrangements.
+- **Returning guests.** Coordinate with #213. Compare recovery after a missing or expired session when reusable guest credentials are already present, and note the behavior with unusable credentials. Include the startup 401 case where the cookie is absent and the saved guest credentials are still present before initialization. Record whether startup clears the saved credentials, which guest returns and whether they can still act as the author of an earlier comment. Record baseline and candidate outcomes so the rollout decision accounts for the existing #213 behavior. Use the existing explicit-logout policy as its own comparison. [Guest recovery issue #213](https://github.com/rendall/simple-comment/issues/213)
+- **Isolation and coexistence.** Separate browser sessions on unrelated top-level sites are acceptable. Confirm separate identities and logout scope on two unrelated sites and the API's own demonstration page in one browser profile. Check one transition and rollback with an existing unpartitioned cookie in a profile that accepts it. Account for guest recovery if the candidate is ever introduced to an existing installation.
+- **Browser tier and hosted check.** Target current Chromium, Firefox and Safari, subject to actual verification. Use current Firefox and actual Safari for a compact cross-site comparison after Chromium demonstrates a viable path. Record iOS coverage if available. A verified desktop recommendation can proceed independently of iOS coverage. Verify one representative disposable hosted deployment before recommending production installation instructions for a new arrangement.
+- **Delivery.** Publish a redacted matrix, exact reproduction conditions, failure explanations and a disposition for the writer's two passages. Rank guidance, a narrowly scoped sign-in diagnostic and a cookie change as independently shippable outcomes. Treat #299 as a broader rollout prerequisite. The investigation can proceed against the pinned source while that issue is open. Coordinate account-status behavior with #293, the asset setup with #385 and diagnosis wording with #389. [#299](https://github.com/rendall/simple-comment/issues/299) · [#293](https://github.com/rendall/simple-comment/issues/293) · [#385](https://github.com/rendall/simple-comment/issues/385) · [#389](https://github.com/rendall/simple-comment/issues/389)
+
+## Out of Scope
+
+- Production implementation or rollout, production participation-policy changes, a new credential transport or session store, cross-site single sign-on, global revocation and public diagnostic endpoints.
+- Changes to the guest recovery or logout policy, topic IDs in existing installations, topic-creation authorization, and the asset distribution model.
+- A broad version, device or privacy-setting sweep, numerical performance gates and changes to the CI gate.
+
+## Validation Strategy
+
+1. **Matched conditions.** Start both builds from the same pinned source and hold the participation policy, fixture identities, widget assets and API URL constant within each comparison. Use fresh browser profiles for clean comparisons and a separate legacy profile for migration. Record the exact site and origin relationships, browser/OS versions, privacy settings, observed referrer form and sanitized cookie presence, attributes and step statuses. Reuse the repository's auth, API and trusted-origin tests as functional checks. Use real credentialed browser requests for acceptance, persistence and clearance of cookies.
+2. **Topic and session evidence.** Record the selected discussion ID and the result of the creation request independently. For a passing session case, show the intended identity through verification and an authorized write after reload, then confirm clearance after logout. Check guest identity and author access by comparing test identity labels and credential presence. Keep cookie values, credentials, personal data and unpublished text out of evidence.
+3. **Compact browser follow-up.** Once Chromium demonstrates viability, compare the ordinary existing and candidate cross-site paths in one current Firefox and one actual Safari environment where available. Exercise sign-in, verification after reload, a reply and sign-out. Label unavailable or untested environments and restrict support claims to actual results. On an available disposable hosted deployment, verify the browser-visible HTTPS URL, referrer, credentialed CORS and expiry headers.
+4. **Shipped cost.** For the cookie-only candidate, verify the compiled frontend, dependency set and startup request sequence with matched builds and the existing asset reporter. If a later diagnostics proposal changes the shipped frontend or adds requests, scope its measurement separately under the performance policy. Use local CI parity before a production PR. [Performance policy](../PERFORMANCE_POLICY.md) · [CI parity](../norms/ci-parity.md)
+
+## Acceptance Criteria
+
+1. The matrix distinguishes topic selection and permission to create a fresh topic, and records the observed causes of failures at the asset, API, CORS, trusted-write, session and moderation boundaries. It records the site-wide creation option and its effect on existing path-specific policy for separate review.
+2. The matrix accounts for both issuers and matching expiry, same-site behavior, returning guest recovery, legacy cookie selection and cleanup, and isolation across unrelated sites. A passing cross-site case proves participation and persistence through an authorized write after reload, then proves clearance.
+3. The outcome scopes any supported browser and hosting claims to verified cases, reconciles the writer's conditional wording, and identifies the smallest supported next step. Review any production proposal independently, with its own approved plan and executable checklist.
+
+## Stopping Conditions
+
+- Complete the controls and one candidate. Allow at most one repeat of a decision-critical failure under the same settings after checking the setup. Record incomplete and inconclusive cases.
+- If the clean opt-in cannot establish or clear a session, or regresses guest recovery and requires a larger design, stop the candidate path and record the boundary. A legacy transition that loses a recoverable identity limits the recommendation to verified fresh installations. Publish the viable subset, documentation findings and any separate proposal that the evidence warrants. Keep unverified browsers and hosted configurations outside support claims.
