@@ -29,7 +29,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
     - “Keep the existing ID and stored-email lookup rules.” (In Scope)
     - “Remove the special email-shaped owner-ID lookup in `authPOST`.” (In Scope)
 
-- [ ] C04 `[docs]` Document the owner ID requirement in Setup in `docs/INSTALLATION.md`. Specify 5–36 characters using lowercase ASCII letters, digits, hyphens, and underscores. Give `editor-in-chief` as a valid example and explain that email addresses and guest-shaped IDs are invalid as the owner ID. Tell Netlify operators to supply the same owner ID to Builds and Functions and explain that invalid configuration stops the build.
+- [x] C04 `[docs]` Document the owner ID requirement in Setup in `docs/INSTALLATION.md`. Specify 5–36 characters using lowercase ASCII letters, digits, hyphens, and underscores. Give `editor-in-chief` as a valid example and explain that email addresses and guest-shaped IDs are invalid as the owner ID. Tell Netlify operators to supply the same owner ID to Builds and Functions and explain that invalid configuration stops the build.
   - Depends on C01.
   - Validation — Compare the guide with `validateUserId` and the diagnostic from T01.
   - Trace

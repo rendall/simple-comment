@@ -16,7 +16,7 @@ Follow these instructions. If anything is unclear, please [create a new issue](h
    - `DATABASE_NAME`
    - `JWT_SECRET`
    - `ALLOW_ORIGIN`
-   - `SIMPLE_COMMENT_MODERATOR_ID`
+   - `SIMPLE_COMMENT_MODERATOR_ID` is the owner's username, such as `editor-in-chief`. Use 5–36 characters from lowercase ASCII letters, digits, hyphens, and underscores. Email addresses and IDs in the reserved guest format, such as `guest-ab123-abc12`, are invalid here.
    - `SIMPLE_COMMENT_MODERATOR_PASSWORD`
    - `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` (one administrator contact address, or a comma-separated list of notification recipients)
    - Optional:
@@ -26,7 +26,7 @@ Follow these instructions. If anything is unclear, please [create a new issue](h
    1. In `.env` add the proper `DB_CONNECTION_STRING`
 1. Complete [database setup](#database-setup) in your local checkout.
 1. Sign up for a Netlify account, create a site, and connect your fork of the repository.
-   1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions, and make notification settings available to Builds as well as Functions when notifications are enabled.
+   1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions. Give Builds and Functions the same `SIMPLE_COMMENT_MODERATOR_ID` value. Netlify stops the build if the owner ID is missing or invalid. Make notification settings available to Builds as well as Functions when notifications are enabled.
    1. Use your own secrets and credentials, not the sample values in `example.env`. Keep your local `.env` file out of Git and do not publish it on your website.
    1. Configure the [frontend API URL](#configure-the-frontend-api-url) and, when needed, the cross-origin settings before deploying.
 1. Deploy Simple Comment on Netlify.
