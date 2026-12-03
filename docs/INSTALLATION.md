@@ -129,7 +129,36 @@ Use the [MongoDB Atlas setup guide](MONGODB_ATLAS.md) to create the account and 
 
 Keep the database name consistent in all the following steps. If you already use Atlas for other applications, do not point Simple Comment at their database.
 
-1. Complete [database setup](#database-setup) in your local checkout.
+### Database setup
+
+Prepare your new database before deploying. The setup command creates indexes: structures that help MongoDB find comments and accounts efficiently and ensure that account IDs are unique. There is no need to enter database records by hand.
+
+In the main project folder, create a plain-text file named `.env` (including the leading dot, with no `.txt` extension). Add these lines, replacing the placeholder with your actual connection string and using your chosen database name:
+
+```dotenv
+DB_CONNECTION_STRING=YOUR_PRIVATE_MONGODB_CONNECTION_STRING
+DATABASE_NAME=simple-comment-db
+```
+
+Each line assigns a setting a value. The setup command reads this local file; it does not configure Netlify. If either setting is already defined in your terminal's environment, that value takes precedence. Confirm that both point to the intended new database.
+
+Keep `.env` private. Git normally ignores it, but never commit it, upload it to your website, or include it in an issue report. These two settings are sufficient for database setup.
+
+The database user used for setup needs permission to list collections and indexes, read records for validation, explain a query, and create indexes in the target database. If you have separate maintenance and runtime credentials, use the maintenance credentials only for setup.
+
+Run these commands separately, stopping if the first fails:
+
+```sh
+yarn setup:database
+yarn setup:database --check
+```
+
+The first command creates missing required indexes and verifies them. It is safe to repeat on a compatible database and reuses compatible indexes under their existing names. The second command checks the result without making changes.
+
+**Checkpoint:** Both commands must succeed, with all three required indexes verified: `comments.parentId`, `comments.id` and the unique `users.id` index. A check that reports missing, incompatible or unverified indexes exits with a nonzero status (an unsuccessful result). Do not enable public account writes until setup verifies the unique account index. If a build is still in progress or its outcome is unknown, check again before retrying. If setup reports a conflict, review the named definition before applying again; do not delete records or indexes to get past an error.
+
+If the command cannot connect, check the selected cluster and database, connection string, password encoding, database permissions and Atlas network access. Successful local setup does not establish that Netlify can reach the same database.
+
 1. Sign up for a Netlify account, create a site, and connect your fork of the repository.
    1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions, and make notification settings available to Builds as well as Functions when notifications are enabled.
    1. Use your own secrets and credentials, not the sample values in `example.env`. Keep your local `.env` file out of Git and do not publish it on your website.
@@ -138,51 +167,6 @@ Keep the database name consistent in all the following steps. If you already use
 1. Add Simple Comment to your website by following the [embedding instructions](#embed-the-widget).
 1. Verify that you can read and post comments from the actual website where the widget will run.
 1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
-
-### Database setup
-
-Use the Node.js version in `.nvmrc` and install the checkout's dependencies with `yarn install --frozen-lockfile`. Set `DB_CONNECTION_STRING` and `DATABASE_NAME` in the project root's `.env` or in your shell. Shell values take precedence. The setup account needs permission to list collections and indexes, read records for validation, explain a query, and create indexes in the target database. If the Netlify runtime account has fewer privileges, supply maintenance credentials only when running setup.
-
-For a new, empty database, run `yarn setup:database` once before deployment. The command creates missing required indexes and verifies that MongoDB can use them. It reuses compatible indexes under their existing names and is safe to repeat. Enable account writes only after setup verifies the unique `users.id` index.
-
-Use `yarn setup:database --check` for read-only inspection. It exits with a nonzero status if a required index is missing, incompatible, or still unverified. Missing indexes are expected on a new database. If setup reports a conflict, review the named definition before applying again. If a build is still in progress or its outcome is unknown, check again before retrying.
-
-### Upgrading an existing installation
-
-Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)
-
-```sh
-yarn setup:database --check --only=comments.parentId
-yarn setup:database --only=comments.parentId
-yarn setup:database --check --only=comments.parentId
-```
-
-After the parent index is in place, use the same sequence for the comment and topic ID index. [Comment ID rollout procedure](plans/comment-id-index.md#staging-and-rollout)
-
-```sh
-yarn setup:database --check --only=comments.id
-yarn setup:database --only=comments.id
-yarn setup:database --check --only=comments.id
-```
-
-Before a new ID index is built, the command checks for missing or non-string IDs, including arrays, and duplicate IDs under the collection's default collation. If it reports an ID conflict, keep the existing indexes and records in place and review the data on a staging copy before retrying.
-
-For a comment index rollback, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
-
-### Upgrading the user ID index
-
-Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](plans/unique-user-id-index.md#account-write-gate-and-rollback)
-
-Use the deployment's controls to suspend the account endpoint, including its direct routes, and drain work already in flight. Cover ordinary and guest registration, account updates, deletion into a reservation, and authenticated owner GETs that can create the owner or initialize a missing privilege. Pause other writers that target the accounts collection too. If the account endpoint cannot be isolated, use a short API maintenance window.
-
-```sh
-yarn setup:database --only=users.id
-yarn setup:database --check --only=users.id
-```
-
-Keep account writes paused while setup reports a conflict or an unverified index. Review the report and run check again before retrying. After verification, deploy or confirm the compatible application release and pass a controlled account smoke check before reopening public account writes.
-
-Retain the unique `users.id` index during ordinary application rollback. Keep account writes paused if the restored release cannot handle a duplicate-key conflict correctly. Resume after restoring a compatible release or completing an approved recovery.
 
 ### Configure the frontend API URL
 
@@ -264,6 +248,47 @@ Simple Comment can email your moderators when someone posts a comment or reply o
 We recommend Resend for getting started, and SendGrid is also supported. Existing SendGrid installations can keep their provider, API key, and verified sender, including its display name.
 
 See the [notification guide](NOTIFICATIONS.md) for setup instructions, switching providers, turning notifications off, and troubleshooting.
+
+## Existing installations
+
+The following procedures are for installations that already have a database and data. Skip them for a fresh installation.
+
+### Upgrading an existing installation
+
+Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)
+
+```sh
+yarn setup:database --check --only=comments.parentId
+yarn setup:database --only=comments.parentId
+yarn setup:database --check --only=comments.parentId
+```
+
+After the parent index is in place, use the same sequence for the comment and topic ID index. [Comment ID rollout procedure](plans/comment-id-index.md#staging-and-rollout)
+
+```sh
+yarn setup:database --check --only=comments.id
+yarn setup:database --only=comments.id
+yarn setup:database --check --only=comments.id
+```
+
+Before a new ID index is built, the command checks for missing or non-string IDs, including arrays, and duplicate IDs under the collection's default collation. If it reports an ID conflict, keep the existing indexes and records in place and review the data on a staging copy before retrying.
+
+For a comment index rollback, use Atlas or your MongoDB administrative tool to remove only the index whose creation you can attribute to this rollout. Preserve reused indexes. A compatible definition reported after a concurrent or interrupted build does not establish who created it. Record any rolled-back index in your rollout notes. Use `--check` for inspection and targeted `--only=collection.field` applies for other requirements until the index is approved again. An unscoped apply would recreate it.
+
+### Upgrading the user ID index
+
+Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](plans/unique-user-id-index.md#account-write-gate-and-rollback)
+
+Use the deployment's controls to suspend the account endpoint, including its direct routes, and drain work already in flight. Cover ordinary and guest registration, account updates, deletion into a reservation, and authenticated owner GETs that can create the owner or initialize a missing privilege. Pause other writers that target the accounts collection too. If the account endpoint cannot be isolated, use a short API maintenance window.
+
+```sh
+yarn setup:database --only=users.id
+yarn setup:database --check --only=users.id
+```
+
+Keep account writes paused while setup reports a conflict or an unverified index. Review the report and run check again before retrying. After verification, deploy or confirm the compatible application release and pass a controlled account smoke check before reopening public account writes.
+
+Retain the unique `users.id` index during ordinary application rollback. Keep account writes paused if the restored release cannot handle a duplicate-key conflict correctly. Resume after restoring a compatible release or completing an approved recovery.
 
 ### Troubleshooting
 
