@@ -1,30 +1,21 @@
 # MongoDB Atlas
 
-Atlas is MongoDB's cloud DBaaS. It has a free tier, which can drive the backend for *Simple Comment*. This is how to integrate your own cloud MongoDB instance into your backend. For free!
+MongoDB Atlas hosts the database where Simple Comment stores comments and user accounts. Netlify runs the application that connects to this database; you do not need to run MongoDB on your computer.
 
-Follow these steps. If something is confusing or out of date, please [let us know](https://github.com/rendall/simple-comment/issues)
+This guide accompanies [step 2 of the installation guide](INSTALLATION.md#2-create-your-database). You will create a hosted database deployment (a _cluster_), give Simple Comment its own database user, arrange network access, and obtain a private connection string.
 
-* Go to <https://account.mongodb.com/account/login>
-* Make an account & sign in
-* Navigate to the page entitled `Projects`
-  * the leaf logo on the upper left will get you there
-  * the URL will be different for everyone but it ends in `projects`
-* Click the large green button that says *New Project*
-  * Name your project (e.g. *Simple Comment*) and click _next_
-  * Add any members you want to give access and click *Create Project*
-* On the page entitled `Clusters` click *Build a Cluster*
-  * Navigate to the page using the left-hand side-bar link *Clusters* (if not redirected)
-* Select one of *Shared*, *Dedicated* or *Dedicated Multi-Region* Clusters
-  * Select *Shared Clusters* for the free tier
-  * Click the *Create a Cluster* button under your choice
-* Select any available region and cloud provider you prefer!
-  * Often, one would select the region closest to the bulk of one's users
-  * The free tier of *Netlify functions* is [deployed in *AWS* `us-eastl-1`](https://community.netlify.com/t/support-guide-netlify-lambda-functions-101-debugging/347)
-  * ... so let's choose the same! Highlight *N. Virginia* `us-east-1`
-  * Alter any of the other defaults you like
-* Click *Create Cluster* and click through any verification
-* Find your way back to the `Clusters` page (if not redirected)
-  * It will take some time for your cluster to be created
+## Create your project and cluster
+
+1. [Sign in to Atlas or create an account](https://account.mongodb.com/account/login). Protect your Atlas account with a strong, unique password or another secure sign-in method and enable multifactor authentication.
+2. Create a project for your installation, for example `Simple Comment`. Keep it separate from unrelated applications and grant project access only to people who need it.
+3. Follow the [Atlas instructions for deploying a Free cluster](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/), using the Atlas UI. Choose the **Free** tier (also called M0) if it fits your needs. You can choose a paid tier if you need more capacity or features; check the cost before creating it. You do not need sample data.
+4. Choose an available provider and region close to the region that runs your Netlify Functions. [Netlify's current default for new projects](https://docs.netlify.com/build/functions/configuration/#region) is US East (Ohio, `cmh`). If you will reuse an existing Netlify project or choose another region, check its actual Functions region first. Also consider where you need your data to reside. Atlas may not offer every tier in every region.
+5. Give the cluster a name, such as `simple-comment`, and create it. Continue with the connection-security steps below when Atlas prompts you for a database user or an IP address.
+
+A Free cluster has [storage, usage and feature limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), and [can pause after inactivity](https://www.mongodb.com/docs/atlas/pause-terminate-cluster/). It is a useful starting point for a small installation, not a guarantee of free production capacity or automatic backups.
+
+**Checkpoint:** You should see your intended cluster in the Atlas project, with the selected tier and region. Choose a database name for Simple Comment, for example `simple-comment-db`. This name identifies the database inside the cluster; you do not need to create collections or sample records by hand.
+
 * Click the *connect* button
 * Under *Add a connection IP address* click *Allow Access from Anywhere*
   * This can be changed when you have more information
