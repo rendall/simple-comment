@@ -22,10 +22,10 @@ GitHub, Netlify and Atlas are needed for the installation described here. You ca
 
 ```mermaid
 flowchart TD
-    Code["GitHub — your copy of the software"] -->|Netlify builds your copy| Service["Netlify — your comment API and widget files"]
-    Widget["Your website — widget in a visitor's browser"] <-->|Read and post comments over HTTPS| Service
-    Service <-->|Read and save data| Database["MongoDB Atlas — your database"]
-    Service -.->|Optional notifications| Email["Resend or SendGrid"]
+    Code["GitHub"] -->|Source code| Service["Netlify"]
+    Widget["Your website"] <-->|Comments| Service
+    Service <-->|Data| Database["MongoDB Atlas"]
+    Service -.->|Alerts| Email["Optional email"]
 ```
 
 GitHub is involved when you deploy a new version. When someone visits your site, the widget talks to your running comment service, which in turn reads and writes to your database. The widget never needs your database password; visitors do not connect to your database directly.
@@ -50,19 +50,21 @@ There are three main milestones: prepare your software and database, deploy the 
 
 ### Decide where the comment service will run
 
-A browser treats two addresses as the same **origin** only when their scheme (such as HTTPS), hostname and port match. This matters because Simple Comment uses cookies to keep visitors signed in.
+You can set up Simple Comment in a separate Netlify project just for your comments, while keeping your website exactly where it is. This is the most straightforward arrangement if you don't control how your existing website is hosted.
 
-For example, suppose your blog is at `https://blog.example.com`:
+If your website is already hosted on Netlify, or you have more control over your web hosting, consider running the comment service alongside your website instead. There is a reason to do this: browsers can restrict the cookies that keep visitors signed in when the comment service runs on a different site.
 
-| Arrangement                      | Example API address                                           | What to consider                                                                                                                                                                       |
-| -------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Same origin                      | `https://blog.example.com/.netlify/functions`                 | Preferred for sign-in reliability, if your website can serve or route requests to the comment API at that address.                                                                     |
-| Different origin, same site      | `https://comments.example.com/.netlify/functions`             | Different hostnames require cross-origin configuration, even though they share the same HTTPS site. You need control of your domain and the hosting configuration.                     |
-| Different origin, different site | `https://your-comment-project.netlify.app/.netlify/functions` | Keeps the blog on its existing host and uses your Netlify address. Some browsers or privacy settings may prevent sign-in or posting because the API's cookies are third-party cookies. |
+For example, suppose your blog is at `https://blog.example.com`. There are three possible arrangements:
 
-The default Netlify deployment publishes a test page and the API on its own origin. To use that same-origin arrangement on an existing website, the website must actually serve the API or forward its requests to it. Merely hosting both sites on Netlify is not enough. How to arrange this depends on your website host.
+- **Separate sites:** Your blog stays where it is, and the comment service runs at your own Netlify address, such as `https://your-comment-project.netlify.app`. Some browsers may prevent sign-in or posting because the service's cookies are third-party cookies.
+- **Two addresses on your own domain:** Your blog stays at `https://blog.example.com`, and the comment service runs at `https://comments.example.com`. This requires control of your domain and some additional hosting configuration, but the two addresses belong to the same site.
+- **One address:** Both the blog and the comment service are served from `https://blog.example.com`. This is preferred for sign-in reliability, where your hosting supports it. You need to make the comment API available under the blog's address.
 
-If your website cannot do this, you can configure a separate API as described later in this guide. Before adding comments across your site, verify sign-in and posting on a test page using the browsers your visitors use. A visible comment section is not proof that authentication works. See [third-party cookies](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies) for background. Do not require visitors to disable their privacy protections.
+The last arrangement is called **same-origin**. An origin consists of the scheme (such as HTTPS), hostname and port. The first two arrangements have different origins and require cross-origin configuration, even if both addresses belong to the same site. Having two separate projects on Netlify does not by itself make them same-origin.
+
+Netlify will publish the comment service and a demonstration page together. To use the one-address arrangement on your own website, your website must actually serve the API or forward requests to it. How to arrange this depends on your host.
+
+Whichever arrangement you choose, test sign-in and posting on one page of your website before adding comments throughout the site. A visible comment section is not proof that authentication works. See [third-party cookies](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies) for background. Do not require visitors to disable their privacy protections.
 
 ## Setup
 
@@ -117,14 +119,16 @@ If you chose a different repository name, adjust the address and folder name. Th
 
 ### 2. Create your database
 
-MongoDB Atlas provides the database where Simple Comment will store comments and user accounts. You will create a hosted database deployment (called a cluster), a database user and credentials that allow Simple Comment to connect to it. Your Atlas account signs you into the management dashboard; the database credentials are different from your Atlas login and from the owner password you will choose for Simple Comment.
+Comments and user information need a place to be stored so they are still there when someone comes back to your website. That is the database. MongoDB Atlas hosts it for you.
+
+You will create a hosted database deployment (called a cluster), a database user and credentials that allow Simple Comment to connect to it. Your Atlas account signs you into the management dashboard; the database credentials are different from your Atlas login and from the owner password you will choose for Simple Comment.
 
 Use the [MongoDB Atlas setup guide](MONGODB_ATLAS.md) to create the account and cluster, and obtain the connection string. Select an appropriate plan and region, and make sure the database user has access only to the data and operations it needs. Review the network-access choices carefully: allowing connections from anywhere exposes the database to connection attempts from the internet, even though credentials are still required. Use strong, unique credentials and restrict access where your deployment permits.
 
 **Checkpoint:** Before returning here, you should have:
 
 - Your own Atlas project and cluster, with network access arranged for setup and your eventual hosted API.
-- A MongoDB connection string (the database address including its access credentials). Keep the entire string private.
+- A MongoDB connection string copied from Atlas, with any credential placeholders filled in. It contains the database address and access credentials. Keep the entire string private.
 - A name for the database that belongs to this installation, for example `simple-comment-db`.
 
 Keep the database name consistent in all the following steps. If you already use Atlas for other applications, do not point Simple Comment at their database.
@@ -133,12 +137,14 @@ Keep the database name consistent in all the following steps. If you already use
 
 Prepare your new database before deploying. The setup command creates indexes: structures that help MongoDB find comments and accounts efficiently and ensure that account IDs are unique. There is no need to enter database records by hand.
 
-In the main project folder, create a plain-text file named `.env` (including the leading dot, with no `.txt` extension). Add these lines, replacing the placeholder with your actual connection string and using your chosen database name:
+In the main project folder, create a plain-text file named `.env` (including the leading dot, with no `.txt` extension). Add these lines:
 
 ```dotenv
 DB_CONNECTION_STRING=YOUR_PRIVATE_MONGODB_CONNECTION_STRING
 DATABASE_NAME=simple-comment-db
 ```
+
+Replace `YOUR_PRIVATE_MONGODB_CONNECTION_STRING` by pasting the connection string you copied from the **Connect → Drivers** instructions in Atlas. You do not need to construct the address yourself. Fill in any remaining username or password placeholders as directed by Atlas, including [encoding special characters](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password) if necessary. Replace `simple-comment-db` with your chosen database name if you used a different one.
 
 Each line assigns a setting a value. The setup command reads this local file; it does not configure Netlify. If either setting is already defined in your terminal's environment, that value takes precedence. Confirm that both point to the intended new database.
 
