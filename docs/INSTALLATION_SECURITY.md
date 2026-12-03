@@ -26,6 +26,7 @@ Simple Comment is open source. It is normal for your fork and your browser's wid
 | The complete database connection string and database password     | The database name                         |
 | The owner password and JWT signing key                            | The owner username                        |
 | Email provider API keys and private moderation-list access tokens | The website origin and public API address |
+
 Contact email addresses and moderation data are also personal or private information, even though they are not necessarily credentials.
 
 Keep local secrets in a private `.env` file or another protected credential store. Supply hosted secrets through the appropriate service's private environment-variable settings. Do not copy production credentials into `example.env`, `netlify.toml`, source code, frontend variables, public assets or screenshots. Variables exposed to the browser must not contain secrets. A Git ignore rule helps prevent accidental commits; it does not encrypt a file or undo a previous commit.
@@ -58,6 +59,7 @@ If a password, token or private connection string is accidentally committed, pri
 | JWT signing key                                                 | Generate a new independent `JWT_SECRET` using the [local generation command](CONFIGURATION.md#generate-a-signing-key). Replace it and deploy. Tokens signed with the old key will stop working on the updated service, so users must sign in again. Make sure older reachable deployments cannot continue accepting the old key. |
 | Resend or SendGrid API key                                      | Revoke the key with the provider and create a replacement with only the required sending permission. Update the provider settings in Builds and Functions as appropriate, then deploy and verify delivery. See [Notifications](NOTIFICATIONS.md).                                                                                |
 | GitHub or Netlify access token, or provider-account credentials | Revoke affected tokens/sessions and secure the provider account, including recovery methods. Review changes made with that access, then reauthorize only the integrations you need. Replace any other secrets the compromised account could access.                                                                              |
+
 If a secret was committed to GitHub, [GitHub's sensitive-data guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) explains revocation and cleanup. Older commits, forks and copies may still contain it. Rotate first; do not rely on rewriting history to revoke access.
 
 For the owner password and signing key, see [Owner sign-in and password changes](CONFIGURATION.md#owner-sign-in-and-password-changes). For a planned database restore or upgrade, follow [Maintenance](MAINTENANCE.md) rather than deleting records to recover access.

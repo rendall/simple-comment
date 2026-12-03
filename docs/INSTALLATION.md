@@ -397,13 +397,19 @@ Here is a complete example of a small HTML page. You can use it as a new test pa
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My first discussion</title>
-    <link rel="stylesheet" href="https://blog.example.com/css/simple-comment-style.css" />
+    <link
+      rel="stylesheet"
+      href="https://blog.example.com/css/simple-comment-style.css"
+    />
   </head>
   <body>
     <h1>My first discussion</h1>
     <p>Let's try the new comment section.</p>
     <div id="simple-comment"></div>
-    <script type="module" src="https://blog.example.com/js/simple-comment.js"></script>
+    <script
+      type="module"
+      src="https://blog.example.com/js/simple-comment.js"
+    ></script>
   </body>
 </html>
 ```

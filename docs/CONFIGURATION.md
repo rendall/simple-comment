@@ -45,14 +45,14 @@ Never commit credentials in `netlify.toml`, your fork or your website. Anything 
 
 The names containing `MODERATOR` are historical names for the configured installation owner. They do not give every moderator the same login.
 
-| Variable | Value and example | Availability | Sensitivity |
-| --- | --- | --- | --- |
-| `DB_CONNECTION_STRING` | Atlas-provided connection URI with database user credentials filled in. Use the runtime user's URI in Netlify. | Local database setup; Functions | Secret, including the complete URI |
-| `DATABASE_NAME` | Name of your installation's database, e.g. `simple-comment-db`. | Local database setup; Functions | Configuration |
-| `JWT_SECRET` | Independently generated random key for signing login tokens. See below. | Functions | Secret |
-| `SIMPLE_COMMENT_MODERATOR_ID` | Choose an owner handle, e.g. `site-owner`. Use 5–36 lowercase letters, digits, hyphens or underscores; use a handle, not an email address. Netlify's build checks it. | Builds and Functions | Configuration |
-| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | A strong, unique password chosen by you. | Functions | Secret |
-| `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` | An email address you control, e.g. `owner@example.com`. Required even when notifications are off. | Functions; also Builds if enabling notifications | Personal information |
+| Variable                                 | Value and example                                                                                                                                                     | Availability                                     | Sensitivity                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
+| `DB_CONNECTION_STRING`                   | Atlas-provided connection URI with database user credentials filled in. Use the runtime user's URI in Netlify.                                                        | Local database setup; Functions                  | Secret, including the complete URI |
+| `DATABASE_NAME`                          | Name of your installation's database, e.g. `simple-comment-db`.                                                                                                       | Local database setup; Functions                  | Configuration                      |
+| `JWT_SECRET`                             | Independently generated random key for signing login tokens. See below.                                                                                               | Functions                                        | Secret                             |
+| `SIMPLE_COMMENT_MODERATOR_ID`            | Choose an owner handle, e.g. `site-owner`. Use 5–36 lowercase letters, digits, hyphens or underscores; use a handle, not an email address. Netlify's build checks it. | Builds and Functions                             | Configuration                      |
+| `SIMPLE_COMMENT_MODERATOR_PASSWORD`      | A strong, unique password chosen by you.                                                                                                                              | Functions                                        | Secret                             |
+| `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` | An email address you control, e.g. `owner@example.com`. Required even when notifications are off.                                                                     | Functions; also Builds if enabling notifications | Personal information               |
 
 For a fresh installation, choose one contact email address. The owner profile uses this setting when it is first created. If you later enable notifications, the configuration also supports a comma-separated recipient list; see [Notifications](NOTIFICATIONS.md). Do not assume changing this setting updates an already stored owner profile.
 
@@ -78,11 +78,11 @@ If the signing key is exposed or you need to invalidate tokens signed with it, r
 
 ### Website and API
 
-| Variable | Value and example | Availability | Sensitivity |
-| --- | --- | --- | --- |
-| `ALLOW_ORIGIN` | Comma-separated trusted origins and, where needed, topic-creation patterns. Required. See below. | Functions | Configuration |
-| `IS_CROSS_SITE` | Set to `true` for direct requests from a different origin, including subdomains on the same site. Otherwise set `false` or leave unset. Only the exact value `true` enables the mode. | Functions | Configuration |
-| `VITE_SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API. | Builds; local frontend build | Public |
+| Variable                      | Value and example                                                                                                                                                                     | Availability                 | Sensitivity   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
+| `ALLOW_ORIGIN`                | Comma-separated trusted origins and, where needed, topic-creation patterns. Required. See below.                                                                                      | Functions                    | Configuration |
+| `IS_CROSS_SITE`               | Set to `true` for direct requests from a different origin, including subdomains on the same site. Otherwise set `false` or leave unset. Only the exact value `true` enables the mode. | Functions                    | Configuration |
+| `VITE_SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API.          | Builds; local frontend build | Public        |
 
 The older name `SIMPLE_COMMENT_API_URL` is supported for existing configurations. `VITE_SIMPLE_COMMENT_API_URL` takes precedence. Prefer the latter for new installations.
 
@@ -131,13 +131,13 @@ See [MDN's referrer policy explanation](https://developer.mozilla.org/en-US/docs
 
 Leave the provider-specific settings unset to keep notifications disabled. The contact email remains required. Choose Resend or SendGrid, not both.
 
-| Variable | Value | Availability | Sensitivity |
-| --- | --- | --- | --- |
-| `RESEND_API_KEY` | Private API key from Resend | Builds and Functions | Secret |
-| `RESEND_FROM` | Verified sender, e.g. `notifications@example.com` or `Simple Comment <notifications@example.com>` | Builds and Functions | Configuration |
-| `SENDGRID_API_KEY` | Private API key from SendGrid | Builds and Functions | Secret |
-| `SENDGRID_VERIFIED_SENDER` | Verified sender address, optionally with a display name | Builds and Functions | Configuration |
-| `RESEND_DEBUG` | Optional `true` for deliberate delivery troubleshooting | Functions | Configuration; logs may contain private data |
+| Variable                   | Value                                                                                             | Availability         | Sensitivity                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------- |
+| `RESEND_API_KEY`           | Private API key from Resend                                                                       | Builds and Functions | Secret                                       |
+| `RESEND_FROM`              | Verified sender, e.g. `notifications@example.com` or `Simple Comment <notifications@example.com>` | Builds and Functions | Configuration                                |
+| `SENDGRID_API_KEY`         | Private API key from SendGrid                                                                     | Builds and Functions | Secret                                       |
+| `SENDGRID_VERIFIED_SENDER` | Verified sender address, optionally with a display name                                           | Builds and Functions | Configuration                                |
+| `RESEND_DEBUG`             | Optional `true` for deliberate delivery troubleshooting                                           | Functions            | Configuration; logs may contain private data |
 
 Use the same notification values in Builds and Functions. The recipient list is the comma-separated `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` setting, not a list automatically derived from stored moderators. Provide plain email addresses without display names. At least one valid recipient is required when notifications are enabled.
 
@@ -147,10 +147,10 @@ See [Notifications](NOTIFICATIONS.md) for setting up providers, switching provid
 
 Link filtering works without any terms file. If you want to configure additional private terms, follow [Moderation](MODERATION.md#configure-the-private-terms-list).
 
-| Variable | Value | Availability | Sensitivity |
-| --- | --- | --- | --- |
-| `SIMPLE_COMMENT_FETCH_MODERATION_TERMS` | Set to `true` only if you configured the private Netlify Blobs terms file | Builds | Configuration |
-| `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` | Netlify access token for the selected project | Builds | Secret |
+| Variable                                | Value                                                                     | Availability | Sensitivity   |
+| --------------------------------------- | ------------------------------------------------------------------------- | ------------ | ------------- |
+| `SIMPLE_COMMENT_FETCH_MODERATION_TERMS` | Set to `true` only if you configured the private Netlify Blobs terms file | Builds       | Configuration |
+| `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` | Netlify access token for the selected project                             | Builds       | Secret        |
 
 The build obtains `SITE_ID` from Netlify. It fetches the private file and bundles it into the comment function, not the public widget files. Do not publish the file or token. Use these settings only in trusted deploy contexts.
 

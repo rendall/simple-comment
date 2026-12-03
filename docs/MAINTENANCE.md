@@ -77,10 +77,10 @@ Retain the unique `users.id` index during ordinary application rollback. Keep ac
 
 ## Interpret index results
 
-| Result | What to do |
-| --- | --- |
-| `compatible` | Record the reported index name. Reuse an existing compatible definition; it need not have the default name. |
-| `missing` in check mode | A nonzero exit is expected. Review whether the selected index is eligible to be created before applying it. |
+| Result                                                | What to do                                                                                                                                                                                                |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatible`                                          | Record the reported index name. Reuse an existing compatible definition; it need not have the default name.                                                                                               |
+| `missing` in check mode                               | A nonzero exit is expected. Review whether the selected index is eligible to be created before applying it.                                                                                               |
 | `conflict`, `unknown`, or still `missing` after apply | Stop. Preserve the existing records and index definitions. Reinspect before retrying; an interrupted build may still be running. Keep account writes paused while the unique user ID index is unverified. |
 
 See the [shared command behavior](plans/database-index-setup.md#command-behavior). Do not use an unscoped apply to recreate an intentionally rolled-back index.
