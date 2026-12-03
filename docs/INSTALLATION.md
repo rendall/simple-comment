@@ -218,7 +218,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Copy the generated value privately into `JWT_SECRET`. The server uses this key to sign and verify login tokens; it is not your owner password and is never needed by the widget. Keep it unchanged across routine deployments. If you change it, previous login tokens become invalid and users must sign in again.
 
-The owner username must contain 5–36 lowercase ASCII letters, numbers, hyphens or underscores; email addresses and reserved guest-shaped IDs such as `guest-ab123-abc12` are not valid. Choose it before first sign-in and keep it consistent.
+Choose an owner username such as `site-owner`. Use 5–36 characters: lowercase English letters, digits, hyphens or underscores. Do not use an email address. Choose it before first sign-in and keep it consistent.
 
 On plans that offer custom environment-variable scopes, give the backend settings access to **Functions**, the public API URL access to **Builds**, and the owner ID access to both **Builds** and **Functions** (the build validates it). On plans without custom scopes, use the default availability. Avoid sharing production credentials and data with untrusted builds or unrelated deploy contexts. See [Netlify's environment variable overview](https://docs.netlify.com/build/environment-variables/overview/) and [Functions environment variables](https://docs.netlify.com/build/functions/environment-variables/).
 
