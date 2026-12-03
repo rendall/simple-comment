@@ -131,6 +131,8 @@ Keep the database name consistent in all the following steps. If you already use
 
 ### Database setup
 
+This completes step 2: creating and preparing your database.
+
 Prepare your new database before deploying. The setup command creates indexes: structures that help MongoDB find comments and accounts efficiently and ensure that account IDs are unique. There is no need to enter database records by hand.
 
 In the main project folder, create a plain-text file named `.env` (including the leading dot, with no `.txt` extension). Add these lines, replacing the placeholder with your actual connection string and using your chosen database name:
@@ -238,6 +240,8 @@ You may also open the demonstration page on your own deployment to inspect it. I
 
 ### Embed the widget
 
+Step 4: add the widget to your website.
+
 Now add Simple Comment to one page of your website, rather than all of your pages at once.
 
 #### Get the widget files
@@ -292,8 +296,28 @@ By default, the widget derives a discussion identifier from the current page URL
 
 **Checkpoint:** Open the test page over HTTPS. You should see a styled discussion area with the option to participate. If it is blank or cannot load a discussion, check that the files and any imported modules load, that the API URL and trusted origins are correct, and that your site's Content Security Policy permits the API connection. See [Troubleshooting](#troubleshooting).
 
-1. Verify that you can read and post comments from the actual website where the widget will run.
-1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
+### 5. Check your installation
+
+Before adding the widget to the rest of your website, try it as both an ordinary reader and as the installation owner. These checks exercise the running API and database, not just the published files.
+
+1. Open a new discussion page while signed out. The widget should load and let you participate. With the default settings, visitors can read discussions, post as guests or register for an account.
+2. As a guest or ordinary registered user, post a short, harmless text comment and a reply. Reload the page. Both should still be there.
+3. As that ordinary user, post a comment containing a harmless example link such as `https://example.com/`. With the default moderation behavior, it should be held for review rather than immediately published to other readers.
+4. Sign out, or open a separate browser session, and use the widget's login form to sign in with the username and password you set in `SIMPLE_COMMENT_MODERATOR_ID` and `SIMPLE_COMMENT_MODERATOR_PASSWORD`. Do not register a new account for the configured owner. The first successful owner login initializes the owner account if it does not yet exist.
+5. In the discussion, confirm you can review the held comment and approve it using its action menu. Sign out and confirm that the approved comment is visible to an ordinary reader. A comment posted by the owner would not be a valid test of an automatic hold, because moderators bypass automatic holds.
+6. Try a second, previously unused page on your website. It should have its own discussion. Make sure a reader can post and sign in there as well.
+
+Repeat the basic read, post and sign-in checks in the browsers and privacy settings your visitors are likely to use. This matters particularly if your API runs on a different site. If you can read but cannot post, or a login does not persist, check your origin configuration and browser cookie restrictions; do not ask readers to disable their privacy protections. See [Troubleshooting](#troubleshooting) if any check fails.
+
+If these checks pass for your intended hosting arrangement, you have a working installation. You can now add the same widget elements to the other pages of your site.
+
+### Look after your comment section
+
+By default, visitors can participate and new discussions are created when permitted pages are visited. The [participation policy](POLICY.md) describes these settings. The owner can review comments held because of links, hide comments and approve or remove them; read the [moderation guide](MODERATION.md) before inviting your community to participate. Custom filtering terms are optional.
+
+Keep your owner password private. To change it, update `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and deploy again. New owner sign-ins use the new password; already issued sessions are not revoked by that password change alone. Changing the separate JWT signing key invalidates previously signed login tokens.
+
+You can also customize the appearance or enable email notifications after your installation works. Neither is needed to start a discussion. Keep a recoverable backup of your data, review changes before updating your fork, and consult the [existing-installation instructions](#existing-installations) before upgrading.
 
 ### Customize the appearance
 
