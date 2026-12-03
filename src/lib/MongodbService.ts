@@ -308,52 +308,37 @@ export class MongodbService extends AbstractDbService {
             return
           }
 
-          if (!isUser(user)) {
-            // User is unknown. Reject them unless they claim to be Big Moderator
-            if (identification !== simpleCommentModeratorId) {
-              reject(error404UserUnknown)
-              return
-            }
-
-            // At this stage some unknown user claims to be the Big Moderator
-            // but there is no user with that name! This is a problem!
-
-            // First, let's verify that they have the correct credentials
-            const isModeratorPassword =
-              simpleCommentModeratorPassword === password
-
-            if (!isModeratorPassword) {
-              // Nope!
+          const account = isUser(user) ? user : undefined
+          if ((account?.id ?? identification) === simpleCommentModeratorId) {
+            if (password !== getBackendEnv().moderatorPassword) {
               reject(error401BadCredentials)
               return
             }
 
-            // Done.
-
-            // Let's authenticate, and let the user endpoint handle this
-            const adminAuthToken = getAuthToken(identification)
-            resolve({ ...success200OK, body: adminAuthToken })
-
-            // At this point Big Moderator is authenticated but has no user object in the database
+            const authToken = getAuthToken(simpleCommentModeratorId)
+            resolve({ ...success200OK, body: authToken })
+          } else if (!account) {
+            reject(error404UserUnknown)
           } else if (isGuestId(identification)) {
             // Guest authentication relies only on a challenge
-            if (password === user.challenge) {
-              const authToken = getAuthToken(user.id)
+            if (password === account.challenge) {
+              const authToken = getAuthToken(account.id)
               resolve({ ...success200OK, body: authToken })
             } else reject(error401BadCredentials)
           } else {
-            if (!user.hash) {
+            if (!account.hash) {
               reject(error401BadCredentials)
               return
             }
-            const isSame = await comparePassword(password, user.hash)
+            const isSame = await comparePassword(password, account.hash)
             if (!isSame) reject(error401BadCredentials)
             else {
-              const authToken = getAuthToken(user.id)
+              const authToken = getAuthToken(account.id)
               resolve({ ...success200OK, body: authToken })
             }
           }
         })
+        .catch(reject)
     )
 
   /**

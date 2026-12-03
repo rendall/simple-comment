@@ -16,7 +16,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
     - “Require `SIMPLE_COMMENT_MODERATOR_ID` to meet the ordinary user ID rules in `validateUserId` and reject the reserved guest ID format using `isGuestId`.” (In Scope)
     - “Outside deployment, validate any supplied value and allow the environment suite to run in a clean checkout without deployment configuration.” (In Scope)
 
-- [ ] C02 `[backend]` Make `authPOST` in `src/lib/MongodbService.ts` use the current `getBackendEnv().moderatorPassword` for the configured owner on each attempt. Identify the owner by the resolved account ID when a stored profile exists. Use the configured ID for bootstrap after the reservation check. Return the existing 401 on a mismatch before the hash or guest checks and issue the owner token on success. Preserve `userGET` bootstrap and the existing credential checks for other accounts.
+- [x] C02 `[backend]` Make `authPOST` in `src/lib/MongodbService.ts` use the current `getBackendEnv().moderatorPassword` for the configured owner on each attempt. Identify the owner by the resolved account ID when a stored profile exists. Use the configured ID for bootstrap after the reservation check. Return the existing 401 on a mismatch before the hash or guest checks and issue the owner token on success. Preserve `userGET` bootstrap and the existing credential checks for other accounts.
   - Validation — T02, T03.
   - Trace
     - “Use the same credential check for first sign-in and for an existing owner.” (In Scope)
