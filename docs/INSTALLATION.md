@@ -273,7 +273,7 @@ To import, open **Project configuration → Environment variables → Add a vari
 
 Check the values before confirming the import. If a password contains special characters that could be interpreted as part of the file format, you can enter that setting separately in Netlify's name and value fields instead.
 
-Use these settings for your **Production** deployment (your live service). Avoid sharing production credentials with preview deployments. On the Free plan, use the default scope. If your plan lets you choose scopes, follow the [scope guidance in the configuration reference](#environment-contract-backendfunctions-runtime) and import settings in groups with matching scopes, or enter them individually.
+Use these settings for your **Production** deployment (your live service). Avoid sharing production credentials with preview deployments. On the Free plan, use the default scope. If your plan lets you choose scopes, follow the [scope guidance in the configuration reference](CONFIGURATION.md#on-netlify) and import settings in groups with matching scopes, or enter them individually.
 
 Mark sensitive values as secrets where Netlify offers that option. Never put them in a variable whose name starts with `VITE_`, in `netlify.toml`, in your GitHub repository, or in your public website files.
 
@@ -330,7 +330,7 @@ Replace the example addresses with your own website and comment service addresse
 
 These addresses belong to the same site but have different **origins** (an origin consists of the scheme, hostname and port). Simple Comment's `IS_CROSS_SITE` setting also enables requests between different origins on the same site, so set it to `true` for this arrangement.
 
-If your site sends the full referring page address, a matching page pattern in `ALLOW_ORIGIN` may also be needed. See the [configuration reference](#environment-contract-backendfunctions-runtime).
+If your site sends the full referring page address, a matching page pattern in `ALLOW_ORIGIN` may also be needed. See the [configuration reference](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 #### 4.2 Host both together on Netlify
 
@@ -459,35 +459,7 @@ See the [notification guide](NOTIFICATIONS.md) for setup instructions, switching
 
 ### Environment Contract (Backend/Functions Runtime)
 
-Required variables:
-
-- `DB_CONNECTION_STRING`
-- `DATABASE_NAME`
-- `JWT_SECRET`
-- `ALLOW_ORIGIN`
-- `SIMPLE_COMMENT_MODERATOR_ID`
-- `SIMPLE_COMMENT_MODERATOR_PASSWORD`
-- `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL`
-
-The owner username (`SIMPLE_COMMENT_MODERATOR_ID`) is required, but you can use the suggested value `site-owner`. If you choose another name, use 5–36 lowercase English letters, digits, hyphens or underscores, not an email address. Netlify's build checks this value. Keep your owner username consistent after the first sign-in.
-
-Netlify's environment-variable scopes determine where a setting is available. **Builds** means when Netlify prepares the application; **Functions** means when the comment service is running. On plans with a scope selector, use Functions for the required backend variables listed above and `IS_CROSS_SITE`, both Builds and Functions for `SIMPLE_COMMENT_MODERATOR_ID` (the build validates it), and Builds for `VITE_SIMPLE_COMMENT_API_URL`. When email notifications are enabled, give their settings and recipient address access to both Builds and Functions. On plans without scope selection, use the default availability. See [Netlify's environment variable guidance](https://docs.netlify.com/build/environment-variables/overview/).
-
-The older API URL setting `SIMPLE_COMMENT_API_URL` is supported for existing installations; `VITE_SIMPLE_COMMENT_API_URL` takes precedence when both are set.
-
-`ALLOW_ORIGIN` also controls which referring pages are allowed to create new discussions. When a browser sends a full page address, a hostname-and-path pattern such as `blog.example.com/**` can match pages beneath that host; add it alongside the exact origin, separated by a comma. These patterns do not grant permission for cross-origin cookie-authenticated writes. The browser's [referrer policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy) determines which address, if any, is sent. A missing referrer can prevent automatic creation of new discussions.
-
-`SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` remains required when notifications are disabled. For notification delivery, the service splits comma-separated addresses, trims surrounding whitespace, and ignores empty entries. At least one recipient must remain when notifications are enabled. Recipients come from this configuration; they are not discovered from users with administrator privileges.
-
-Optional variables:
-
-- `IS_CROSS_SITE` (parsed as `true` only when the value is exactly `"true"`; all other values are treated as `false`)
-- `RESEND_API_KEY` and `RESEND_FROM` for Resend notifications
-- `SENDGRID_API_KEY` and `SENDGRID_VERIFIED_SENDER` for SendGrid notifications
-
-Writes authenticated by a session cookie must come from the API's origin or, with `IS_CROSS_SITE=true`, an origin explicitly listed in `ALLOW_ORIGIN`. Use full origins with scheme, host, and any non-default port for trusted embeds. Wildcards and referer patterns grant no write access. A cookie-authenticated write without trusted origin evidence returns `403`. Bearer-only clients continue to use the existing token authorization.
-
-Configure only one email provider. Leave all provider settings unset to keep notifications off. An incomplete configuration, empty values, or settings for both providers produce an error. See the [notification guide](NOTIFICATIONS.md) for examples and configuration rules.
+See the [configuration reference](CONFIGURATION.md) for all environment variables, their formats and sensitivities, required Netlify scopes, local configuration, owner sign-in and password changes, allowed origins, and optional settings.
 
 ## Existing installations
 
@@ -536,5 +508,5 @@ If you cannot load comments or sign in, check the browser's developer console fo
 
 - A **Content Security Policy** error may mean your website does not allow connections to the comment service. If you manage that policy, allow your actual comment-service origin in its `connect-src` directive. See [MDN's explanation of connect-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/connect-src).
 - A **CORS** error may mean the service has not been configured to accept requests from your website. Check the API URL and the exact origin of your website in `ALLOW_ORIGIN` in Netlify. Redeploy after changing the settings. Editing only your local `.env` file will not change the hosted service.
-- If an existing discussion works but a new page cannot start its own discussion, check the referrer and page-pattern requirements in the [configuration reference](#environment-contract-backendfunctions-runtime). Do not use a blanket wildcard or disable browser protections to make it work.
+- If an existing discussion works but a new page cannot start its own discussion, check the referrer and page-pattern requirements in the [configuration reference](CONFIGURATION.md#allowed-origins-and-new-discussions). Do not use a blanket wildcard or disable browser protections to make it work.
 - If the discussion loads but signing in does not persist, check that the widget uses your configured API address, not the old Netlify address from your first deployment. Verify that the website and API belong to the same site, that you have set the correct `IS_CROSS_SITE` and exact `ALLOW_ORIGIN` values, and that you redeployed and published the updated widget. See [step 4](#4-add-comments-to-your-website).
