@@ -345,6 +345,50 @@ AVATAR_CHROMIUM=/path/to/chromium bash "$study_dir/reproduce.sh" "$PWD"
 
 The reference used `AVATAR_NO_SANDBOX=1` in the isolated environment. The archive keeps the original fixture inputs in `reference/fixtures/`.
 
+## Production comment avatar deferral
+
+Issue #378 compared common post-formatter base `dce4ce61a929111278e5fdc8ab927812208025f2` with candidate `a87896f05320e3ee5aba67ddaf993dadc6afb6c2`. The candidate defers discussion header avatars with one shared viewport observer. It uses the same generator, cache, image box and accessible name, with eager generation when the observer is unavailable or fails to initialize. Both builds replayed the same archived #354 topic bodies within each pair. The two 736-comment fixtures have 572 and eight effective avatar seeds. [Historical #354 record](#avatar-generation-investigation) · [Raw observations and fixture digests](performance-avatar-deferral.json) · [Completed checklist](plans/defer-comment-avatars-checklist.md)
+
+The December 3, 2026 comparisons used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, the same frozen lockfile and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud reference used headless Chromium 156.0.8078.79 on the AMD EPYC 9V74 profile, UTC, a 1,280 × 900 viewport, fresh contexts with HTTP cache disabled, and loopback gzip level 6. Measurements describe these fixtures and this browser profile.
+
+### Startup and Reply
+
+Medians are in milliseconds, base → candidate. Each row contains three alternating pairs. Host blocking is embed-on minus embed-off in the first 1,000 ms of navigation. The report retains reader and Markdown milestones beyond that window. Both Reply intervals end at the first editable composer frame in a separate visit. The raw observations retain the automated click delay and successful text entry.
+
+| Fixture | Navigation to readable | Topic response to readable | Host blocking delta | Click to composer | Initialization to composer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 572 seeds | 830.2 → 618.7 | 754.2 → 526.4 | 712.0 → 571.0 | 102.8 → 103.1 | 1,270.6 → 1,014.2 |
+| Eight seeds | 503.4 → 499.6 | 442.2 → 432.6 | 452.0 → 416.0 | 64.2 → 107.7 | 933.7 → 958.1 |
+| Eight seeds, repeat | 536.6 → 526.4 | 468.9 → 458.7 | 489.0 → 458.0 | 98.5 → 96.3 | 1,035.9 → 908.0 |
+
+The many-author fixture reached readability from the topic response about 30% sooner at the median. All three pairs reduced that interval by 189.5–436.1 ms, reduced host blocking and reached an editable Reply composer sooner from initialization. Click-to-composer was mixed. The repeated-author click-to-composer interval increased in all three initial pairs by 1.5–54.2 ms. The single repeat had two faster pairs and one slower pair. The repeated-author startup and click-to-composer effects remain inconclusive after the agreed stop, and the historical #354 conclusions still apply to that study. [Paired values and ranges](performance-avatar-deferral.json)
+
+### Initial avatars and continuous scrolling
+
+Separate passive visits sampled the same three initially visible avatar IDs in every pair. At the first-readable frame the eager base had loaded all three generated sources. The candidate still showed three placeholders. The probe confirmed decoded images on subsequent sampled frames in both builds. Median time from readability to that confirmation was 157.8 → 304.4 ms with 572 seeds and 101.9 → 307.6 ms with eight seeds. From navigation, the corresponding medians were 892.5 → 827.5 ms and 614.9 → 837.9 ms. The many-author pairs were mixed from navigation. With eight seeds, confirmation arrived 201.1–240.9 ms later in all three pairs. These frame observations are proxies for appearance. The one-time viewport scan took 2.9–5.0 ms and ran separately from the startup and Reply series. [Initial avatar observations](performance-avatar-deferral.json)
+
+In three matched many-author visits, the gesture moved from scroll offset 0 to 2,700 CSS pixels and back, at 1,350 CSS pixels per second. Each gesture had a 1,000 ms observation tail. The three fixed avatars per visit were ready on entry in the base and reached readiness 16.4–16.8 ms after their first visible frame in the candidate. All were ready on revisit and none left the viewport before readiness. Across the 12 gesture windows there were zero Long Task entries. Median frame gaps were about 16.7 ms in both builds. Maximum gaps across visits ranged from 18.2–20.4 ms in the base and 17.6–30.4 ms in the candidate. The comparison covers one route and scroll speed. [Scroll paths, frame gaps and target IDs](performance-avatar-deferral.json)
+
+### Correctness, shipped cost and review
+
+The builds matched sampled generated PNG URLs, browser-computed names and image, header and body bounds. Anonymous, deleted and hidden comments matched in the archived correctness case, including a visit with the observer disabled. The candidate registered 730 images with one observer per test page and released each observed target on generation. Component tests covered shared observation, removal and teardown, queued callbacks, seed changes and both eager fallback cases. In the separate many-author correctness visits, the eager base generated 572 PNGs before the first scroll. The candidate generated two before that scroll and five more by the end of the scroll check.
+
+Initial gzip assets increased from 69,692 to 70,095 bytes. The entire **403-byte gzip increase** came from initial JavaScript, which increased by 827 raw bytes. The eager fallback pays the same shipped cost. Initial CSS and the 42,163 gzip bytes of deferred Markdown matched byte for byte. The embed entry points and locked dependencies match. [Asset inventories and compression settings](performance-avatar-deferral.json)
+
+The main review trade-off is later initial avatar appearance, especially in the repeated-author fixture, in exchange for earlier readable content and reduced host blocking in the many-author fixture. Author names, accessible names and image space are present from the start. The implementation PR records the trade-off for the product owner's merge decision.
+
+### Reproduce the production avatar comparison
+
+From a repository containing `dce4ce6`, extract the archive to a fresh directory. Its script uses the frozen lockfile and applies the exact production avatar patch in the candidate copy. It verifies the archived #354 payloads, reuses the correctness probe, and runs the same startup, passive and asset commands. Keep competing workloads idle during the timing runs. [Reproduction archive](archive/avatar-deferral-production-reproduction.tar.gz)
+
+```sh
+study_dir=$(mktemp -d)
+tar -xzf docs/archive/avatar-deferral-production-reproduction.tar.gz -C "$study_dir"
+AVATAR_CHROMIUM=/path/to/chromium bash "$study_dir/reproduce.sh" "$PWD"
+```
+
+The reference used `AVATAR_NO_SANDBOX=1` in the isolated development environment.
+
 ## Performance records
 
 This guide is the index for reference baselines, targets, approved budgets and approved exceptions. Keep earlier references and their measurement conditions accessible when adding a new reference. Link raw observations and summaries from each baseline entry. Record targets, budgets and exceptions here as they are agreed.

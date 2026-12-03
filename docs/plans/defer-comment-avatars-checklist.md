@@ -73,7 +73,8 @@ Source plan: [Defer comment avatar generation until visible](defer-comment-avata
     - “Compare initial and deferred JavaScript and CSS with `perf:assets`, recording raw and gzip byte totals and deltas.” (Validation Strategy)
     - “Account for the initial bytes paid by fallback browsers and verify the existing embed entry points and locked dependency set.” (Validation Strategy)
 
-- [ ] C02 `[docs]` Publish the production comparison in `docs/PERFORMANCE.md`. Link the paired results in `docs/performance-avatar-deferral.json` and the archived probe, commands and fixture references. Describe the startup gain, host blocking, visible-avatar delay, scroll and Reply costs, exact asset change and any remaining uncertainty. Preserve the #354 record and identify any trade-off that needs a pre-merge decision.
+- [x] C02 `[docs]` Publish the production comparison in `docs/PERFORMANCE.md`. Link the paired results in `docs/performance-avatar-deferral.json` and the archived probe, commands and fixture references. Describe the startup gain, host blocking, visible-avatar delay, scroll and Reply costs, exact asset change and any remaining uncertainty. Preserve the #354 record and identify any trade-off that needs a pre-merge decision.
+  - Evidence. The guide links matched raw samples, fixture digests, the executable probes and replay inputs. Checked the reported figures and both archived patches. The later initial avatar readiness is recorded for the product owner's merge decision.
   - Depends on T03 through T06.
   - Validate by checking report figures and links against the raw evidence.
   - Trace
