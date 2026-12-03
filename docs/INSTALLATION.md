@@ -6,9 +6,20 @@ Add a comment section to your own website, with comments and user accounts store
 
 This guide walks you through setting up your own comment service, adding a comment section (called a _widget_) to one page of your website, and checking that it works. You can keep your website with its existing host, provided it supports the integration described below.
 
+## How Simple Comment works
+
+Simple Comment is a client-server application. It has two parts:
+
+- **The client:** A small piece of code that you add to your website. When someone opens a page, the code runs in their browser and adds a comment section to the page.
+- **The server:** A service that the comment section communicates with. It retrieves comments from the database, saves new ones and handles things like signing in and moderation.
+
+When someone posts a comment, the client sends it to the server. The server checks whether the comment can be posted, saves it in the database if accepted, and sends a response back to the client.
+
+The client and server communicate through an **API** (application programming interface). You don't need to know how to program an API to install Simple Comment. If you're interested in the technical details, see the [API reference](API.md).
+
 ## How the parts fit together
 
-Simple Comment brings several services together. In the recommended installation, you create or use your own accounts with these providers, then configure the services to work together.
+Simple Comment brings several services together to run these two parts. In the recommended installation, you create or use your own accounts with these providers, then configure the services to work together.
 
 | Service                                                            | What you use it for                           |
 | ------------------------------------------------------------------ | --------------------------------------------- |
@@ -28,11 +39,7 @@ flowchart TD
     Service -.->|Alerts| Email["Optional email"]
 ```
 
-GitHub is involved when you deploy a new version. When someone opens a page on your website, the comment section asks your Simple Comment service on Netlify to retrieve the comments from your database. When someone posts a comment, the service saves it in the database and sends a response back to the page.
-
-This communication takes place through what is called an **API** (application programming interface). Think of it as the way your website's comment section asks the service to do things on its behalf. The service handles access to the database, so the widget never needs your database password.
-
-You don't need to know how to program an API to install Simple Comment. If you're interested in the technical details, see the [API reference](API.md).
+GitHub holds the source code, and Netlify builds it and hosts your running comment service. The client runs on each visitor's device and communicates with that service. The server handles access to MongoDB Atlas, so the client never needs your database password.
 
 The steps below include links to the providers' own instructions. We explain what to choose for Simple Comment and what you should have when you return. If a link or instruction becomes confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues/new), without including passwords or other private information.
 
