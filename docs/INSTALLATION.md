@@ -186,59 +186,69 @@ In the import process:
 
 Netlify may start a deployment during project creation. If configuration is not complete, that is only a preliminary deploy; do not treat it as a working installation. Keep access restricted until setup and configuration are complete. If the project is initially private, leave it private while preparing it; arrange public access only when you are ready to test the widget. Database setup must already have succeeded before account endpoints become publicly accessible.
 
-#### Enter your settings
+#### Prepare your settings
 
-In Netlify, [create environment variables for your project](https://docs.netlify.com/build/environment-variables/get-started/). Environment variables are named settings that the build or the running API reads. Values in the local `.env` file are not automatically sent to Netlify.
+Your comment service needs a few settings before it can run. Netlify calls these _environment variables_. They are named values that the software reads when it is built or runs. Your local `.env` file is not sent to Netlify automatically.
 
-You can enter the settings one at a time, or save yourself some typing by importing several at once. In Netlify, open **Project configuration → Environment variables → Add a variable → Import from a .env file**. Paste your settings as `NAME=value` pairs, one per line. See [Netlify's instructions for importing a .env file](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui).
+Here is a template for an installation where your website is hosted separately. You can paste it into Netlify's import form in the next step, or enter each setting individually.
 
-Before importing, check that the settings are for your hosted installation, not just your local setup. In particular, use the runtime database credentials, not separate maintenance credentials or sample values from `example.env`. If your plan supports custom scopes, import settings in groups that need the same scopes, or enter them individually. Review the deploy contexts and any existing values before confirming the import.
+```dotenv
+DB_CONNECTION_STRING=YOUR_PRIVATE_MONGODB_CONNECTION_STRING
+DATABASE_NAME=simple-comment-db
+JWT_SECRET=YOUR_RANDOM_SIGNING_KEY
+SIMPLE_COMMENT_MODERATOR_ID=site-owner
+SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
+SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=YOUR_EMAIL_ADDRESS
+ALLOW_ORIGIN=https://blog.example.com
+IS_CROSS_SITE=true
+VITE_SIMPLE_COMMENT_API_URL=https://your-comment-project.netlify.app/.netlify/functions
+```
 
-Whether you import or enter settings individually, keep your secrets private. Never commit a populated `.env` file to Git, publish it on your website, or place credentials in `netlify.toml`.
+Replace every `YOUR_...` placeholder and both example web addresses with your own values before saving the settings. Leave optional email-provider settings out for now.
 
-For the first installation, leave optional email-provider settings unset. Enter the following:
-
-| Name                                     | What to enter                                                                                                                                                   |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DB_CONNECTION_STRING`                   | Your private MongoDB connection string for the runtime database user. If you used separate maintenance credentials for setup, use the runtime credentials here. |
-| `DATABASE_NAME`                          | The name you used when preparing the database, such as `simple-comment-db`.                                                                                     |
-| `JWT_SECRET`                             | A new, private random signing key for login sessions. Generate it locally as explained below.                                                                   |
-| `SIMPLE_COMMENT_MODERATOR_ID`            | The username you want to use as the installation owner, for example `site-owner`.                                                                               |
-| `SIMPLE_COMMENT_MODERATOR_PASSWORD`      | A new, strong, unique password for your Simple Comment owner account.                                                                                           |
-| `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` | Your contact email address, required even if email notifications are off.                                                                                       |
-| `ALLOW_ORIGIN`                           | The trusted website origin and, when needed, the page patterns for creating discussions. See [Configure the frontend API URL](#configure-the-frontend-api-url). |
-| `IS_CROSS_SITE`                          | `true` for direct requests from a different origin; `false` or unset for same-origin requests.                                                                  |
-| `VITE_SIMPLE_COMMENT_API_URL`            | The public address of your comment API, configured as described in the next section.                                                                            |
-
-Create the signing key using Node in your local terminal:
+- **Database:** Use the connection string from Atlas and the database name you used in step 2. If you created separate credentials for database setup, use the runtime connection string in Netlify instead.
+- **Your owner account:** You can use `site-owner` as your username. Choose a different one if you prefer. It is not a secret, but your password is: generate a strong, unique password and save it in your password manager. Enter an email address you control, even if you don't plan to receive comment notifications.
+- **Signing key:** The service needs its own private random key, called `JWT_SECRET`, to recognize valid login sessions. Generate one by running the following command in your terminal:
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Copy the generated value privately into `JWT_SECRET`. The server uses this key to sign and verify login tokens; it is not your owner password and is never needed by the widget. Keep it unchanged across routine deployments. If you change it, previous login tokens become invalid and users must sign in again.
-
-Choose an owner username such as `site-owner`. Use 5–36 characters: lowercase English letters, digits, hyphens or underscores. Do not use an email address. Choose it before first sign-in and keep it consistent.
-
-On plans that offer custom environment-variable scopes, give the backend settings access to **Functions**, the public API URL access to **Builds**, and the owner ID access to both **Builds** and **Functions** (the build validates it). On plans without custom scopes, use the default availability. Avoid sharing production credentials and data with untrusted builds or unrelated deploy contexts. See [Netlify's environment variable overview](https://docs.netlify.com/build/environment-variables/overview/) and [Functions environment variables](https://docs.netlify.com/build/functions/environment-variables/).
-
-Mark sensitive settings as secret where the provider offers that option, and never put them in a variable whose name starts with `VITE_` or in public frontend files. Read the [environment contract](#environment-contract-backendfunctions-runtime) for additional details.
+Copy the value printed by the command into the `JWT_SECRET` setting. Keep it private and unchanged across routine deployments. Changing it invalidates existing login tokens, so users will need to sign in again.
 
 #### Configure the frontend API URL
 
-The widget needs to know where its API is. Choose the settings for the hosting arrangement you decided on earlier.
+The widget needs to know where to send its requests. The last three settings connect your website to your service.
 
-- **Same origin:** Set `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` and leave `IS_CROSS_SITE` unset or set it to `false`. This requires the website to serve the API at that path.
-- **Different origins:** Set `VITE_SIMPLE_COMMENT_API_URL` to the complete API address, such as `https://your-comment-project.netlify.app/.netlify/functions`, and set `IS_CROSS_SITE=true`. If you are using a custom subdomain such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) and verify its HTTPS address before using it as the API hostname.
+**If your website and comment service have different addresses**, the template above shows the right arrangement. Replace `https://blog.example.com` with the actual origin of your website, and replace `your-comment-project.netlify.app` with the actual hostname of your Netlify project. Keep `IS_CROSS_SITE=true`. If you use your own subdomain for the comment service, such as `comments.example.com`, follow [Netlify's domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) first.
 
-Do not include a trailing slash in the API URL. The widget adds endpoint paths such as `/topic`. This is public configuration, embedded in the frontend when it is built. The older setting `SIMPLE_COMMENT_API_URL` is also supported, but `VITE_SIMPLE_COMMENT_API_URL` takes precedence. If you change the API URL, you must rebuild the frontend and publish the resulting widget files again.
+**If both are served from the same address**, use these three settings instead, adapting the website name:
 
-Set `ALLOW_ORIGIN` to the exact origin of your website, for example `https://blog.example.com` (include the scheme and any non-default port, but no page path or trailing slash). It is required even for a same-origin installation. This setting serves two purposes:
+```dotenv
+ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**
+IS_CROSS_SITE=false
+VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+```
 
-- It identifies trusted origins for cross-origin requests and cookie-authenticated writes. For these requests, use exact origins, not wildcards.
-- It also determines which referring pages are allowed to create new discussions. When the browser sends a full page address as its referrer, an exact origin alone may not match the page's path. For example, an entry such as `blog.example.com/**` can match paths beneath that host; add it alongside the exact origin, separated by a comma, if needed. These patterns do not grant permission for cross-origin cookie-authenticated writes.
+This works only if your website serves the API at that path. The path pattern in `ALLOW_ORIGIN` allows new discussions to be created on pages beneath that host when the browser sends the full page address.
 
-Do not use `*` to make the installation work. The browser's [referrer policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy) affects what address, if any, is sent to the API. A page that suppresses the referrer can fail to create a new discussion. Test a new nested page, not just an existing discussion.
+The origin is the part of your website's address up to (but not including) the first path, for example `https://blog.example.com`. Include the scheme and any non-default port. For cross-origin requests, use the exact origin; if your site sends the full referring page address, a matching page pattern may also be needed. See the [environment contract](#environment-contract-backendfunctions-runtime) for more detail. Do not use a blanket wildcard (`*`) to resolve access errors.
+
+The API URL must not end with a slash. It is a public address, included in the widget when Netlify builds it. If you change it later, you will need to rebuild and publish the widget again.
+
+#### Save your settings in Netlify
+
+You can add the settings one by one in your Netlify project's environment-variable settings, or [import them all from .env-style text](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui).
+
+To import, open **Project configuration → Environment variables → Add a variable → Import from a .env file**. Paste the prepared settings, one `NAME=value` pair per line, into the form. You do not need to save a second local file containing your deployment secrets.
+
+Check the values before confirming the import. If a password contains special characters that could be interpreted as part of the file format, you can enter that setting separately in Netlify's name and value fields instead.
+
+Use these settings for your **Production** deployment. If Netlify offers a scope selector, make the backend settings available to **Functions**, the public API URL to **Builds**, and the owner username to both **Builds** and **Functions**. Import settings in groups with matching scopes or enter them individually. If your plan does not offer a scope selector, use the default availability. Avoid sharing production credentials with preview deployments. See [Netlify's scope and deployment-context guidance](https://docs.netlify.com/build/environment-variables/overview/).
+
+Mark sensitive values as secrets where Netlify offers that option. Never put them in a variable whose name starts with `VITE_`, in `netlify.toml`, in your GitHub repository, or in your public website files.
+
+**Checkpoint:** In Netlify, you should now see all the settings from the template, with your own values. Check that no placeholders remain, that the database is the one you prepared, and that your API and website addresses match your chosen arrangement.
 
 #### Deploy and check the result
 
@@ -350,6 +360,12 @@ Required variables:
 - `SIMPLE_COMMENT_MODERATOR_ID`
 - `SIMPLE_COMMENT_MODERATOR_PASSWORD`
 - `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL`
+
+The owner username (`SIMPLE_COMMENT_MODERATOR_ID`) is required, but you can use the suggested value `site-owner`. If you choose another name, use 5–36 lowercase English letters, digits, hyphens or underscores, not an email address. Netlify's build checks this value. Keep your owner username consistent after the first sign-in.
+
+The older API URL setting `SIMPLE_COMMENT_API_URL` is supported for existing installations; `VITE_SIMPLE_COMMENT_API_URL` takes precedence when both are set.
+
+`ALLOW_ORIGIN` also controls which referring pages are allowed to create new discussions. When a browser sends a full page address, a hostname-and-path pattern such as `blog.example.com/**` can match pages beneath that host; add it alongside the exact origin, separated by a comma. These patterns do not grant permission for cross-origin cookie-authenticated writes. The browser's [referrer policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy) determines which address, if any, is sent. A missing referrer can prevent automatic creation of new discussions.
 
 `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` remains required when notifications are disabled. For notification delivery, the service splits comma-separated addresses, trims surrounding whitespace, and ignores empty entries. At least one recipient must remain when notifications are enabled. Recipients come from this configuration; they are not discovered from users with administrator privileges.
 
