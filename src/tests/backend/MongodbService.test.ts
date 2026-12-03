@@ -37,7 +37,11 @@ import {
   success202TopicDeleted,
   success202UserDeleted,
 } from "../../../src/lib/messages"
-import { getExpirationTime, hashPassword } from "../../../src/lib/crypt"
+import {
+  comparePassword,
+  getExpirationTime,
+  hashPassword,
+} from "../../../src/lib/crypt"
 import { getBackendEnv } from "../../../src/lib/env"
 import * as jwt from "jsonwebtoken"
 import policy from "../../policy.json"
@@ -251,7 +255,8 @@ describe("User ID uniqueness", () => {
 
 describe("Account privilege persistence and administration", () => {
   const service = new MongodbService(MONGO_URI, `${MONGO_DB}-account-privilege`)
-  const ownerId = getBackendEnv().moderatorId
+  const { moderatorId: ownerId, moderatorPassword: originalOwnerPassword } =
+    getBackendEnv()
   const account = (id: string, privilege?: Privilege): User => ({
     id,
     name: "Test Account",
@@ -278,6 +283,53 @@ describe("Account privilege persistence and administration", () => {
   afterAll(async () => {
     await db.dropDatabase()
     await service.close()
+  })
+
+  test("requires the current owner password by ID and email after rotation", async () => {
+    const users = db.collection<User>("users")
+    const rotatedPassword = `${originalOwnerPassword}-rotated`
+    const expectOwnerToken = async (
+      identification: string,
+      password: string
+    ) => {
+      const { body } = (await service.authPOST(
+        identification,
+        password
+      )) as Success<AuthToken>
+      expect(decodeAuthToken(body).user).toBe(ownerId)
+    }
+
+    await expect(service.authPOST(ownerId, rotatedPassword)).rejects.toBe(
+      error401BadCredentials
+    )
+    await expectOwnerToken(ownerId, originalOwnerPassword)
+    expect(await service.userGET(ownerId, ownerId)).toMatchObject({
+      statusCode: 200,
+      body: { id: ownerId, isOwner: true },
+    })
+
+    const storedOwner = await users.findOne({ id: ownerId })
+    if (!storedOwner?.hash)
+      throw new Error("Expected a bootstrapped owner hash")
+    await expect(
+      comparePassword(originalOwnerPassword, storedOwner.hash)
+    ).resolves.toBe(true)
+    await expectOwnerToken(ownerId, originalOwnerPassword)
+    await expectOwnerToken(storedOwner.email, originalOwnerPassword)
+
+    try {
+      process.env.SIMPLE_COMMENT_MODERATOR_PASSWORD = rotatedPassword
+
+      for (const identification of [ownerId, storedOwner.email]) {
+        await expect(
+          service.authPOST(identification, originalOwnerPassword)
+        ).rejects.toBe(error401BadCredentials)
+        await expectOwnerToken(identification, rotatedPassword)
+      }
+      expect(await users.findOne({ id: ownerId })).toEqual(storedOwner)
+    } finally {
+      process.env.SIMPLE_COMMENT_MODERATOR_PASSWORD = originalOwnerPassword
+    }
   })
 
   test("persists role 0 for regular registration and role 2 for owner bootstrap", async () => {
