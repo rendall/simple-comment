@@ -159,11 +159,57 @@ The first command creates missing required indexes and verifies them. It is safe
 
 If the command cannot connect, check the selected cluster and database, connection string, password encoding, database permissions and Atlas network access. Successful local setup does not establish that Netlify can reach the same database.
 
-1. Sign up for a Netlify account, create a site, and connect your fork of the repository.
-   1. In your site's environment variable settings, enter your configured backend variables. Make them available to Functions, and make notification settings available to Builds as well as Functions when notifications are enabled.
-   1. Use your own secrets and credentials, not the sample values in `example.env`. Keep your local `.env` file out of Git and do not publish it on your website.
-   1. Configure the [frontend API URL](#configure-the-frontend-api-url) and, when needed, the cross-origin settings before deploying.
-1. Deploy Simple Comment on Netlify.
+### 3. Deploy your comment service on Netlify
+
+You now have your software and a prepared database. Netlify will build your copy of Simple Comment, publish the widget files and run the API that connects the widget to Atlas. You do not need to operate a traditional application server.
+
+#### Create a project
+
+Follow [Netlify's guide to deploying from a repository](https://docs.netlify.com/start/quickstarts/deploy-from-repository/). If you are new to Netlify, create an account first.
+
+In the import process:
+
+- Choose GitHub and authorize access to your own fork of Simple Comment. Select your fork, not the original repository.
+- Select your fork's intended production branch (normally `master` for an unchanged fork).
+- Use the build settings supplied in [`netlify.toml`](../netlify.toml): the publish directory is `dist` and the functions directory is `functions`. The repository supplies the build command, Node version and other build settings. Do not use manual drag-and-drop deployment, which does not establish this Git-connected build.
+- Choose or note the project's Netlify hostname, for example `your-comment-project.netlify.app`. Replace this illustrative name with your actual project name throughout the guide.
+
+Netlify may start a deployment during project creation. If configuration is not complete, that is only a preliminary deploy; do not treat it as a working installation. Keep access restricted until setup and configuration are complete. If the project is initially private, leave it private while preparing it; arrange public access only when you are ready to test the widget. Database setup must already have succeeded before account endpoints become publicly accessible.
+
+#### Enter your settings
+
+In Netlify, [create environment variables for your project](https://docs.netlify.com/build/environment-variables/get-started/). Environment variables are named settings that the build or the running API reads. Values in the local `.env` file are not automatically sent to Netlify.
+
+Enter the variable name and its value separately. Do not copy the whole local file into your repository, publish it on your website, or place credentials in `netlify.toml`.
+
+For the first installation, leave optional email-provider settings unset. Enter the following:
+
+| Name | What to enter |
+| --- | --- |
+| `DB_CONNECTION_STRING` | Your private MongoDB connection string for the runtime database user. If you used separate maintenance credentials for setup, use the runtime credentials here. |
+| `DATABASE_NAME` | The name you used when preparing the database, such as `simple-comment-db`. |
+| `JWT_SECRET` | A new, private random signing key for login sessions. Generate it locally as explained below. |
+| `SIMPLE_COMMENT_MODERATOR_ID` | The username you want to use as the installation owner, for example `site-owner`. |
+| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | A new, strong, unique password for your Simple Comment owner account. |
+| `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` | Your contact email address, required even if email notifications are off. |
+| `ALLOW_ORIGIN` | The trusted website origin and, when needed, the page patterns for creating discussions. See [Configure the frontend API URL](#configure-the-frontend-api-url). |
+| `IS_CROSS_SITE` | `true` for direct requests from a different origin; `false` or unset for same-origin requests. |
+| `VITE_SIMPLE_COMMENT_API_URL` | The public address of your comment API, configured as described in the next section. |
+
+Create the signing key using Node in your local terminal:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Copy the generated value privately into `JWT_SECRET`. The server uses this key to sign and verify login tokens; it is not your owner password and is never needed by the widget. Keep it unchanged across routine deployments. If you change it, previous login tokens become invalid and users must sign in again.
+
+The owner username must contain 5–36 lowercase ASCII letters, numbers, hyphens or underscores; email addresses and reserved guest-shaped IDs such as `guest-ab123-abc12` are not valid. Choose it before first sign-in and keep it consistent.
+
+On plans that offer custom environment-variable scopes, give the backend settings access to **Functions**, the public API URL access to **Builds**, and the owner ID access to both **Builds** and **Functions** (the build validates it). On plans without custom scopes, use the default availability. Avoid sharing production credentials and data with untrusted builds or unrelated deploy contexts. See [Netlify's environment variable overview](https://docs.netlify.com/build/environment-variables/overview/) and [Functions environment variables](https://docs.netlify.com/build/functions/environment-variables/).
+
+Mark sensitive settings as secret where the provider offers that option, and never put them in a variable whose name starts with `VITE_` or in public frontend files. Read the [environment contract](#environment-contract-backendfunctions-runtime) for additional details.
+
 1. Add Simple Comment to your website by following the [embedding instructions](#embed-the-widget).
 1. Verify that you can read and post comments from the actual website where the widget will run.
 1. Optionally set up email notifications to the configured [moderator emails](#email-notifications). Follow the [notification guide](NOTIFICATIONS.md) to configure Resend or SendGrid.
