@@ -48,6 +48,22 @@ Make sure you have:
 
 There are three main milestones: prepare your software and database, deploy the comment service, then add a widget to a test page and check it. You can work through the stages separately. A database or a successful build alone is not a finished installation.
 
+### Decide where the comment service will run
+
+A browser treats two addresses as the same **origin** only when their scheme (such as HTTPS), hostname and port match. This matters because Simple Comment uses cookies to keep visitors signed in.
+
+For example, suppose your blog is at `https://blog.example.com`:
+
+| Arrangement | Example API address | What to consider |
+| --- | --- | --- |
+| Same origin | `https://blog.example.com/.netlify/functions` | Preferred for sign-in reliability, if your website can serve or route requests to the comment API at that address. |
+| Different origin, same site | `https://comments.example.com/.netlify/functions` | Different hostnames require cross-origin configuration, even though they share the same HTTPS site. You need control of your domain and the hosting configuration. |
+| Different origin, different site | `https://your-comment-project.netlify.app/.netlify/functions` | Keeps the blog on its existing host and uses your Netlify address. Some browsers or privacy settings may prevent sign-in or posting because the API's cookies are third-party cookies. |
+
+The default Netlify deployment publishes a test page and the API on its own origin. To use that same-origin arrangement on an existing website, the website must actually serve the API or forward its requests to it. Merely hosting both sites on Netlify is not enough. How to arrange this depends on your website host.
+
+If your website cannot do this, you can configure a separate API as described later in this guide. Before adding comments across your site, verify sign-in and posting on a test page using the browsers your visitors use. A visible comment section is not proof that authentication works. See [third-party cookies](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies) for background. Do not require visitors to disable their privacy protections.
+
 ## Setup
 
 _Simple Comment_ can be run on the same server as your website or on a separate, cross-domain server
