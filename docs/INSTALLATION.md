@@ -66,14 +66,19 @@ If your website cannot do this, you can configure a separate API as described la
 
 ## Setup
 
-_Simple Comment_ can be run on the same server as your website or on a separate, cross-domain server
+Follow these steps for a new installation. If you already have a Simple Comment database with accounts or comments, use the [existing-installation upgrade instructions](#upgrading-an-existing-installation) instead of treating it as a new database.
 
-It is _necessary_ that _Simple Comment_ is served via _https:_
+### 1. Prepare your own copy of Simple Comment
 
-Follow these instructions. If anything is unclear, please [create a new issue](https://github.com/rendall/simple-comment/issues/new)
+Start with GitHub. Netlify will use your copy of the Simple Comment software to build and deploy your own comment service.
 
-1. [Fork this repository](https://docs.github.com/en/get-started/quickstart/fork-a-repo) to your own account
-1. [Clone your fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo#cloning-your-forked-repository)
+1. If you don't have an account, follow [GitHub's account creation guide](https://docs.github.com/en/account-and-profile/how-tos/account-management/creating-an-account-on-github).
+2. Sign in, open the [Simple Comment repository](https://github.com/rendall/simple-comment), and [fork it](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo) to your own GitHub account. A fork is your own copy of the repository (the project's files and revision history). You can leave its name as `simple-comment`. You do not need to contribute anything back to the original project to install the software.
+
+**Checkpoint:** You should be able to open your own repository on GitHub, at an address such as `https://github.com/YOUR-USERNAME/simple-comment`, and see files including `package.json` and `example.env`. Keep that repository address handy for Netlify.
+
+Next, you will make a local copy of your fork (a *clone*) to prepare the database from your computer. The local clone is separate from the online fork.
+
 1. Copy [`example.env`](../example.env) into the same, project root directory and rename it to be `.env`
 1. In `.env`, enter your own values for the required backend runtime variables (replace everything to the right of `=`):
    - `DB_CONNECTION_STRING`
