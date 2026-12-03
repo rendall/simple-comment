@@ -22,7 +22,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
     - “Use the same credential check for first sign-in and for an existing owner.” (In Scope)
     - “Reject a mismatch before reaching the stored-hash or guest checks.” (In Scope)
 
-- [ ] C03 `[backend]` Remove the email-shaped owner-ID exception from `MongodbService.authPOST`. Keep the lookup by stored email for email inputs and by user ID for other inputs. Keep the reservation rejection for ID lookups and apply no new format check to submitted login identifiers.
+- [x] C03 `[backend]` Remove the email-shaped owner-ID exception from `MongodbService.authPOST`. Keep the lookup by stored email for email inputs and by user ID for other inputs. Keep the reservation rejection for ID lookups and apply no new format check to submitted login identifiers.
   - Depends on C01.
   - Validation — T02, T03.
   - Trace

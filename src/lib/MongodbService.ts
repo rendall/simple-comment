@@ -288,20 +288,13 @@ export class MongodbService extends AbstractDbService {
   authPOST = (identification: string | Email, password: string) =>
     new Promise<Success<AuthToken> | Error>((resolve, reject) =>
       this.getAccounts()
-        .then(async users => {
-          if (!isEmail(identification)) {
-            return users.findOne({ id: identification })
-          }
-
-          const user = await users.findOne({ email: identification })
-          if (user || identification !== simpleCommentModeratorId) return user
-
-          // The configured owner ID can look like an email address.
-          return users.findOne({
-            id: identification,
-            dateDeleted: { $exists: true },
-          })
-        })
+        .then(users =>
+          users.findOne(
+            isEmail(identification)
+              ? { email: identification }
+              : { id: identification }
+          )
+        )
         .then(async user => {
           if (isAccountReservation(user)) {
             reject(error404UserUnknown)
