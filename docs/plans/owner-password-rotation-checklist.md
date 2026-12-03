@@ -10,7 +10,7 @@ Cover owner password sign-in, the owner ID build gate, and installation guidance
 
 ### Implementation items
 
-- [ ] C01 `[build]` Add the deployment configuration check in `src/tests/environment/owner-id.environment.test.ts`. Check the actual `SIMPLE_COMMENT_MODERATOR_ID` with `validateUserId` and `isGuestId` from `src/lib/shared-utilities.ts`. Use Netlify's `NETLIFY=true` build indicator to require the setting there. Reject any supplied invalid value, including an empty string and a reserved guest ID, with a diagnostic naming the variable and stating the allowed format. Permit an unset value outside deployment for clean local and PR test runs. Use the existing Netlify command.
+- [x] C01 `[build]` Add the deployment configuration check in `src/tests/environment/owner-id.environment.test.ts`. Check the actual `SIMPLE_COMMENT_MODERATOR_ID` with `validateUserId` and `isGuestId` from `src/lib/shared-utilities.ts`. Use Netlify's `NETLIFY=true` build indicator to require the setting there. Reject any supplied invalid value, including an empty string and a reserved guest ID, with a diagnostic naming the variable and stating the allowed format. Permit an unset value outside deployment for clean local and PR test runs. Use the existing Netlify command.
   - Validation — T01.
   - Trace
     - “Require `SIMPLE_COMMENT_MODERATOR_ID` to meet the ordinary user ID rules in `validateUserId` and reject the reserved guest ID format using `isGuestId`.” (In Scope)
