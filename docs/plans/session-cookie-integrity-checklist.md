@@ -115,12 +115,13 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
   - Trace
     - “assert that rejected saved credentials can still enter the new-guest flow while a transient error or failed verification cannot.” (Validation Strategy)
 
-- [ ] T04 `[validation]` Smoke-test the fixed widget through the supported local preview and development routes. Check guest registration and posting, returning guest with a saved challenge, ordinary signup and Basic sign-in, owner sign-in, deliberate switching, reload, and logout. Verify the identity through `/verify` and an authenticated action. Run the affected Cypress specs with the local preview serving the fixed build and record results. [Cypress guide](../CYPRESS.md)
+- [x] T04 `[validation]` Smoke-test the fixed widget through the supported local preview and development routes. Check guest registration and posting, returning guest with a saved challenge, ordinary signup and Basic sign-in, owner sign-in, deliberate switching, reload, and logout. Verify the identity through `/verify` and an authenticated action. Run the affected Cypress specs with the local preview serving the fixed build and record results. [Cypress guide](../CYPRESS.md)
   - Depends on C03, C04, C05, C06, and C07.
   - Command
     ```sh
     yarn run test:cypress --spec 'cypress/e2e/generic/public-comment.cy.js,cypress/e2e/generic/reply.cy.js,cypress/e2e/generic/signup.cy.js,cypress/e2e/generic/login.cy.js,cypress/e2e/generic/logout.cy.js'
     ```
+  - Evidence — Chromium 156.0.8078.79 passed the isolated Vite preview and Netlify Dev smoke checks. The five Cypress specs passed all 13 tests.
   - Trace
     - “Smoke-test the fixed build on the local proxy” (Validation Strategy)
     - “Verify the signed-in identity through `/verify` and an ordinary authenticated action.” (Validation Strategy)
