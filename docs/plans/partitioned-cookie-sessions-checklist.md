@@ -110,7 +110,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Check current Chromium, Firefox and actual Safari where available.” (Validation Strategy)
     - “Record exact versions, privacy settings and missing coverage, including iOS.” (Validation Strategy)
 
-- [ ] T07 `[release]` Record the hosted verification handoff. Carry the disposable Netlify cross-site check into the release-readiness rehearsal. Confirm the handoff in the PR and keep installation claims limited to verified coverage.
+- [x] T07 `[release]` Record the hosted verification handoff. Carry the disposable Netlify cross-site check into the release-readiness rehearsal. Confirm the handoff in the PR and keep installation claims limited to verified coverage.
+  - Evidence — Hosted verification is deferred, as approved, to the release-readiness installation rehearsal. That rehearsal owns the HTTPS deployment, unrelated publisher and browser compatibility checks before broader support is advertised.
   - Depends on T06. The hosted rehearsal occurs before broader rollout.
   - Trace
     - “Consolidate hosted verification into the pre-release installation rehearsal on a disposable Netlify installation with an unrelated HTTPS publisher.” (Validation Strategy)
