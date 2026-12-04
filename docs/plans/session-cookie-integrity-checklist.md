@@ -148,8 +148,9 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Run `yarn run ci:local`” (Validation Strategy)
     - “Record actual browser and deployment coverage.” (Validation Strategy)
 
-- [ ] T08 `[validation]` Verify the required hosted gates on the final implementation PR revision and record their results in the PR before merge.
+- [x] T08 `[validation]` Verify the required hosted gates on the final implementation PR revision and record their results in the PR before merge.
   - Depends on T07.
+  - Evidence — All four required hosted gates passed on implementation revision `5ee1548`. [GitHub Actions run](https://github.com/rendall/simple-comment/actions/runs/47343832205)
   - Trace
     - “then verify the hosted gates.” (Validation Strategy)
 
