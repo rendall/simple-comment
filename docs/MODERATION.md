@@ -1,21 +1,27 @@
-# Moderation installation and operations
+# Comment moderation
 
-Simple Comment checks new comments and edits in which the text changes. A link or a match in the optional private terms list holds the comment for review. Other comments publish immediately. Installations use link filtering even with an empty terms list.
+Simple Comment supports automatic holds and in-discussion review. A held comment is saved immediately and stays out of public view while it is held.
 
 ## Set up owner access
 
 1. Set `SIMPLE_COMMENT_MODERATOR_ID`, `SIMPLE_COMMENT_MODERATOR_PASSWORD` and `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` in your deployment, as described in the [installation guide](INSTALLATION.md#3-deploy-your-comment-service-on-netlify) and [configuration reference](CONFIGURATION.md#database-and-owner). The contact address is required even if email notifications are disabled.
 2. Open a discussion on your website or your own deployment's demonstration page. In the comment section, select **Login**, leave the comment field empty, enter your owner handle (for example `site-owner`) and configured password, and select **Log in**. On the first sign-in, Simple Comment creates your owner profile if needed; do not register it separately. The owner can open the action menu on another account's held comment to approve or remove it. See the [installation smoke checks](INSTALLATION.md#5-check-your-installation) to verify owner access and signed-out visibility.
-3. If you want email alerts, configure a provider and the recipient list using the [notification guide](NOTIFICATIONS.md). Emails for held submissions or edits include the text, hold reason, comment ID, and parent ID. Use those details to find the comment in its discussion. Treat the email as private because it can contain unpublished text.
+3. For optional email alerts and guidance on protecting private notices, see [Notifications](NOTIFICATIONS.md).
+
+## Roles and authorization
+
+The server derives a viewer’s permissions from their active account. Stored privileges are 0 (ordinary user), 1 (moderator), and 2 (administrator). The configured owner has effective privilege 3, derived from the deployment’s owner ID. A missing privilege on a non-owner account defaults to 0. An invalid stored privilege is rejected when determining a non-owner’s role.
+
+- Effective privilege 1 or higher allows hiding, approving, and removing comments across authors, including comments from higher-privilege accounts. Moderators can approve their own held comments.
+- Only the original author can edit a comment, regardless of privilege. Authors can also remove their own comments. Removing someone else’s comment requires moderator access and a non-blank reason.
+- Updating or deleting someone else’s account requires administrator privilege and a strictly lower-privilege target. The configured owner account cannot be deleted through the API. Owner credentials are managed through [deployment configuration](CONFIGURATION.md#database-and-owner).
+- The account API rejects attempts to write `privilege`, `isModerator`, `isAdmin`, or `isOwner`. These response fields describe server-derived permissions. Showing or hiding a widget control does not grant authorization.
 
 ## Upgrading an existing installation
-
-The moderation release uses numerical account privileges. Stored values are 0 (ordinary user), 1 (moderator), and 2 (administrator). The configured owner has effective privilege 3, derived from the deployment configuration rather than stored in the database.
 
 - Existing valid stored privileges are preserved. Ordinary accounts without a stored privilege default to 0; existing live comments without an approval flag are treated as published. Neither requires a migration.
 - A legacy `isAdmin: true` flag alone no longer grants authority. A non-owner account with that flag and no stored privilege becomes an ordinary user. The configured owner retains full authority without a migration.
 - Before upgrading, check the MongoDB `users` collection for non-owner accounts with `isAdmin: true` and no `privilege` field. If an affected account should retain access, the installation owner must explicitly assign stored privilege 1 for comment moderation or 2 for administration as well. There is no automatic migration or role-management interface in this release.
-- Only the original author can edit a comment, including when a moderator or administrator is signed in. Account creation and update requests must not supply the read-only role properties `privilege`, `isModerator`, `isAdmin`, or `isOwner`; such requests are rejected.
 - API integrations must account for successful comment edits returning HTTP 200 instead of 204, with the authoritative saved comment object including its publication state.
 
 **Rollback warning:** Rolling back to a version predating moderation is not recommended. Older versions do not respect moderation holds and may expose hidden or unpublished comments.
@@ -74,28 +80,39 @@ After uploading, open a terminal in the project folder and run these steps in or
 
 A missing or empty list leaves link filtering active. An unreadable or invalid file supplied to the build fails validation. If a packaged file is unreadable or invalid at runtime, the function logs a generic configuration error and continues filtering links. See [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/#getstore) and the [CLI reference](https://cli.netlify.com/commands/blobs/).
 
-## Formatting and automatic holds
+## Automatic publication policy
+
+New comments and changed text from ordinary authors are held when a link or private term matches. Text that passes both checks publishes unless a manual hold is active. Editing a published comment can trigger a hold. Editing an automatically held comment can publish it and clear the reason if the new text passes both checks. Moderator-authored text bypasses automatic checks. Normal submission and edit validation, author-only editing, reply eligibility, and active manual holds still apply.
+
+Changing the terms list or the detection rules does not reclassify saved comments. Existing comments are evaluated again when their text changes.
 
 For each comment subject to automatic moderation, the server checks the original text and the text readers would see after [formatting](FORMATTING.md#formatting-comments). A literal term match in either form triggers the existing review process, even when formatting divides the word into several pieces.
 
-A link triggers the existing hold when the raw URL detector finds it or the Markdown parser recognizes it as a clickable link. The raw detector recognizes a broader range of URLs than the browser turns into links. Each comment gets one link reason even when both checks find a match.
+A link triggers a hold when the raw URL detector finds it or the Markdown parser recognizes it as clickable. The raw detector also recognizes common URLs without a scheme. Each rule contributes at most one reason. The term reason describes the category without quoting the matched term.
 
 The server extracts visible text only for the current moderation check. The comment record, API, editor, and existing notices continue to use the original source. The extracted text stays in memory for the check and the private terms list stays server-side.
 
 If Markdown analysis fails, the server logs a generic diagnostic and uses the existing raw checks and any positive Markdown checks that already completed. Existing manual holds still apply, and an otherwise eligible comment follows the normal publication policy. Later submissions still receive Markdown-aware checks.
 
-Rendering historical comments can make an already-published URL clickable. This does not trigger a new moderation decision or change the comment's publication status or visibility. The updated checks apply when the author changes the text.
-
 ## Hide, review, and remove comments
 
-- **Hide a published comment.** As the owner or a moderator, open the comment's action menu, select **Hide**, enter a reason, and select **Hide comment**. The discussion preserves the comment's place and its visible replies. Readers can reply to eligible descendants while the hidden comment itself blocks new direct replies.
-- **Review a hold.** The author and moderators can see the text and reason. Other readers see **Hidden pending moderation** on a manually hidden comment, even when it has no replies. An automatically held comment appears as a placeholder when a visible descendant needs it to preserve the thread.
-- **Approve.** Open the action menu and select **Approve** after reviewing the text. If the text changes before approval, review the current version. Authors can edit their own held comments. Edits can release an automatic hold, and a manual hold persists through edits until a moderator approves the current text. Moderator submissions bypass automatic holds. Moderators can edit their own comments.
-- **Remove.** Open the action menu, select **Delete**, and enter a reason when removing someone else's comment. The original text is removed. The reason is visible to the author and moderators. Visible replies stay in the discussion under a placeholder. New direct replies to a held or removed comment are unavailable.
+- **Hide a published comment.** In the action menu, select **Hide**, enter a non-blank reason, and select **Hide comment**. The comment’s text and place in the thread are preserved. Hiding an already held comment leaves the existing hold and reason intact. A manual hold survives author edits, including edits by a moderator.
+- **Approve a held comment.** Review the text and select **Approve**. Approval compares the exact reviewed text with the current text and clears the hold and its reason in the same write. If the comment is still held and the text differs, the API returns `409 Conflict`. Refresh and review the current text before retrying. Approval of a live, already published comment succeeds without changing it. Approval cannot restore a deleted comment. The comparison is by text, so an earlier review can still approve a later hold on identical text.
+- **Remove a comment.** Select **Delete** and enter a reason if you are removing someone else’s comment. The text is removed and active hold details are cleared. The record preserves the thread position and original author internally. Repeated deletion requests leave the first deletion record intact.
+
+### Visibility and replies
+
+Direct comment reads and discussion reads enforce the same access to private content. Only moderators and the original author, authenticated as the same active account, can see held text and private reasons. This includes a returning guest whose original account is recognized. Deleted text is unavailable to everyone. Deletion reasons are visible only to the original author and moderators. Public placeholders omit private text, reasons, and the moderation actor’s identity.
+
+A manually held comment appears publicly as **Hidden pending moderation**, even when it has no replies. An automatic hold is omitted from public discussion views unless a visible descendant needs it as a placeholder. Visible replies remain in place beneath held or deleted parents. The server rejects new direct replies to held or deleted comments. Replies to eligible descendants are still allowed, and a reply that already passed the parent check can finish.
+
+The API marks comment and discussion reads as private and non-cacheable. On logout or account switch, the widget removes private details, refreshes the discussion for the new viewer, and ignores late responses from the previous viewer. Other open sessions see moderation changes on a subsequent fetch or refresh.
+
+Successful creates and changed-text edits are the only comment events that send [notifications](NOTIFICATIONS.md), when enabled. Hiding, approving, and deleting do not send email.
 
 ## Verify a deployment
 
-Use an ordinary author account, a second ordinary account, and the owner account on the isolated deployment. Record observed results using harmless fixture text.
+Use an ordinary author account, a second ordinary account, and the owner account on the isolated deployment. Record observed results using harmless fixture text. Outstanding project release verification, including the hosted terms smoke test and documentation review, is tracked in [#400](https://github.com/rendall/simple-comment/issues/400).
 
 | Check                                                                                 | Expected result                                                                                                               |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -109,9 +126,13 @@ Use an ordinary author account, a second ordinary account, and the owner account
 | Log out after viewing held content as the owner.                                      | The discussion refreshes and private content and moderation controls disappear.                                               |
 | Inspect published assets and request `/moderation-terms.txt`.                         | The terms file and fixture phrase are absent from public assets and client bundles. The URL does not serve the file.          |
 
-For API integrations, see the [OpenAPI contract](../src/schema/simple-comment-openapi3.json). A successful create returns `201`, and a successful edit returns `200`. Both return the saved comment with its publication status so clients can display a hold immediately.
+A successful create returns `201` and a successful edit returns `200`, whether the comment is published or held. Both return the authoritative saved comment, including `isApproved` and the active `heldReason` when applicable. Clients can use that response to display the saved state immediately. See the [OpenAPI contract](../src/schema/simple-comment-openapi3.json).
 
-### Sources for moderation terms
+## Deferred features
+
+Moderation currently takes place in individual discussions. Owner-appointed moderator roles and account-based notification recipients are deferred to [iteration three (#285)](https://github.com/rendall/simple-comment/issues/285). The current release uses effective account privileges for moderation and the deployment-configured recipient list for email. A dedicated site-wide review dashboard and new administrator appointments are separate future work.
+
+## Sources for moderation terms
 
 Simple Comment does not distribute a default list of objectionable terms. Installation owners determine which words and phrases warrant moderation according to the language, audience, and policies of their community.
 
@@ -128,14 +149,13 @@ Several publicly available datasets can serve as starting points:
 
 The [IFTAS Reserved Words Resources](https://about.iftas.org/library/reserved-words-resources/) collection provides additional moderation datasets and research, including resources from Bluesky and Ofcom.
 
-#### Selecting terms
+### Selecting terms
 
 The `cuss` and `profanity-list` projects are particularly useful for constructing a selective moderation list. They distinguish between two different considerations: how likely a term is to be offensive in ordinary usage, and how offensive it is when used in that sense.
 
 Consider the following when preparing your list:
 
 - Remember that Simple Comment uses case-insensitive substring matching. Short terms may unintentionally match parts of otherwise harmless words.
-  - q.v. the [Scunthorpe Proplem](https://en.wikipedia.org/wiki/Scunthorpe_problem)
 - Convert selected entries to the plain-text format described above. Simple Comment does not interpret severity ratings, categories, exceptions, or regular expressions.
 
 A term match holds a comment for human review; it does not automatically reject or remove the comment. The list is a moderation aid, not a substitute for moderator judgment.
