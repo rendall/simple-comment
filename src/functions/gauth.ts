@@ -17,10 +17,9 @@ import {
   toDefinedHeaders,
 } from "../lib/backend-utilities"
 import { getBackendEnv } from "../lib/env"
+import { issueSessionCookie } from "../lib/session-cookie"
 
-const YEAR_SECONDS = 60 * 60 * 24 * 365 // 60s * 1 hour * 24 hours * 365 days
-
-const { dbConnectionString, databaseName, isCrossSite } = getBackendEnv()
+const { dbConnectionString, databaseName } = getBackendEnv()
 
 const service: MongodbService = new MongodbService(
   dbConnectionString,
@@ -88,9 +87,7 @@ const handleGauth = async (event: APIGatewayEvent) => {
   const token = gauthResponse.body as AuthToken
 
   const COOKIE_HEADER = {
-    "Set-Cookie": `simple_comment_token=${token}; path=/; SameSite=${
-      isCrossSite ? "None; Secure; " : "Strict; "
-    }HttpOnly; Max-Age=${YEAR_SECONDS}`,
+    "Set-Cookie": issueSessionCookie(token),
   }
 
   const headers = { ...allowHeaders, ...COOKIE_HEADER }

@@ -24,7 +24,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Keep the existing rules for ordinary comment, topic, and user writes.” (In Scope)
     - “Reject opaque, malformed, or ambiguous origins up front.” (In Scope)
 
-- [ ] C02 `[backend]` Consolidate the current session cookie policy in `src/lib/session-cookie.ts`. Use its name for `hasTokenCookie` and `getCookieToken` in `src/lib/backend-utilities.ts`, and use the policy for the two issuers in `src/functions/auth.ts` and `src/functions/gauth.ts` and for `MongodbService.authDELETE`. Keep the current cookie selection, name, host-only scope, `Path=/`, HttpOnly, lifetimes, and mode-dependent attributes.
+- [x] C02 `[backend]` Consolidate the current session cookie policy in `src/lib/session-cookie.ts`. Use its name for `hasTokenCookie` and `getCookieToken` in `src/lib/backend-utilities.ts`, and use the policy for the two issuers in `src/functions/auth.ts` and `src/functions/gauth.ts` and for `MongodbService.authDELETE`. Keep the current cookie selection, name, host-only scope, `Path=/`, HttpOnly, lifetimes, and mode-dependent attributes.
   - Depends on T00.
   - Validation — T01 and T02.
   - Trace

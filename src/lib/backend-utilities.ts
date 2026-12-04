@@ -32,6 +32,7 @@ import {
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
 import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
+import { SESSION_COOKIE_NAME } from "./session-cookie"
 
 const { allowOrigin, isCrossSite, jwtSecret, moderatorId } = getBackendEnv()
 
@@ -353,10 +354,10 @@ export const hasBasicScheme = (
       : false
     : parse.scheme.toLowerCase() === BASIC_SCHEME.toLowerCase()
 
-/** Checks the Cookie header for "simple_comment_token" and returns true if found, false otherwise */
+/** Checks whether the Cookie header contains the session cookie */
 export const hasTokenCookie = (headers: Headers) => {
   const headerValue = getHeaderValue(headers, "Cookie")
-  if (headerValue) return headerValue.indexOf("simple_comment_token=") >= 0
+  if (headerValue) return headerValue.includes(`${SESSION_COOKIE_NAME}=`)
   else return false
 }
 
@@ -370,7 +371,7 @@ export const getCookieToken = (
         .split("; ")
         .reduce<
           string | null
-        >((auth, pair) => (auth ? auth : pair.startsWith("simple_comment_token") ? pair.split("=")[1] : auth), null)
+        >((auth, pair) => (auth ? auth : pair.startsWith(SESSION_COOKIE_NAME) ? pair.split("=")[1] : auth), null)
     : getCookieToken(headers, getHeaderValue(headers, "Cookie"))
 
 /** Checks the Authorization header for "Bearer" + token and returns true if found, false otherwise */

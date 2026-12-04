@@ -88,9 +88,9 @@ import { isGuestId, isValidResult } from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
 import { getCommentPublication } from "./comment-publication"
 import { getBackendEnv } from "./env"
+import { expireSessionCookie } from "./session-cookie"
 
 const {
-  isCrossSite,
   jwtSecret,
   moderatorContactEmail: simpleCommentModeratorEmail,
   moderatorId: simpleCommentModeratorId,
@@ -235,7 +235,6 @@ const describeCommentHold = (comment: Comment) =>
     : ""
 
 export class MongodbService extends AbstractDbService {
-  private isCrossSite = isCrossSite
   private _client?: MongoClient
   private _db?: Db
   readonly _connectionString: string
@@ -1859,13 +1858,10 @@ export class MongodbService extends AbstractDbService {
   }
 
   authDELETE = (): Promise<Success> => {
-    const pastDate = new Date(0).toUTCString()
-    const COOKIE_HEADER = {
-      "Set-Cookie": `simple_comment_token=logged-out; path=/; SameSite=${
-        this.isCrossSite ? "None; Secure; " : "Strict; "
-      }HttpOnly; Expires=${pastDate};`,
-    }
-    return Promise.resolve({ ...success202LoggedOut, headers: COOKIE_HEADER })
+    return Promise.resolve({
+      ...success202LoggedOut,
+      headers: { "Set-Cookie": expireSessionCookie() },
+    })
   }
 
   verifyGET = async (
