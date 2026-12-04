@@ -15,7 +15,6 @@ import {
   REALM,
   getAllowOriginHeaders,
   getAllowedOrigins,
-  getCookieWriteError,
   getRequestProvenance,
   addHeaders,
   toApiError,
@@ -69,13 +68,11 @@ export const handler = async (event: NetlifyRequest) => {
         return handleAuth(event)
       case "OPTIONS":
         return handleOption(event)
-      case "DELETE": {
-        const blocked = getCookieWriteError(
-          event,
-          toDefinedHeaders(event.headers)
-        )
-        return blocked ? Promise.resolve(blocked) : service.authDELETE()
-      }
+      case "DELETE":
+        return getRequestProvenance(event, toDefinedHeaders(event.headers)) ===
+          "trusted"
+          ? service.authDELETE()
+          : Promise.resolve(error403UntrustedSessionOrigin)
       default: {
         const headers = getAllowHeaders(event)
         return new Promise<Error>(resolve =>

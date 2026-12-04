@@ -1488,7 +1488,7 @@
       },
       "delete": {
         "summary": "Log out by expiring the session cookie",
-        "description": "Expires the simple_comment_token cookie in the browser. Previously issued JWTs remain valid until their own expiration.",
+        "description": "Expires the simple_comment_token cookie for a trusted request, including when the browser sends no cookie. API clients using a cookie jar can send the API's exact origin in the Origin header. Previously issued JWTs remain valid until their own expiration.",
         "security": [],
         "responses": {
           "202": {
@@ -1511,7 +1511,7 @@
             }
           },
           "403": {
-            "description": "The cookie-authenticated logout request came from an untrusted origin",
+            "description": "Session cookie changes require a trusted origin",
             "content": {
               "text/plain": {
                 "schema": {

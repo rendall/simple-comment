@@ -39,7 +39,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Keep successful trusted Basic sign-in able to replace a session.” (In Scope)
     - “prevent caching credential-bearing responses.” (In Scope)
 
-- [ ] C04 `[backend]` Apply the same decision to `DELETE /auth` in `src/functions/auth.ts` before calling `authDELETE`, regardless of incoming credentials. Preserve idempotent 202 and the expiry header for trusted requests, including when a cookie is stale or absent. Update the `DELETE /auth` 403 description in OpenAPI.
+- [x] C04 `[backend]` Apply the same decision to `DELETE /auth` in `src/functions/auth.ts` before calling `authDELETE`, regardless of incoming credentials. Preserve idempotent 202 and the expiry header for trusted requests, including when a cookie is stale or absent. Update the `DELETE /auth` 403 description in OpenAPI.
   - Depends on C01 and C02.
   - Validation — T02, T04, and T05.
   - Trace
