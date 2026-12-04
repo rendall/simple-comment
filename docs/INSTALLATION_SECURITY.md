@@ -8,7 +8,7 @@ Your installation is made up of accounts and services you control: GitHub for th
 
 Use HTTPS on your website and comment service. HTTPS encrypts traffic between the browser and the service; it is not end-to-end encryption of the stored comments. The server must read ordinary comment text to serve discussions and perform moderation. The database and authorized operators can access that text. If notifications are enabled, comment content and author details also pass through your email provider and the recipient's mailbox.
 
-Simple Comment enforces account and moderation permissions on the server. Ordinary account passwords are hashed using bcrypt rather than stored as readable passwords. The service signs login tokens and uses HttpOnly cookies for browser sessions, with additional trusted-origin checks on cookie-authenticated writes. These protections do not replace safe account management, private credentials, software updates or careful hosting configuration.
+Simple Comment enforces account and moderation permissions on the server. Ordinary account passwords are hashed using bcrypt rather than stored as readable passwords. The service signs login tokens and uses HttpOnly cookies for browser sessions. It checks request origin when creating or expiring the session cookie and when the browser uses the cookie for writes. These protections do not replace safe account management, private credentials, software updates or careful hosting configuration. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions)
 
 ## Protect your accounts
 

@@ -22,15 +22,15 @@ By default, comments can be posted by anonymous users, but _Simple Comment_ does
 
 ## `/auth`
 
-`POST /auth` accepts a user ID or email and password using HTTP Basic authentication. A successful response returns `200 OK` and sets the HttpOnly `simple_comment_token` cookie. `DELETE /auth` returns `202 Accepted` and expires the session cookie. Previously issued JWTs retain their original expiry.
+`POST /auth` uses HTTP Basic authentication. Registered users supply their user ID or email and password. Returning guests supply their saved guest ID and challenge. A successful response returns `200 OK` and sets the HttpOnly `simple_comment_token` cookie. `DELETE /auth` returns `202 Accepted` and expires the session cookie. Previously issued JWTs retain their original expiry.
 
 Both operations require trusted request provenance, including when the client sends no session cookie. A tool using a cookie jar can send the API's exact origin in `Origin`. The origin consists of the scheme, hostname, and any non-default port. Requests without trusted evidence receive `403 Forbidden`. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions)
 
 ## `/gauth`
 
-`POST /gauth` starts a guest session when guest accounts are enabled. The default response to a trusted request returns `200 OK` and sets the HttpOnly session cookie. GET and HEAD are unsupported.
+`POST /gauth` starts a guest session when guest accounts are enabled. The default response to a trusted request returns `200 OK` and sets the HttpOnly session cookie. `GET` and `HEAD` return `405 Method Not Allowed`. The API returns `403 Forbidden` when policy disables new guest accounts or the request fails the origin check.
 
-Supply a nonempty `token` query value to receive the new guest JWT as plain text with no session cookie. A tool can omit provenance headers in this mode. Any supplied provenance must be trusted. Send the JWT as an HTTP Bearer token on subsequent API requests. [Guest authentication flow](GUEST_AUTHENTICATION_FLOW.md)
+Supply a nonempty `token` query value, as in `POST /gauth?token=true`, to receive the new guest JWT as plain text with no session cookie. A tool can omit provenance headers in this mode. When supplied, those headers must satisfy the trusted-origin check. Send the JWT as an HTTP Bearer token on subsequent API requests. [Guest authentication flow](GUEST_AUTHENTICATION_FLOW.md)
 
 ## `/verify`
 

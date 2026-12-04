@@ -116,11 +116,12 @@ This last example requires the API to be available at `https://blog.example.com/
 
 #### Allowed origins and new discussions
 
-`ALLOW_ORIGIN` has two related but distinct purposes:
+`ALLOW_ORIGIN` configures cross-origin API access, trusted embed origins, and automatic discussion creation.
 
-- **Requests from other origins.** CORS compares the exact requesting origin against the comma-separated entries. Cookie-authenticated writes must originate from the API's own origin or, with cross-site mode enabled, an explicitly trusted origin in this list. Wildcards or path patterns do not grant cross-origin cookie-write access. A write with a session cookie but no trusted origin evidence returns HTTP 403. Bearer-only resource requests use their existing token authorization.
-- **Sign-in and logout.** Creating or expiring a session cookie requires trusted origin evidence even when the request starts without a cookie. Use exact `ALLOW_ORIGIN` entries and `IS_CROSS_SITE=true` for a credentialed cross-origin embed. The local Vite and Netlify preview can use the relative API URL and the browser's same-origin evidence through the proxy. Use the actual frontend origin in `ALLOW_ORIGIN` for local discussion creation. [Authentication API](API.md#auth) · [Local development](DEVELOPMENT.md#frontend-builddev-workflow)
-- **Creation of new discussions:** For automatic topic creation, the server also checks the referring page against allowed patterns. It normalizes the address (including removing protocol, query, hash and directory index) and matches it using glob patterns. A browser may send just an origin or the full referring address. If needed, add a pattern such as `blog.example.com/**` alongside the exact origin. A missing referrer can prevent automatic creation.
+- **Session cookies and signed-in writes.** Sign-in and logout require trusted origin evidence even when the request starts without a session cookie. The same origin rules apply when a browser uses its session cookie to write. The API accepts its own origin or, with `IS_CROSS_SITE=true`, an exact embed origin in `ALLOW_ORIGIN`. A rejected origin check returns HTTP 403. Bearer-only resource requests use token authorization. [Authentication API](API.md#auth)
+- **Creation of new discussions.** For automatic topic creation, the server checks the referring page against allowed patterns. It normalizes the address (including removing protocol, query, hash and directory index) and matches it using glob patterns. A browser may send just an origin or the full referring address. If needed, add a pattern such as `blog.example.com/**` alongside the exact origin. A missing referrer can prevent automatic creation.
+
+For local Vite and Netlify development, the relative API URL lets the widget use the browser's same-origin evidence through the proxy. Include the actual frontend origin in `ALLOW_ORIGIN` for local discussion creation. [Local development](DEVELOPMENT.md#frontend-builddev-workflow)
 
 See [MDN's referrer policy explanation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy). Use only your intended website origins and appropriately scoped page patterns. Do not use a blanket `*` to resolve configuration problems. Test a new nested page, not just an existing discussion.
 
