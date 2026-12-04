@@ -34,7 +34,7 @@ import { getBackendEnv } from "./env"
 import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
 import { SESSION_COOKIE_NAME } from "./session-cookie"
 
-const { allowOrigin, isCrossSite, jwtSecret, moderatorId } = getBackendEnv()
+const { allowOrigin, jwtSecret, moderatorId } = getBackendEnv()
 
 export type NetlifyRequest = APIGatewayEvent & { rawUrl?: string }
 
@@ -510,7 +510,7 @@ export const getRequestProvenance = (
   if (
     source &&
     (source === httpOrigin(event.rawUrl) ||
-      (isCrossSite && getAllowedOrigins().includes(source)))
+      getAllowedOrigins().includes(source))
   )
     return "trusted"
 

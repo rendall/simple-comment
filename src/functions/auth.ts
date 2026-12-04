@@ -71,7 +71,7 @@ export const handler = async (event: NetlifyRequest) => {
       case "DELETE":
         return getRequestProvenance(event, toDefinedHeaders(event.headers)) ===
           "trusted"
-          ? service.authDELETE()
+          ? service.authDELETE(event.rawUrl)
           : Promise.resolve(error403UntrustedSessionOrigin)
       default: {
         const headers = getAllowHeaders(event)
@@ -116,7 +116,7 @@ const handleAuth = async (
     ...success200OK,
     headers: {
       "Cache-Control": "no-store",
-      "Set-Cookie": issueSessionCookie(authUser.body),
+      "Set-Cookie": issueSessionCookie(authUser.body, event.rawUrl),
     },
   }
 }

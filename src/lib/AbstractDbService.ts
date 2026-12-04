@@ -195,7 +195,7 @@ export abstract class AbstractDbService {
     authUser?: UserId
   ) => Promise<Success | Error>
 
-  abstract authDELETE: () => Promise<Success | Error>
+  abstract authDELETE: (rawUrl?: string) => Promise<Success | Error>
 
   abstract verifyGET: (
     authToken: AuthToken

@@ -97,7 +97,7 @@ const handleGauth = async (event: NetlifyRequest) => {
     ...success200OK,
     headers: {
       ...headers,
-      "Set-Cookie": issueSessionCookie(gauthResponse.body),
+      "Set-Cookie": issueSessionCookie(gauthResponse.body, event.rawUrl),
     },
   }
 }

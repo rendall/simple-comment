@@ -19,7 +19,7 @@ const routes = [
 ] as const
 
 const setup = (
-  crossSite = false,
+  partitioned = false,
   allowOrigin = embedOrigin,
   guestsAllowed = true
 ) => {
@@ -29,13 +29,13 @@ const setup = (
       body: newMemberToken,
     })),
     gauthPOST: jest.fn<Promise<Success>, []>(),
-    authDELETE: jest.fn<Promise<Success>, []>(),
+    authDELETE: jest.fn<Promise<Success>, [rawUrl?: string]>(),
   }
   const originalEnv = process.env
   process.env = {
     ...originalEnv,
     NODE_ENV: "production",
-    IS_CROSS_SITE: String(crossSite),
+    PARTITIONED_COOKIES: String(partitioned),
     ALLOW_ORIGIN: allowOrigin,
   }
   let handlers!: {
@@ -121,16 +121,25 @@ describe.each(routes)(
     })
 
     test.each([
-      { name: "same origin", headers: { Origin: apiOrigin }, crossSite: false },
       {
-        name: "same origin in cross-site mode",
+        name: "same origin",
         headers: { Origin: apiOrigin },
-        crossSite: true,
+        partitioned: false,
       },
       {
-        name: "an exact embed origin",
+        name: "same origin in partitioned mode",
+        headers: { Origin: apiOrigin },
+        partitioned: true,
+      },
+      {
+        name: "an exact embed origin with partitioning",
         headers: { Origin: embedOrigin },
-        crossSite: true,
+        partitioned: true,
+      },
+      {
+        name: "an exact embed origin with a Strict cookie",
+        headers: { Origin: embedOrigin },
+        partitioned: false,
       },
       {
         name: "same origin through a local proxy",
@@ -138,15 +147,15 @@ describe.each(routes)(
           Origin: "http://localhost:5000",
           "Sec-Fetch-Site": "same-origin",
         },
-        crossSite: false,
+        partitioned: false,
       },
       {
         name: "a trusted Referer without Origin",
         headers: { Referer: `${apiOrigin}/discussion` },
-        crossSite: false,
+        partitioned: false,
       },
-    ])("allows $name", async ({ headers, crossSite }) => {
-      const { request, service } = setup(crossSite)
+    ])("allows $name", async ({ headers, partitioned }) => {
+      const { request, service } = setup(partitioned)
       const response = await request(route, method, {
         ...headers,
         Authorization: basic,
@@ -154,13 +163,16 @@ describe.each(routes)(
 
       expect(response.statusCode).toBe(status)
       expect(service[operation]).toHaveBeenCalledTimes(1)
+      const name = partitioned
+        ? "__Host-simple_comment_partitioned_token"
+        : "simple_comment_token"
       expect(response.headers?.["Set-Cookie"]).toMatch(
-        /^simple_comment_token=.+; path=\//
+        new RegExp(`^${name}=.+; path=/`)
       )
       expect(response.headers?.["Set-Cookie"]).toContain(
-        crossSite
-          ? "SameSite=None; Secure; HttpOnly"
-          : "SameSite=Strict; HttpOnly"
+        partitioned
+          ? "SameSite=None; Secure; Partitioned; HttpOnly"
+          : "SameSite=Strict; Secure; HttpOnly"
       )
       if (method === "POST") {
         expect(response.body).toBe("OK")
@@ -182,6 +194,11 @@ describe.each(routes)(
       {
         name: "wildcard-only configuration",
         allowOrigin: "*",
+        headers: { Origin: embedOrigin },
+      },
+      {
+        name: "a subdomain pattern",
+        allowOrigin: "https://*.example.test",
         headers: { Origin: embedOrigin },
       },
       {
@@ -213,15 +230,20 @@ describe.each(routes)(
         headers: { Origin: apiOrigin, origin: apiOrigin },
       },
     ])("denies $name before the service", async ({ headers, allowOrigin }) => {
-      const { request, expectNoServiceCalls } = setup(true, allowOrigin)
-      const response = await request(route, method, {
-        ...headers,
-        Authorization: basic,
-      })
+      for (const partitioned of [false, true]) {
+        const { request, expectNoServiceCalls } = setup(
+          partitioned,
+          allowOrigin
+        )
+        const response = await request(route, method, {
+          ...headers,
+          Authorization: basic,
+        })
 
-      expect(response.statusCode).toBe(403)
-      expect(response.headers).not.toHaveProperty("Set-Cookie")
-      expectNoServiceCalls()
+        expect(response.statusCode).toBe(403)
+        expect(response.headers).not.toHaveProperty("Set-Cookie")
+        expectNoServiceCalls()
+      }
     })
 
     test("rejects repeated values in Netlify's multi-value Origin header", async () => {
