@@ -13,7 +13,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
 
 ## Atomic Checklist
 
-- [ ] T01 `[setup]` Record the common source and build conditions. Confirm the implementation branch includes #299 merge `e47c534`, pin the chosen `master` revision and record the cookie-policy and provenance entry points. Use matched API URLs and the post-#299 widget in both builds. Keep the earlier Chromium experiment identified by its own revision and fixture.
+- [x] T01 `[setup]` Record the common source and build conditions. Confirm the implementation branch includes #299 merge `e47c534`, pin the chosen `master` revision and record the cookie-policy and provenance entry points. Use matched API URLs and the post-#299 widget in both builds. Keep the earlier Chromium experiment identified by its own revision and fixture.
+  - Evidence — Pinned the `e47c534` post-#299 baseline and the shared `session-cookie.ts` and `getRequestProvenance()` entry points. The existing cookie, provenance, resource-write, contract and utility suites passed all 185 tests. Browser builds use the same local HTTPS API URL.
   - Trace
     - “Build on `master` with #299 merged at `e47c534`.” (Implementation Base)
     - “Pin the common post-#299 source revision and build settings for the control and candidate comparisons.” (Implementation Base)
