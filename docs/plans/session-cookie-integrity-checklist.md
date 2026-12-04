@@ -61,7 +61,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Keep the documented nonempty `token` query option as an explicit token-only POST response.” (In Scope)
     - “It can serve a caller that supplies no provenance headers, and a request that does supply provenance must meet the same trusted-source rules.” (In Scope)
 
-- [ ] C07 `[frontend]` Narrow fallback in `reuseStoredGuest` within `src/lib/auth-service.ts`. Create a new guest only for missing saved credentials or the existing bad-credential or unknown-user response from `postAuth`. Route other failures, including failed verification after successful Basic sign-in, through the existing auth error and retry path. Preserve the returning-guest profile update.
+- [x] C07 `[frontend]` Narrow fallback in `reuseStoredGuest` within `src/lib/auth-service.ts`. Create a new guest only for missing saved credentials or the existing bad-credential or unknown-user response from `postAuth`. Route other failures, including failed verification after successful Basic sign-in, through the existing auth error and retry path. Preserve the returning-guest profile update.
   - Depends on T00.
   - Validation — T03 and T04.
   - Trace

@@ -41,9 +41,11 @@ import {
   type StoredGuestIdentity,
 } from "./auth-persistence"
 import { loginMachine } from "./login.xstate"
+import { error401BadCredentials, error404UserUnknown } from "./messages"
 import type {
   Email,
   ServerResponse,
+  ServerResponseError,
   User,
   UserId,
 } from "./simple-comment-types"
@@ -440,17 +442,22 @@ export const createAuthService = (
 
         try {
           const authResponse = await postAuth(id, challenge)
-
-          if (!authResponse.ok) return false
-
-          const verifyResponse = await verifyUser()
-
-          if (!verifyResponse.ok) return false
-
-          return true
-        } catch {
-          return false
+          if (!authResponse.ok) throw authResponse
+        } catch (error) {
+          const response = error as Partial<ServerResponseError> | null
+          if (
+            (response?.status === error401BadCredentials.statusCode &&
+              response.body === error401BadCredentials.body) ||
+            (response?.status === error404UserUnknown.statusCode &&
+              response.body === error404UserUnknown.body)
+          )
+            return false
+          throw error
         }
+
+        const verifyResponse = await verifyUser()
+        if (!verifyResponse.ok) throw verifyResponse
+        return true
       }
 
       try {
