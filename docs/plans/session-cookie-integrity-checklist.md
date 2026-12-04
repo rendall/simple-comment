@@ -1,6 +1,6 @@
 # Session cookie integrity checklist
 
-Status — Approved for implementation
+Status — Implementation complete. T05 deferred for #299.
 
 Source plan: [Approved #299 assessment and plan](https://github.com/rendall/simple-comment/issues/299#issuecomment-7409336253)
 
@@ -12,7 +12,7 @@ Require trusted provenance for session cookie issuance, replacement, and expiry.
 
 ## Baseline evidence and limitation
 
-The audit at `85b46dc` establishes three session cookie writers and the missing provenance checks. Browser reproduction of the reported vulnerability remains unverified. No reproduction was attempted. T00 records ordinary browser behavior before code changes. T02 and T05 verify the protected contract on the fixed build. Review the baseline limitation as part of checklist approval. [Audited revision](https://github.com/rendall/simple-comment/commit/85b46dcc370ee3a1c53b3c4e381e183d1e71970e)
+The audit at `85b46dc` establishes three session cookie writers and the missing provenance checks. Browser reproduction of the reported vulnerability remains unverified. T00 records ordinary browser behavior before code changes. T02 and T04 cover the fixed build through handler tests and local browser checks. Hosted Netlify verification is deferred under T05. [Audited revision](https://github.com/rendall/simple-comment/commit/85b46dcc370ee3a1c53b3c4e381e183d1e71970e)
 
 ## Implementation items
 
@@ -128,6 +128,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Run `yarn run ci:local` and the affected Cypress specs” (Validation Strategy)
 
 - [ ] T05 `[validation]` Check the fixed release on a disposable Netlify deployment of the candidate with throwaway accounts and its own database. Cover same-origin and an exactly configured cross-origin embed where the browser accepts the current cookies. Check session creation, persistence, logout, and that rejected requests leave signed-in and fresh clients in their original state. Confirm guest Bearer access and trusted Basic sign-in and logout with an API client's cookie jar. Record the observed identity, status, and cookie attributes without cookie or token values. Document browser and hosting coverage limits.
+  - Disposition — Deferred. The maintainer waived this merge requirement for #299 on proportionality grounds. The existing local browser, API, and CI evidence is sufficient for final PR review. Hosted Netlify behavior remains unverified. [PR #398](https://github.com/rendall/simple-comment/pull/398)
   - Depends on T02 and T04.
   - Trace
     - “and a disposable Netlify preview using throwaway data.” (Validation Strategy)
@@ -143,7 +144,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
 
 - [x] T07 `[validation]` Run `yarn run ci:local` on the implementation branch. Attach the local gate, browser, API, and cost evidence to the standalone PR against `master`. Include the baseline limitation and any coverage gaps.
   - Depends on C08, C09, and T01–T06.
-  - Evidence — `yarn run ci:local` passed all 1,326 tests on `5ee1548`, which contains the complete runtime changes. The disposable hosted Netlify smoke remains pending under T05. [PR #398](https://github.com/rendall/simple-comment/pull/398)
+  - Evidence — `yarn run ci:local` passed all 1,326 tests on implementation revision `5ee1548`. The maintainer deferred hosted Netlify verification under T05. [PR #398](https://github.com/rendall/simple-comment/pull/398)
   - Trace
     - “Run `yarn run ci:local`” (Validation Strategy)
     - “Record actual browser and deployment coverage.” (Validation Strategy)
