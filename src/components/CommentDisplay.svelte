@@ -1,3 +1,64 @@
+<script module lang="ts">
+  import { idIconDataUrl } from "../frontend-utilities"
+
+  const avatarPlaceholder =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+  const pendingAvatars = new WeakMap<Element, () => void>()
+  let avatarObserver: IntersectionObserver | null | undefined
+
+  const releaseAvatar = (image: Element) => {
+    if (pendingAvatars.delete(image)) avatarObserver?.unobserve(image)
+  }
+
+  const loadVisibleAvatars = (entries: IntersectionObserverEntry[]) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue
+      const load = pendingAvatars.get(target)
+      if (!load) continue
+      releaseAvatar(target)
+      load()
+    }
+  }
+
+  const getAvatarObserver = () => {
+    if (avatarObserver !== undefined) return avatarObserver
+    try {
+      avatarObserver =
+        typeof IntersectionObserver === "function"
+          ? new IntersectionObserver(loadVisibleAvatars)
+          : null
+    } catch {
+      avatarObserver = null
+    }
+    return avatarObserver
+  }
+
+  const deferAvatar = (image: HTMLImageElement, seed: string) => {
+    let generated = false
+    const generate = () => {
+      image.src = idIconDataUrl(seed)
+      generated = true
+    }
+
+    const observer = getAvatarObserver()
+    if (observer) {
+      pendingAvatars.set(image, generate)
+      observer.observe(image)
+    } else {
+      generate()
+    }
+
+    return {
+      update(nextSeed: string) {
+        if (seed === nextSeed) return
+        seed = nextSeed
+        if (generated) generate()
+      },
+      destroy: () => releaseAvatar(image),
+    }
+  }
+</script>
+
 <script lang="ts">
   import { onMount } from "svelte"
   import { isRtl } from "../lib/shared-utilities"
@@ -5,7 +66,6 @@
   import type { CommentMarkdownRenderer } from "../lib/comment-markdown-loader"
   import {
     longFormatDate,
-    idIconDataUrl,
     shortFormatDate,
     toParagraphs,
   } from "../frontend-utilities"
@@ -266,7 +326,8 @@
     <header class="comment-header">
       <div class="user-avatar">
         <img
-          src={idIconDataUrl(comment.user?.id ?? comment.id)}
+          src={avatarPlaceholder}
+          use:deferAvatar={comment.user?.id ?? comment.id}
           alt={`${comment.user?.name ?? "Anonymous"} avatar`}
         />
       </div>

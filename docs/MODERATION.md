@@ -4,8 +4,8 @@ Simple Comment checks new comments and edits in which the text changes. A link o
 
 ## Set up owner access
 
-1. Set `SIMPLE_COMMENT_MODERATOR_ID` and `SIMPLE_COMMENT_MODERATOR_PASSWORD` in the deployment configuration. Set `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` even if email notifications are disabled. Follow the [deployment setup instructions](INSTALLATION.md#setup) for the rest of the deployment settings.
-2. Open your site's `login.html` and sign in with the configured owner's credentials. Then open a discussion. On a held comment from another account, the owner can open the action menu to approve or remove it.
+1. Set `SIMPLE_COMMENT_MODERATOR_ID`, `SIMPLE_COMMENT_MODERATOR_PASSWORD` and `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` in your deployment, as described in the [installation guide](INSTALLATION.md#3-deploy-your-comment-service-on-netlify) and [configuration reference](CONFIGURATION.md#database-and-owner). The contact address is required even if email notifications are disabled.
+2. Open a discussion on your website or your own deployment's demonstration page. In the comment section, select **Login**, leave the comment field empty, enter your owner handle (for example `site-owner`) and configured password, and select **Log in**. On the first sign-in, Simple Comment creates your owner profile if needed; do not register it separately. The owner can open the action menu on another account's held comment to approve or remove it. See the [installation smoke checks](INSTALLATION.md#5-check-your-installation) to verify owner access and signed-out visibility.
 3. If you want email alerts, configure a provider and the recipient list using the [notification guide](NOTIFICATIONS.md). Emails for held submissions or edits include the text, hold reason, comment ID, and parent ID. Use those details to find the comment in its discussion. Treat the email as private because it can contain unpublished text.
 
 ## Upgrading an existing installation
@@ -40,7 +40,7 @@ These steps send the moderation terms file from your computer straight to Netlif
    netlify blobs:set moderation moderation-terms.txt --input ./moderation-terms.txt
    ```
 
-4. In Netlify, set `SIMPLE_COMMENT_FETCH_MODERATION_TERMS=true` and set `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` to a Netlify personal access token with access to this site. Scope both variables to Builds in the trusted deploy contexts where the list should apply. Netlify supplies the build's `SITE_ID`.
+4. In Netlify, set `SIMPLE_COMMENT_FETCH_MODERATION_TERMS=true` and set `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` to a Netlify personal access token with access to this site. If your Netlify plan offers scope selection, scope both variables to Builds in the trusted deploy contexts where the list should apply; otherwise use the default scope. See [configuration scopes](CONFIGURATION.md#on-netlify). Netlify supplies the build's `SITE_ID`.
 5. Trigger a Netlify deploy. When enabled, the build reads the Blob before validation. If the key exists, the build writes it to the project root and Netlify bundles it with the comment function via `included_files`. If the key is missing, the build removes any local copy and continues. A failed read stops the build. With fetching disabled, the build leaves any local list in place.
 6. To update the list, validate and upload the replacement to the same store and key, then deploy again. To disable term holds, upload an empty list and deploy again. The site-wide Blob persists across deploys, including clean rebuilds of the functions directory.
 
