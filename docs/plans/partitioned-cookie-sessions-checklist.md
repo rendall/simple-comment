@@ -1,6 +1,6 @@
 # Partitioned cookie sessions checklist
 
-**Revised for approval.** Production implementation starts after this checklist is approved, on a `master` revision containing #299 and its shared cookie policy.
+**Approved for implementation.** Use a `master` revision containing #299 and its shared cookie policy. [Approved revision](https://github.com/rendall/simple-comment/blob/fedbab873158d37d378db25fcfd9118502a84760/docs/plans/partitioned-cookie-sessions-checklist.md)
 
 Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [Merged #299 implementation](https://github.com/rendall/simple-comment/pull/398)
 
@@ -8,8 +8,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
 
 - Retire `IS_CROSS_SITE` in the same #388 change that makes exact `ALLOW_ORIGIN` trust independent of cookie policy. Default `PARTITIONED_COOKIES` to false and use one active cookie per installation. Keep the existing API address and topic referrer patterns.
 - Build on #299's shared backend policy, three session-operation provenance checks, browser `POST /gauth`, cookie-free token-only path and guest retry behavior. Preserve account permissions and moderation.
-- Rotate the signing key on a cookie-policy change or authentication rollback, including an upgrade from the old unpartitioned `SameSite=None` cookie to Strict. Use fresh browser and Bearer credentials after rotation.
-- Record actual browser and hosted evidence. A default-off PR can be reviewed with a recorded hosted coverage limit. A passing disposable hosted check governs new cross-site installation guidance. [Scope](partitioned-cookie-sessions.md#in-scope) · [Exclusions](partitioned-cookie-sessions.md#out-of-scope) · [Evidence boundary](partitioned-cookie-sessions.md#evidence-boundary)
+- Treat pre-1.0 installations as greenfield. Exercise a single local switch and rollback between the two new modes with fresh signing keys. Project demos can start with fresh sessions.
+- Record actual browser coverage and defer hosted verification to the release-readiness rehearsal. Finish with a documentation pass and update the README roadmap to distinguish implementation from release readiness. [Scope](partitioned-cookie-sessions.md#in-scope) · [Exclusions](partitioned-cookie-sessions.md#out-of-scope) · [Evidence boundary](partitioned-cookie-sessions.md#evidence-boundary)
 
 ## Atomic Checklist
 
@@ -58,13 +58,13 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Describe exact origin trust and the default same-site setup.” (In Scope)
     - “Public cross-site guidance requires a passing disposable hosted smoke test with #299's protections in place.” (Acceptance Criteria)
 
-- [ ] C06 `[docs]` Document the upgrade and authentication rollback in `docs/MAINTENANCE.md` and link it from the configuration reference. Explain exact origin review, removal of the retired setting, when the old `SameSite=None` cookie requires rotation, Bearer reissuance and recovery with a fresh signing key. Require a release that retains #299, matching POST-capable widget assets and verification that former deployments are out of service.
+- [ ] C06 `[docs]` Document future mode changes and authentication rollback in `docs/MAINTENANCE.md` and link it from the configuration reference. Explain fresh signing keys, browser and Bearer re-authentication, and using a recovery release that retains #299 with matching widget assets. Keep the demo setup greenfield.
   - Depends on C05.
   - Validate with the transition rehearsal in T05 and hosted coverage in T07.
   - Trace
-    - “Each exact origin entry now grants trusted embed access independently of cookie policy.” (Cutover and rollback)
-    - “Include the first upgrade from the old `SameSite=None` cookie to Strict.” (Cutover and rollback)
-    - “Use a recovery release that retains #299's protections and its matching `POST /gauth` widget.” (Cutover and rollback)
+    - “The project demos can start with fresh sessions under the new configuration.” (Mode changes and rollback)
+    - “For a future change between supported modes or an authentication rollback, deploy the chosen configuration with a fresh `JWT_SECRET`.” (Mode changes and rollback)
+    - “Recover by deploying compatible source with a fresh key and #299's protections.” (Mode changes and rollback)
 
 - [ ] T02 `[validation]` Run the backend and OpenAPI checks. Start with `session-cookie.test.ts`, `session-cookie-origin.test.ts`, `cookie-write-origin.test.ts` and `api.test.ts` under `src/tests/backend`. Check valid and invalid settings, issue and expiry attributes for both modes, exact cookie names, malformed or duplicate values, and retained authorization and Bearer behavior. Compare trusted own or explicitly listed origins with unlisted siblings, wildcard and path-only entries in both modes. Keep #299's assertions for rejected provenance on all three session operations with and without incoming cookies, the token-only path and guest retry. Record commands and results.
   - Depends on C04.
@@ -73,7 +73,7 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Reuse #299's trusted and untrusted provenance cases, including exact origins in both modes and wildcard, path-only and unlisted sibling origins.” (Validation Strategy)
     - “Check the cookie-free token-only response and existing guest retry.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Verify the Chromium session lifecycle on disposable HTTPS using the [#388 fixtures](https://github.com/rendall/simple-comment/blob/0b4f58e52c46a7b90e00ddf50ca6efdf41bc41d6/docs/archive/cross-site-authentication-reproduction.tar.gz), with the post-#299 widget and API and the candidate's actual response headers. Verify Strict on the API's own page and a trusted sibling site with partitioning off. Check an existing Strict session across an upgrade with the key retained. Compare the unrelated control and partitioned candidate with ordinary third-party cookies blocked. Check ordinary signup and sign-in, owner, guest, reply after reload, expiry, logout and one moderation visibility control. Include a smoke check for HTTP loopback development. Record actual browser version, settings and outcome without credentials.
+- [ ] T03 `[validation]` Verify the Chromium session lifecycle on disposable HTTPS using the [#388 fixtures](https://github.com/rendall/simple-comment/blob/0b4f58e52c46a7b90e00ddf50ca6efdf41bc41d6/docs/archive/cross-site-authentication-reproduction.tar.gz), with the post-#299 widget and API and the candidate's actual response headers. Verify Strict on the API's own page and a trusted sibling site with partitioning off. Compare the unrelated control and partitioned candidate with ordinary third-party cookies blocked. Check ordinary signup and sign-in, owner, guest, reply after reload, expiry, logout and one moderation visibility control. Include a smoke check for HTTP loopback development. Record actual browser version, settings and outcome without credentials.
   - Depends on T02.
   - Trace
     - “Verify the default Strict cookie on same-origin and trusted sibling origins and the partitioned flow on an unrelated origin with ordinary third-party cookies blocked in Chromium.” (Validation Strategy)
@@ -86,12 +86,11 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “The two unrelated top-level sites and the demo hold independent browser sessions.” (Acceptance Criteria)
     - “Check isolation across two unrelated publisher sites and the demo.” (Validation Strategy)
 
-- [ ] T05 `[validation]` Rehearse key rotation and rollback on one disposable API hostname. Start with a retained `SameSite=None` cookie issued by post-#299 master. Rotate on the switch to Strict and check signed-out verification with the old cookie still present. Rehearse Strict → partitioned → Strict → partitioned, rotating the key on each switch. Check an untouched session when its cookie name becomes active again. Confirm logout with both names present, rollback while a partitioned session is active, access denied by retired credentials and successful fresh sign-in and reply after each switch. Record results without retaining keys or credential values.
+- [ ] T05 `[validation]` Rehearse one local Strict → partitioned → Strict round trip on the same disposable API hostname. Use fresh keys on the switch and rollback. Keep the issued cookies in the browser. Confirm that the earlier Strict session stays signed out when its name becomes active again, including while a partitioned cookie remains present. Sign in again and verify an authorized reply. Record the results without keys or cookie values.
   - Depends on C06 and T03.
   - Trace
-    - “On the same API hostname, reject a pre-upgrade `SameSite=None` session after changing to Strict with a fresh key.” (Acceptance Criteria)
-    - “Rehearse Strict → partitioned → Strict → partitioned with fresh keys and retained browser cookies.” (Acceptance Criteria)
-    - “Rehearse the policy changes and rollback with at least one browser session untouched through the switch to prove that key rotation works without browser cleanup.” (Validation Strategy)
+    - “Rehearse one Strict → partitioned → Strict transition on the same disposable API hostname with fresh keys and retained cookies.” (Acceptance Criteria)
+    - “Tokens from earlier deployments remain unusable even when their cookie name becomes active.” (Acceptance Criteria)
 
 - [ ] T06 `[validation]` Record target browser coverage for the cross-site configuration. Run a compact sign-in, reload, reply and logout comparison in current Firefox and actual Safari where available. Record exact versions, privacy settings and whether browser storage was partitioned. Include iOS if available and state which platforms remain unverified.
   - Depends on T03.
@@ -99,10 +98,10 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Check current Chromium, Firefox and actual Safari where available.” (Validation Strategy)
     - “Record exact versions, privacy settings and missing coverage, including iOS.” (Validation Strategy)
 
-- [ ] T07 `[release]` Record the disposable hosted rehearsal. When an isolated Netlify installation and unrelated HTTPS publisher are available, use the same API hostname through the transition and rollback. Verify the deployed Functions configuration, credentialed CORS, cookie attributes, reply, logout and the retired deploy boundary. Attach results to the PR. Record any missing or failing coverage and keep broader rollout and new cross-site installation guidance pending.
-  - Depends on T05. A recorded coverage limit allows default-off PR review.
+- [ ] T07 `[release]` Record the hosted verification handoff. Carry the disposable Netlify cross-site check into the release-readiness rehearsal. Confirm the handoff in the PR and keep installation claims limited to verified coverage.
+  - Depends on T06. The hosted rehearsal occurs before broader rollout.
   - Trace
-    - “Rehearse the transition and rollback on a disposable Netlify installation with an unrelated HTTPS publisher.” (Validation Strategy)
+    - “Consolidate hosted verification into the pre-release installation rehearsal on a disposable Netlify installation with an unrelated HTTPS publisher.” (Validation Strategy)
     - “Public cross-site guidance requires a passing disposable hosted smoke test with #299's protections in place.” (Acceptance Criteria)
 
 - [ ] T08 `[validation]` Compare shipped cost against T01. Use `perf:assets` and the browser fixture with matching frontend API URLs to compare the frontend assets and startup requests. Check one `Set-Cookie` per successful browser issuance or expiry response and zero for the token-only response. Record overhead from old cookies in requests if observed.
@@ -117,6 +116,12 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Runtime configuration and active examples use `PARTITIONED_COOKIES` as the sole cookie switch.” (Acceptance Criteria)
     - “Validate the OpenAPI contract and run `yarn run ci:local` for the implementation PR.” (Validation Strategy)
 
+- [ ] T10 `[docs]` Review the active documentation and README. Check that the README roadmap records #388 implementation and the pending hosted rehearsal, and that the installation, configuration, troubleshooting, API and operator guides agree on settings, authorization and verified coverage. Check the same-site examples and the greenfield operating principle.
+  - Depends on T09.
+  - Trace
+    - “Finish with a documentation pass across the active guides and README.” (In Scope)
+    - “Record implementation and hosted release readiness separately in the Road to 1.0 checklist.” (In Scope)
+
 ## Behavior Slices
 
 | Goal | Items | Type |
@@ -125,4 +130,4 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
 | Authorize exact origins independently and use the selected cookie. | C01, C02, C03, C04, T02 | behavior |
 | Verify the browser lifecycle, partition scope and target coverage. | T03, T04, T06 | behavior |
 | Document configuration and rehearse cutover and recovery. | C05, C06, T05, T07 | behavior |
-| Record shipped cost and PR readiness. | T08, T09 | mechanical |
+| Record shipped cost and PR readiness. | T08, T09, T10 | mechanical |

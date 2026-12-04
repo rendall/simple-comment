@@ -17,6 +17,10 @@ The deliverable is **Simple Comment**, a web comment platform with:
 - MongoDB persistence
 - OpenAPI-described HTTP API contracts
 
+## Pre-1.0 Development
+
+Treat Simple Comment as greenfield before 1.0. Favor clean contracts over compatibility for hypothetical installations. Check affected project demos and preserve security and stored discussion data.
+
 ## Work Collaboratively
 
 The agent MUST treat discussion as exploratory unless an approved checklist (or checklist-equivalent executable items) is in place.
