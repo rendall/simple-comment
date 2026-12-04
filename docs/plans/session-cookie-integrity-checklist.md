@@ -134,8 +134,9 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Check that the fixed application preserves the identity of signed-in clients and leaves fresh clients signed out after denied requests.” (Validation Strategy)
     - “A tool can use that JWT as Bearer, or sign in and log out with a cookie jar and the documented origin.” (Acceptance Criteria)
 
-- [ ] T06 `[validation]` Compare base and candidate `perf:assets` reports with identical production build settings. Check the dependency manifests and compare ordinary startup and guest request traces using the baseline conditions. Confirm the guest POST introduces no preflight or extra application request in a successful flow. Record asset deltas and investigate unexpected growth. [Asset procedure](../PERFORMANCE.md#compare-builds)
+- [x] T06 `[validation]` Compare base and candidate `perf:assets` reports with identical production build settings. Check the dependency manifests and compare ordinary startup and guest request traces using the baseline conditions. Confirm the guest POST introduces no preflight or extra application request in a successful flow. Record asset deltas and investigate unexpected growth. [Asset procedure](../PERFORMANCE.md#compare-builds)
   - Depends on C05, C07, T00, and T04.
+  - Evidence — Matched production builds add 278 raw bytes and 70 gzip bytes to initial assets. Deferred assets and dependencies are unchanged. Warm startup used two requests in both builds. Guest participation used seven requests with zero guest preflights in the local HTTPS cross-origin smoke.
   - Trace
     - “Compare production `perf:assets` reports with the same build settings.” (Validation Strategy)
     - “The change adds no runtime dependency, startup call, guest preflight, or extra application request in a successful auth flow.” (Acceptance Criteria)
