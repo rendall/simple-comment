@@ -79,7 +79,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
     - “Account for guest recovery if the candidate is ever introduced to an existing installation.” (In Scope)
     - “The matrix accounts for both issuers and matching expiry, same-site behavior, returning guest recovery, legacy cookie selection and cleanup, and isolation across unrelated sites.” (Acceptance Criteria)
 
-- [ ] T08 `[validation]` Verify the available target browsers. When Chromium has demonstrated viability, compare the ordinary baseline and candidate in current Firefox and actual Safari. On the same unrelated HTTPS page exercise sign-in, verification after reload, a reply and sign-out. Record exact browser/OS versions and effective privacy settings. Record iOS observations if available and any unverified platforms in the matrix.
+- [x] T08 `[validation]` Verify the available target browsers. When Chromium has demonstrated viability, compare the ordinary baseline and candidate in current Firefox and actual Safari. On the same unrelated HTTPS page exercise sign-in, verification after reload, a reply and sign-out. Record exact browser/OS versions and effective privacy settings. Record iOS observations if available and any unverified platforms in the matrix.
+  - Evidence. Chromium 156.0.8078.79 on Linux passed the clean cross-site lifecycle under forced third-party-cookie blocking. The available Firefox ESR 153.8.0 package identified its version, but the headless automation session could not reach a test page, so Firefox remains unverified. Actual Safari and iOS were unavailable.
   - Depends on T04.
   - Trace
     - “Target current Chromium, Firefox and Safari, subject to actual verification.” (In Scope)
