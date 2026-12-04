@@ -322,7 +322,10 @@ export const createAuthService = (
         const { status } = (error ?? {}) as { status?: number }
 
         if (status === 401) {
-          persistence.clearStoredUser()
+          if (
+            !hasReusableGuestCredentials(persistence.loadStoredGuestIdentity())
+          )
+            persistence.clearStoredUser()
           authRuntime.send("FIRST_VISIT")
         } else
           authRuntime.send({

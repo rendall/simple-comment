@@ -15,7 +15,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
   - Trace
     - “Use the same eligibility for injected guest command input and persisted input, preserving existing precedence.” (In Scope)
 
-- [ ] C02 `[frontend]` Preserve the existing `simple_comment_user` record in `createAuthService().init()` when `verifySelf()` returns 401 and the reusable guest loader finds a pair. Keep the existing cleanup for other records, the signed-out transition and the unset current user. Preserve non-401 handling.
+- [x] C02 `[frontend]` Preserve the existing `simple_comment_user` record in `createAuthService().init()` when `verifySelf()` returns 401 and the reusable guest loader finds a pair. Keep the existing cleanup for other records, the signed-out transition and the unset current user. Preserve non-401 handling.
   - Depends on C01.
   - Validation — T02 and T04.
   - Trace
