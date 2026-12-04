@@ -96,7 +96,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “The two unrelated top-level sites and the demo hold independent browser sessions.” (Acceptance Criteria)
     - “Check isolation across two unrelated publisher sites and the demo.” (Validation Strategy)
 
-- [ ] T05 `[validation]` Rehearse one local Strict → partitioned → Strict round trip on the same disposable API hostname. Use fresh keys on the switch and rollback. Keep the issued cookies in the browser. Confirm that the earlier Strict session stays signed out when its name becomes active again, including while a partitioned cookie remains present. Sign in again and verify an authorized reply. Record the results without keys or cookie values.
+- [x] T05 `[validation]` Rehearse one local Strict → partitioned → Strict round trip on the same disposable API hostname. Use fresh keys on the switch and rollback. Keep the issued cookies in the browser. Confirm that the earlier Strict session stays signed out when its name becomes active again, including while a partitioned cookie remains present. Sign in again and verify an authorized reply. Record the results without keys or cookie values.
+  - Evidence — One Strict → partitioned → Strict round trip on the same HTTPS API used fresh keys. The first mode switch and logout with both cookie names present left verification at 401. Rollback with both cookies retained returned 401 from verification and a protected moderation call. Fresh sign-in and reply returned 200 and 201. The fixture used the normal text request format for the protected write after correcting its initial CORS setup.
   - Depends on C06 and T03.
   - Trace
     - “Rehearse one Strict → partitioned → Strict transition on the same disposable API hostname with fresh keys and retained cookies.” (Acceptance Criteria)
