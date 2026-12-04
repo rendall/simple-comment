@@ -55,7 +55,7 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
 
   const eventHeaders = toDefinedHeaders(event.headers)
 
-  const cookieToken = getCookieToken(eventHeaders)
+  const cookieToken = getCookieToken(event)
 
   if (cookieToken === undefined && !hasBearerScheme(eventHeaders)) {
     return addHeaders(error401UserNotAuthenticated, headers)

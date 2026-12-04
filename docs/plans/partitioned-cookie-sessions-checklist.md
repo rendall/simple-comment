@@ -21,6 +21,7 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
 
 - [x] C01 `[backend]` Read the exact session cookie name in `hasTokenCookie()` and `getCookieToken()` in `src/lib/backend-utilities.ts`, using the name exported by `src/lib/session-cookie.ts`. Treat duplicate active values as unusable while retaining presence for the existing origin guards and active-cookie precedence. Ignore cookies with other names.
   - Evidence — Nine focused cookie selection cases cover absent, exact, similar, empty, malformed and duplicate cookies. The new cases exposed the old parser behavior. The updated utility and cookie-write suites passed all 96 tests.
+  - Review follow-up — Use the Cookie values from `multiValueHeaders` when present and fall back to `headers`. Verification, resource authorization and the write-origin guard share that selection. Five new cases failed on the previous revision. The five focused backend suites passed all 216 tests after the fix.
   - Depends on T01.
   - Validate with T02 and T05.
   - Trace
@@ -125,7 +126,7 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Check there is one `Set-Cookie` on a successful browser issuance or expiry response and report any observed overhead from old cookies in requests.” (Validation Strategy)
 
 - [x] T09 `[validation]` Record implementation PR readiness against `master`. Confirm the merged #299 base, the new default, removal of the old runtime setting and alignment of active examples. Run `yarn run ci:local` and attach validation evidence and any deferred release coverage to the PR.
-  - Evidence — `yarn run ci:local` passed lint, format, type checking, production build and all 1350 tests. The local environment used the installed MongoDB binary and skipped the Cypress binary download. The separate browser runs used Chromium. The branch includes #299 and defaults partitioning off.
+  - Evidence — `yarn run ci:local` passed lint, format, type checking, production build and all 1357 tests, including the review follow-up. The local environment used the installed MongoDB binary and skipped the Cypress binary download. The separate browser runs used Chromium. The branch includes #299 and defaults partitioning off.
   - Depends on C06 and T02 through T08, including recorded dispositions for target browsers and hosted coverage.
   - Trace
     - “Runtime configuration and active examples use `PARTITIONED_COOKIES` as the sole cookie switch.” (Acceptance Criteria)

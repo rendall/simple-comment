@@ -354,14 +354,14 @@ describe("Session cookie selection", () => {
     [`${name}=; ${name}=second`, null],
   ])("reads cookie header %s", (header, expected) => {
     const headers: Headers = header === undefined ? {} : { Cookie: header }
-    expect(getCookieToken(headers)).toBe(expected)
-    expect(hasTokenCookie(headers)).toBe(expected !== undefined)
+    expect(getCookieToken({ headers })).toBe(expected)
+    expect(hasTokenCookie({ headers })).toBe(expected !== undefined)
   })
 
   it("rejects duplicate active cookies across header fields", () => {
     const headers = { Cookie: `${name}=one`, cookie: `${name}=two` }
-    expect(getCookieToken(headers)).toBeNull()
-    expect(hasTokenCookie(headers)).toBe(true)
+    expect(getCookieToken({ headers })).toBeNull()
+    expect(hasTokenCookie({ headers })).toBe(true)
   })
 })
 

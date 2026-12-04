@@ -79,14 +79,15 @@ const setup = (partitioned: string | undefined, allowOrigin = embedOrigin) => {
     httpMethod: string,
     suffix: string,
     headers: NetlifyRequest["headers"],
-    baseUrl = apiOrigin
+    multiValueHeaders: NetlifyRequest["multiValueHeaders"] = {}
   ) => {
     const path = `/.netlify/functions/${route}${suffix}`
     return handlers[route]({
       httpMethod,
       path,
-      rawUrl: `${baseUrl}${path}`,
+      rawUrl: `${apiOrigin}${path}`,
       headers,
+      multiValueHeaders,
       body: "Fixture input",
     } as NetlifyRequest)
   }
@@ -243,6 +244,49 @@ test("uses the selected credential and leaves bearer-only clients usable", async
     ).statusCode
   ).toBe(200)
   expect(write).toHaveBeenLastCalledWith("entry", "Fixture input", cookieUser)
+})
+
+test("applies the origin guard to an active cookie supplied only as multi-value headers", async () => {
+  const { request, write } = setup("true")
+  const response = await request(
+    "comment",
+    "POST",
+    "/entry/hold",
+    { Origin: otherOrigin },
+    { Cookie: [cookie("true")] }
+  )
+  expect(response).toMatchObject({
+    statusCode: 403,
+    body: "Cookie-authenticated writes require a trusted origin",
+  })
+  expect(write).not.toHaveBeenCalled()
+})
+
+test("authorizes a trusted write with an active cookie in split cookie fields", async () => {
+  const { request, write } = setup("true")
+  const response = await request(
+    "comment",
+    "POST",
+    "/entry/hold",
+    { Origin: embedOrigin, Authorization: bearer },
+    { Cookie: [cookie(), cookie("true")] }
+  )
+  expect(response.statusCode).toBe(200)
+  expect(write).toHaveBeenCalledWith("entry", "Fixture input", cookieUser)
+})
+
+test("does not assign a resource identity for repeated active cookies", async () => {
+  const { request, read } = setup("true")
+  const current = cookie("true")
+  const response = await request(
+    "comment",
+    "GET",
+    "/entry",
+    { Cookie: current, Authorization: bearer },
+    { Cookie: [current, current] }
+  )
+  expect(response.statusCode).toBe(200)
+  expect(read).toHaveBeenCalledWith("entry", undefined)
 })
 
 test("keeps public reads and preflight requests available", async () => {

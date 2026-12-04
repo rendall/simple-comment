@@ -442,6 +442,32 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
     expect(service.verifyGET).toHaveBeenLastCalledWith(bearer.slice(7))
   })
 
+  it("accepts one active cookie mirrored in both header maps", async () => {
+    const { request, service } = setup(mode)
+    const current = `${active}=${newMemberToken}`
+    const response = await request(
+      "verify",
+      "GET",
+      { Cookie: current, Authorization: bearer },
+      { multiValueHeaders: { cookie: [current] } }
+    )
+    expect(response.statusCode).toBe(200)
+    expect(service.verifyGET).toHaveBeenCalledWith(newMemberToken)
+  })
+
+  it("signs out an ambiguous active cookie even when one value is mirrored", async () => {
+    const { request, service } = setup(mode)
+    const current = `${active}=${newMemberToken}`
+    const response = await request(
+      "verify",
+      "GET",
+      { Cookie: current, Authorization: bearer },
+      { multiValueHeaders: { cookie: [`${active}=previous`, current] } }
+    )
+    expect(response.statusCode).toBe(401)
+    expect(service.verifyGET).not.toHaveBeenCalled()
+  })
+
   it("treats unusable cookies as signed out and keeps Bearer errors", async () => {
     const { request } = setup(mode)
     for (const Cookie of [

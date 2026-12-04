@@ -354,12 +354,28 @@ export const hasBasicScheme = (
       : false
     : parse.scheme.toLowerCase() === BASIC_SCHEME.toLowerCase()
 
+type CookieRequest = Pick<NetlifyRequest, "headers"> &
+  Partial<Pick<NetlifyRequest, "multiValueHeaders">>
+
 /** An absent cookie returns undefined. An unusable active cookie returns null. */
-export const getCookieToken = (headers: Headers): string | null | undefined => {
+export const getCookieToken = ({
+  headers,
+  multiValueHeaders,
+}: CookieRequest): string | null | undefined => {
+  const multipleValues = Object.entries(multiValueHeaders ?? {}).flatMap(
+    ([key, values]) => (key.toLowerCase() === "cookie" ? (values ?? []) : [])
+  )
+  // The single-value map can mirror one of the multi-value Cookie fields.
+  const cookieValues =
+    multipleValues.length > 0
+      ? multipleValues
+      : Object.entries(headers).flatMap(([key, value]) =>
+          key.toLowerCase() === "cookie" && value !== undefined ? [value] : []
+        )
+
   let token: string | null | undefined
-  for (const header of Object.keys(headers)) {
-    if (header.toLowerCase() !== "cookie") continue
-    for (const pair of headers[header].split(";")) {
+  for (const value of cookieValues) {
+    for (const pair of value.split(";")) {
       const separator = pair.indexOf("=")
       const name = separator < 0 ? pair : pair.slice(0, separator)
       if (name.trim() !== SESSION_COOKIE_NAME) continue
@@ -370,8 +386,8 @@ export const getCookieToken = (headers: Headers): string | null | undefined => {
   return token
 }
 
-export const hasTokenCookie = (headers: Headers) =>
-  getCookieToken(headers) !== undefined
+export const hasTokenCookie = (event: CookieRequest) =>
+  getCookieToken(event) !== undefined
 
 /** Checks the Authorization header for "Bearer" + token and returns true if found, false otherwise */
 export const hasBearerScheme = (
@@ -409,10 +425,11 @@ export const getUserIdPassword = (eventHeaders: Headers) =>
 export const isTokenClaim = <T>(claim: T | TokenClaim): claim is TokenClaim =>
   (claim as TokenClaim).user !== undefined
 
-export const getTokenClaim = (headers: {
-  [key: string]: string
-}): TokenClaim | null => {
-  const cookieToken = getCookieToken(headers)
+export const getTokenClaim = (
+  event: CookieRequest,
+  headers: Headers
+): TokenClaim | null => {
+  const cookieToken = getCookieToken(event)
   const token =
     cookieToken === undefined && hasBearerScheme(headers)
       ? getAuthCredentials(getAuthHeaderValue(headers))
@@ -433,11 +450,12 @@ export const getTokenClaim = (headers: {
   else return claim
 }
 
-export const getUserId = (headers: {
-  [key: string]: string
-}): UserId | null => {
+export const getUserId = (
+  event: CookieRequest,
+  headers: Headers
+): UserId | null => {
   try {
-    const claim = getTokenClaim(headers)
+    const claim = getTokenClaim(event, headers)
     if (claim) return claim.user
     else return null
   } catch (error) {
@@ -522,12 +540,12 @@ export const getRequestProvenance = (
 }
 
 export const getCookieWriteError = (
-  event: Pick<NetlifyRequest, "httpMethod"> & ProvenanceRequest,
+  event: Pick<NetlifyRequest, "httpMethod"> & ProvenanceRequest & CookieRequest,
   headers: Headers
 ): Error | undefined => {
   if (
     !["POST", "PUT", "PATCH", "DELETE"].includes(event.httpMethod) ||
-    !hasTokenCookie(headers)
+    !hasTokenCookie(event)
   )
     return undefined
 
