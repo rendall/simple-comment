@@ -35,7 +35,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
   - Trace
     - “A missing or unusable pair can create a guest under the current policy.” (Acceptance Criteria)
 
-- [ ] T02 `[tests]` Add a fail-first startup-to-recovery regression with stateful storage in `src/tests/frontend/auth-service.persistence.test.ts`. On startup 401, assert the pair stays saved, the widget stays signed out and only its existing verification runs. Then submit as Guest and assert the same ID is verified and saved without fresh issuance. Cover cleanup of ordinary and incomplete records and retention on a non-401 failure.
+- [x] T02 `[tests]` Add a fail-first startup-to-recovery regression with stateful storage in `src/tests/frontend/auth-service.persistence.test.ts`. On startup 401, assert the pair stays saved, the widget stays signed out and only its existing verification runs. Then submit as Guest and assert the same ID is verified and saved without fresh issuance. Cover cleanup of ordinary and incomplete records and retention on a non-401 failure.
   - Depends on C02 for final verification.
   - Trace
     - “Use server-shaped guest IDs and a stateful storage fixture for the startup-to-guest-action regression.” (Validation Strategy)
