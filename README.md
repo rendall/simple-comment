@@ -81,7 +81,7 @@ If you are interested in adopting Simple Comment before 1.0, please get in touch
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | [#388](https://github.com/rendall/simple-comment/issues/388) — Reliable cross-site authentication and support | ☑ Implemented · hosted rehearsal pending |
 | [#299](https://github.com/rendall/simple-comment/issues/299) — Session integrity                              | ☑ Implemented                            |
-| [#213](https://github.com/rendall/simple-comment/issues/213) — Guest identity recovery and logout             | ☐ In progress                            |
+| [#213](https://github.com/rendall/simple-comment/issues/213) — Guest identity recovery and logout             | ☑ Implemented                            |
 | End-to-end installation rehearsal                                                                             | ☐ Outstanding                            |
 | Final security and release-readiness review                                                                   | ☐ Outstanding                            |
 | Comment moderation                                                                                            | ☑ Implemented                            |

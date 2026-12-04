@@ -10,6 +10,10 @@ A tool can use `POST /gauth?token=true` to receive a guest JWT without setting a
 
 ## Returning guests and sign-out
 
-When a visitor continues as a guest and the widget has their saved guest ID and challenge, it tries `POST /auth` with those credentials. It falls back to creating a new guest if either credential is missing or the API reports bad credentials or an unknown user. Other sign-in errors and verification failures after sign-in let the visitor retry.
+If the session cookie is missing or expired, startup verification returns `401` and the widget shows the visitor as signed out. A usable guest ID and challenge stay in the existing browser record. Recovery starts the next time the visitor chooses to continue as a guest.
 
-Successful sign-out expires the session cookie and clears the widget's saved user record, including the guest credentials stored there. A `401` on startup also clears that record. Recovery when the session is missing or expires is tracked separately. [Guest identity recovery #213](https://github.com/rendall/simple-comment/issues/213)
+The widget sends the saved credentials to `POST /auth`, then checks that the session and profile identify the saved guest. Once verified, the visitor can manage comments they previously posted under that identity.
+
+If the saved pair is missing or unusable, or `POST /auth` rejects it as bad credentials or an unknown user, the widget can try creating a new guest if site policy allows it. A rejected pair stays saved until a replacement is verified. Temporary sign-in errors and failed verification preserve the saved pair for retry.
+
+Successful sign-out expires the active session cookie and clears the saved record, including the guest credentials. Successful sign-in as another user replaces the saved record. Guest recovery is best effort. Register an account for reliable long-term control over your comments. [Guest identity recovery #213](https://github.com/rendall/simple-comment/issues/213)
