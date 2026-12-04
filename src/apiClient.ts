@@ -42,6 +42,7 @@ const getSimpleCommentURL = () => {
  */
 export const getGuestToken = () =>
   fetch(`${getSimpleCommentURL()}/gauth`, {
+    method: "POST",
     credentials: "include",
   }).then(res => resolveBody<AuthToken>(res))
 

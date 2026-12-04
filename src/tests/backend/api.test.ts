@@ -180,7 +180,7 @@ describe("Ensures API specs match controller service", () => {
       throw "Error: not implemented"
     }
 
-    gauthGET = async (): Promise<AuthToken | Error> => {
+    gauthPOST = async (): Promise<AuthToken | Error> => {
       throw "Error: not implemented"
     }
 
@@ -284,7 +284,7 @@ describe("Ensures API specs match controller service", () => {
     ["/user/{userId}", "delete", "userDELETE"],
     ["/auth", "post", "authPOST"],
     ["/auth", "delete", "authDELETE"],
-    ["/gauth", "get", "gauthGET"],
+    ["/gauth", "post", "gauthPOST"],
     ["/verify", "get", "verifyGET"],
   ] as const
 

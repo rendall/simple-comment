@@ -84,14 +84,14 @@ describe("Reply baseline", () => {
       })
     }).as("getSelf")
 
-    cy.intercept("GET", "/.netlify/functions/gauth", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/gauth", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         headers: {
           "set-cookie": `${guestSessionCookie}; Path=/; SameSite=Strict; HttpOnly`,
         },
-        body: guestToken,
+        body: "OK",
       })
     }).as("getGuestToken")
 

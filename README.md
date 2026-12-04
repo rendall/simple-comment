@@ -69,6 +69,25 @@ A comment section should be part of your website, not someone else's platform.
 
 Explore the [live demo](https://simple-comment.netlify.app/) yourself.
 
+## Road to 1.0
+
+Simple Comment is approaching its first stable release. Until then, breaking changes are possible.
+
+If you are interested in adopting Simple Comment before 1.0, please get in touch. We'd be happy to help ameliorate any breaking changes.
+
+### Roadmap
+
+| Requirement                                                                                                   | Status        |
+| ------------------------------------------------------------------------------------------------------------- | ------------- |
+| [#388](https://github.com/rendall/simple-comment/issues/388) — Reliable cross-site authentication and support | ☐ In progress |
+| [#299](https://github.com/rendall/simple-comment/issues/299) — Session integrity                              | ☐ In progress |
+| [#213](https://github.com/rendall/simple-comment/issues/213) — Guest identity recovery and logout             | ☐ In progress |
+| End-to-end installation rehearsal                                                                             | ☐ Outstanding |
+| Final security and release-readiness review                                                                   | ☐ Outstanding |
+| Comment moderation                                                                                            | ☑ Implemented |
+| Automatic holds for links and objectionable words                                                             | ☑ Implemented |
+| Comment notifications                                                                                         | ☑ Implemented |
+
 ## Getting started
 
 The [installation guide](docs/INSTALLATION.md) walks you through setting up your own independent installation with GitHub, Netlify and MongoDB Atlas. You will need accounts with those services, a computer where you can install Git, Node.js and Yarn, and a website where you can add HTML and publish widget files.
@@ -154,7 +173,7 @@ Simple Comment is actively developed. Pull requests are validated through automa
 
 See the [GitHub Actions validation workflow](https://github.com/rendall/simple-comment/actions/workflows/netlify-api-test.yml) and the [development guide](docs/DEVELOPMENT.md) for details.
 
-Security-related behavior includes server-side input validation, authentication, and origin restrictions on cookie-authenticated writes. Please report vulnerabilities privately using the contact options in the [security policy](SECURITY.md).
+Security-related behavior includes server-side input validation, authentication, and trusted-origin checks for session cookie changes and cookie-authenticated writes. Please report vulnerabilities privately using the contact options in the [security policy](SECURITY.md).
 
 Before updating an existing installation, follow the [maintenance guide](docs/MAINTENANCE.md) and review the [moderation upgrade guidance](docs/MODERATION.md#upgrading-an-existing-installation). In particular, older versions do not respect moderation holds, so rolling back across the moderation release can expose unpublished comments.
 
