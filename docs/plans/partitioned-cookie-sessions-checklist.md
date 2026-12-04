@@ -103,7 +103,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Rehearse one Strict → partitioned → Strict transition on the same disposable API hostname with fresh keys and retained cookies.” (Acceptance Criteria)
     - “Tokens from earlier deployments remain unusable even when their cookie name becomes active.” (Acceptance Criteria)
 
-- [ ] T06 `[validation]` Record target browser coverage for the cross-site configuration. Run a compact sign-in, reload, reply and logout comparison in current Firefox and actual Safari where available. Record exact versions, privacy settings and whether browser storage was partitioned. Include iOS if available and state which platforms remain unverified.
+- [x] T06 `[validation]` Record target browser coverage for the cross-site configuration. Run a compact sign-in, reload, reply and logout comparison in current Firefox and actual Safari where available. Record exact versions, privacy settings and whether browser storage was partitioned. Include iOS if available and state which platforms remain unverified.
+  - Evidence — Verified Chromium 156.0.8078.79 on Debian 13. The available Firefox ESR 153.8.0 could not expose a WebDriver endpoint in this environment. Firefox, Safari and iOS are unverified and remain part of the compatibility rehearsal.
   - Depends on T03.
   - Trace
     - “Check current Chromium, Firefox and actual Safari where available.” (Validation Strategy)
