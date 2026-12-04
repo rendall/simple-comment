@@ -41,7 +41,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
     - “Use server-shaped guest IDs and a stateful storage fixture for the startup-to-guest-action regression.” (Validation Strategy)
     - “Startup 401, including an expired active cookie, leaves the user signed out with a usable guest pair saved and sends no sign-in or fresh-guest request.” (Acceptance Criteria)
 
-- [ ] T03 `[tests]` Extend `src/tests/frontend/auth-service.login-guest.test.ts` and the existing persistence or logout tests only where lifecycle assertions are missing. Cover a mismatched claim before profile update and a mismatched self profile before publication or persistence. Reuse #299's fallback and retry cases. Assert storage remains intact on transient failure or failed replacement, and changes only after verified replacement, successful account switch, or successful logout. Check that failed logout and failed switching preserve the pair.
+- [x] T03 `[tests]` Extend `src/tests/frontend/auth-service.login-guest.test.ts` and the existing persistence or logout tests only where lifecycle assertions are missing. Cover a mismatched claim before profile update and a mismatched self profile before publication or persistence. Reuse #299's fallback and retry cases. Assert storage remains intact on transient failure or failed replacement, and changes only after verified replacement, successful account switch, or successful logout. Check that failed logout and failed switching preserve the pair.
   - Depends on C01 and C03 for final verification.
   - Trace
     - “Add any missing assertions about retained storage, unexpected identity, and successful or failed logout and switching.” (Validation Strategy)

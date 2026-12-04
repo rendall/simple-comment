@@ -284,6 +284,33 @@ describe("auth-service guest login", () => {
     expect(get(authService.currentUser)).toEqual(guestUser)
   })
 
+  test("rejects a mismatched session claim before updating the guest", async () => {
+    const authService = await bootstrapLoggedOut()
+    const { requestId } = authService.requestAuth("comment-submit")
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue({
+      ...validTokenClaimResponse,
+      body: { ...validTokenClaimResponse.body, user: "another-user" },
+    })
+    mockUpdateUser.mockResolvedValue(validGuestUpdateResponse)
+    mockVerifySelf.mockResolvedValue(updatedGuestUser)
+
+    await authService.loginGuest({
+      displayName: updatedGuestUser.name,
+      email: updatedGuestUser.email,
+      storedGuest: guestUser,
+    })
+
+    expect(mockUpdateUser).not.toHaveBeenCalled()
+    expect(mockVerifySelf).not.toHaveBeenCalled()
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(get(authService.authOutcome)).toMatchObject({
+      status: "remoteError",
+      requestId,
+    })
+  })
+
   test("leaves currentUser undefined and transitions to error on guest login failure", async () => {
     const authService = await bootstrapLoggedOut()
 
