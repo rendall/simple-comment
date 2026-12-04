@@ -71,7 +71,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
     - “Separate browser sessions on unrelated top-level sites are acceptable.” (In Scope)
     - “Confirm separate identities and logout scope on two unrelated sites and the API's own demonstration page in one browser profile.” (In Scope)
 
-- [ ] T07 `[validation]` Check one legacy transition and rollback. In the separate lab profile that accepts an unpartitioned session, establish it through the current sign-in flow. Compare cookie presence, selected identity and logout after enabling the candidate on the same API. Exercise rollback and check whether an old session becomes active unexpectedly. Use T05's guest evidence when assessing migration. Record the supported transition or the reason to limit the proposal to fresh installs.
+- [x] T07 `[validation]` Check one legacy transition and rollback. In the separate lab profile that accepts an unpartitioned session, establish it through the current sign-in flow. Compare cookie presence, selected identity and logout after enabling the candidate on the same API. Exercise rollback and check whether an old session becomes active unexpectedly. Use T05's guest evidence when assessing migration. Record the supported transition or the reason to limit the proposal to fresh installs.
+  - Evidence. In the different-origin same-site control, the legacy and partitioned cookies coexisted. The API still resolved the legacy identity after the second sign-in. Candidate logout expired only the partitioned cookie. Reload and rollback both kept the original legacy identity signed in. Limit the simple opt-in to fresh installations.
   - Depends on T04 and T05.
   - Trace
     - “Check one transition and rollback with an existing unpartitioned cookie in a profile that accepts it.” (In Scope)
