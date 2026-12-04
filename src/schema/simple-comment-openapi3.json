@@ -1410,7 +1410,7 @@
     "/auth": {
       "post": {
         "summary": "Log in with HTTP Basic credentials",
-        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. A successful login sets the simple_comment_token cookie.",
+        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. Successful login from a trusted origin sets the simple_comment_token cookie, even when the request starts without a cookie. API clients using a cookie jar can send the API's exact origin in the Origin header.",
         "responses": {
           "200": {
             "description": "User authenticated",
@@ -1443,6 +1443,16 @@
             "headers": {
               "WWW-Authenticate": {
                 "description": "HTTP Basic challenge sent when HTTP Basic authentication is absent.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Session cookie changes require a trusted origin",
+            "content": {
+              "text/plain": {
                 "schema": {
                   "type": "string"
                 }

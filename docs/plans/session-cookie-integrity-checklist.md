@@ -31,7 +31,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Share the name, path and attributes used by guest issuance, Basic issuance and expiry.” (In Scope)
     - “Give #388 one policy to extend for a distinct partitioned cookie name.” (In Scope)
 
-- [ ] C03 `[backend]` Apply the session cookie provenance decision in `handleAuth` in `src/functions/auth.ts` before credential handling or calling `authPOST`. Return a clear 403 when provenance is rejected. Preserve the trusted Basic challenge, credential failures, and explicit sign-in over an existing session. Add `Cache-Control: no-store` to successful issuance and reflect the origin requirement and 403 in the `POST /auth` OpenAPI operation.
+- [x] C03 `[backend]` Apply the session cookie provenance decision in `handleAuth` in `src/functions/auth.ts` before credential handling or calling `authPOST`. Return a clear 403 when provenance is rejected. Preserve the trusted Basic challenge, credential failures, and explicit sign-in over an existing session. Add `Cache-Control: no-store` to successful issuance and reflect the origin requirement and 403 in the `POST /auth` OpenAPI operation.
   - Depends on C01 and C02.
   - Validation — T02, T04, and T05.
   - Trace
