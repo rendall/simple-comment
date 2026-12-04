@@ -89,7 +89,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Exercise ordinary, owner and guest sign-in, reply after reload, cookie expiry, logout and one moderation visibility control.” (Validation Strategy)
     - “Verify the default and opt-in attributes, matching expiry, `Secure` on HTTPS and the working HTTP loopback path.” (Validation Strategy)
 
-- [ ] T04 `[validation]` Verify separate sessions across two unrelated top-level sites and the API demonstration page in one Chromium profile. Use distinct test identities and confirm that logging out of one leaves the other two sessions active after reload.
+- [x] T04 `[validation]` Verify separate sessions across two unrelated top-level sites and the API demonstration page in one Chromium profile. Use distinct test identities and confirm that logging out of one leaves the other two sessions active after reload.
+  - Evidence — One Chromium profile held different identities for two unrelated sites and the API demo. Signing out of the first publisher resulted in 401 there and preserved 200 with the expected identities in the other two contexts.
   - Depends on T03.
   - Trace
     - “The two unrelated top-level sites and the demo hold independent browser sessions.” (Acceptance Criteria)
