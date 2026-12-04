@@ -265,7 +265,7 @@ Copy the value printed by the command into the `JWT_SECRET` setting. Keep it pri
 
 - Every `YOUR_...` placeholder has been replaced with a real value.
 - The database name matches the database you prepared in step 2.
-- `ALLOW_ORIGIN` contains your own Netlify address, and the last two settings match the template.
+- `ALLOW_ORIGIN` contains your own Netlify address, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`.
 - Your password and signing key are set, and optional email-provider settings are left out.
 
 Once these are in place, you have everything you need to configure your Netlify project.
@@ -302,7 +302,7 @@ Your Netlify deployment comes with a demonstration page, just like the live demo
 
 **Checkpoint:** If you can sign in and your test comment is saved, your new comment service is working! You are ready to try it on your website.
 
-If any of these checks fail, stop here. Check your Netlify address in `ALLOW_ORIGIN`, confirm that the last two settings match the first-deployment template, and check that the correct database settings and owner credentials are in Netlify. See [Troubleshooting](#troubleshooting), including how to find the service's function logs. Redeploy after correcting settings and try again.
+If any of these checks fail, stop here. Check your Netlify address in `ALLOW_ORIGIN`, confirm that the API URL matches the first-deployment template, and check that the correct database settings and owner credentials are in Netlify. See [Troubleshooting](#troubleshooting), including how to find the service's function logs. Redeploy after correcting settings and try again.
 
 A working demonstration page confirms that the comment service can read and write data and that owner sign-in works there. Your own website may have additional browser or hosting restrictions, so you still need to test the widget on that website.
 

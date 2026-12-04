@@ -131,7 +131,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Runtime configuration and active examples use `PARTITIONED_COOKIES` as the sole cookie switch.” (Acceptance Criteria)
     - “Validate the OpenAPI contract and run `yarn run ci:local` for the implementation PR.” (Validation Strategy)
 
-- [ ] T10 `[docs]` Review the active documentation and README. Check that the README roadmap records #388 implementation and the pending hosted rehearsal, and that the installation, configuration, troubleshooting, API and operator guides agree on settings, authorization and verified coverage. Check the same-site examples and the greenfield operating principle.
+- [x] T10 `[docs]` Review the active documentation and README. Check that the README roadmap records #388 implementation and the pending hosted rehearsal, and that the installation, configuration, troubleshooting, API and operator guides agree on settings, authorization and verified coverage. Check the same-site examples and the greenfield operating principle.
+  - Evidence — Reviewed the README, installation, configuration, troubleshooting, guest-authentication, API and operator guides. Updated the #388 roadmap checkbox to implemented with the hosted rehearsal pending. Corrected the setup checkpoints and guest cookie wording, and verified the current examples and links. The pre-1.0 principle is recorded in AGENTS.md.
   - Depends on T09.
   - Trace
     - “Finish with a documentation pass across the active guides and README.” (In Scope)

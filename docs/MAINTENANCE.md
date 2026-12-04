@@ -42,7 +42,7 @@ Restoring a database can discard newer comments and account changes. Isolate wri
 
 ### Change or roll back the cookie mode
 
-To change `PARTITIONED_COOKIES`, deploy the chosen mode with a fresh `JWT_SECRET`. Visitors sign in again and Bearer API clients obtain fresh tokens. Existing independent sessions can still use their current key on routine deployments that keep the same cookie mode.
+To change `PARTITIONED_COOKIES`, deploy the chosen mode with a fresh `JWT_SECRET`. Visitors sign in again and Bearer API clients obtain fresh tokens. Keep the current key for routine deployments in the same mode.
 
 For an authentication rollback, rebuild a compatible release with a fresh key, trusted session-origin checks and matching widget files. Netlify retains each deploy’s Functions settings. Verify that former deployments still holding a retired key are out of service or access-restricted. Check sign-in, reply and logout before reopening participation. [Configuration](CONFIGURATION.md#partitioned-sessions) · [Netlify Functions settings](https://docs.netlify.com/build/functions/environment-variables/#overrides-and-limitations)
 
