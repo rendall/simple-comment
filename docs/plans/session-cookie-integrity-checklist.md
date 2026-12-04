@@ -90,7 +90,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Record actual browser and deployment coverage.” (Validation Strategy)
     - “Check the browser request trace for passive startup and the guest flow” (Validation Strategy)
 
-- [ ] T01 `[tests]` Add cookie policy coverage in `src/tests/backend/session-cookie.test.ts`. Verify identical issuance scope and lifetime for the two sign-in paths and matching expiry name and scope for logout. Assert host-only, HttpOnly, and the current Strict or Secure/None attributes in the applicable modes.
+- [x] T01 `[tests]` Add cookie policy coverage in `src/tests/backend/session-cookie.test.ts`. Verify identical issuance scope and lifetime for the two sign-in paths and matching expiry name and scope for logout. Assert host-only, HttpOnly, and the current Strict or Secure/None attributes in the applicable modes.
   - Depends on C02.
   - Trace
     - “Verify both issue and expiry attributes” (Validation Strategy)
