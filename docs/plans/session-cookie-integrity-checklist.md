@@ -110,7 +110,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Extend the existing handler tests with an origin/method/credential matrix.” (Validation Strategy)
     - “Assert response status, presence or absence of session headers, and service call counts.” (Validation Strategy)
 
-- [ ] T03 `[tests]` Exercise the bounded fallback in `src/tests/frontend/auth-service.login-guest.test.ts`. Assert that missing or definitively rejected saved credentials can still lead to new guest issuance. Assert that transport, provenance, service, and post-login verification failures use the retry path without a new guest request. Keep successful reuse and profile update covered. Run `yarn test:frontend:unit --runTestsByPath src/tests/frontend/auth-service.login-guest.test.ts`.
+- [x] T03 `[tests]` Exercise the bounded fallback in `src/tests/frontend/auth-service.login-guest.test.ts`. Assert that missing or definitively rejected saved credentials can still lead to new guest issuance. Assert that transport, provenance, service, and post-login verification failures use the retry path without a new guest request. Keep successful reuse and profile update covered. Run `yarn test:frontend:unit --runTestsByPath src/tests/frontend/auth-service.login-guest.test.ts`.
   - Depends on C07.
   - Trace
     - “assert that rejected saved credentials can still enter the new-guest flow while a transient error or failed verification cannot.” (Validation Strategy)

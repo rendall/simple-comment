@@ -188,14 +188,15 @@ describe("auth-service guest login", () => {
     expect(get(authService.currentUser)).toEqual(guestUser)
   })
 
-  test("falls back to new guest creation when stored guest auth fails", async () => {
+  test.each([
+    { status: 401, statusText: "Unauthorized", body: "Bad credentials" },
+    { status: 404, statusText: "Not Found", body: "Unknown user" },
+  ])("falls back after stored guest sign-in returns $status", async error => {
     const authService = await bootstrapLoggedOut()
 
     mockPostAuth.mockRejectedValue({
-      status: 401,
+      ...error,
       ok: false,
-      statusText: "Unauthorized",
-      body: "Bad credentials",
     })
     mockGetGuestToken.mockResolvedValue(validGuestTokenResponse)
     mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
@@ -214,6 +215,65 @@ describe("auth-service guest login", () => {
     expect(mockPostAuth).toHaveBeenCalledTimes(1)
     expect(mockGetGuestToken).toHaveBeenCalledTimes(1)
     expect(mockCreateGuestUser).toHaveBeenCalledTimes(1)
+    expect(get(authService.sessionState)).toBe("loggedIn")
+    expect(get(authService.currentUser)).toEqual(guestUser)
+  })
+
+  test.each([
+    ["transport failure", new Error("Request failed")],
+    [
+      "provenance rejection",
+      { status: 403, body: "Session cookie changes require a trusted origin" },
+    ],
+    ["service failure", { status: 500, body: "Internal Server Error" }],
+    ["unrelated 404", { status: 404, body: "Not Found" }],
+  ])("keeps %s on the auth error path", async (_name, error) => {
+    const authService = await bootstrapLoggedOut()
+    const { requestId } = authService.requestAuth("comment-submit")
+    mockPostAuth.mockRejectedValueOnce(error)
+
+    await authService.loginGuest({
+      displayName: guestUser.name,
+      email: guestUser.email,
+      storedGuest: guestUser,
+    })
+
+    expect(mockVerifyUser).not.toHaveBeenCalled()
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(get(authService.sessionState)).toBe("error")
+    expect(get(authService.authOutcome)).toEqual({
+      status: "remoteError",
+      requestId,
+      error,
+    })
+  })
+
+  test("retries the saved identity after verification fails following sign-in", async () => {
+    const authService = await bootstrapLoggedOut()
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockRejectedValueOnce({
+      status: 401,
+      body: "Bad credentials",
+    })
+    mockVerifyUser.mockResolvedValueOnce(validTokenClaimResponse)
+    mockVerifySelf.mockResolvedValue(guestUser)
+
+    const input = {
+      displayName: guestUser.name,
+      email: guestUser.email,
+      storedGuest: guestUser,
+    }
+    await authService.loginGuest(input)
+
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(get(authService.sessionState)).toBe("error")
+
+    await authService.loginGuest(input)
+
+    expect(mockPostAuth).toHaveBeenCalledTimes(2)
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
     expect(get(authService.sessionState)).toBe("loggedIn")
     expect(get(authService.currentUser)).toEqual(guestUser)
   })
