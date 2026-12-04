@@ -37,7 +37,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
     - “Use known-readable discussions for the session comparison.” (In Scope)
     - “Use real credentialed browser requests for acceptance, persistence and clearance of cookies.” (Validation Strategy)
 
-- [ ] C01 `[experiment]` Prepare one isolated opt-in cookie candidate from the pinned source. In the disposable copy, include `Partitioned` on the cross-site cookie-setting responses in `src/functions/auth.ts` and `src/functions/gauth.ts` and the matching expiry response in `src/lib/MongodbService.ts` (`authDELETE()`). Keep the cookie `Secure` and `HttpOnly` with `Path=/` and `SameSite=None` in that mode. Capture the patch, setting and build command with the investigation evidence.
+- [x] C01 `[experiment]` Prepare one isolated opt-in cookie candidate from the pinned source. In the disposable copy, include `Partitioned` on the cross-site cookie-setting responses in `src/functions/auth.ts` and `src/functions/gauth.ts` and the matching expiry response in `src/lib/MongodbService.ts` (`authDELETE()`). Keep the cookie `Secure` and `HttpOnly` with `Path=/` and `SameSite=None` in that mode. Capture the patch, setting and build command with the investigation evidence.
+  - Evidence. Built the disposable opt-in from the common source. Its patch adds Partitioned to the two issuance headers and the corresponding expiry header when the lab-only setting enables it. Patch SHA-256 `fa86622a6d2694ca726d62345c0f39c705a4a2dd226b7dfd24cf899094a2a383`.
   - Depends on T03.
   - Validate with T04 through T10 where applicable.
   - Trace
