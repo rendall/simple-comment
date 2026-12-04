@@ -2,7 +2,7 @@
 
 Status — Approved for implementation
 
-[#294](https://github.com/rendall/simple-comment/issues/294) · [Implementation checklist](unique-user-id-index-checklist.md) · [Shared database setup](database-index-setup.md)
+[#294](https://github.com/rendall/simple-comment/issues/294) · [Implementation checklist](../archive/unique-user-id-index-checklist.md) · [Shared database setup](database-index-setup.md)
 
 ## Goal
 
@@ -57,4 +57,4 @@ Keep the unique index during an application rollback. If the restored release ca
 
 ## Review and Handoff
 
-On 2026-12-02, the maintainer confirmed the coexistence rule, ID shape validation on reuse, and the operator-controlled account-write gate with uniqueness retained on rollback. The maintainer also confirmed the registration and owner recovery contracts and approved the plan and [executable checklist](unique-user-id-index-checklist.md) at [`ca175da`](https://github.com/rendall/simple-comment/commit/ca175da799144b70650cfabdfffa8281089ca7f0). The operator owns staging, the maintenance window, and live database approval. [Plan conventions](../norms/plan.md) · [Checklist conventions](../norms/checklist.md)
+On 2026-12-02, the maintainer confirmed the coexistence rule, ID shape validation on reuse, and the operator-controlled account-write gate with uniqueness retained on rollback. The maintainer also confirmed the registration and owner recovery contracts and approved the plan and [executable checklist](../archive/unique-user-id-index-checklist.md) at [`ca175da`](https://github.com/rendall/simple-comment/commit/ca175da799144b70650cfabdfffa8281089ca7f0). The operator owns staging, the maintenance window, and live database approval. [Plan conventions](../norms/plan.md) · [Checklist conventions](../norms/checklist.md)

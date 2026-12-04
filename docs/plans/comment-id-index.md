@@ -42,4 +42,4 @@ Reuse the [shared rollout procedure](https://github.com/rendall/simple-comment/b
 
 ## Checklist Handoff
 
-The maintainer approved the data conflict handling and collation checks at `3609130`. The [implementation checklist](comment-id-index-checklist.md) uses the command delivered by #361. The implementation starts from `master` at `bb5e8c5`, which includes #368. [Plan conventions](../norms/plan.md)
+The maintainer approved the data conflict handling and collation checks at `3609130`. The [implementation checklist](../archive/comment-id-index-checklist.md) uses the command delivered by #361. The implementation starts from `master` at `bb5e8c5`, which includes #368. [Plan conventions](../norms/plan.md)

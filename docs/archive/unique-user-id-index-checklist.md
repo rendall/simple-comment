@@ -2,7 +2,7 @@
 
 Status — Approved for implementation
 
-Source plan: [Unique user ID index](unique-user-id-index.md) · [Issue #294](https://github.com/rendall/simple-comment/issues/294)
+Source plan: [Unique user ID index](../plans/unique-user-id-index.md) · [Issue #294](https://github.com/rendall/simple-comment/issues/294)
 
 The maintainer approved the plan and checklist at [`ca175da`](https://github.com/rendall/simple-comment/commit/ca175da799144b70650cfabdfffa8281089ca7f0) on 2026-12-02.
 
@@ -10,7 +10,7 @@ The maintainer approved the plan and checklist at [`ca175da`](https://github.com
 
 - Start from `master` with the shared setup command from [#368](https://github.com/rendall/simple-comment/pull/368). Select `--only=users.id` for independent verification and rollout.
 - Implement the unique index, non-destructive preflight, registration conflict handling, configured-owner recovery, and installation guidance. Preserve existing account records, reservations, and authorization rules.
-- Use disposable databases for implementation validation. The operator owns staging, live rollout, and rollback under the [account-write procedure](unique-user-id-index.md#account-write-gate-and-rollback).
+- Use disposable databases for implementation validation. The operator owns staging, live rollout, and rollback under the [account-write procedure](../plans/unique-user-id-index.md#account-write-gate-and-rollback).
 
 ## Implementation Items
 

@@ -2,7 +2,7 @@
 
 Status — Approved for implementation
 
-Source plan: [Database index setup and comment parent index](database-index-setup.md) · [Issue #361](https://github.com/rendall/simple-comment/issues/361)
+Source plan: [Database index setup and comment parent index](../plans/database-index-setup.md) · [Issue #361](https://github.com/rendall/simple-comment/issues/361)
 
 The maintainer approved the plan and checklist at [`70491db`](https://github.com/rendall/simple-comment/commit/70491db) and approved synthetic requirements for multi-index tests.
 
@@ -10,8 +10,8 @@ The maintainer approved the plan and checklist at [`70491db`](https://github.com
 
 - Deliver the explicit setup command and the `comments.parentId` requirement. Reuse the current Node.js, MongoDB, environment, and testing infrastructure.
 - Preserve existing data, index definitions, request handling, and distinct-timestamp reply order. Track the other index definitions and timestamp ties under their own issues.
-- Use disposable databases and local CI for implementation acceptance. The operator owns live approval and the [production procedure](database-index-setup.md#staging-and-rollout).
-- If #294 is ready sooner, coordinate delivery of the shared tooling as described in the [approved plan](database-index-setup.md#decisions-for-maintainer-review).
+- Use disposable databases and local CI for implementation acceptance. The operator owns live approval and the [production procedure](../plans/database-index-setup.md#staging-and-rollout).
+- If #294 is ready sooner, coordinate delivery of the shared tooling as described in the [approved plan](../plans/database-index-setup.md#decisions-for-maintainer-review).
 
 ## Implementation Items
 
