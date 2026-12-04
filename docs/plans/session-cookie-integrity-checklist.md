@@ -16,7 +16,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
 
 ## Implementation items
 
-- [ ] C01 `[backend]` Extract the shared provenance decision in `src/lib/backend-utilities.ts` and have `getCookieWriteError` use it after the existing method and cookie checks. Distinguish trusted, absent, and untrusted evidence. Reject opaque, malformed, or ambiguous `Origin` values before using other signals. Honor the API's origin from Netlify's `rawUrl` and, in cross-site mode, exact configured embed origins. Keep `Sec-Fetch-Site: same-origin` for the supported proxy. Use the origin of a valid HTTP(S) `Referer` only when `Origin` is absent.
+- [x] C01 `[backend]` Extract the shared provenance decision in `src/lib/backend-utilities.ts` and have `getCookieWriteError` use it after the existing method and cookie checks. Distinguish trusted, absent, and untrusted evidence. Reject opaque, malformed, or ambiguous `Origin` values before using other signals. Honor the API's origin from Netlify's `rawUrl` and, in cross-site mode, exact configured embed origins. Keep `Sec-Fetch-Site: same-origin` for the supported proxy. Use the origin of a valid HTTP(S) `Referer` only when `Origin` is absent.
   - Depends on T00.
   - Validation — T02.
   - Trace
