@@ -32,6 +32,7 @@ import {
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
 import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
+import { SESSION_COOKIE_NAME } from "./session-cookie"
 
 const { allowOrigin, isCrossSite, jwtSecret, moderatorId } = getBackendEnv()
 
@@ -353,10 +354,10 @@ export const hasBasicScheme = (
       : false
     : parse.scheme.toLowerCase() === BASIC_SCHEME.toLowerCase()
 
-/** Checks the Cookie header for "simple_comment_token" and returns true if found, false otherwise */
+/** Checks whether the Cookie header contains the session cookie */
 export const hasTokenCookie = (headers: Headers) => {
   const headerValue = getHeaderValue(headers, "Cookie")
-  if (headerValue) return headerValue.indexOf("simple_comment_token=") >= 0
+  if (headerValue) return headerValue.includes(`${SESSION_COOKIE_NAME}=`)
   else return false
 }
 
@@ -370,7 +371,7 @@ export const getCookieToken = (
         .split("; ")
         .reduce<
           string | null
-        >((auth, pair) => (auth ? auth : pair.startsWith("simple_comment_token") ? pair.split("=")[1] : auth), null)
+        >((auth, pair) => (auth ? auth : pair.startsWith(SESSION_COOKIE_NAME) ? pair.split("=")[1] : auth), null)
     : getCookieToken(headers, getHeaderValue(headers, "Cookie"))
 
 /** Checks the Authorization header for "Bearer" + token and returns true if found, false otherwise */
@@ -459,8 +460,73 @@ const httpOrigin = (value?: string) => {
   }
 }
 
+type ProvenanceRequest = Pick<NetlifyRequest, "rawUrl"> &
+  Partial<Pick<NetlifyRequest, "multiValueHeaders">>
+
+const readProvenanceHeader = (
+  headers: Headers,
+  multiValueHeaders: NetlifyRequest["multiValueHeaders"] | undefined,
+  name: string
+): string | null | undefined => {
+  const singleValues = Object.entries(headers).flatMap(([key, value]) =>
+    key.toLowerCase() === name ? [value] : []
+  )
+  const multipleValues = Object.entries(multiValueHeaders ?? {}).flatMap(
+    ([key, values]) => (key.toLowerCase() === name ? (values ?? []) : [])
+  )
+  const [single] = singleValues
+  const [multiple] = multipleValues
+
+  // Netlify can represent one header in both maps. Reject repeated headers
+  // and disagreeing representations.
+  if (
+    singleValues.length > 1 ||
+    multipleValues.length > 1 ||
+    (single !== undefined && multiple !== undefined && single !== multiple)
+  )
+    return null
+
+  return single ?? multiple
+}
+
+export const getRequestProvenance = (
+  event: ProvenanceRequest,
+  headers: Headers
+): "trusted" | "absent" | "untrusted" => {
+  const { multiValueHeaders } = event
+  const origin = readProvenanceHeader(headers, multiValueHeaders, "origin")
+  if (
+    origin === null ||
+    (origin !== undefined && origin !== httpOrigin(origin))
+  )
+    return "untrusted"
+
+  // This browser header also works when a local reverse proxy changes the host.
+  const fetchSite = readProvenanceHeader(
+    headers,
+    multiValueHeaders,
+    "sec-fetch-site"
+  )
+  if (fetchSite === "same-origin") return "trusted"
+
+  const referer = readProvenanceHeader(headers, multiValueHeaders, "referer")
+  const source = origin ?? httpOrigin(referer ?? undefined)
+  if (
+    source &&
+    (source === httpOrigin(event.rawUrl) ||
+      (isCrossSite && getAllowedOrigins().includes(source)))
+  )
+    return "trusted"
+
+  return origin === undefined &&
+    referer === undefined &&
+    fetchSite === undefined
+    ? "absent"
+    : "untrusted"
+}
+
 export const getCookieWriteError = (
-  event: Pick<NetlifyRequest, "httpMethod" | "rawUrl">,
+  event: Pick<NetlifyRequest, "httpMethod"> & ProvenanceRequest,
   headers: Headers
 ): Error | undefined => {
   if (
@@ -469,24 +535,9 @@ export const getCookieWriteError = (
   )
     return undefined
 
-  const origin = getOrigin(headers)
-  if (origin !== undefined && origin !== httpOrigin(origin)) {
-    return error403UntrustedOrigin
-  }
-
-  // This browser header also works when a local reverse proxy changes the host.
-  if (getHeaderValue(headers, "Sec-Fetch-Site") === "same-origin")
-    return undefined
-
-  const source = origin ?? httpOrigin(getHeaderValue(headers, "Referer"))
-  if (
-    source &&
-    (source === httpOrigin(event.rawUrl) ||
-      (isCrossSite && getAllowedOrigins().includes(source)))
-  )
-    return undefined
-
-  return error403UntrustedOrigin
+  return getRequestProvenance(event, headers) === "trusted"
+    ? undefined
+    : error403UntrustedOrigin
 }
 
 /**

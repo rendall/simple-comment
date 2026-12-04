@@ -173,7 +173,7 @@ Simple Comment is actively developed. Pull requests are validated through automa
 
 See the [GitHub Actions validation workflow](https://github.com/rendall/simple-comment/actions/workflows/netlify-api-test.yml) and the [development guide](docs/DEVELOPMENT.md) for details.
 
-Security-related behavior includes server-side input validation, authentication, and origin restrictions on cookie-authenticated writes. Please report vulnerabilities privately using the contact options in the [security policy](SECURITY.md).
+Security-related behavior includes server-side input validation, authentication, and trusted-origin checks for session cookie changes and cookie-authenticated writes. Please report vulnerabilities privately using the contact options in the [security policy](SECURITY.md).
 
 Before updating an existing installation, follow the [maintenance guide](docs/MAINTENANCE.md) and review the [moderation upgrade guidance](docs/MODERATION.md#upgrading-an-existing-installation). In particular, older versions do not respect moderation holds, so rolling back across the moderation release can expose unpublished comments.
 

@@ -98,7 +98,10 @@ test.each(writeRoutes)(
       })
     ).toMatchObject({
       statusCode: 403,
-      body: "Cookie-authenticated writes require a trusted origin",
+      body:
+        route === "auth"
+          ? "Session cookie changes require a trusted origin"
+          : "Cookie-authenticated writes require a trusted origin",
     })
     expect(write).not.toHaveBeenCalled()
   }

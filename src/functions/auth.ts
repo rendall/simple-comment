@@ -1,9 +1,10 @@
 import type { NetlifyRequest } from "../lib/backend-utilities"
 import { MongodbService } from "../lib/MongodbService"
-import type { Success, Error, AuthToken } from "../lib/simple-comment-types"
+import type { Success, Error } from "../lib/simple-comment-types"
 import {
   error500InternalServerError,
   error401UserNotAuthenticated,
+  error403UntrustedSessionOrigin,
   error404CommentNotFound,
   error405MethodNotAllowed,
   success200OK,
@@ -14,15 +15,15 @@ import {
   REALM,
   getAllowOriginHeaders,
   getAllowedOrigins,
-  getCookieWriteError,
+  getRequestProvenance,
   addHeaders,
   toApiError,
   toDefinedHeaders,
 } from "../lib/backend-utilities"
 import { getBackendEnv } from "../lib/env"
+import { issueSessionCookie } from "../lib/session-cookie"
 
-const YEAR_SECONDS = 60 * 60 * 24 * 365 // 60s * 1 hour * 24 hours * 365 days
-const { dbConnectionString, databaseName, isCrossSite } = getBackendEnv()
+const { dbConnectionString, databaseName } = getBackendEnv()
 
 const service: MongodbService = new MongodbService(
   dbConnectionString,
@@ -67,13 +68,11 @@ export const handler = async (event: NetlifyRequest) => {
         return handleAuth(event)
       case "OPTIONS":
         return handleOption(event)
-      case "DELETE": {
-        const blocked = getCookieWriteError(
-          event,
-          toDefinedHeaders(event.headers)
-        )
-        return blocked ? Promise.resolve(blocked) : service.authDELETE()
-      }
+      case "DELETE":
+        return getRequestProvenance(event, toDefinedHeaders(event.headers)) ===
+          "trusted"
+          ? service.authDELETE()
+          : Promise.resolve(error403UntrustedSessionOrigin)
       default: {
         const headers = getAllowHeaders(event)
         return new Promise<Error>(resolve =>
@@ -95,36 +94,30 @@ const handleAuth = async (
   event: NetlifyRequest
 ): Promise<Success<string> | Error> => {
   const eventHeaders = toDefinedHeaders(event.headers)
-  const isBasicAuth = hasBasicScheme(eventHeaders)
+  if (getRequestProvenance(event, eventHeaders) !== "trusted") {
+    return error403UntrustedSessionOrigin
+  }
 
-  const allowHeaders = getAllowHeaders(event)
-
-  if (!isBasicAuth)
+  if (!hasBasicScheme(eventHeaders))
     return {
       // Receiving no basic authorization header, send instructions via WWW-Authenticate header
       // q.v. RFC7235 https://tools.ietf.org/html/rfc7235#section-4.1
       ...error401UserNotAuthenticated,
       headers: {
-        ...allowHeaders,
         "WWW-Authenticate": `Basic realm="${REALM}", charset="UTF-8"`,
       },
     }
-  else {
-    const { user, password } = getUserIdPassword(eventHeaders)
-    const authUser = await service.authPOST(user, password)
 
-    if (authUser instanceof Error) return authUser
+  const { user, password } = getUserIdPassword(eventHeaders)
+  const authUser = await service.authPOST(user, password)
+  if (authUser.statusCode !== success200OK.statusCode) return authUser
 
-    const token = authUser.body as AuthToken
-
-    const COOKIE_HEADER = {
-      "Set-Cookie": `simple_comment_token=${token}; path=/; SameSite=${
-        isCrossSite ? "None; Secure; " : "Strict; "
-      }HttpOnly; Max-Age=${YEAR_SECONDS}`,
-    }
-
-    const headers = { ...allowHeaders, ...COOKIE_HEADER }
-    return { ...success200OK, headers }
+  return {
+    ...success200OK,
+    headers: {
+      "Cache-Control": "no-store",
+      "Set-Cookie": issueSessionCookie(authUser.body),
+    },
   }
 }
 

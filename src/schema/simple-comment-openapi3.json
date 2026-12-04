@@ -1410,7 +1410,7 @@
     "/auth": {
       "post": {
         "summary": "Log in with HTTP Basic credentials",
-        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. A successful login sets the simple_comment_token cookie.",
+        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. Successful login from a trusted origin sets the simple_comment_token cookie, even when the request starts without a cookie. API clients using a cookie jar can send the API's exact origin in the Origin header.",
         "responses": {
           "200": {
             "description": "User authenticated",
@@ -1449,6 +1449,16 @@
               }
             }
           },
+          "403": {
+            "description": "Session cookie changes require a trusted origin",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Unknown user",
             "content": {
@@ -1478,7 +1488,7 @@
       },
       "delete": {
         "summary": "Log out by expiring the session cookie",
-        "description": "Expires the simple_comment_token cookie in the browser. Previously issued JWTs remain valid until their own expiration.",
+        "description": "Expires the simple_comment_token cookie for a trusted request, including when the browser sends no cookie. API clients using a cookie jar can send the API's exact origin in the Origin header. Previously issued JWTs remain valid until their own expiration.",
         "security": [],
         "responses": {
           "202": {
@@ -1501,7 +1511,7 @@
             }
           },
           "403": {
-            "description": "The cookie-authenticated logout request came from an untrusted origin",
+            "description": "Session cookie changes require a trusted origin",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1514,15 +1524,15 @@
       }
     },
     "/gauth": {
-      "get": {
+      "post": {
         "summary": "Issue a guest authentication token",
-        "description": "Sets the simple_comment_token cookie on a successful request. The response body is OK by default.",
+        "description": "A successful POST from a trusted origin sets the simple_comment_token cookie by default. A nonempty token query value requests a JWT in the response body without setting a cookie. A token-only client may omit provenance headers. Any supplied provenance must be trusted.",
         "security": [],
         "parameters": [
           {
             "name": "token",
             "in": "query",
-            "description": "Any non-empty value returns the JWT in the response body. If omitted or empty, the response body is OK.",
+            "description": "Any nonempty value returns a plain-text JWT without setting a cookie. If omitted or empty, the response body is OK and the session cookie is set for a trusted request.",
             "schema": {
               "type": "string"
             },
@@ -1531,12 +1541,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Guest token issued. The body contains OK or the JWT, depending on the token query parameter.",
+            "description": "Guest token issued. The body contains the JWT in token-only mode and OK in cookie mode.",
             "headers": {
               "Set-Cookie": {
-                "description": "Sets the HttpOnly simple_comment_token cookie to the JWT. The cookie uses SameSite=Strict or SameSite=None with Secure, depending on the deployment configuration.",
+                "description": "In cookie mode, sets the HttpOnly simple_comment_token cookie to the JWT. The cookie uses SameSite=Strict or SameSite=None with Secure, depending on the deployment configuration.",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Prevents caching guest credentials",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
                 }
               }
             },
@@ -1550,7 +1567,7 @@
             }
           },
           "403": {
-            "description": "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`",
+            "description": "The request lacks trusted provenance or guest accounts are disabled by policy",
             "content": {
               "text/plain": {
                 "schema": {
