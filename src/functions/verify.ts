@@ -7,7 +7,6 @@ import {
   getAuthHeaderValue,
   getCookieToken,
   hasBearerScheme,
-  hasTokenCookie,
   toApiError,
   toDefinedHeaders,
 } from "../lib/backend-utilities"
@@ -56,10 +55,9 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
 
   const eventHeaders = toDefinedHeaders(event.headers)
 
-  const isBearer = hasBearerScheme(eventHeaders)
-  const hasCookie = hasTokenCookie(eventHeaders)
+  const cookieToken = getCookieToken(eventHeaders)
 
-  if (!isBearer && !hasCookie) {
+  if (cookieToken === undefined && !hasBearerScheme(eventHeaders)) {
     return addHeaders(
       {
         ...error401UserNotAuthenticated,
@@ -73,9 +71,10 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
     method: APIGatewayEvent["httpMethod"]
   ): Promise<Success<TokenClaim> | Success | Error> => {
     // This is going to throw an error. q.v. https://github.com/auth0/node-jsonwebtoken#errors--codes
-    const token = hasCookie
-      ? getCookieToken(eventHeaders)
-      : getAuthCredentials(getAuthHeaderValue(eventHeaders))
+    const token =
+      cookieToken === undefined
+        ? getAuthCredentials(getAuthHeaderValue(eventHeaders))
+        : cookieToken
 
     switch (method) {
       case "GET":

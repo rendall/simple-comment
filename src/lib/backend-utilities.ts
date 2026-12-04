@@ -354,25 +354,24 @@ export const hasBasicScheme = (
       : false
     : parse.scheme.toLowerCase() === BASIC_SCHEME.toLowerCase()
 
-/** Checks whether the Cookie header contains the session cookie */
-export const hasTokenCookie = (headers: Headers) => {
-  const headerValue = getHeaderValue(headers, "Cookie")
-  if (headerValue) return headerValue.includes(`${SESSION_COOKIE_NAME}=`)
-  else return false
+/** An absent cookie returns undefined. An unusable active cookie returns null. */
+export const getCookieToken = (headers: Headers): string | null | undefined => {
+  let token: string | null | undefined
+  for (const header of Object.keys(headers)) {
+    if (header.toLowerCase() !== "cookie") continue
+    for (const pair of headers[header].split(";")) {
+      const separator = pair.indexOf("=")
+      const name = separator < 0 ? pair : pair.slice(0, separator)
+      if (name.trim() !== SESSION_COOKIE_NAME) continue
+      if (token !== undefined) return null
+      token = separator < 0 ? null : pair.slice(separator + 1).trim() || null
+    }
+  }
+  return token
 }
 
-// https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cookie "Pairs in the list are separated by a semicolon and a space ('; ')"
-export const getCookieToken = (
-  headers: Headers,
-  cookieHeader?: string
-): string | null =>
-  cookieHeader
-    ? cookieHeader
-        .split("; ")
-        .reduce<
-          string | null
-        >((auth, pair) => (auth ? auth : pair.startsWith(SESSION_COOKIE_NAME) ? pair.split("=")[1] : auth), null)
-    : getCookieToken(headers, getHeaderValue(headers, "Cookie"))
+export const hasTokenCookie = (headers: Headers) =>
+  getCookieToken(headers) !== undefined
 
 /** Checks the Authorization header for "Bearer" + token and returns true if found, false otherwise */
 export const hasBearerScheme = (
@@ -413,14 +412,11 @@ export const isTokenClaim = <T>(claim: T | TokenClaim): claim is TokenClaim =>
 export const getTokenClaim = (headers: {
   [key: string]: string
 }): TokenClaim | null => {
-  const isBearer = hasBearerScheme(headers)
-  const hasCookie = hasTokenCookie(headers)
-
-  if (!isBearer && !hasCookie) return null
-
-  const token = hasCookie
-    ? getCookieToken(headers)
-    : getAuthCredentials(getAuthHeaderValue(headers))
+  const cookieToken = getCookieToken(headers)
+  const token =
+    cookieToken === undefined && hasBearerScheme(headers)
+      ? getAuthCredentials(getAuthHeaderValue(headers))
+      : cookieToken
 
   if (!isDefined(token)) return null
 

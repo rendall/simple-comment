@@ -2,14 +2,17 @@ import {
   addHeaders,
   generateGuestId,
   getAllowOriginHeaders,
+  getCookieToken,
   generateCommentId,
+  hasTokenCookie,
   isApiError,
   isAllowedReferer,
   parseQuery,
   toApiError,
   toErrorBody,
 } from "../../../src/lib/backend-utilities"
-import type { Email } from "../../../src/lib/simple-comment-types"
+import type { Email, Headers } from "../../../src/lib/simple-comment-types"
+import { SESSION_COOKIE_NAME } from "../../lib/session-cookie"
 import { isGuestId, validateEmail } from "../../lib/shared-utilities"
 
 import { describe, it, expect, test } from "@jest/globals"
@@ -337,11 +340,35 @@ describe("backend error utilities", () => {
   })
 })
 
+describe("Session cookie selection", () => {
+  const name = SESSION_COOKIE_NAME
+
+  test.each([
+    [undefined, undefined],
+    [`${name}_old=old; unrelated=${name}=other`, undefined],
+    [`${name}_old=old;${name}=active`, "active"],
+    [`${name}=active; ${name}_old=old`, "active"],
+    [`${name}=`, null],
+    [name, null],
+    [`${name}=first; ${name}=second`, null],
+    [`${name}=; ${name}=second`, null],
+  ])("reads cookie header %s", (header, expected) => {
+    const headers: Headers = header === undefined ? {} : { Cookie: header }
+    expect(getCookieToken(headers)).toBe(expected)
+    expect(hasTokenCookie(headers)).toBe(expected !== undefined)
+  })
+
+  it("rejects duplicate active cookies across header fields", () => {
+    const headers = { Cookie: `${name}=one`, cookie: `${name}=two` }
+    expect(getCookieToken(headers)).toBeNull()
+    expect(hasTokenCookie(headers)).toBe(true)
+  })
+})
+
 // Tests to do:
 // decodeAuthHeader
 // getAuthCredentials
 // getAuthHeaderValue
-// getCookieToken
 // getNewTopicInfo
 // getNewUserInfo
 // getTargetId
@@ -352,7 +379,6 @@ describe("backend error utilities", () => {
 // getUserIdPassword
 // hasBasicScheme
 // hasBearerScheme
-// hasTokenCookie
 // isAdminSafeUser
 // isError
 // isPublicSafeUser

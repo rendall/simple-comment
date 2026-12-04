@@ -19,7 +19,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Build on `master` with #299 merged at `e47c534`.” (Implementation Base)
     - “Pin the common post-#299 source revision and build settings for the control and candidate comparisons.” (Implementation Base)
 
-- [ ] C01 `[backend]` Read the exact session cookie name in `hasTokenCookie()` and `getCookieToken()` in `src/lib/backend-utilities.ts`, using the name exported by `src/lib/session-cookie.ts`. Treat duplicate active values as unusable while retaining presence for the existing origin guards and active-cookie precedence. Ignore cookies with other names.
+- [x] C01 `[backend]` Read the exact session cookie name in `hasTokenCookie()` and `getCookieToken()` in `src/lib/backend-utilities.ts`, using the name exported by `src/lib/session-cookie.ts`. Treat duplicate active values as unusable while retaining presence for the existing origin guards and active-cookie precedence. Ignore cookies with other names.
+  - Evidence — Nine focused cookie selection cases cover absent, exact, similar, empty, malformed and duplicate cookies. The new cases exposed the old parser behavior. The updated utility and cookie-write suites passed all 96 tests.
   - Depends on T01.
   - Validate with T02 and T05.
   - Trace
