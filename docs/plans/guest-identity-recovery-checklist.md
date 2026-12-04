@@ -30,7 +30,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
 
 ### Validation items
 
-- [ ] T01 `[tests]` Exercise candidate eligibility in `src/tests/frontend/auth-persistence.test.ts` and the selected candidate boundary in `src/tests/frontend/auth-service.login-guest.test.ts`. Use a server-shaped guest ID. Cover a complete pair without profile metadata, missing or malformed data, an ordinary ID, a challenge the Basic client cannot send, and explicit-input precedence. Confirm an unusable candidate is never sent as credentials.
+- [x] T01 `[tests]` Exercise candidate eligibility in `src/tests/frontend/auth-persistence.test.ts` and the selected candidate boundary in `src/tests/frontend/auth-service.login-guest.test.ts`. Use a server-shaped guest ID. Cover a complete pair without profile metadata, missing or malformed data, an ordinary ID, a challenge the Basic client cannot send, and explicit-input precedence. Confirm an unusable candidate is never sent as credentials.
   - Depends on C01 for final verification.
   - Trace
     - “A missing or unusable pair can create a guest under the current policy.” (Acceptance Criteria)
