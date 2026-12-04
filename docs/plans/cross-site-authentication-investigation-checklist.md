@@ -88,7 +88,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
     - “A verified desktop recommendation can proceed independently of iOS coverage.” (In Scope)
     - “Exercise sign-in, verification after reload, a reply and sign-out.” (Validation Strategy)
 
-- [ ] T09 `[validation]` Confirm one representative hosted installation on a disposable deployment when available. Use a fresh nested HTTPS page to verify topic creation and the origin and referrer observed by the API. Verify that the session persists through reply and reload, then confirm cookie expiry on logout as delivered by the hosted response. Record the exact configuration or the missing coverage.
+- [x] T09 `[validation]` Confirm one representative hosted installation on a disposable deployment when available. Use a fresh nested HTTPS page to verify topic creation and the origin and referrer observed by the API. Verify that the session persists through reply and reload, then confirm cookie expiry on logout as delivered by the hosted response. Record the exact configuration or the missing coverage.
+  - Evidence. Hosted smoke deferred because a disposable Netlify API and unrelated publisher were unavailable. The loopback HTTPS adapter used compiled handlers and real credentialed browser requests. Keep the current hosting guidance until a representative hosted deployment passes the smoke test.
   - Depends on T02 and T04.
   - Trace
     - “Verify one representative disposable hosted deployment before recommending production installation instructions for a new arrangement.” (In Scope)
