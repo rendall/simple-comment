@@ -22,7 +22,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
     - “Keep `currentUser` unset and keep the signed-out transition.” (In Scope)
     - “Reuse the current storage key and format.” (In Scope)
 
-- [ ] C03 `[frontend]` Require a matching ID at both existing verification steps on the recovered-guest path in `createAuthService().loginGuest()`. Require `verifyUser().body.user` to match the requested ID before any profile update, and the final `verifySelf().id` to match before saving or publishing success. Route mismatch through the existing error path without invoking fresh guest issuance. Preserve #299's rejection classifier and #399's request and cookie behavior.
+- [x] C03 `[frontend]` Require a matching ID at both existing verification steps on the recovered-guest path in `createAuthService().loginGuest()`. Require `verifyUser().body.user` to match the requested ID before any profile update, and the final `verifySelf().id` to match before saving or publishing success. Route mismatch through the existing error path without invoking fresh guest issuance. Preserve #299's rejection classifier and #399's request and cookie behavior.
   - Validation — T03 and T04.
   - Trace
     - “When reusing credentials, check that the existing verification response identifies the requested guest before updating the profile.” (In Scope)

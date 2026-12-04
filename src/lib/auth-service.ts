@@ -461,6 +461,8 @@ export const createAuthService = (
 
         const verifyResponse = await verifyUser()
         if (!verifyResponse.ok) throw verifyResponse
+        if (verifyResponse.body?.user !== id)
+          throw new Error("Guest session did not match the saved identity")
         return true
       }
 
@@ -489,6 +491,8 @@ export const createAuthService = (
         authRuntime.send("SUCCESS")
 
         const verifiedUser = await verifySelf()
+        if (reusedStoredGuest && verifiedUser?.id !== id)
+          throw new Error("Guest profile did not match the saved identity")
 
         currentUserStore.set(verifiedUser)
         persistence.saveStoredUser(verifiedUser)
