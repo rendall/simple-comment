@@ -75,7 +75,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Document the required client updates.” (In Scope)
     - “The OpenAPI contract and shipped widget agree.” (Acceptance Criteria)
 
-- [ ] C09 `[docs]` Document matching API and widget deployments in `docs/MAINTENANCE.md` and the session provenance rules in `docs/CONFIGURATION.md`. Explain the older widget's 405 on guest sign-in and the recovery through updating the generated assets. Cover the supported local proxy and exact embed origin configuration.
+- [x] C09 `[docs]` Document matching API and widget deployments in `docs/MAINTENANCE.md` and the session provenance rules in `docs/CONFIGURATION.md`. Explain the older widget's 405 on guest sign-in and the recovery through updating the generated assets. Cover the supported local proxy and exact embed origin configuration.
   - Depends on C05 and C06.
   - Validation — T04 and T05.
   - Trace

@@ -30,6 +30,8 @@ A backup is useful only if you can restore it. Repeat the rehearsal after materi
 4. Apply only the required database changes using the matching release checkout. For the unique user ID index, follow the account-write gate below.
 5. Publish the compatible release and verify your own demonstration page. If you publish widget files separately on your website, replace the whole generated asset set with files from the same build. Check a fresh discussion, guest or ordinary-user posting, owner login and moderation visibility using the [installation smoke checks](INSTALLATION.md#5-check-your-installation). If notifications are enabled, check delivery as well.
 
+Guest sign-in uses `POST /gauth`. An older widget can receive HTTP 405 when trying to start a guest session against the updated API. Publish the matching widget files and make sure the embed loads the updated assets. [Guest authentication API](API.md#gauth)
+
 ## If an update goes wrong
 
 **Application rollback is not data rollback.** Netlify can [republish a previous successful deploy](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#rollbacks). It does not undo changes made to your external MongoDB database. Review the older release's compatibility with the current data and indexes, and restore matching widget assets on your website. Check the active configuration too, particularly after credential changes. A later automatic deploy can overwrite the rolled-back version.
