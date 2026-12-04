@@ -68,7 +68,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Allow guest bootstrap when saved credentials are missing or Basic sign-in definitively rejects them with the existing bad-credential or unknown-user response.” (In Scope)
     - “Use the existing auth error and retry path for other login errors and for verification failure after a successful sign-in.” (In Scope)
 
-- [ ] C08 `[docs]` Document the updated API in `docs/API.md` and `docs/GUEST_AUTHENTICATION_FLOW.md`. Cover the guest POST, cookie-free token mode and Bearer use, Basic sign-in and cookie-jar logout with a trusted origin, and the 403 provenance response. Cross-check the wording against OpenAPI.
+- [x] C08 `[docs]` Document the updated API in `docs/API.md` and `docs/GUEST_AUTHENTICATION_FLOW.md`. Cover the guest POST, cookie-free token mode and Bearer use, Basic sign-in and cookie-jar logout with a trusted origin, and the 403 provenance response. Cross-check the wording against OpenAPI.
   - Depends on C03, C04, and C06.
   - Validation — T02 and T05.
   - Trace

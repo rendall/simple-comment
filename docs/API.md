@@ -22,7 +22,15 @@ By default, comments can be posted by anonymous users, but _Simple Comment_ does
 
 ## `/auth`
 
-Auth is the endpoint for the authentication and identification scheme. A user submits their username and password to the auth endpoint, and receives a JSON Web Token (JWT) that authenticates them as that user for other CRUD operations
+`POST /auth` accepts a user ID or email and password using HTTP Basic authentication. A successful response returns `200 OK` and sets the HttpOnly `simple_comment_token` cookie. `DELETE /auth` returns `202 Accepted` and expires the session cookie. Previously issued JWTs retain their original expiry.
+
+Both operations require trusted request provenance, including when the client sends no session cookie. A tool using a cookie jar can send the API's exact origin in `Origin`. The origin consists of the scheme, hostname, and any non-default port. Requests without trusted evidence receive `403 Forbidden`. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions)
+
+## `/gauth`
+
+`POST /gauth` starts a guest session when guest accounts are enabled. The default response to a trusted request returns `200 OK` and sets the HttpOnly session cookie. GET and HEAD are unsupported.
+
+Supply a nonempty `token` query value to receive the new guest JWT as plain text with no session cookie. A tool can omit provenance headers in this mode. Any supplied provenance must be trusted. Send the JWT as an HTTP Bearer token on subsequent API requests. [Guest authentication flow](GUEST_AUTHENTICATION_FLOW.md)
 
 ## `/verify`
 
