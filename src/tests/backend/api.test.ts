@@ -115,7 +115,11 @@ describe("Ensures API specs match controller service", () => {
           textResponse,
         ])
       ),
-      security: [{ CookieAuth: [] }, { BearerAuth: [] }],
+      security: [
+        { CookieAuth: [] },
+        { PartitionedCookieAuth: [] },
+        { BearerAuth: [] },
+      ],
     })
   })
 

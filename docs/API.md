@@ -22,9 +22,13 @@ By default, comments can be posted by anonymous users, but _Simple Comment_ does
 
 ## `/auth`
 
-`POST /auth` uses HTTP Basic authentication. Registered users supply their user ID or email and password. Returning guests supply their saved guest ID and challenge. A successful response returns `200 OK` and sets the HttpOnly `simple_comment_token` cookie. `DELETE /auth` returns `202 Accepted` and expires the session cookie. Previously issued JWTs retain their original expiry.
+`POST /auth` uses HTTP Basic authentication. Registered users supply their user ID or email and password. Returning guests supply their saved guest ID and challenge. A successful response returns `200 OK` and sets the active session cookie. `DELETE /auth` returns `202 Accepted` and expires that cookie in its current browser scope. Previously issued JWTs remain valid until expiry or signing-key rotation.
 
-Both operations require trusted request provenance, including when the client sends no session cookie. A tool using a cookie jar can send the API's exact origin in `Origin`. The origin consists of the scheme, hostname, and any non-default port. Requests without trusted evidence receive `403 Forbidden`. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions)
+Both operations accept the API’s own origin or exact trusted embed origins in either cookie mode. They require trusted request provenance, including when the client sends no session cookie. A tool using a cookie jar can send the API's exact origin in `Origin`. The origin consists of the scheme, hostname, and any non-default port. Requests without trusted evidence receive `403 Forbidden`. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions)
+
+## Session cookies
+
+Each installation selects one host-only `HttpOnly` cookie with `Path=/`. The default `simple_comment_token` uses `SameSite=Strict` and adds `Secure` on HTTPS. With `PARTITIONED_COOKIES=true`, `__Host-simple_comment_partitioned_token` uses `SameSite=None`, `Secure`, and `Partitioned`. Session issuance, verification, resource requests, and logout use the active name. Partitioned logout applies to the current top-level site.
 
 ## `/gauth`
 
@@ -34,10 +38,10 @@ Supply a nonempty `token` query value, as in `POST /gauth?token=true`, to receiv
 
 ## `/verify`
 
-Verifies a JWT supplied in the session cookie or as an HTTP Bearer token. If both are present, the cookie takes precedence.
+Verifies a JWT supplied in the active session cookie or as an HTTP Bearer token. If both are present, the active cookie takes precedence.
 
 - `200`: Returns the verified JWT claims, including the user ID and expiration time.
-- `400`: The token is malformed or invalid.
-- `401`: No authentication token was supplied.
-- `403`: The token has expired.
-- `500`: Internal server error.
+- `400` means the Bearer token is malformed or invalid.
+- `401` means no credentials were supplied or the active session cookie is unusable.
+- `403` means the Bearer token has expired.
+- `500` means an internal server error.

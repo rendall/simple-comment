@@ -47,7 +47,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Return the existing signed-out `401` from `/verify` for an unusable active cookie, including a rejected signature, expiry or ambiguous values.” (In Scope)
     - “Keep active-cookie precedence over Bearer authorization and accept a supplied Bearer token when the active cookie is absent.” (In Scope)
 
-- [ ] C04 `[contract]` Document the cookie contract in `src/schema/simple-comment-openapi3.json` and `docs/API.md`. Describe exact trusted origins independently of cookie mode, the active cookie schemes, issue and expiry attributes, and the cookie-specific signed-out response. Carry forward #299's `POST /gauth` and token-only contract.
+- [x] C04 `[contract]` Document the cookie contract in `src/schema/simple-comment-openapi3.json` and `docs/API.md`. Describe exact trusted origins independently of cookie mode, the active cookie schemes, issue and expiry attributes, and the cookie-specific signed-out response. Carry forward #299's `POST /gauth` and token-only contract.
+  - Evidence — OpenAPI names both cookie schemes as alternatives on 17 operations. The 24 API contract tests passed. The API guide records trusted provenance, verification outcomes and partitioned logout scope.
   - Depends on C03.
   - Validate with the API-to-implementation checks in T02.
   - Trace
