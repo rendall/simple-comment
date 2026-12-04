@@ -2,11 +2,11 @@
 
 Status — Approved for implementation
 
-Source plan: [Site-wide comment moderation, iteration one](site-wide-comment-moderation.md#iteration-1--automatic-holds-and-moderator-review), revision `d79bc608e3fada4b185474a134b108c446836d17`.
+Source plan: [Site-wide comment moderation, iteration one](../plans/site-wide-comment-moderation.md#iteration-1--automatic-holds-and-moderator-review), revision `d79bc608e3fada4b185474a134b108c446836d17`.
 
 ## Scope lock
 
-- **In scope.** AC1–AC8 cover derived privileges, author-only editing, automatic link and optional term holds, moderator exemption, in-discussion approval and deletion, viewer-specific reads, authoritative API responses, existing email delivery, and private terms-file deployment. The [iteration-one validation strategy](site-wide-comment-moderation.md#validation-strategy) defines the required evidence.
+- **In scope.** AC1–AC8 cover derived privileges, author-only editing, automatic link and optional term holds, moderator exemption, in-discussion approval and deletion, viewer-specific reads, authoritative API responses, existing email delivery, and private terms-file deployment. The [iteration-one validation strategy](../plans/site-wide-comment-moderation.md#validation-strategy) defines the required evidence.
 - **Implementation prerequisite.** Land [#280 — Soft deletion for all comments](https://github.com/rendall/simple-comment/issues/280) on the implementation base before starting C06, C08, or any work that depends on retained deletion records. This checklist adds moderation-specific author, actor, and reason handling to those records. Target implementation PRs at `284-build-a-site-wide-comment-moderation-system` as specified in the source plan.
 - **Out of scope.** Manual holds, role appointments and demotions, the legacy-admin upgrade utility, account-managed recipient addresses, configurable publication or notification policy, the site-wide moderation view, shared links and focused views, incremental or real-time synchronization, advanced obfuscation detection, hold identifiers, revision history, cross-document locking, and owner credential rotation.
 - **Accepted behavior under concurrency.** A reply that passes the server's parent eligibility check may finish after the parent is held or deleted. An old approval can release a subsequent hold on identical text.

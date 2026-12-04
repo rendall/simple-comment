@@ -2,7 +2,7 @@
 
 Status — Approved for implementation
 
-Source plan: [Second iteration — manually holding published comments](site-wide-comment-moderation.md#second-iteration--manually-holding-published-comments).
+Source plan: [Second iteration — manually holding published comments](../plans/site-wide-comment-moderation.md#second-iteration--manually-holding-published-comments).
 
 ## Scope lock
 

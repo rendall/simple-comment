@@ -69,4 +69,4 @@ Record a withheld index in the operator's rollout notes. Use `yarn setup:databas
 
 ## Checklist Handoff
 
-The recorded refinements resolve the #361 plan review. Implementation and disposable validation are covered by the [approved checklist](database-index-setup-checklist.md). The live rollout procedure remains in **Staging and Rollout** for separate operator approval. [Plan conventions](../norms/plan.md) · [Checklist conventions](../norms/checklist.md)
+The recorded refinements resolve the #361 plan review. Implementation and disposable validation are covered by the [approved checklist](../archive/database-index-setup-checklist.md). The live rollout procedure remains in **Staging and Rollout** for separate operator approval. [Plan conventions](../norms/plan.md) · [Checklist conventions](../norms/checklist.md)

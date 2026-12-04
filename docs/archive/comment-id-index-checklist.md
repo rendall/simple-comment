@@ -2,7 +2,7 @@
 
 Status — Approved for implementation
 
-Source plan: [Comment and topic ID index](comment-id-index.md) · [Issue #362](https://github.com/rendall/simple-comment/issues/362)
+Source plan: [Comment and topic ID index](../plans/comment-id-index.md) · [Issue #362](https://github.com/rendall/simple-comment/issues/362)
 
 The maintainer approved this scope at [`3609130`](https://github.com/rendall/simple-comment/commit/3609130) and confirmed that array-valued IDs containing strings are malformed.
 
