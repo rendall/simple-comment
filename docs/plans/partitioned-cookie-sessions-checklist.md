@@ -117,7 +117,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Consolidate hosted verification into the pre-release installation rehearsal on a disposable Netlify installation with an unrelated HTTPS publisher.” (Validation Strategy)
     - “Public cross-site guidance requires a passing disposable hosted smoke test with #299's protections in place.” (Acceptance Criteria)
 
-- [ ] T08 `[validation]` Compare shipped cost against T01. Use `perf:assets` and the browser fixture with matching frontend API URLs to compare the frontend assets and startup requests. Check one `Set-Cookie` per successful browser issuance or expiry response and zero for the token-only response. Record overhead from old cookies in requests if observed.
+- [x] T08 `[validation]` Compare shipped cost against T01. Use `perf:assets` and the browser fixture with matching frontend API URLs to compare the frontend assets and startup requests. Check one `Set-Cookie` per successful browser issuance or expiry response and zero for the token-only response. Record overhead from old cookies in requests if observed.
+  - Evidence — Matched builds from `e47c534` and `90f9635` had identical dist trees and dependency manifests. Initial JS/CSS was 70,184 bytes gzipped and deferred Markdown 42,163 bytes. Fresh startup made the same topic and verify GETs. The guest POST caused no preflight. The fixture observed 176 session-cookie bytes with one Strict cookie and 373 with both names retained on rollback. One Set-Cookie is issued or expired per browser operation. Token-only guest issuance stays cookie-free.
   - Depends on T03.
   - Trace
     - “Use `perf:assets` and the browser fixture to compare shipped frontend assets and startup requests.” (Validation Strategy)
