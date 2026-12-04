@@ -95,7 +95,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
     - “Verify one representative disposable hosted deployment before recommending production installation instructions for a new arrangement.” (In Scope)
     - “On an available disposable hosted deployment, verify the browser-visible HTTPS URL, referrer, credentialed CORS and expiry headers.” (Validation Strategy)
 
-- [ ] T10 `[validation]` Verify the cookie candidate's shipped cost. Compare both builds with the same frontend API URL and `perf:assets`. Record compiled asset and locked dependency comparisons and the startup request sequence from the matched browser observations.
+- [x] T10 `[validation]` Verify the cookie candidate's shipped cost. Compare both builds with the same frontend API URL and `perf:assets`. Record compiled asset and locked dependency comparisons and the startup request sequence from the matched browser observations.
+  - Evidence. Both compiled dist trees, package.json and yarn.lock matched byte for byte. The asset reporter returned 70,112 bytes gzipped initially and 42,163 deferred for each build. All eight clean lifecycle starts made one topic GET and one verify GET, with completion order varying.
   - Depends on C01 and T04.
   - Trace
     - “For the cookie-only candidate, verify the compiled frontend, dependency set and startup request sequence with matched builds and the existing asset reporter.” (Validation Strategy)
