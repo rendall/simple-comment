@@ -69,6 +69,25 @@ A comment section should be part of your website, not someone else's platform.
 
 Explore the [live demo](https://simple-comment.netlify.app/) yourself.
 
+## Road to 1.0
+
+Simple Comment is approaching its first stable release. Until then, breaking changes are possible.
+
+If you are interested in adopting Simple Comment before 1.0, please get in touch. We'd be happy to help ameliorate any breaking changes.
+
+### Roadmap
+
+| Requirement | Status |
+| --- | --- |
+| [#388](https://github.com/rendall/simple-comment/issues/388) — Reliable cross-site authentication and support | ☐ In progress |
+| [#299](https://github.com/rendall/simple-comment/issues/299) — Session integrity | ☐ In progress |
+| [#213](https://github.com/rendall/simple-comment/issues/213) — Guest identity recovery and logout | ☐ In progress |
+| End-to-end installation rehearsal | ☐ Outstanding |
+| Final security and release-readiness review | ☐ Outstanding |
+| Comment moderation | ☑ Implemented |
+| Automatic holds for links and objectionable words | ☑ Implemented |
+| Comment notifications | ☑ Implemented |
+
 ## Getting started
 
 The [installation guide](docs/INSTALLATION.md) walks you through setting up your own independent installation with GitHub, Netlify and MongoDB Atlas. You will need accounts with those services, a computer where you can install Git, Node.js and Yarn, and a website where you can add HTML and publish widget files.
