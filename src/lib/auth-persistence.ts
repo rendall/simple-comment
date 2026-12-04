@@ -1,4 +1,5 @@
 import type { Email, User, UserId } from "./simple-comment-types"
+import { isGuestId } from "./shared-utilities"
 
 const STORED_USER_KEY = "simple_comment_user"
 
@@ -10,6 +11,17 @@ export type StoredGuestIdentity = {
   name?: string
   email?: Email
 }
+
+export const hasReusableGuestCredentials = (
+  guest?: StoredGuestIdentity
+): guest is StoredGuestIdentity & { id: UserId; challenge: string } =>
+  typeof guest?.id === "string" &&
+  Boolean(isGuestId(guest.id)) &&
+  typeof guest.challenge === "string" &&
+  guest.challenge.length > 0 &&
+  // Match the existing Basic authentication client's ASCII requirement.
+  // eslint-disable-next-line no-control-regex
+  !/[^\x00-\x7F]/.test(guest.challenge)
 
 export type AuthPersistence = {
   loadStoredUser: () => User | undefined
@@ -87,11 +99,9 @@ export const loadStoredGuestIdentity = (): StoredGuestIdentity | undefined => {
     email: asString(storedUser.email),
   }
 
-  const hasReusableGuestIdentity = Object.values(storedGuestIdentity).some(
-    value => value !== undefined
-  )
-
-  return hasReusableGuestIdentity ? storedGuestIdentity : undefined
+  return hasReusableGuestCredentials(storedGuestIdentity)
+    ? storedGuestIdentity
+    : undefined
 }
 
 export const authPersistence: AuthPersistence = {

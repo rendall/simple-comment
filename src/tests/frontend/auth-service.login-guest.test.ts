@@ -33,7 +33,7 @@ const mockVerifySelf = jest.mocked(verifySelf)
 const mockVerifyUser = jest.mocked(verifyUser)
 
 const guestUser: AdminSafeUser = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: "guest-ab123-abc12",
   name: "Guest Example",
   email: "guest@example.com",
   isAdmin: false,
@@ -162,7 +162,12 @@ describe("auth-service guest login", () => {
     expect(get(authService.currentUser)).toEqual(updatedGuestUser)
   })
 
-  test("creates a new guest when stored guest credentials are missing", async () => {
+  test.each([
+    undefined,
+    { id: guestUser.id },
+    { id: "alice", challenge: "a1B" },
+    { id: guestUser.id, challenge: "déjà" },
+  ])("creates a new guest with unusable credentials %j", async storedGuest => {
     const authService = await bootstrapLoggedOut()
 
     mockGetGuestToken.mockResolvedValue(validGuestTokenResponse)
@@ -173,6 +178,7 @@ describe("auth-service guest login", () => {
     await authService.loginGuest({
       displayName: "Guest Example",
       email: "guest@example.com",
+      storedGuest,
     })
 
     expect(mockPostAuth).not.toHaveBeenCalled()
@@ -276,6 +282,33 @@ describe("auth-service guest login", () => {
     expect(mockGetGuestToken).not.toHaveBeenCalled()
     expect(get(authService.sessionState)).toBe("loggedIn")
     expect(get(authService.currentUser)).toEqual(guestUser)
+  })
+
+  test("rejects a mismatched session claim before updating the guest", async () => {
+    const authService = await bootstrapLoggedOut()
+    const { requestId } = authService.requestAuth("comment-submit")
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue({
+      ...validTokenClaimResponse,
+      body: { ...validTokenClaimResponse.body, user: "another-user" },
+    })
+    mockUpdateUser.mockResolvedValue(validGuestUpdateResponse)
+    mockVerifySelf.mockResolvedValue(updatedGuestUser)
+
+    await authService.loginGuest({
+      displayName: updatedGuestUser.name,
+      email: updatedGuestUser.email,
+      storedGuest: guestUser,
+    })
+
+    expect(mockUpdateUser).not.toHaveBeenCalled()
+    expect(mockVerifySelf).not.toHaveBeenCalled()
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(get(authService.authOutcome)).toMatchObject({
+      status: "remoteError",
+      requestId,
+    })
   })
 
   test("leaves currentUser undefined and transitions to error on guest login failure", async () => {

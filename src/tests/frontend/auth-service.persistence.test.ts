@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals"
+import { get } from "svelte/store"
 import { createAuthService } from "../../lib/auth-service"
 import type { StoredGuestIdentity } from "../../lib/auth-service"
 import type { AuthPersistence } from "../../lib/auth-persistence"
@@ -46,7 +47,7 @@ const verifiedUser: AdminSafeUser = {
 }
 
 const guestUser: AdminSafeUser = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: "guest-ab123-abc12",
   name: "Guest Example",
   email: "guest@example.com",
   isAdmin: false,
@@ -114,6 +115,20 @@ const createPersistence = ({
   loadStoredGuestIdentity: jest.fn(() => storedGuest),
 })
 
+const createStatefulPersistence = (initialUser: AdminSafeUser) => {
+  const persistence = createPersistence()
+  let stored: AdminSafeUser | undefined = initialUser
+  persistence.loadStoredUser.mockImplementation(() => stored)
+  persistence.loadStoredGuestIdentity.mockImplementation(() => stored)
+  persistence.saveStoredUser.mockImplementation(user => {
+    stored = user
+  })
+  persistence.clearStoredUser.mockImplementation(() => {
+    stored = undefined
+  })
+  return persistence
+}
+
 const bootstrapLoggedOut = async (
   persistence: jest.Mocked<AuthPersistence>
 ) => {
@@ -154,6 +169,176 @@ describe("auth-service persistence integration", () => {
     expect(persistence.clearStoredUser).toHaveBeenCalledTimes(1)
     expect(persistence.saveStoredUser).not.toHaveBeenCalled()
   })
+
+  test("keeps a recoverable guest on startup 401 and reuses that identity", async () => {
+    const persistence = createStatefulPersistence(guestUser)
+    const authService = createAuthService({ persistence })
+    mockVerifySelf.mockRejectedValueOnce({ status: 401 })
+
+    await authService.init()
+
+    expect(get(authService.sessionState)).toBe("loggedOut")
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(persistence.loadStoredUser()).toEqual(guestUser)
+    expect(mockVerifySelf).toHaveBeenCalledTimes(1)
+    expect(mockPostAuth).not.toHaveBeenCalled()
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
+    mockVerifySelf.mockResolvedValue(guestUser)
+
+    await authService.loginGuest({
+      displayName: guestUser.name,
+      email: guestUser.email,
+    })
+
+    expect(mockPostAuth).toHaveBeenCalledWith(guestUser.id, guestUser.challenge)
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toEqual(guestUser)
+    expect(persistence.loadStoredUser()).toEqual(guestUser)
+  })
+
+  test.each([verifiedUser, { ...guestUser, challenge: undefined }])(
+    "clears a cached profile without a usable guest pair on startup 401",
+    async stored => {
+      const persistence = createStatefulPersistence(stored)
+      mockVerifySelf.mockRejectedValueOnce({ status: 401 })
+
+      await createAuthService({ persistence }).init()
+
+      expect(persistence.loadStoredUser()).toBeUndefined()
+    }
+  )
+
+  test("preserves the record on a startup service failure", async () => {
+    const persistence = createStatefulPersistence(guestUser)
+    const authService = createAuthService({ persistence })
+    mockVerifySelf.mockRejectedValueOnce({ status: 503 })
+
+    await authService.init()
+
+    expect(get(authService.sessionState)).toBe("error")
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(persistence.loadStoredUser()).toEqual(guestUser)
+    expect(mockPostAuth).not.toHaveBeenCalled()
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+  })
+
+  test("does not publish or save a mismatched recovered self profile", async () => {
+    const persistence = createStatefulPersistence(guestUser)
+    const authService = await bootstrapLoggedOut(persistence)
+    const { requestId } = authService.requestAuth("comment-submit")
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
+    mockVerifySelf.mockResolvedValue(verifiedUser)
+
+    await authService.loginGuest({
+      displayName: guestUser.name,
+      email: guestUser.email,
+      storedGuest: guestUser,
+    })
+
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(get(authService.authOutcome)).toMatchObject({
+      status: "remoteError",
+      requestId,
+    })
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+    expect(persistence.loadStoredUser()).toEqual(guestUser)
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+  })
+
+  test("keeps a rejected pair until a replacement is verified", async () => {
+    const persistence = createStatefulPersistence(guestUser)
+    const authService = await bootstrapLoggedOut(persistence)
+    const replacement = {
+      ...guestUser,
+      id: "guest-cd456-def34",
+      challenge: "n2C",
+    }
+    mockPostAuth.mockRejectedValue({ status: 401, body: "Bad credentials" })
+    mockGetGuestToken.mockRejectedValueOnce({ status: 503 })
+    const payload = { displayName: guestUser.name, email: guestUser.email }
+
+    await authService.loginGuest(payload)
+
+    expect(persistence.loadStoredUser()).toEqual(guestUser)
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(mockGetGuestToken).toHaveBeenCalledTimes(1)
+
+    mockGetGuestToken.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue({
+      ...validTokenClaimResponse,
+      body: { ...validTokenClaimResponse.body, user: replacement.id },
+    })
+    mockCreateGuestUser.mockResolvedValue({
+      ...validGuestCreateResponse,
+      body: replacement,
+    })
+    mockVerifySelf.mockResolvedValue(replacement)
+
+    await authService.loginGuest(payload)
+
+    expect(mockGetGuestToken).toHaveBeenCalledTimes(2)
+    expect(persistence.loadStoredUser()).toEqual(replacement)
+    expect(get(authService.currentUser)).toEqual(replacement)
+  })
+
+  test("keeps the saved guest on a temporary authentication failure", async () => {
+    const persistence = createStatefulPersistence(guestUser)
+    const authService = await bootstrapLoggedOut(persistence)
+    mockPostAuth.mockRejectedValue({ status: 503 })
+
+    await authService.loginGuest({
+      displayName: guestUser.name,
+      email: guestUser.email,
+    })
+
+    expect(persistence.loadStoredUser()).toEqual(guestUser)
+    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toBeUndefined()
+  })
+
+  test.each([false, true])(
+    "changes the guest record only on successful account switching (%s)",
+    async succeeds => {
+      const persistence = createStatefulPersistence(guestUser)
+      const authService = await bootstrapLoggedOut(persistence)
+      mockPostAuth.mockResolvedValue(validAuthResponse)
+      if (succeeds) mockVerifySelf.mockResolvedValue(verifiedUser)
+      else mockVerifySelf.mockRejectedValue({ status: 503 })
+
+      await authService.login({
+        userId: verifiedUser.id,
+        password: "example-password",
+      })
+
+      expect(persistence.loadStoredUser()).toEqual(
+        succeeds ? verifiedUser : guestUser
+      )
+    }
+  )
+
+  test.each([false, true])(
+    "forgets the guest only on successful logout (%s)",
+    async succeeds => {
+      const persistence = createStatefulPersistence(guestUser)
+      const authService = createAuthService({
+        initialUser: guestUser,
+        persistence,
+      })
+      await authService.init()
+      if (succeeds) mockDeleteAuth.mockResolvedValue(validLogoutResponse)
+      else mockDeleteAuth.mockRejectedValue({ status: 503 })
+
+      await authService.logout()
+
+      expect(persistence.loadStoredUser()).toEqual(
+        succeeds ? undefined : guestUser
+      )
+    }
+  )
 
   test("saves verified users after successful login", async () => {
     const persistence = createPersistence()

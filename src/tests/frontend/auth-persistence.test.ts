@@ -65,20 +65,34 @@ describe("auth persistence", () => {
     expect(localStorage.removeItem).toHaveBeenCalledWith(STORAGE_KEY)
   })
 
-  test("loads only reusable stored guest identity fields", () => {
+  test("loads a guest pair without requiring profile metadata", () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        ...storedUser,
+        id: "guest-ab123-abc12",
+        challenge: "a1B",
         extraRuntimeOnlyField: "ignored",
       })
     )
 
     expect(loadStoredGuestIdentity()).toEqual({
-      id: "alice",
-      challenge: "challenge-token",
-      name: "Alice Example",
-      email: "alice@example.com",
+      id: "guest-ab123-abc12",
+      challenge: "a1B",
+      name: undefined,
+      email: undefined,
     })
+  })
+
+  test.each([
+    "{malformed-json",
+    JSON.stringify({ id: "alice", challenge: "a1B" }),
+    JSON.stringify({ id: "guest-ab123-abc12" }),
+    JSON.stringify({ id: "guest-ab123-abc12", challenge: "" }),
+    JSON.stringify({ id: "guest-ab123-abc12", challenge: 12 }),
+    JSON.stringify({ id: "guest-ab123-abc12", challenge: "déjà" }),
+  ])("ignores unusable stored guest data %s", value => {
+    localStorage.setItem(STORAGE_KEY, value)
+
+    expect(loadStoredGuestIdentity()).toBeUndefined()
   })
 })

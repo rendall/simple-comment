@@ -37,6 +37,7 @@ import {
 } from "../apiClient"
 import {
   authPersistence,
+  hasReusableGuestCredentials,
   type AuthPersistence,
   type StoredGuestIdentity,
 } from "./auth-persistence"
@@ -321,7 +322,10 @@ export const createAuthService = (
         const { status } = (error ?? {}) as { status?: number }
 
         if (status === 401) {
-          persistence.clearStoredUser()
+          if (
+            !hasReusableGuestCredentials(persistence.loadStoredGuestIdentity())
+          )
+            persistence.clearStoredUser()
           authRuntime.send("FIRST_VISIT")
         } else
           authRuntime.send({
@@ -436,9 +440,9 @@ export const createAuthService = (
       }
 
       const reuseStoredGuest = async (): Promise<boolean> => {
-        const { id, challenge } = guestIdentity ?? {}
+        if (!hasReusableGuestCredentials(guestIdentity)) return false
 
-        if (!id || !challenge) return false
+        const { id, challenge } = guestIdentity
 
         try {
           const authResponse = await postAuth(id, challenge)
@@ -457,6 +461,8 @@ export const createAuthService = (
 
         const verifyResponse = await verifyUser()
         if (!verifyResponse.ok) throw verifyResponse
+        if (verifyResponse.body?.user !== id)
+          throw new Error("Guest session did not match the saved identity")
         return true
       }
 
@@ -485,6 +491,8 @@ export const createAuthService = (
         authRuntime.send("SUCCESS")
 
         const verifiedUser = await verifySelf()
+        if (reusedStoredGuest && verifiedUser?.id !== id)
+          throw new Error("Guest profile did not match the saved identity")
 
         currentUserStore.set(verifiedUser)
         persistence.saveStoredUser(verifiedUser)
