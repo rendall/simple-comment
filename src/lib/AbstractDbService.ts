@@ -143,7 +143,7 @@ export abstract class AbstractDbService {
   /**
    * returns an authenticated guest token
    **/
-  abstract gauthGET: () => Promise<AuthToken | Error>
+  abstract gauthPOST: () => Promise<AuthToken | Error>
 
   /**
    * Create a discussion

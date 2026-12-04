@@ -69,11 +69,11 @@ describe("Guest comment baseline", () => {
       })
     }).as("getSelf")
 
-    cy.intercept("GET", "/.netlify/functions/gauth", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/gauth", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
-        body: "guest-auth-token",
+        body: "OK",
       })
     }).as("getGuestToken")
 

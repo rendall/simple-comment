@@ -1378,7 +1378,7 @@ export class MongodbService extends AbstractDbService {
    * returns AuthToken with a guest id
    *
    **/
-  gauthGET = () =>
+  gauthPOST = () =>
     new Promise<Success<AuthToken> | Error>((resolve, reject) => {
       if (!policy.isGuestAccountAllowed) {
         reject({

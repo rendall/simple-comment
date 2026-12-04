@@ -1,10 +1,11 @@
 /** gauth stands for guest auth, a separate endpoint for
  * a 'temporary auth' to authenticate new visitors */
-import type { APIGatewayEvent } from "aws-lambda"
+import type { NetlifyRequest } from "../lib/backend-utilities"
 import { MongodbService } from "../lib/MongodbService"
-import type { Success, Error, AuthToken } from "../lib/simple-comment-types"
+import type { Success, Error } from "../lib/simple-comment-types"
 import {
   error500InternalServerError,
+  error403UntrustedSessionOrigin,
   error404CommentNotFound,
   error405MethodNotAllowed,
   success200OK,
@@ -12,6 +13,7 @@ import {
 import {
   getAllowOriginHeaders,
   getAllowedOrigins,
+  getRequestProvenance,
   toApiError,
   addHeaders,
   toDefinedHeaders,
@@ -26,23 +28,18 @@ const service: MongodbService = new MongodbService(
   databaseName
 )
 
-const getAllowHeaders = (event: APIGatewayEvent) => {
-  const allowedMethods = {
-    "Access-Control-Allow-Methods": "GET,OPTIONS",
-    "Access-Control-Allow-Credentials": "true",
-    "Access-Control-Allow-Headers": "Access-Control-Allow-Headers",
-  }
+const allowedMethods = "POST, OPTIONS"
 
+const getAllowHeaders = (event: NetlifyRequest) => {
   const eventHeaders = toDefinedHeaders(event.headers)
-  const allowedOriginHeaders = getAllowOriginHeaders(
-    eventHeaders,
-    getAllowedOrigins()
-  )
-  const headers = { ...allowedMethods, ...allowedOriginHeaders }
-  return headers
+  return {
+    "Access-Control-Allow-Methods": allowedMethods,
+    "Access-Control-Allow-Credentials": "true",
+    ...getAllowOriginHeaders(eventHeaders, getAllowedOrigins()),
+  }
 }
 
-export const handler = async (event: APIGatewayEvent) => {
+export const handler = async (event: NetlifyRequest) => {
   const dirs = event.path.split("/")
   const isValidPath = dirs.length <= 5
   const headers = getAllowHeaders(event)
@@ -57,15 +54,18 @@ export const handler = async (event: APIGatewayEvent) => {
     )
 
   const handleMethod = (
-    method: APIGatewayEvent["httpMethod"]
+    method: NetlifyRequest["httpMethod"]
   ): Promise<Success | Error> => {
     switch (method) {
-      case "GET":
+      case "POST":
         return handleGauth(event)
       case "OPTIONS":
-        return handleOption(event)
+        return Promise.resolve(success200OK)
       default:
-        return new Promise<Error>(resolve => resolve(error405MethodNotAllowed))
+        return Promise.resolve({
+          ...error405MethodNotAllowed,
+          headers: { Allow: allowedMethods },
+        })
     }
   }
 
@@ -77,29 +77,24 @@ export const handler = async (event: APIGatewayEvent) => {
   }
 }
 
-const handleGauth = async (event: APIGatewayEvent) => {
-  const allowHeaders = getAllowHeaders(event)
-
-  const gauthResponse = await service.gauthGET()
-
-  if (gauthResponse instanceof Error) return gauthResponse
-
-  const token = gauthResponse.body as AuthToken
-
-  const COOKIE_HEADER = {
-    "Set-Cookie": issueSessionCookie(token),
+const handleGauth = async (event: NetlifyRequest) => {
+  const eventHeaders = toDefinedHeaders(event.headers)
+  if (getRequestProvenance(event, eventHeaders) !== "trusted") {
+    return error403UntrustedSessionOrigin
   }
 
-  const headers = { ...allowHeaders, ...COOKIE_HEADER }
+  const gauthResponse = await service.gauthPOST()
+  if (gauthResponse.statusCode !== success200OK.statusCode) return gauthResponse
+
+  const token = gauthResponse.body
+  const headers = {
+    "Cache-Control": "no-store",
+    "Set-Cookie": issueSessionCookie(token),
+  }
 
   const allowToken = event.queryStringParameters?.token
 
   return allowToken
     ? { ...success200OK, headers, body: token }
     : { ...success200OK, headers }
-}
-
-const handleOption = async (event: APIGatewayEvent) => {
-  const headers = getAllowHeaders(event)
-  return { ...success200OK, headers }
 }

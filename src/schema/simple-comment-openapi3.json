@@ -1524,9 +1524,9 @@
       }
     },
     "/gauth": {
-      "get": {
+      "post": {
         "summary": "Issue a guest authentication token",
-        "description": "Sets the simple_comment_token cookie on a successful request. The response body is OK by default.",
+        "description": "A successful POST from a trusted origin sets the simple_comment_token cookie. The response body is OK by default.",
         "security": [],
         "parameters": [
           {
@@ -1560,7 +1560,7 @@
             }
           },
           "403": {
-            "description": "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`",
+            "description": "The request lacks trusted provenance or guest accounts are disabled by policy",
             "content": {
               "text/plain": {
                 "schema": {
