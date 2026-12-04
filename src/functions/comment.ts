@@ -75,7 +75,7 @@ export const handler = async (event: NetlifyRequest) => {
   const eventHeaders = toDefinedHeaders(event.headers)
   const blocked = getCookieWriteError(event, eventHeaders)
   if (blocked) return addHeaders(blocked, headers)
-  const authUserId = getUserId(eventHeaders) ?? undefined
+  const authUserId = getUserId(event, eventHeaders) ?? undefined
   const targetId = getTargetId(event.path, "comment") as CommentId
 
   const handleMethod = async (

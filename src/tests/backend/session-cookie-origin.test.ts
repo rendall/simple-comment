@@ -1,7 +1,18 @@
+import type { Context } from "aws-lambda"
 import type { NetlifyRequest } from "../../lib/backend-utilities"
-import { getAuthToken } from "../../lib/crypt"
-import { error401BadCredentials } from "../../lib/messages"
-import type { Headers, Success } from "../../lib/simple-comment-types"
+import { sign } from "jsonwebtoken"
+import { getAuthToken, getExpirationTime } from "../../lib/crypt"
+import {
+  error401BadCredentials,
+  error500InternalServerError,
+} from "../../lib/messages"
+import type {
+  AuthToken,
+  Error,
+  Headers,
+  Success,
+  TokenClaim,
+} from "../../lib/simple-comment-types"
 
 const apiOrigin = "https://comments.example.test"
 const embedOrigin = "https://publisher.example.test"
@@ -19,7 +30,7 @@ const routes = [
 ] as const
 
 const setup = (
-  crossSite = false,
+  partitioned = false,
   allowOrigin = embedOrigin,
   guestsAllowed = true
 ) => {
@@ -29,18 +40,23 @@ const setup = (
       body: newMemberToken,
     })),
     gauthPOST: jest.fn<Promise<Success>, []>(),
-    authDELETE: jest.fn<Promise<Success>, []>(),
+    authDELETE: jest.fn<Promise<Success>, [rawUrl?: string]>(),
+    verifyGET: jest.fn<
+      Promise<Success<TokenClaim> | Error>,
+      [token?: AuthToken | null]
+    >(),
   }
   const originalEnv = process.env
   process.env = {
     ...originalEnv,
     NODE_ENV: "production",
-    IS_CROSS_SITE: String(crossSite),
+    PARTITIONED_COOKIES: String(partitioned),
     ALLOW_ORIGIN: allowOrigin,
   }
   let handlers!: {
     auth: typeof import("../../functions/auth").handler
     gauth: typeof import("../../functions/gauth").handler
+    verify: typeof import("../../functions/verify").handler
   }
 
   try {
@@ -58,6 +74,7 @@ const setup = (
       )
       service.gauthPOST.mockImplementation(cookieService.gauthPOST)
       service.authDELETE.mockImplementation(cookieService.authDELETE)
+      service.verifyGET.mockImplementation(cookieService.verifyGET)
 
       jest.doMock("../../lib/MongodbService", () => ({
         MongodbService: jest.fn(() => service),
@@ -65,6 +82,7 @@ const setup = (
       handlers = {
         auth: jest.requireActual("../../functions/auth").handler,
         gauth: jest.requireActual("../../functions/gauth").handler,
+        verify: jest.requireActual("../../functions/verify").handler,
       }
     })
   } finally {
@@ -80,13 +98,17 @@ const setup = (
     extra: Partial<NetlifyRequest> = {}
   ) => {
     const path = `/.netlify/functions/${route}`
-    const response = await handlers[route]({
-      path,
-      httpMethod: method,
-      rawUrl: `${apiOrigin}${path}`,
-      headers,
-      ...extra,
-    } as NetlifyRequest)
+    const response = await handlers[route](
+      {
+        path,
+        httpMethod: method,
+        rawUrl: `${apiOrigin}${path}`,
+        headers,
+        ...extra,
+      } as NetlifyRequest,
+      {} as Context,
+      jest.fn()
+    )
     const responseHeaders: Headers = response.headers
     return { ...response, headers: responseHeaders }
   }
@@ -121,16 +143,25 @@ describe.each(routes)(
     })
 
     test.each([
-      { name: "same origin", headers: { Origin: apiOrigin }, crossSite: false },
       {
-        name: "same origin in cross-site mode",
+        name: "same origin",
         headers: { Origin: apiOrigin },
-        crossSite: true,
+        partitioned: false,
       },
       {
-        name: "an exact embed origin",
+        name: "same origin in partitioned mode",
+        headers: { Origin: apiOrigin },
+        partitioned: true,
+      },
+      {
+        name: "an exact embed origin with partitioning",
         headers: { Origin: embedOrigin },
-        crossSite: true,
+        partitioned: true,
+      },
+      {
+        name: "an exact embed origin with a Strict cookie",
+        headers: { Origin: embedOrigin },
+        partitioned: false,
       },
       {
         name: "same origin through a local proxy",
@@ -138,15 +169,15 @@ describe.each(routes)(
           Origin: "http://localhost:5000",
           "Sec-Fetch-Site": "same-origin",
         },
-        crossSite: false,
+        partitioned: false,
       },
       {
         name: "a trusted Referer without Origin",
         headers: { Referer: `${apiOrigin}/discussion` },
-        crossSite: false,
+        partitioned: false,
       },
-    ])("allows $name", async ({ headers, crossSite }) => {
-      const { request, service } = setup(crossSite)
+    ])("allows $name", async ({ headers, partitioned }) => {
+      const { request, service } = setup(partitioned)
       const response = await request(route, method, {
         ...headers,
         Authorization: basic,
@@ -154,13 +185,16 @@ describe.each(routes)(
 
       expect(response.statusCode).toBe(status)
       expect(service[operation]).toHaveBeenCalledTimes(1)
+      const name = partitioned
+        ? "__Host-simple_comment_partitioned_token"
+        : "simple_comment_token"
       expect(response.headers?.["Set-Cookie"]).toMatch(
-        /^simple_comment_token=.+; path=\//
+        new RegExp(`^${name}=.+; path=/`)
       )
       expect(response.headers?.["Set-Cookie"]).toContain(
-        crossSite
-          ? "SameSite=None; Secure; HttpOnly"
-          : "SameSite=Strict; HttpOnly"
+        partitioned
+          ? "SameSite=None; Secure; Partitioned; HttpOnly"
+          : "SameSite=Strict; Secure; HttpOnly"
       )
       if (method === "POST") {
         expect(response.body).toBe("OK")
@@ -182,6 +216,11 @@ describe.each(routes)(
       {
         name: "wildcard-only configuration",
         allowOrigin: "*",
+        headers: { Origin: embedOrigin },
+      },
+      {
+        name: "a subdomain pattern",
+        allowOrigin: "https://*.example.test",
         headers: { Origin: embedOrigin },
       },
       {
@@ -213,15 +252,20 @@ describe.each(routes)(
         headers: { Origin: apiOrigin, origin: apiOrigin },
       },
     ])("denies $name before the service", async ({ headers, allowOrigin }) => {
-      const { request, expectNoServiceCalls } = setup(true, allowOrigin)
-      const response = await request(route, method, {
-        ...headers,
-        Authorization: basic,
-      })
+      for (const partitioned of [false, true]) {
+        const { request, expectNoServiceCalls } = setup(
+          partitioned,
+          allowOrigin
+        )
+        const response = await request(route, method, {
+          ...headers,
+          Authorization: basic,
+        })
 
-      expect(response.statusCode).toBe(403)
-      expect(response.headers).not.toHaveProperty("Set-Cookie")
-      expectNoServiceCalls()
+        expect(response.statusCode).toBe(403)
+        expect(response.headers).not.toHaveProperty("Set-Cookie")
+        expectNoServiceCalls()
+      }
     })
 
     test("rejects repeated values in Netlify's multi-value Origin header", async () => {
@@ -362,3 +406,98 @@ test.each([false, true])(
     expect(service.gauthPOST).toHaveBeenCalledTimes(1)
   }
 )
+
+describe.each([false, true])("verify sessions with partitioning=%s", mode => {
+  const active = mode
+    ? "__Host-simple_comment_partitioned_token"
+    : "simple_comment_token"
+  const inactive = mode
+    ? "simple_comment_token"
+    : "__Host-simple_comment_partitioned_token"
+  const expired = getAuthToken("expired-member", getExpirationTime(-60))
+  const retired = sign(
+    { user: "retired-member", exp: getExpirationTime(60) },
+    "retired-fixture-signing-key"
+  )
+
+  it("uses the active cookie regardless of order and preserves Bearer access", async () => {
+    const { request, service } = setup(mode)
+    const current = `${active}=${newMemberToken}`
+    const other = `${inactive}=${getAuthToken("other-member")}`
+    for (const Cookie of [`${current}; ${other}`, `${other}; ${current}`]) {
+      const response = await request("verify", "GET", {
+        Cookie,
+        Authorization: bearer,
+      })
+      expect(response.statusCode).toBe(200)
+      expect(service.verifyGET).toHaveBeenLastCalledWith(newMemberToken)
+    }
+    expect((await request("verify", "GET", { Cookie: other })).statusCode).toBe(
+      401
+    )
+    expect(
+      (await request("verify", "GET", { Cookie: other, Authorization: bearer }))
+        .statusCode
+    ).toBe(200)
+    expect(service.verifyGET).toHaveBeenLastCalledWith(bearer.slice(7))
+  })
+
+  it("accepts one active cookie mirrored in both header maps", async () => {
+    const { request, service } = setup(mode)
+    const current = `${active}=${newMemberToken}`
+    const response = await request(
+      "verify",
+      "GET",
+      { Cookie: current, Authorization: bearer },
+      { multiValueHeaders: { cookie: [current] } }
+    )
+    expect(response.statusCode).toBe(200)
+    expect(service.verifyGET).toHaveBeenCalledWith(newMemberToken)
+  })
+
+  it("signs out an ambiguous active cookie even when one value is mirrored", async () => {
+    const { request, service } = setup(mode)
+    const current = `${active}=${newMemberToken}`
+    const response = await request(
+      "verify",
+      "GET",
+      { Cookie: current, Authorization: bearer },
+      { multiValueHeaders: { cookie: [`${active}=previous`, current] } }
+    )
+    expect(response.statusCode).toBe(401)
+    expect(service.verifyGET).not.toHaveBeenCalled()
+  })
+
+  it("treats unusable cookies as signed out and keeps Bearer errors", async () => {
+    const { request } = setup(mode)
+    for (const Cookie of [
+      `${active}=`,
+      `${active}=malformed`,
+      `${active}=${expired}`,
+      `${active}=${retired}`,
+      `${active}=${newMemberToken}; ${active}=${newMemberToken}`,
+    ]) {
+      expect(
+        (await request("verify", "GET", { Cookie, Authorization: bearer }))
+          .statusCode
+      ).toBe(401)
+    }
+    expect(
+      (await request("verify", "GET", { Authorization: "Bearer malformed" }))
+        .statusCode
+    ).toBe(400)
+    expect(
+      (await request("verify", "GET", { Authorization: `Bearer ${expired}` }))
+        .statusCode
+    ).toBe(403)
+  })
+
+  it("preserves operational errors for active cookie requests", async () => {
+    const { request, service } = setup(mode)
+    service.verifyGET.mockResolvedValueOnce(error500InternalServerError)
+    const response = await request("verify", "GET", {
+      Cookie: `${active}=${newMemberToken}`,
+    })
+    expect(response.statusCode).toBe(500)
+  })
+})

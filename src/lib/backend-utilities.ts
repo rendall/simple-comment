@@ -34,7 +34,7 @@ import { getBackendEnv } from "./env"
 import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
 import { SESSION_COOKIE_NAME } from "./session-cookie"
 
-const { allowOrigin, isCrossSite, jwtSecret, moderatorId } = getBackendEnv()
+const { allowOrigin, jwtSecret, moderatorId } = getBackendEnv()
 
 export type NetlifyRequest = APIGatewayEvent & { rawUrl?: string }
 
@@ -354,25 +354,40 @@ export const hasBasicScheme = (
       : false
     : parse.scheme.toLowerCase() === BASIC_SCHEME.toLowerCase()
 
-/** Checks whether the Cookie header contains the session cookie */
-export const hasTokenCookie = (headers: Headers) => {
-  const headerValue = getHeaderValue(headers, "Cookie")
-  if (headerValue) return headerValue.includes(`${SESSION_COOKIE_NAME}=`)
-  else return false
+type CookieRequest = Pick<NetlifyRequest, "headers"> &
+  Partial<Pick<NetlifyRequest, "multiValueHeaders">>
+
+/** An absent cookie returns undefined. An unusable active cookie returns null. */
+export const getCookieToken = ({
+  headers,
+  multiValueHeaders,
+}: CookieRequest): string | null | undefined => {
+  const multipleValues = Object.entries(multiValueHeaders ?? {}).flatMap(
+    ([key, values]) => (key.toLowerCase() === "cookie" ? (values ?? []) : [])
+  )
+  // The single-value map can mirror one of the multi-value Cookie fields.
+  const cookieValues =
+    multipleValues.length > 0
+      ? multipleValues
+      : Object.entries(headers).flatMap(([key, value]) =>
+          key.toLowerCase() === "cookie" && value !== undefined ? [value] : []
+        )
+
+  let token: string | null | undefined
+  for (const value of cookieValues) {
+    for (const pair of value.split(";")) {
+      const separator = pair.indexOf("=")
+      const name = separator < 0 ? pair : pair.slice(0, separator)
+      if (name.trim() !== SESSION_COOKIE_NAME) continue
+      if (token !== undefined) return null
+      token = separator < 0 ? null : pair.slice(separator + 1).trim() || null
+    }
+  }
+  return token
 }
 
-// https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cookie "Pairs in the list are separated by a semicolon and a space ('; ')"
-export const getCookieToken = (
-  headers: Headers,
-  cookieHeader?: string
-): string | null =>
-  cookieHeader
-    ? cookieHeader
-        .split("; ")
-        .reduce<
-          string | null
-        >((auth, pair) => (auth ? auth : pair.startsWith(SESSION_COOKIE_NAME) ? pair.split("=")[1] : auth), null)
-    : getCookieToken(headers, getHeaderValue(headers, "Cookie"))
+export const hasTokenCookie = (event: CookieRequest) =>
+  getCookieToken(event) !== undefined
 
 /** Checks the Authorization header for "Bearer" + token and returns true if found, false otherwise */
 export const hasBearerScheme = (
@@ -410,17 +425,15 @@ export const getUserIdPassword = (eventHeaders: Headers) =>
 export const isTokenClaim = <T>(claim: T | TokenClaim): claim is TokenClaim =>
   (claim as TokenClaim).user !== undefined
 
-export const getTokenClaim = (headers: {
-  [key: string]: string
-}): TokenClaim | null => {
-  const isBearer = hasBearerScheme(headers)
-  const hasCookie = hasTokenCookie(headers)
-
-  if (!isBearer && !hasCookie) return null
-
-  const token = hasCookie
-    ? getCookieToken(headers)
-    : getAuthCredentials(getAuthHeaderValue(headers))
+export const getTokenClaim = (
+  event: CookieRequest,
+  headers: Headers
+): TokenClaim | null => {
+  const cookieToken = getCookieToken(event)
+  const token =
+    cookieToken === undefined && hasBearerScheme(headers)
+      ? getAuthCredentials(getAuthHeaderValue(headers))
+      : cookieToken
 
   if (!isDefined(token)) return null
 
@@ -437,11 +450,12 @@ export const getTokenClaim = (headers: {
   else return claim
 }
 
-export const getUserId = (headers: {
-  [key: string]: string
-}): UserId | null => {
+export const getUserId = (
+  event: CookieRequest,
+  headers: Headers
+): UserId | null => {
   try {
-    const claim = getTokenClaim(headers)
+    const claim = getTokenClaim(event, headers)
     if (claim) return claim.user
     else return null
   } catch (error) {
@@ -514,7 +528,7 @@ export const getRequestProvenance = (
   if (
     source &&
     (source === httpOrigin(event.rawUrl) ||
-      (isCrossSite && getAllowedOrigins().includes(source)))
+      getAllowedOrigins().includes(source))
   )
     return "trusted"
 
@@ -526,12 +540,12 @@ export const getRequestProvenance = (
 }
 
 export const getCookieWriteError = (
-  event: Pick<NetlifyRequest, "httpMethod"> & ProvenanceRequest,
+  event: Pick<NetlifyRequest, "httpMethod"> & ProvenanceRequest & CookieRequest,
   headers: Headers
 ): Error | undefined => {
   if (
     !["POST", "PUT", "PATCH", "DELETE"].includes(event.httpMethod) ||
-    !hasTokenCookie(headers)
+    !hasTokenCookie(event)
   )
     return undefined
 

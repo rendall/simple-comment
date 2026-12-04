@@ -6,7 +6,13 @@ const embedOrigin = "https://blog.example.test"
 const otherOrigin = "https://other.example.test"
 const cookieUser = "cookie-user"
 const bearerUser = "bearer-user"
-const cookie = `simple_comment_token=${getAuthToken(cookieUser)}`
+const cookie = (partitioned?: string) => {
+  const name =
+    partitioned === "true"
+      ? "__Host-simple_comment_partitioned_token"
+      : "simple_comment_token"
+  return `${name}=${getAuthToken(cookieUser)}`
+}
 const bearer = `Bearer ${getAuthToken(bearerUser)}`
 
 const writeRoutes = [
@@ -27,7 +33,7 @@ const writeRoutes = [
 type Route = (typeof writeRoutes)[number][0]
 type Handler = typeof import("../../functions/comment").handler
 
-const setup = (crossSite: string | undefined, allowOrigin = embedOrigin) => {
+const setup = (partitioned: string | undefined, allowOrigin = embedOrigin) => {
   const write = jest.fn(async () => ({
     statusCode: 200,
     body: "Fixture write",
@@ -44,8 +50,8 @@ const setup = (crossSite: string | undefined, allowOrigin = embedOrigin) => {
     NODE_ENV: "production",
     ALLOW_ORIGIN: allowOrigin,
   }
-  if (crossSite === undefined) delete process.env.IS_CROSS_SITE
-  else process.env.IS_CROSS_SITE = crossSite
+  if (partitioned === undefined) delete process.env.PARTITIONED_COOKIES
+  else process.env.PARTITIONED_COOKIES = partitioned
 
   try {
     jest.isolateModules(() => {
@@ -73,14 +79,15 @@ const setup = (crossSite: string | undefined, allowOrigin = embedOrigin) => {
     httpMethod: string,
     suffix: string,
     headers: NetlifyRequest["headers"],
-    baseUrl = apiOrigin
+    multiValueHeaders: NetlifyRequest["multiValueHeaders"] = {}
   ) => {
     const path = `/.netlify/functions/${route}${suffix}`
     return handlers[route]({
       httpMethod,
       path,
-      rawUrl: `${baseUrl}${path}`,
+      rawUrl: `${apiOrigin}${path}`,
       headers,
+      multiValueHeaders,
       body: "Fixture input",
     } as NetlifyRequest)
   }
@@ -93,7 +100,7 @@ test.each(writeRoutes)(
     const { request, write } = setup("true", "*")
     expect(
       await request(route, method, suffix, {
-        Cookie: cookie,
+        Cookie: cookie("true"),
         Origin: otherOrigin,
       })
     ).toMatchObject({
@@ -115,25 +122,19 @@ test.each([
     allowed: true,
   },
   {
-    name: "an embed with cross-site mode disabled",
+    name: "an embed with partitioning disabled",
     enabled: "false",
     headers: { Origin: embedOrigin },
-    allowed: false,
+    allowed: true,
   },
   {
-    name: "an embed with cross-site mode unset",
+    name: "an embed with partitioning unset",
     enabled: undefined,
     headers: { Origin: embedOrigin },
-    allowed: false,
+    allowed: true,
   },
   {
-    name: "an embed with a non-true environment value",
-    enabled: "TRUE",
-    headers: { Origin: embedOrigin },
-    allowed: false,
-  },
-  {
-    name: "a same-origin request in cross-site mode",
+    name: "a same-origin request in partitioned mode",
     enabled: "true",
     headers: { Origin: apiOrigin },
     allowed: true,
@@ -147,7 +148,7 @@ test.each([
   {
     name: "a sibling origin in strict-cookie mode",
     enabled: "false",
-    headers: { Origin: embedOrigin, "Sec-Fetch-Site": "same-site" },
+    headers: { Origin: otherOrigin, "Sec-Fetch-Site": "same-site" },
     allowed: false,
   },
   {
@@ -192,7 +193,7 @@ test.each([
 ])("checks origin policy for $name", async ({ enabled, headers, allowed }) => {
   const { request, write } = setup(enabled)
   const result = await request("comment", "POST", "/entry/hold", {
-    Cookie: cookie,
+    Cookie: cookie(enabled),
     ...headers,
   })
   expect(result.statusCode).toBe(allowed ? 200 : 403)
@@ -214,18 +215,29 @@ test("uses the selected credential and leaves bearer-only clients usable", async
   expect(
     (
       await request("comment", "POST", "/entry/hold", {
-        Cookie: cookie,
+        Cookie: cookie(),
+        Authorization: bearer,
+        Origin: otherOrigin,
+      })
+    ).statusCode
+  ).toBe(200)
+  expect(write).toHaveBeenLastCalledWith("entry", "Fixture input", bearerUser)
+
+  expect(
+    (
+      await request("comment", "POST", "/entry/hold", {
+        Cookie: cookie("true"),
         Authorization: bearer,
         Origin: otherOrigin,
       })
     ).statusCode
   ).toBe(403)
-  expect(write).toHaveBeenCalledTimes(1)
+  expect(write).toHaveBeenCalledTimes(2)
 
   expect(
     (
       await request("comment", "POST", "/entry/hold", {
-        Cookie: cookie,
+        Cookie: cookie("true"),
         Authorization: bearer,
         Origin: embedOrigin,
       })
@@ -234,11 +246,54 @@ test("uses the selected credential and leaves bearer-only clients usable", async
   expect(write).toHaveBeenLastCalledWith("entry", "Fixture input", cookieUser)
 })
 
+test("applies the origin guard to an active cookie supplied only as multi-value headers", async () => {
+  const { request, write } = setup("true")
+  const response = await request(
+    "comment",
+    "POST",
+    "/entry/hold",
+    { Origin: otherOrigin },
+    { Cookie: [cookie("true")] }
+  )
+  expect(response).toMatchObject({
+    statusCode: 403,
+    body: "Cookie-authenticated writes require a trusted origin",
+  })
+  expect(write).not.toHaveBeenCalled()
+})
+
+test("authorizes a trusted write with an active cookie in split cookie fields", async () => {
+  const { request, write } = setup("true")
+  const response = await request(
+    "comment",
+    "POST",
+    "/entry/hold",
+    { Origin: embedOrigin, Authorization: bearer },
+    { Cookie: [cookie(), cookie("true")] }
+  )
+  expect(response.statusCode).toBe(200)
+  expect(write).toHaveBeenCalledWith("entry", "Fixture input", cookieUser)
+})
+
+test("does not assign a resource identity for repeated active cookies", async () => {
+  const { request, read } = setup("true")
+  const current = cookie("true")
+  const response = await request(
+    "comment",
+    "GET",
+    "/entry",
+    { Cookie: current, Authorization: bearer },
+    { Cookie: [current, current] }
+  )
+  expect(response.statusCode).toBe(200)
+  expect(read).toHaveBeenCalledWith("entry", undefined)
+})
+
 test("keeps public reads and preflight requests available", async () => {
   const { request, read, write } = setup("true")
   for (const headers of [
     { Origin: otherOrigin },
-    { Cookie: cookie, Origin: otherOrigin },
+    { Cookie: cookie("true"), Origin: otherOrigin },
   ]) {
     expect(
       (await request("comment", "GET", "/entry", headers)).statusCode

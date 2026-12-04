@@ -1857,10 +1857,10 @@ export class MongodbService extends AbstractDbService {
     }
   }
 
-  authDELETE = (): Promise<Success> => {
+  authDELETE = (rawUrl?: string): Promise<Success> => {
     return Promise.resolve({
       ...success202LoggedOut,
-      headers: { "Set-Cookie": expireSessionCookie() },
+      headers: { "Set-Cookie": expireSessionCookie(rawUrl) },
     })
   }
 

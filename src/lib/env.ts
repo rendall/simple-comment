@@ -44,13 +44,24 @@ type BackendEnv = Readonly<{
   moderatorId: string
   moderatorPassword: string
   moderatorContactEmail: string
-  isCrossSite: boolean
+  partitionedCookies: boolean
   notificationServiceApiKey?: string
   sendGridVerifiedSender?: string
 }>
 
 export const getBackendEnv = (source?: NodeJS.ProcessEnv) => {
   const env = source ?? process.env
+  const partitionedCookies = env.PARTITIONED_COOKIES
+  if (
+    partitionedCookies !== undefined &&
+    partitionedCookies !== "true" &&
+    partitionedCookies !== "false"
+  ) {
+    throw new EnvContractError(
+      "PARTITIONED_COOKIES",
+      "PARTITIONED_COOKIES must be true or false"
+    )
+  }
 
   return {
     dbConnectionString: getRequiredEnv(env, "DB_CONNECTION_STRING"),
@@ -63,7 +74,7 @@ export const getBackendEnv = (source?: NodeJS.ProcessEnv) => {
       env,
       "SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL"
     ),
-    isCrossSite: env.IS_CROSS_SITE === "true",
+    partitionedCookies: partitionedCookies === "true",
     notificationServiceApiKey: env.NOTIFICATION_SERVICE_API_KEY,
     sendGridVerifiedSender: env.SENDGRID_VERIFIED_SENDER,
   } as BackendEnv

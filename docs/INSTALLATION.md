@@ -244,7 +244,6 @@ SIMPLE_COMMENT_MODERATOR_ID=site-owner
 SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
 SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=YOUR_EMAIL_ADDRESS
 ALLOW_ORIGIN=https://your-comment-project.netlify.app
-IS_CROSS_SITE=false
 VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
@@ -260,13 +259,13 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Copy the value printed by the command into the `JWT_SECRET` setting. Keep it private and unchanged across routine deployments. Changing it invalidates existing login tokens, so users will need to sign in again.
 
-- **Your Netlify address:** In `ALLOW_ORIGIN`, replace `https://your-comment-project.netlify.app` with your own Netlify project's HTTPS address, without a trailing slash. Leave the last two settings as shown. They let the demonstration page communicate with your comment service.
+- **Your Netlify address:** In `ALLOW_ORIGIN`, replace `https://your-comment-project.netlify.app` with your own Netlify project's HTTPS address, without a trailing slash. Keep the API URL relative as shown so your demonstration page can communicate with your comment service.
 
 **Checkpoint:** Your configuration is ready! Check your prepared settings (or your private `.env` file, if you are using one) before moving on:
 
 - Every `YOUR_...` placeholder has been replaced with a real value.
 - The database name matches the database you prepared in step 2.
-- `ALLOW_ORIGIN` contains your own Netlify address, and the last two settings match the template.
+- `ALLOW_ORIGIN` contains your own Netlify address, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`.
 - Your password and signing key are set, and optional email-provider settings are left out.
 
 Once these are in place, you have everything you need to configure your Netlify project.
@@ -303,7 +302,7 @@ Your Netlify deployment comes with a demonstration page, just like the live demo
 
 **Checkpoint:** If you can sign in and your test comment is saved, your new comment service is working! You are ready to try it on your website.
 
-If any of these checks fail, stop here. Check your Netlify address in `ALLOW_ORIGIN`, confirm that the last two settings match the first-deployment template, and check that the correct database settings and owner credentials are in Netlify. See [Troubleshooting](#troubleshooting), including how to find the service's function logs. Redeploy after correcting settings and try again.
+If any of these checks fail, stop here. Check your Netlify address in `ALLOW_ORIGIN`, confirm that the API URL matches the first-deployment template, and check that the correct database settings and owner credentials are in Netlify. See [Troubleshooting](#troubleshooting), including how to find the service's function logs. Redeploy after correcting settings and try again.
 
 A working demonstration page confirms that the comment service can read and write data and that owner sign-in works there. Your own website may have additional browser or hosting restrictions, so you still need to test the widget on that website.
 
@@ -326,17 +325,16 @@ Suppose your website is at `https://blog.example.com`. Give your Simple Comment 
 
 Follow [Netlify's custom domain setup instructions](https://docs.netlify.com/manage/domains/get-started-with-domains/) to add your chosen subdomain to your Simple Comment project. If you manage your DNS elsewhere, [add the DNS record Netlify specifies for that subdomain](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/#configure-a-subdomain). You do not need to change the DNS records for your existing website. Wait until Netlify has verified the subdomain and it is available over HTTPS.
 
-Change these three environment variables in Netlify:
+Set the trusted origins and API URL in Netlify:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,https://comments.example.com
-IS_CROSS_SITE=true
 VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
 ```
 
 Replace the example addresses with your own website and comment service addresses.
 
-These addresses belong to the same site but have different **origins** (an origin consists of the scheme, hostname and port). Simple Comment's `IS_CROSS_SITE` setting also enables requests between different origins on the same site, so set it to `true` for this arrangement.
+These addresses belong to the same site and have different **origins**. An origin consists of the scheme, hostname and port. Listing the exact website origin gives its widget trusted API access. The default Strict session cookie works across this same-site arrangement.
 
 If your site sends the full referring page address, a matching page pattern in `ALLOW_ORIGIN` may also be needed. See the [configuration reference](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
@@ -348,7 +346,6 @@ Use these settings in that project:
 
 ```dotenv
 ALLOW_ORIGIN=https://your-comment-project.netlify.app,your-comment-project.netlify.app/**
-IS_CROSS_SITE=false
 VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 

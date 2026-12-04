@@ -40,6 +40,12 @@ Guest sign-in uses `POST /gauth`. An older widget can receive HTTP 405 when tryi
 
 Restoring a database can discard newer comments and account changes. Isolate writers, preserve the current data if safe to do so, and verify a recovery copy before choosing whether to restore or repair the live data. Follow the provider's recovery instructions for your actual tier, and confirm the application is compatible with the restored data before reopening access. Do not delete records, indexes or reservations as a generic recovery step.
 
+### Change or roll back the cookie mode
+
+To change `PARTITIONED_COOKIES`, deploy the chosen mode with a fresh `JWT_SECRET`. Visitors sign in again and Bearer API clients obtain fresh tokens. Keep the current key for routine deployments in the same mode.
+
+For an authentication rollback, rebuild a compatible release with a fresh key, trusted session-origin checks and matching widget files. Netlify retains each deploy’s Functions settings. Verify that former deployments still holding a retired key are out of service or access-restricted. Check sign-in, reply and logout before reopening participation. [Configuration](CONFIGURATION.md#partitioned-sessions) · [Netlify Functions settings](https://docs.netlify.com/build/functions/environment-variables/#overrides-and-limitations)
+
 ## Upgrading an existing installation
 
 Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)

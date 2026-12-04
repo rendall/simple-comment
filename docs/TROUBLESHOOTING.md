@@ -46,7 +46,7 @@ In the Network tab, find the request to your own comment API. Check its URL and 
 
 ### Signing in does not work or does not persist
 
-If the API returns `403` with `Session cookie changes require a trusted origin`, check the API URL and the exact origin of the page starting sign-in or logout. A cross-origin embed needs that origin in `ALLOW_ORIGIN` and `IS_CROSS_SITE=true`. A `403` that says guest accounts are forbidden points to the site policy for new guests. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions) · [Participation policy](POLICY.md)
+If the API returns `403` with `Session cookie changes require a trusted origin`, check the API URL and the exact origin of the page starting sign-in or logout. A cross-origin embed needs that exact origin in `ALLOW_ORIGIN`. A `403` that says guest accounts are forbidden points to the site policy for new guests. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions) · [Participation policy](POLICY.md)
 
 If guest sign-in returns `405` after an upgrade, check the request method in the Network tab. An older widget can still send `GET /gauth`. Publish the widget files that match the updated API, which expects `POST /gauth`. [Upgrade guide](MAINTENANCE.md#update-your-installation)
 
@@ -54,7 +54,7 @@ If sign-in fails on your own demo, check the configured owner handle and current
 
 If sign-in works on the demo but not your website, check that the widget uses the new API address rather than the original Netlify hostname. The recommended installations use either a subdomain of your own domain or one Netlify project hosting both website and API. Two separate `netlify.app` projects are not the same site.
 
-Check `IS_CROSS_SITE` and the exact trusted origins, then test in a fresh browser session. A browser may refuse to store or send third-party cookies between unrelated sites even when the configuration is correct. Use a same-site arrangement instead of asking visitors to turn off privacy protections. Cross-site reliability is under investigation in [#388](https://github.com/rendall/simple-comment/issues/388).
+Check the exact trusted origins and try a fresh browser session. Same-site installations use the default Strict cookie. A browser may refuse to store or send a session cookie between unrelated sites. Use a same-site arrangement with ordinary browser privacy protections enabled. [Cookie mode and hosted verification](CONFIGURATION.md#partitioned-sessions)
 
 ## Comments are held or email does not arrive
 

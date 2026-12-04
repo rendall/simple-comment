@@ -4,7 +4,7 @@ Guest participation lets visitors comment using a guest identity and manage thei
 
 ## First guest sign-in
 
-When policy allows new guest accounts, the widget sends `POST /gauth` from a trusted origin. The API sets an HttpOnly `simple_comment_token` cookie. The widget uses `GET /verify` to read the guest ID from the token claims, then calls `POST /user` to create the guest account.
+When policy allows new guest accounts, the widget sends `POST /gauth` from a trusted origin. The API sets the deployment’s active [HttpOnly session cookie](API.md#session-cookies). The widget uses `GET /verify` to read the guest ID from the token claims, then calls `POST /user` to create the guest account.
 
 A tool can use `POST /gauth?token=true` to receive a guest JWT without setting a cookie. Send that JWT as an HTTP Bearer token to verify it and create the guest account. [Guest API contract](API.md#gauth)
 

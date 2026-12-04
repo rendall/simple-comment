@@ -2,7 +2,7 @@
   "openapi": "3.0.2",
   "info": {
     "title": "Simple Comment API",
-    "description": "A REST OpenAPI 3.0 Comment API. Cookie-authenticated writes require a trusted origin. Cross-site embeds must explicitly configure their origin and enable IS_CROSS_SITE.",
+    "description": "A REST OpenAPI 3.0 Comment API. Cookie operations and cookie-authenticated writes require a trusted origin. Exact embed origins in ALLOW_ORIGIN are trusted in either cookie mode.",
     "contact": {
       "name": "Rendall Koski",
       "url": "https://github.com/rendall/simple-comment/issues"
@@ -81,6 +81,9 @@
           {},
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -165,6 +168,9 @@
           {},
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -258,6 +264,9 @@
             "CookieAuth": []
           },
           {
+            "PartitionedCookieAuth": []
+          },
+          {
             "BearerAuth": []
           }
         ],
@@ -340,6 +349,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -427,6 +439,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -539,6 +554,9 @@
             "CookieAuth": []
           },
           {
+            "PartitionedCookieAuth": []
+          },
+          {
             "BearerAuth": []
           }
         ]
@@ -603,6 +621,9 @@
           {},
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -694,6 +715,9 @@
             "CookieAuth": []
           },
           {
+            "PartitionedCookieAuth": []
+          },
+          {
             "BearerAuth": []
           }
         ],
@@ -778,6 +802,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -901,6 +928,9 @@
             "CookieAuth": []
           },
           {
+            "PartitionedCookieAuth": []
+          },
+          {
             "BearerAuth": []
           }
         ]
@@ -1010,6 +1040,9 @@
             "CookieAuth": []
           },
           {
+            "PartitionedCookieAuth": []
+          },
+          {
             "BearerAuth": []
           }
         ]
@@ -1047,6 +1080,9 @@
           {},
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -1156,6 +1192,9 @@
             "CookieAuth": []
           },
           {
+            "PartitionedCookieAuth": []
+          },
+          {
             "BearerAuth": []
           }
         ]
@@ -1232,6 +1271,9 @@
           {},
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -1312,6 +1354,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -1402,6 +1447,9 @@
             "CookieAuth": []
           },
           {
+            "PartitionedCookieAuth": []
+          },
+          {
             "BearerAuth": []
           }
         ]
@@ -1410,7 +1458,7 @@
     "/auth": {
       "post": {
         "summary": "Log in with HTTP Basic credentials",
-        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. Successful login from a trusted origin sets the simple_comment_token cookie, even when the request starts without a cookie. API clients using a cookie jar can send the API's exact origin in the Origin header.",
+        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. Successful login from a trusted origin sets the active session cookie, even when the request starts without a cookie. API clients using a cookie jar can send the API's exact origin in the Origin header.",
         "responses": {
           "200": {
             "description": "User authenticated",
@@ -1424,7 +1472,7 @@
             },
             "headers": {
               "Set-Cookie": {
-                "description": "Sets the HttpOnly simple_comment_token cookie to the JWT. The cookie uses SameSite=Strict or SameSite=None with Secure, depending on the deployment configuration.",
+                "description": "Sets the JWT in the active host-only HttpOnly session cookie with Path=/. The default simple_comment_token uses SameSite=Strict and Secure on HTTPS. With PARTITIONED_COOKIES=true, __Host-simple_comment_partitioned_token uses SameSite=None, Secure, and Partitioned.",
                 "schema": {
                   "type": "string"
                 }
@@ -1488,14 +1536,14 @@
       },
       "delete": {
         "summary": "Log out by expiring the session cookie",
-        "description": "Expires the simple_comment_token cookie for a trusted request, including when the browser sends no cookie. API clients using a cookie jar can send the API's exact origin in the Origin header. Previously issued JWTs remain valid until their own expiration.",
+        "description": "Expires the active session cookie in its current browser scope for a trusted request, including when the browser sends no cookie. API clients using a cookie jar can send the API's exact origin in the Origin header. Previously issued JWTs remain valid until expiry or signing-key rotation.",
         "security": [],
         "responses": {
           "202": {
             "description": "Logout acknowledged",
             "headers": {
               "Set-Cookie": {
-                "description": "Sets simple_comment_token to logged-out with an expiration date in the past.",
+                "description": "Expires the active session cookie using its configured name and scope.",
                 "schema": {
                   "type": "string"
                 }
@@ -1526,7 +1574,7 @@
     "/gauth": {
       "post": {
         "summary": "Issue a guest authentication token",
-        "description": "A successful POST from a trusted origin sets the simple_comment_token cookie by default. A nonempty token query value requests a JWT in the response body without setting a cookie. A token-only client may omit provenance headers. Any supplied provenance must be trusted.",
+        "description": "A successful POST from a trusted origin sets the active session cookie by default. A nonempty token query value requests a JWT in the response body without setting a cookie. A token-only client may omit provenance headers. Any supplied provenance must be trusted.",
         "security": [],
         "parameters": [
           {
@@ -1592,7 +1640,7 @@
     "/verify": {
       "get": {
         "summary": "Verify a token and return its claims",
-        "description": "Send the JWT in the simple_comment_token cookie or as an HTTP Bearer token. If both are present, the cookie takes precedence.",
+        "description": "Send the JWT in the active cookie for this deployment or as an HTTP Bearer token. The active cookie takes precedence.",
         "responses": {
           "200": {
             "description": "Verified JWT claims",
@@ -1620,7 +1668,7 @@
             }
           },
           "400": {
-            "description": "Token is malformed or invalid",
+            "description": "The Bearer token is malformed or invalid",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1630,7 +1678,7 @@
             }
           },
           "401": {
-            "description": "No authentication token was supplied",
+            "description": "No credentials were supplied or the active session cookie is unusable",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1640,7 +1688,7 @@
             }
           },
           "403": {
-            "description": "Token has expired",
+            "description": "The Bearer token has expired",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1663,6 +1711,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
           },
           {
             "BearerAuth": []
@@ -1910,7 +1961,13 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "simple_comment_token",
-        "description": "JWT issued in the login cookie"
+        "description": "JWT issued in the default Strict session cookie"
+      },
+      "PartitionedCookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-simple_comment_partitioned_token",
+        "description": "JWT issued when PARTITIONED_COOKIES is enabled"
       }
     }
   }
