@@ -1,6 +1,6 @@
 # Cross-site authentication investigation checklist
 
-**Proposed for approval.**
+**Approved and executed on December 4, 2026.** [Investigation report](../archive/cross-site-authentication-investigation.md)
 
 Source plan: [Cross-site authentication investigation](cross-site-authentication-investigation.md) · [Approved scope in #388](https://github.com/rendall/simple-comment/issues/388#issuecomment-7395469299)
 
@@ -110,7 +110,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
     - “If the clean opt-in cannot establish or clear a session, or regresses guest recovery and requires a larger design, stop the candidate path and record the boundary.” (Stopping Conditions)
     - “A legacy transition that loses a recoverable identity limits the recommendation to verified fresh installations.” (Stopping Conditions)
 
-- [ ] C02 `[docs]` Publish the investigation result in #388. Include the redacted matrix, exact reproduction conditions, affected paths, safe failure explanations and disposition of both documentation passages. State the recommendation for site-wide creation eligibility, supported cookie scope and guest recovery, and what remains for #299, #293, #213, #385 and #389. Identify any production proposal for separate review.
+- [x] C02 `[docs]` Publish the investigation result in #388. Include the redacted matrix, exact reproduction conditions, affected paths, safe failure explanations and disposition of both documentation passages. State the recommendation for site-wide creation eligibility, supported cookie scope and guest recovery, and what remains for #299, #293, #213, #385 and #389. Identify any production proposal for separate review.
+  - Evidence. Published the redacted matrix, exact reproduction instructions, compatibility boundaries and follow-up recommendation in the investigation report for #388. The evidence supports separate review of a fresh-install opt-in. The existing installation guidance stays in effect.
   - Depends on T11.
   - Validate by matching every published compatibility claim and remedy to the recorded evidence.
   - Trace
