@@ -141,8 +141,9 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Compare production `perf:assets` reports with the same build settings.” (Validation Strategy)
     - “The change adds no runtime dependency, startup call, guest preflight, or extra application request in a successful auth flow.” (Acceptance Criteria)
 
-- [ ] T07 `[validation]` Run `yarn run ci:local` on the implementation branch. Attach the local gate, browser, API, and cost evidence to the standalone PR against `master`. Include the baseline limitation and any coverage gaps.
+- [x] T07 `[validation]` Run `yarn run ci:local` on the implementation branch. Attach the local gate, browser, API, and cost evidence to the standalone PR against `master`. Include the baseline limitation and any coverage gaps.
   - Depends on C08, C09, and T01–T06.
+  - Evidence — `yarn run ci:local` passed all 1,326 tests on `5ee1548`, which contains the complete runtime changes. The disposable hosted Netlify smoke remains pending under T05. [PR #398](https://github.com/rendall/simple-comment/pull/398)
   - Trace
     - “Run `yarn run ci:local`” (Validation Strategy)
     - “Record actual browser and deployment coverage.” (Validation Strategy)
