@@ -64,7 +64,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Describe exact origin trust and the default same-site setup.” (In Scope)
     - “Public cross-site guidance requires a passing disposable hosted smoke test with #299's protections in place.” (Acceptance Criteria)
 
-- [ ] C06 `[docs]` Document future mode changes and authentication rollback in `docs/MAINTENANCE.md` and link it from the configuration reference. Explain fresh signing keys, browser and Bearer re-authentication, and using a recovery release that retains #299 with matching widget assets. Keep the demo setup greenfield.
+- [x] C06 `[docs]` Document future mode changes and authentication rollback in `docs/MAINTENANCE.md` and link it from the configuration reference. Explain fresh signing keys, browser and Bearer re-authentication, and using a recovery release that retains #299 with matching widget assets. Keep the demo setup greenfield.
+  - Evidence — Documented future mode changes and recovery, including a fresh signing key, browser and Bearer re-authentication, and retiring old deploys. The local mode-change fixture verified the selected recovery procedure.
   - Depends on C05.
   - Validate with the transition rehearsal in T05 and hosted coverage in T07.
   - Trace

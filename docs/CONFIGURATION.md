@@ -126,7 +126,7 @@ See [MDN's referrer policy explanation](https://developer.mozilla.org/en-US/docs
 
 The default is an unpartitioned `SameSite=Strict` session cookie. `PARTITIONED_COOKIES=true` selects partitioned sessions for the installation. Each unrelated top-level site has its own session in browsers that support partitioning. The API checks request provenance independently of cookie mode.
 
-The installation guide recommends same-site hosting. Hosted verification for unrelated sites is pending. [Cookie contract](API.md#session-cookies) · [Cross-site work](https://github.com/rendall/simple-comment/issues/388)
+The installation guide recommends same-site hosting. Hosted verification for unrelated sites is pending. [Cookie contract](API.md#session-cookies) · [Mode changes and rollback](MAINTENANCE.md#change-or-roll-back-the-cookie-mode) · [Cross-site work](https://github.com/rendall/simple-comment/issues/388)
 
 ## Optional settings
 
