@@ -39,7 +39,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Extend the shared policy for issuance, selection and expiry.” (In Scope)
     - “Use `Secure` on HTTPS for both modes and retain the HTTP loopback development flow.” (In Scope)
 
-- [ ] C03 `[backend]` Return the signed-out response from `src/functions/verify.ts` for an unusable active cookie. Return `401` for expired or retired-key cookie tokens and ambiguous values. Use the existing Bearer path in the absence of the active cookie, including when the inactive cookie is present. Preserve Bearer-only verification outcomes and service errors.
+- [x] C03 `[backend]` Return the signed-out response from `src/functions/verify.ts` for an unusable active cookie. Return `401` for expired or retired-key cookie tokens and ambiguous values. Use the existing Bearer path in the absence of the active cookie, including when the inactive cookie is present. Preserve Bearer-only verification outcomes and service errors.
+  - Evidence — The verification suite passed all 83 tests. Unusable cookies enter the existing signed-out response, including expired and retired-key tokens. Tests covered both cookie orders, Bearer behavior and preserved service errors in both modes.
   - Depends on C02.
   - Validate with T02 and T05.
   - Trace

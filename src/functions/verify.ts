@@ -58,19 +58,12 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
   const cookieToken = getCookieToken(eventHeaders)
 
   if (cookieToken === undefined && !hasBearerScheme(eventHeaders)) {
-    return addHeaders(
-      {
-        ...error401UserNotAuthenticated,
-        body: "No Cookie header 'simple-comment-token' value",
-      },
-      headers
-    )
+    return addHeaders(error401UserNotAuthenticated, headers)
   }
 
   const handleMethod = (
     method: APIGatewayEvent["httpMethod"]
   ): Promise<Success<TokenClaim> | Success | Error> => {
-    // This is going to throw an error. q.v. https://github.com/auth0/node-jsonwebtoken#errors--codes
     const token =
       cookieToken === undefined
         ? getAuthCredentials(getAuthHeaderValue(eventHeaders))
@@ -78,7 +71,9 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
 
     switch (method) {
       case "GET":
-        return service.verifyGET(token)
+        return cookieToken === null
+          ? Promise.resolve(error401UserNotAuthenticated)
+          : service.verifyGET(token)
       case "OPTIONS":
         return new Promise<Success>(resolve => resolve({ ...success200OK }))
       default:
@@ -88,6 +83,13 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
 
   try {
     const response = await handleMethod(event.httpMethod)
+    if (
+      event.httpMethod === "GET" &&
+      cookieToken !== undefined &&
+      (response.statusCode === 400 || response.statusCode === 403)
+    ) {
+      return addHeaders(error401UserNotAuthenticated, headers)
+    }
     return addHeaders(response, headers)
   } catch (error) {
     return addHeaders(toApiError(error, error500InternalServerError), headers)

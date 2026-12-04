@@ -1,7 +1,18 @@
+import type { Context } from "aws-lambda"
 import type { NetlifyRequest } from "../../lib/backend-utilities"
-import { getAuthToken } from "../../lib/crypt"
-import { error401BadCredentials } from "../../lib/messages"
-import type { Headers, Success } from "../../lib/simple-comment-types"
+import { sign } from "jsonwebtoken"
+import { getAuthToken, getExpirationTime } from "../../lib/crypt"
+import {
+  error401BadCredentials,
+  error500InternalServerError,
+} from "../../lib/messages"
+import type {
+  AuthToken,
+  Error,
+  Headers,
+  Success,
+  TokenClaim,
+} from "../../lib/simple-comment-types"
 
 const apiOrigin = "https://comments.example.test"
 const embedOrigin = "https://publisher.example.test"
@@ -30,6 +41,10 @@ const setup = (
     })),
     gauthPOST: jest.fn<Promise<Success>, []>(),
     authDELETE: jest.fn<Promise<Success>, [rawUrl?: string]>(),
+    verifyGET: jest.fn<
+      Promise<Success<TokenClaim> | Error>,
+      [token?: AuthToken | null]
+    >(),
   }
   const originalEnv = process.env
   process.env = {
@@ -41,6 +56,7 @@ const setup = (
   let handlers!: {
     auth: typeof import("../../functions/auth").handler
     gauth: typeof import("../../functions/gauth").handler
+    verify: typeof import("../../functions/verify").handler
   }
 
   try {
@@ -58,6 +74,7 @@ const setup = (
       )
       service.gauthPOST.mockImplementation(cookieService.gauthPOST)
       service.authDELETE.mockImplementation(cookieService.authDELETE)
+      service.verifyGET.mockImplementation(cookieService.verifyGET)
 
       jest.doMock("../../lib/MongodbService", () => ({
         MongodbService: jest.fn(() => service),
@@ -65,6 +82,7 @@ const setup = (
       handlers = {
         auth: jest.requireActual("../../functions/auth").handler,
         gauth: jest.requireActual("../../functions/gauth").handler,
+        verify: jest.requireActual("../../functions/verify").handler,
       }
     })
   } finally {
@@ -80,13 +98,17 @@ const setup = (
     extra: Partial<NetlifyRequest> = {}
   ) => {
     const path = `/.netlify/functions/${route}`
-    const response = await handlers[route]({
-      path,
-      httpMethod: method,
-      rawUrl: `${apiOrigin}${path}`,
-      headers,
-      ...extra,
-    } as NetlifyRequest)
+    const response = await handlers[route](
+      {
+        path,
+        httpMethod: method,
+        rawUrl: `${apiOrigin}${path}`,
+        headers,
+        ...extra,
+      } as NetlifyRequest,
+      {} as Context,
+      jest.fn()
+    )
     const responseHeaders: Headers = response.headers
     return { ...response, headers: responseHeaders }
   }
@@ -384,3 +406,72 @@ test.each([false, true])(
     expect(service.gauthPOST).toHaveBeenCalledTimes(1)
   }
 )
+
+describe.each([false, true])("verify sessions with partitioning=%s", mode => {
+  const active = mode
+    ? "__Host-simple_comment_partitioned_token"
+    : "simple_comment_token"
+  const inactive = mode
+    ? "simple_comment_token"
+    : "__Host-simple_comment_partitioned_token"
+  const expired = getAuthToken("expired-member", getExpirationTime(-60))
+  const retired = sign(
+    { user: "retired-member", exp: getExpirationTime(60) },
+    "retired-fixture-signing-key"
+  )
+
+  it("uses the active cookie regardless of order and preserves Bearer access", async () => {
+    const { request, service } = setup(mode)
+    const current = `${active}=${newMemberToken}`
+    const other = `${inactive}=${getAuthToken("other-member")}`
+    for (const Cookie of [`${current}; ${other}`, `${other}; ${current}`]) {
+      const response = await request("verify", "GET", {
+        Cookie,
+        Authorization: bearer,
+      })
+      expect(response.statusCode).toBe(200)
+      expect(service.verifyGET).toHaveBeenLastCalledWith(newMemberToken)
+    }
+    expect((await request("verify", "GET", { Cookie: other })).statusCode).toBe(
+      401
+    )
+    expect(
+      (await request("verify", "GET", { Cookie: other, Authorization: bearer }))
+        .statusCode
+    ).toBe(200)
+    expect(service.verifyGET).toHaveBeenLastCalledWith(bearer.slice(7))
+  })
+
+  it("treats unusable cookies as signed out and keeps Bearer errors", async () => {
+    const { request } = setup(mode)
+    for (const Cookie of [
+      `${active}=`,
+      `${active}=malformed`,
+      `${active}=${expired}`,
+      `${active}=${retired}`,
+      `${active}=${newMemberToken}; ${active}=${newMemberToken}`,
+    ]) {
+      expect(
+        (await request("verify", "GET", { Cookie, Authorization: bearer }))
+          .statusCode
+      ).toBe(401)
+    }
+    expect(
+      (await request("verify", "GET", { Authorization: "Bearer malformed" }))
+        .statusCode
+    ).toBe(400)
+    expect(
+      (await request("verify", "GET", { Authorization: `Bearer ${expired}` }))
+        .statusCode
+    ).toBe(403)
+  })
+
+  it("preserves operational errors for active cookie requests", async () => {
+    const { request, service } = setup(mode)
+    service.verifyGET.mockResolvedValueOnce(error500InternalServerError)
+    const response = await request("verify", "GET", {
+      Cookie: `${active}=${newMemberToken}`,
+    })
+    expect(response.statusCode).toBe(500)
+  })
+})
