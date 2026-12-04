@@ -55,7 +55,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Update `docs/API.md` and the OpenAPI cookie schemes, issuance and expiry descriptions, and cookie-specific `/verify` responses.” (In Scope)
     - “Describe the schemes as alternatives selected by the deployment.” (In Scope)
 
-- [ ] C05 `[docs]` Update `example.env`, `docs/CONFIGURATION.md`, `docs/INSTALLATION.md` and `docs/TROUBLESHOOTING.md` for the one-setting design. Give both same-site arrangements the default Strict mode. Explain that an exact `ALLOW_ORIGIN` entry conveys cookie and signed-in-write trust independently of the flag. Keep scoped topic referrer examples and restrict new cross-site installation guidance to verified arrangements.
+- [x] C05 `[docs]` Update `example.env`, `docs/CONFIGURATION.md`, `docs/INSTALLATION.md` and `docs/TROUBLESHOOTING.md` for the one-setting design. Give both same-site arrangements the default Strict mode. Explain that an exact `ALLOW_ORIGIN` entry conveys cookie and signed-in-write trust independently of the flag. Keep scoped topic referrer examples and restrict new cross-site installation guidance to verified arrangements.
+  - Evidence — Updated the environment template, both same-site installation examples, the configuration reference and troubleshooting. Exact-origin trust is separate from the cookie setting. The supported installation instructions still use same-site hosting pending hosted verification.
   - Depends on C02.
   - Validate against the setting in C02 and the observed behavior in T03 and T07.
   - Trace

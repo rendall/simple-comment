@@ -81,7 +81,7 @@ If the signing key is exposed or you need to invalidate tokens signed with it, r
 | Variable                      | Value and example                                                                                                                                                                     | Availability                 | Sensitivity   |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
 | `ALLOW_ORIGIN`                | Comma-separated trusted origins and, where needed, topic-creation patterns. Required. See below.                                                                                      | Functions                    | Configuration |
-| `IS_CROSS_SITE`               | Set to `true` for direct requests from a different origin, including subdomains on the same site. Otherwise set `false` or leave unset. Only the exact value `true` enables the mode. | Functions                    | Configuration |
+| `PARTITIONED_COOKIES`         | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`. | Functions | Configuration |
 | `VITE_SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API.          | Builds; local frontend build | Public        |
 
 The older name `SIMPLE_COMMENT_API_URL` is supported for existing configurations. `VITE_SIMPLE_COMMENT_API_URL` takes precedence. Prefer the latter for new installations.
@@ -90,7 +90,6 @@ For the initial deployment, use the Netlify project's own HTTPS address:
 
 ```dotenv
 ALLOW_ORIGIN=https://your-comment-project.netlify.app
-IS_CROSS_SITE=false
 VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
@@ -100,32 +99,34 @@ For example, the website `https://blog.example.com` and API host `https://commen
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,https://comments.example.com
-IS_CROSS_SITE=true
 VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
 ```
 
-If both the website and API use the same origin, keep `IS_CROSS_SITE=false` and the relative API URL. For a site with several pages, you may need both the exact origin and a hostname/path pattern:
+If both the website and API use the same origin, keep the relative API URL. For a site with several pages, you may need both the exact origin and a hostname/path pattern:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**
-IS_CROSS_SITE=false
 VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
-This last example requires the API to be available at `https://blog.example.com/.netlify/functions`. An origin includes the scheme, hostname and any non-default port, not the path. Separate projects with unrelated hostnames can encounter third-party cookie restrictions even with the correct API configuration; see [#388](https://github.com/rendall/simple-comment/issues/388) for the ongoing investigation.
+This last example requires the API to be available at `https://blog.example.com/.netlify/functions`. An origin consists of the scheme, hostname and any non-default port. Both same-site examples use the default Strict cookie policy.
 
 #### Allowed origins and new discussions
 
 `ALLOW_ORIGIN` configures cross-origin API access, trusted embed origins, and automatic discussion creation.
 
-- **Session cookies and signed-in writes.** Sign-in and logout require trusted origin evidence even when the request starts without a session cookie. The same origin rules apply when a browser uses its session cookie to write. The API accepts its own origin or, with `IS_CROSS_SITE=true`, an exact embed origin in `ALLOW_ORIGIN`. A rejected origin check returns HTTP 403. Bearer-only resource requests use token authorization. [Authentication API](API.md#auth)
+- **Session cookies and signed-in writes.** Sign-in, guest session issuance and logout require trusted origin evidence even when the request starts without a session cookie. The same rules apply when a browser uses its session cookie to write. The API trusts its own origin and exact embed origins listed in `ALLOW_ORIGIN` in either cookie mode. Account permissions and moderation still govern the requested operation. A rejected origin check returns HTTP 403. Bearer-only resource requests use token authorization. [Authentication API](API.md#auth)
 - **Creation of new discussions.** For automatic topic creation, the server checks the referring page against allowed patterns. It normalizes the address (including removing protocol, query, hash and directory index) and matches it using glob patterns. A browser may send just an origin or the full referring address. If needed, add a pattern such as `blog.example.com/**` alongside the exact origin. A missing referrer can prevent automatic creation.
 
 For local Vite and Netlify development, the relative API URL lets the widget use the browser's same-origin evidence through the proxy. Include the actual frontend origin in `ALLOW_ORIGIN` for local discussion creation. [Local development](DEVELOPMENT.md#frontend-builddev-workflow)
 
 See [MDN's referrer policy explanation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy). Use only your intended website origins and appropriately scoped page patterns. Do not use a blanket `*` to resolve configuration problems. Test a new nested page, not just an existing discussion.
 
-`IS_CROSS_SITE=true` causes login cookies to use `SameSite=None; Secure; HttpOnly` and enables trusted cross-origin cookie writes. With it unset or false, login cookies use `SameSite=Strict; HttpOnly`. A third-party cookie block is a separate browser restriction; do not ask readers to disable their privacy settings.
+#### Partitioned sessions
+
+The default is an unpartitioned `SameSite=Strict` session cookie. `PARTITIONED_COOKIES=true` selects partitioned sessions for the installation. Each unrelated top-level site has its own session in browsers that support partitioning. The API checks request provenance independently of cookie mode.
+
+The installation guide recommends same-site hosting. Hosted verification for unrelated sites is pending. [Cookie contract](API.md#session-cookies) · [Cross-site work](https://github.com/rendall/simple-comment/issues/388)
 
 ## Optional settings
 
