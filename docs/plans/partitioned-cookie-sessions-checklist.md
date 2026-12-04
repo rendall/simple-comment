@@ -124,7 +124,8 @@ Source plan: [Partitioned cookie sessions](partitioned-cookie-sessions.md) · [M
     - “Use `perf:assets` and the browser fixture to compare shipped frontend assets and startup requests.” (Validation Strategy)
     - “Check there is one `Set-Cookie` on a successful browser issuance or expiry response and report any observed overhead from old cookies in requests.” (Validation Strategy)
 
-- [ ] T09 `[validation]` Record implementation PR readiness against `master`. Confirm the merged #299 base, the new default, removal of the old runtime setting and alignment of active examples. Run `yarn run ci:local` and attach validation evidence and any deferred release coverage to the PR.
+- [x] T09 `[validation]` Record implementation PR readiness against `master`. Confirm the merged #299 base, the new default, removal of the old runtime setting and alignment of active examples. Run `yarn run ci:local` and attach validation evidence and any deferred release coverage to the PR.
+  - Evidence — `yarn run ci:local` passed lint, format, type checking, production build and all 1350 tests. The local environment used the installed MongoDB binary and skipped the Cypress binary download. The separate browser runs used Chromium. The branch includes #299 and defaults partitioning off.
   - Depends on C06 and T02 through T08, including recorded dispositions for target browsers and hosted coverage.
   - Trace
     - “Runtime configuration and active examples use `PARTITIONED_COOKIES` as the sole cookie switch.” (Acceptance Criteria)
