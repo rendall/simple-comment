@@ -64,7 +64,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
     - “Record whether startup clears the saved credentials, which guest returns and whether they can still act as the author of an earlier comment.” (In Scope)
     - “Use the existing explicit-logout policy as its own comparison.” (In Scope)
 
-- [ ] T06 `[validation]` Verify partition isolation. In one candidate browser profile, sign in on the first unrelated site and check that the second site and the API's demo start independently. Establish separate test sessions on the second site and demo. Sign out on the first site and verify the resulting identities on all three pages after reload.
+- [x] T06 `[validation]` Verify partition isolation. In one candidate browser profile, sign in on the first unrelated site and check that the second site and the API's demo start independently. Establish separate test sessions on the second site and demo. Sign out on the first site and verify the resulting identities on all three pages after reload.
+  - Evidence. One Chromium profile held three distinct partition keys and three intended identities across two unrelated sites and the API demo. Logout on the first site removed only its cookie. Reload verified 401 there and 200 with the expected identities on the other two pages.
   - Depends on T04.
   - Trace
     - “Separate browser sessions on unrelated top-level sites are acceptable.” (In Scope)
