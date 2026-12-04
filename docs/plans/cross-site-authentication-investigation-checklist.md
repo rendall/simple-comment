@@ -101,7 +101,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
   - Trace
     - “For the cookie-only candidate, verify the compiled frontend, dependency set and startup request sequence with matched builds and the existing asset reporter.” (Validation Strategy)
 
-- [ ] T11 `[validation]` Apply the stopping conditions. Review the controls and candidate results and record whether a repeat could change the decision. Use at most one same-settings repeat and retain both observations if used. If a stopping condition applies earlier, record the reason and the coverage of the remaining conditional items.
+- [x] T11 `[validation]` Apply the stopping conditions. Review the controls and candidate results and record whether a repeat could change the decision. Use at most one same-settings repeat and retain both observations if used. If a stopping condition applies earlier, record the reason and the coverage of the remaining conditional items.
+  - Evidence. The completed Chromium cases resolved clean viability, returning guest parity and the legacy migration decision. No decision-critical series needed a repeat. The two missing opt-out cases ran after a fixture-name fix, and the guest control used a working same-site baseline. Firefox, Safari, iOS and hosted behavior remain unverified.
   - Depends on the applicable T03 through T10 results.
   - Trace
     - “Allow at most one repeat of a decision-critical failure under the same settings after checking the setup.” (Stopping Conditions)
