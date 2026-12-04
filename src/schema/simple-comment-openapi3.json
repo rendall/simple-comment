@@ -1526,13 +1526,13 @@
     "/gauth": {
       "post": {
         "summary": "Issue a guest authentication token",
-        "description": "A successful POST from a trusted origin sets the simple_comment_token cookie. The response body is OK by default.",
+        "description": "A successful POST from a trusted origin sets the simple_comment_token cookie by default. A nonempty token query value requests a JWT in the response body without setting a cookie. A token-only client may omit provenance headers. Any supplied provenance must be trusted.",
         "security": [],
         "parameters": [
           {
             "name": "token",
             "in": "query",
-            "description": "Any non-empty value returns the JWT in the response body. If omitted or empty, the response body is OK.",
+            "description": "Any nonempty value returns a plain-text JWT without setting a cookie. If omitted or empty, the response body is OK and the session cookie is set for a trusted request.",
             "schema": {
               "type": "string"
             },
@@ -1541,12 +1541,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Guest token issued. The body contains OK or the JWT, depending on the token query parameter.",
+            "description": "Guest token issued. The body contains the JWT in token-only mode and OK in cookie mode.",
             "headers": {
               "Set-Cookie": {
-                "description": "Sets the HttpOnly simple_comment_token cookie to the JWT. The cookie uses SameSite=Strict or SameSite=None with Secure, depending on the deployment configuration.",
+                "description": "In cookie mode, sets the HttpOnly simple_comment_token cookie to the JWT. The cookie uses SameSite=Strict or SameSite=None with Secure, depending on the deployment configuration.",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "Prevents caching guest credentials",
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
                 }
               }
             },

@@ -79,22 +79,25 @@ export const handler = async (event: NetlifyRequest) => {
 
 const handleGauth = async (event: NetlifyRequest) => {
   const eventHeaders = toDefinedHeaders(event.headers)
-  if (getRequestProvenance(event, eventHeaders) !== "trusted") {
+  const tokenOnly = Boolean(event.queryStringParameters?.token)
+  const provenance = getRequestProvenance(event, eventHeaders)
+  const allowed =
+    provenance === "trusted" || (tokenOnly && provenance === "absent")
+  if (!allowed) {
     return error403UntrustedSessionOrigin
   }
 
   const gauthResponse = await service.gauthPOST()
   if (gauthResponse.statusCode !== success200OK.statusCode) return gauthResponse
 
-  const token = gauthResponse.body
-  const headers = {
-    "Cache-Control": "no-store",
-    "Set-Cookie": issueSessionCookie(token),
+  const headers = { "Cache-Control": "no-store" }
+  if (tokenOnly) return { ...gauthResponse, headers }
+
+  return {
+    ...success200OK,
+    headers: {
+      ...headers,
+      "Set-Cookie": issueSessionCookie(gauthResponse.body),
+    },
   }
-
-  const allowToken = event.queryStringParameters?.token
-
-  return allowToken
-    ? { ...success200OK, headers, body: token }
-    : { ...success200OK, headers }
 }

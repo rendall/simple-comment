@@ -54,7 +54,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
     - “Update the service method and API mapping, API client, OpenAPI spec, and guest and operator documentation.” (In Scope)
     - “prevent caching credential-bearing responses.” (In Scope)
 
-- [ ] C06 `[contract]` Make a nonempty `token` query in `handleGauth` an explicit token-only response. Return the new guest JWT as plain text with `Cache-Control: no-store` and no `Set-Cookie`. Permit this response with absent provenance. Require trusted evidence if `Origin`, `Referer`, or `Sec-Fetch-Site` is supplied. Continue to apply the guest policy to both forms. Describe the response branches and required provenance in the `/gauth` OpenAPI operation.
+- [x] C06 `[contract]` Make a nonempty `token` query in `handleGauth` an explicit token-only response. Return the new guest JWT as plain text with `Cache-Control: no-store` and no `Set-Cookie`. Permit this response with absent provenance. Require trusted evidence if `Origin`, `Referer`, or `Sec-Fetch-Site` is supplied. Continue to apply the guest policy to both forms. Describe the response branches and required provenance in the `/gauth` OpenAPI operation.
   - Depends on C05.
   - Validation — T02 and T05.
   - Trace
