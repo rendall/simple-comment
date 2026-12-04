@@ -13,7 +13,8 @@ Source plan: [Cross-site authentication investigation](cross-site-authentication
 
 ## Atomic Checklist
 
-- [ ] T01 `[setup]` Establish the common reference environment. Pin the source, production flags and the status of #299 and #293 at that revision. Prepare a disposable database, test identities and nested HTTPS pages for the API's own origin, a different origin on the same site, and two unrelated sites that use the same API. Record the exact origin entries, topic policy, widget/API addresses, privacy settings and available browser versions. Run the existing auth-service tests, `src/tests/backend/utilities.test.ts`, `src/tests/backend/api.test.ts` and `src/tests/backend/cookie-write-origin.test.ts` as functional references.
+- [x] T01 `[setup]` Establish the common reference environment. Pin the source, production flags and the status of #299 and #293 at that revision. Prepare a disposable database, test identities and nested HTTPS pages for the API's own origin, a different origin on the same site, and two unrelated sites that use the same API. Record the exact origin entries, topic policy, widget/API addresses, privacy settings and available browser versions. Run the existing auth-service tests, `src/tests/backend/utilities.test.ts`, `src/tests/backend/api.test.ts` and `src/tests/backend/cookie-write-origin.test.ts` as functional references.
+  - Evidence. Pinned master at `85b46dc` and the approved checklist at `70a8ead`. The real HTTPS widget read a seeded topic and verified a fresh signed-out profile in Chromium 156. The selected backend tests passed 111 cases and the frontend unit command passed 225. The pinned source still has the #299 issuance and #293 verification behaviors.
   - Trace
     - “Pin one source revision and build settings.” (In Scope)
     - “Use a disposable database, test identities and nested HTTPS pages with the real widget.” (In Scope)
