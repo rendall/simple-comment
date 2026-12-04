@@ -37,6 +37,7 @@ import {
 } from "../apiClient"
 import {
   authPersistence,
+  hasReusableGuestCredentials,
   type AuthPersistence,
   type StoredGuestIdentity,
 } from "./auth-persistence"
@@ -436,9 +437,9 @@ export const createAuthService = (
       }
 
       const reuseStoredGuest = async (): Promise<boolean> => {
-        const { id, challenge } = guestIdentity ?? {}
+        if (!hasReusableGuestCredentials(guestIdentity)) return false
 
-        if (!id || !challenge) return false
+        const { id, challenge } = guestIdentity
 
         try {
           const authResponse = await postAuth(id, challenge)

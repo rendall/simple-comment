@@ -10,7 +10,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
 
 ### Implementation items
 
-- [ ] C01 `[frontend]` Apply one reusable-pair check to `loadStoredGuestIdentity()` in `src/lib/auth-persistence.ts` and to the chosen candidate in `loginGuest()` in `src/lib/auth-service.ts`. Use `isGuestId` from `src/lib/shared-utilities.ts` and require a nonempty challenge that the existing Basic client can send. Leave name and email optional. Keep explicit-input precedence. Let an unusable chosen candidate enter the existing missing-credentials flow.
+- [x] C01 `[frontend]` Apply one reusable-pair check to `loadStoredGuestIdentity()` in `src/lib/auth-persistence.ts` and to the chosen candidate in `loginGuest()` in `src/lib/auth-service.ts`. Use `isGuestId` from `src/lib/shared-utilities.ts` and require a nonempty challenge that the existing Basic client can send. Leave name and email optional. Keep explicit-input precedence. Let an unusable chosen candidate enter the existing missing-credentials flow.
   - Validation — T01 and T03.
   - Trace
     - “Use the same eligibility for injected guest command input and persisted input, preserving existing precedence.” (In Scope)
