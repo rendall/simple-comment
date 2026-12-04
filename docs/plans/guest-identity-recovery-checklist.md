@@ -53,7 +53,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
     - “Exercise an expired active cookie as a second way into the same signed-out 401 path.” (Validation Strategy)
     - “Use a blocked or withheld cookie fixture after accepted credentials to assert no fresh issuance.” (Validation Strategy)
 
-- [ ] T05 `[validation]` Run the focused frontend tests and `yarn run ci:local`. Record the original failing assertions, the passing results, the browser checks, and startup request counts in the implementation PR. Use redacted evidence.
+- [x] T05 `[validation]` Run the focused frontend tests and `yarn run ci:local`. Record the original failing assertions, the passing results, the browser checks, and startup request counts in the implementation PR. Use redacted evidence.
   - Depends on T01–T04.
   - Focused command — `yarn test:frontend:unit --runTestsByPath src/tests/frontend/auth-persistence.test.ts src/tests/frontend/auth-service.init.test.ts src/tests/frontend/auth-service.persistence.test.ts src/tests/frontend/auth-service.login-guest.test.ts src/tests/frontend/auth-service.logout.test.ts src/tests/frontend/auth-service.retry.test.ts`.
   - Trace
