@@ -1,6 +1,6 @@
 # Session cookie integrity checklist
 
-Status — Plan approved, checklist ready for review
+Status — Approved for implementation
 
 Source plan: [Approved #299 assessment and plan](https://github.com/rendall/simple-comment/issues/299#issuecomment-7409336253)
 
@@ -84,7 +84,7 @@ The audit at `85b46dc` establishes three session cookie writers and the missing 
 
 ## Validation items
 
-- [ ] T00 `[validation]` Record the source audit and the normal browser baseline on the current implementation base before editing runtime code. Use a disposable deployment and separate test profiles for ordinary and guest sign-in, reload, and logout through the stock widget. Record revision, browser version, topology, statuses, signed-in or signed-out outcomes, and startup and guest request counts. Keep sensitive response values out of the evidence. Record any unavailable browser or deployment coverage and keep the vulnerability reproduction status unverified.
+- [x] T00 `[validation]` Record the source audit and the normal browser baseline on the current implementation base before editing runtime code. Use a disposable deployment and separate test profiles for ordinary and guest sign-in, reload, and logout through the stock widget. Record revision, browser version, topology, statuses, signed-in or signed-out outcomes, and startup and guest request counts. Keep sensitive response values out of the evidence. Record any unavailable browser or deployment coverage and keep the vulnerability reproduction status unverified.
   - Trace
     - “Browser reproduction and browser-specific reachability remain unverified.” (Independent assessment)
     - “Record actual browser and deployment coverage.” (Validation Strategy)
