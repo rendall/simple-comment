@@ -47,7 +47,7 @@ Base the implementation on current `master`. At review it was [`0ff9ca6`](https:
     - “Add any missing assertions about retained storage, unexpected identity, and successful or failed logout and switching.” (Validation Strategy)
     - “If replacement fails, leave the original record for a later explicit retry.” (In Scope)
 
-- [ ] T04 `[validation]` Smoke-test the real widget with a disposable backend and database in a supported browser setup. Post as a guest. Reproduce missing-cookie and expired-active-cookie startup separately, confirm 401 and no additional startup requests, then continue as Guest and verify edit access to the original comment. Confirm logout followed by reload clears recovery. Withhold the replacement cookie after an accepted sign-in and confirm no fresh issuance. Record the browser and setup without credential values.
+- [x] T04 `[validation]` Smoke-test the real widget with a disposable backend and database in a supported browser setup. Post as a guest. Reproduce missing-cookie and expired-active-cookie startup separately, confirm 401 and no additional startup requests, then continue as Guest and verify edit access to the original comment. Confirm logout followed by reload clears recovery. Withhold the replacement cookie after an accepted sign-in and confirm no fresh issuance. Record the browser and setup without credential values.
   - Depends on C02 and C03.
   - Trace
     - “Exercise an expired active cookie as a second way into the same signed-out 401 path.” (Validation Strategy)
