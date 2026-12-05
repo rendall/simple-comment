@@ -60,7 +60,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “`POST /user` handles ordinary registration.” (In Scope / Account creation and session issuance)
     - “public operations apply the same policy and visibility as for an anonymous visitor” (In Scope / Account authorization)
 
-- [ ] C08 `[backend]` Require the same active actor for account updates and deletion in `MongodbService.userPUT()` and `userDELETE()`. Reuse the actor for authorization and for a self target. Return `401` for an inactive actor before applying account permissions. Preserve early request rejections and the existing target, role and reservation rules for active actors. Validate with T01.
+- [x] C08 `[backend]` Require the same active actor for account updates and deletion in `MongodbService.userPUT()` and `userDELETE()`. Reuse the actor for authorization and for a self target. Return `401` for an inactive actor before applying account permissions. Preserve early request rejections and the existing target, role and reservation rules for active actors. Validate with T01.
   - Depends on C02.
   - Trace
     - “Reuse the actor record for role, ownership and visibility decisions.” (In Scope / Account authorization)

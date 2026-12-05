@@ -764,8 +764,11 @@ describe("Account privilege persistence and administration", () => {
         statusCode: 409,
       })
       expect(await service.userDELETE(regular.id, regular.id)).toBe(
-        error404UserUnknown
+        error401UserNotAuthenticated
       )
+      expect(
+        await service.userPUT(regular.id, { name: "Late edit" }, regular.id)
+      ).toBe(error401UserNotAuthenticated)
       expect(await users.findOne(reservation)).toEqual(deleted)
     })
 

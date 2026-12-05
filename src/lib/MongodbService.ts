@@ -556,13 +556,8 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
-    const users = await this.getAccounts()
     const authUser = await this.findActiveUser(authUserId)
-    if (!authUser)
-      return {
-        ...error404UserUnknown,
-        body: "Authenticating user not found",
-      }
+    if (!authUser) return error401UserNotAuthenticated
 
     const { isAdmin, privilege } = getUserRole(authUser)
     const isSelf = targetId === authUser.id
@@ -595,7 +590,7 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
-    const foundUser = await this.findActiveUser(targetId)
+    const foundUser = isSelf ? authUser : await this.findActiveUser(targetId)
 
     if (!foundUser) {
       return error404UserUnknown
@@ -609,7 +604,7 @@ export class MongodbService extends AbstractDbService {
     const updatedUser = { ...foundUser, ...newProps }
 
     const checkUser = isGuestId(targetId)
-      ? validateGuestUser(updatedUser, authUserId, isAdmin)
+      ? validateGuestUser(updatedUser, authUser.id, isAdmin)
       : validateUser(updatedUser)
 
     if (!isValidResult(checkUser)) {
@@ -619,6 +614,7 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
+    const users = await this.getAccounts()
     const modifyResult = await users.findOneAndUpdate(
       { _id: foundUser._id, ...activeAccountFilter },
       { $set: updatedUser }
@@ -644,35 +640,31 @@ export class MongodbService extends AbstractDbService {
       return error401UserNotAuthenticated
     }
 
-    const users = await this.getAccounts()
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser) return error401UserNotAuthenticated
 
     if (userId === simpleCommentModeratorId) {
       return error403Forbidden
     }
 
-    const foundUser = await this.findActiveUser(userId)
+    const isSelf = authUser.id === userId
+    const foundUser = isSelf ? authUser : await this.findActiveUser(userId)
 
     if (!foundUser) {
       return error404UserUnknown
     }
 
-    const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error401UserNotAuthenticated
-    }
-
     const { isAdmin, privilege } = getUserRole(authUser)
-    const canDelete =
-      authUserId === userId
-        ? isAdmin || policy.canUserDeleteSelf
-        : canAdministerTarget(privilege, foundUser)
+    const canDelete = isSelf
+      ? isAdmin || policy.canUserDeleteSelf
+      : canAdministerTarget(privilege, foundUser)
 
     if (!canDelete) {
       return error403UserNotAuthorized
     }
 
     try {
+      const users = await this.getAccounts()
       const reservation: AccountReservation = {
         id: userId,
         dateDeleted: new Date(),
