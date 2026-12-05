@@ -8,6 +8,16 @@ const embedEntries = ["js/simple-comment.js", "css/simple-comment-style.css"]
 const assetExtensions = new Set([".js", ".mjs", ".css"])
 const gzipLevel = 6
 
+const budgetLabels = {
+  initialRawBytes: "Initial JS/CSS raw",
+  initialGzipBytes: "Initial JS/CSS gzip",
+  combinedRawBytes: "Combined JS/CSS raw",
+  combinedGzipBytes: "Combined JS/CSS gzip",
+}
+type BudgetMetric = keyof typeof budgetLabels
+type AssetBudgets = Record<BudgetMetric, number>
+const budgetMetrics = Object.keys(budgetLabels) as BudgetMetric[]
+
 const resolveAsset = (reference: string, importer = "") => {
   const [file] = reference.split(/[?#]/, 1)
   const rootRelative = file.startsWith("/")
@@ -176,20 +186,111 @@ export const measureEmbedAssets = (
   }
 }
 
+export const parseEmbedAssetBudgets = (json: string): AssetBudgets => {
+  const limits: unknown = JSON.parse(json)
+  const entries =
+    limits && typeof limits === "object" ? Object.entries(limits) : []
+  if (
+    entries.length !== budgetMetrics.length ||
+    !entries.every(
+      ([metric, bytes]) =>
+        Object.hasOwn(budgetLabels, metric) &&
+        typeof bytes === "number" &&
+        Number.isSafeInteger(bytes) &&
+        bytes >= 0
+    )
+  ) {
+    throw new Error(
+      `Expected nonnegative integer byte limits for ${budgetMetrics.join(", ")}`
+    )
+  }
+  return limits as AssetBudgets
+}
+
+export const compareEmbedAssetBudgets = (
+  { initial, deferred }: ReturnType<typeof measureEmbedAssets>,
+  limits: AssetBudgets
+) => {
+  const totals = {
+    initialRawBytes: initial.rawBytes,
+    initialGzipBytes: initial.gzipBytes,
+    combinedRawBytes: initial.rawBytes + deferred.rawBytes,
+    combinedGzipBytes: initial.gzipBytes + deferred.gzipBytes,
+  }
+  return budgetMetrics.map(metric => ({
+    metric,
+    label: budgetLabels[metric],
+    measuredBytes: totals[metric],
+    limitBytes: limits[metric],
+    excessBytes: Math.max(0, totals[metric] - limits[metric]),
+  }))
+}
+
+const checkBudgets = (directory: string) => {
+  const budgetFile = new URL("./embed-asset-budgets.json", import.meta.url)
+  let limits: AssetBudgets
+  try {
+    limits = parseEmbedAssetBudgets(readFileSync(budgetFile, "utf8"))
+  } catch (error) {
+    throw new Error(
+      `Invalid scripts/embed-asset-budgets.json. ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error }
+    )
+  }
+
+  const report = measureEmbedAssets(directory)
+  const { compression, initial, deferred } = report
+  const comparisons = compareEmbedAssetBudgets(report, limits)
+  console.info(
+    `Asset budget profile: Node ${compression.node}, zlib ${compression.zlib}, gzip level ${compression.level} per file`
+  )
+  console.info(
+    `Initial assets: ${initial.files.map(file => file.path).join(", ")}`
+  )
+  console.info(
+    `Deferred assets: ${deferred.files.map(file => file.path).join(", ") || "(none)"}`
+  )
+  for (const { label, measuredBytes, limitBytes, excessBytes } of comparisons) {
+    const excess = excessBytes > 0 ? `, ${excessBytes} bytes over limit` : ""
+    console.info(
+      `${label}: ${measuredBytes} bytes measured, limit ${limitBytes} bytes${excess}`
+    )
+  }
+  if (comparisons.some(({ excessBytes }) => excessBytes > 0)) {
+    console.error(
+      "Widget asset budget exceeded. Compare the listed assets with the base revision using yarn run perf:assets. See docs/PERFORMANCE.md for the budget policy."
+    )
+    process.exitCode = 1
+  }
+}
+
 const main = () => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { preload: { type: "string", multiple: true } },
+    options: {
+      "check-budget": { type: "boolean" },
+      preload: { type: "string", multiple: true },
+    },
   })
   if (positionals.length > 1) {
     throw new Error(
-      "Usage: yarn run perf:assets [build-directory] [--preload path]"
+      "Usage: yarn run perf:assets [build-directory] [--check-budget | --preload path]"
     )
+  }
+  const directory = positionals[0] ?? "dist"
+  if (values["check-budget"]) {
+    if (values.preload?.length) {
+      throw new Error(
+        "--check-budget measures the regular embed without --preload"
+      )
+    }
+    checkBudgets(directory)
+    return
   }
   const preloads = (values.preload ?? []).map(reference =>
     resolveAsset(reference)
   )
-  const report = measureEmbedAssets(positionals[0] ?? "dist", preloads)
+  const report = measureEmbedAssets(directory, preloads)
   console.info(JSON.stringify(report, null, 2))
 }
 

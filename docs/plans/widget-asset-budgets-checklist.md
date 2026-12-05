@@ -19,7 +19,7 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
 
 ## Atomic Implementation Items
 
-- [ ] C01 `[tooling]` Add budget enforcement to `main()` in `scripts/measure-embed-assets.ts`. Put only the four approved integer byte limits in `scripts/embed-asset-budgets.json` and read and validate them in `--check-budget` mode. Reuse `measureEmbedAssets()` with the regular entry points and no extra host preloads. Compare the initial raw and gzip totals and the sums of initial and deferred raw and gzip totals. Print all four measurements, limits, and positive excesses, along with the measured paths and compression profile. Allow equality and exit nonzero for any overage, invalid budget definition, or measurement error. Keep report-only JSON and its existing `--preload` option available.
+- [x] C01 `[tooling]` Add budget enforcement to `main()` in `scripts/measure-embed-assets.ts`. Put only the four approved integer byte limits in `scripts/embed-asset-budgets.json` and read and validate them in `--check-budget` mode. Reuse `measureEmbedAssets()` with the regular entry points and no extra host preloads. Compare the initial raw and gzip totals and the sums of initial and deferred raw and gzip totals. Print all four measurements, limits, and positive excesses, along with the measured paths and compression profile. Allow equality and exit nonzero for any overage, invalid budget definition, or measurement error. Keep report-only JSON and its existing `--preload` option available.
   - Depends on T01.
   - Verification — T02 exercises the comparisons and failure path. T03 and T04 exercise the checked-in definition through the required entry points.
   - Trace
