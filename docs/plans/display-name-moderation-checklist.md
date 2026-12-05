@@ -53,7 +53,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
   - Trace
     - “keep it out of persisted guest recovery data” (Give visitors and moderators a small review flow)
 
-- [ ] C07 `[api]` Expose the private submission in the existing authenticated self-profile read in `src/functions/user.ts` and `MongodbService.userGET`. Distinguish the self response from public and generic administrator responses in `src/lib/simple-comment-types.ts`, `src/apiClient.ts`, and `src/schema/simple-comment-openapi3.json`. Mark the private response non-cacheable. Preserve the existing profile update status and guest credential fields.
+- [x] C07 `[api]` Expose the private submission in the existing authenticated self-profile read in `src/functions/user.ts` and `MongodbService.userGET`. Distinguish the self response from public and generic administrator responses in `src/lib/simple-comment-types.ts`, `src/apiClient.ts`, and `src/schema/simple-comment-openapi3.json`. Mark the private response non-cacheable. Preserve the existing profile update status and guest credential fields.
   - Depends on C05 and C06.
   - Validation — Use `api.test.ts` and `MongodbService.test.ts` to compare complete self, ordinary, and administrator response bodies and cache headers. Verify generic admin reads and lists contain no candidate.
   - Trace

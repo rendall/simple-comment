@@ -12,6 +12,7 @@ import type {
   UserId,
   Topic,
   AdminSafeUser,
+  SelfProfile,
   DeletedComment,
   PublicSafeUser,
   UpdateUser,
@@ -510,7 +511,7 @@ export class MongodbService extends AbstractDbService {
   userGET = async (
     targetUserId?: UserId,
     authUserId?: UserId
-  ): Promise<Success<PublicSafeUser | AdminSafeUser> | Error> => {
+  ): Promise<Success<PublicSafeUser | SelfProfile> | Error> => {
     if (targetUserId === undefined)
       return { ...error400BadRequest, body: "resource is undefined" }
 
@@ -533,8 +534,21 @@ export class MongodbService extends AbstractDbService {
         : await this.findActiveUser(targetUserId)
     if (!user) return error404UserUnknown
 
-    const isSelf = authUser?.id === targetUserId
-    const body = toSafeUser(user, isSelf || getUserRole(authUser).isAdmin)
+    if (authUser?.id === targetUserId) {
+      const body: SelfProfile = toAdminSafeUser(user)
+      if (user.pendingName || user.nameManuallyHeld) {
+        body.nameModeration = {
+          ...(user.pendingName && { pendingName: user.pendingName.name }),
+          ...(user.nameManuallyHeld && { manuallyHeld: true }),
+        }
+      }
+      return {
+        ...success200OK,
+        headers: { "Cache-Control": "private, no-store" },
+        body,
+      }
+    }
+    const body = toSafeUser(user, getUserRole(authUser).isAdmin)
     return { ...success200OK, body }
   }
 

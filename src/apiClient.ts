@@ -1,6 +1,7 @@
 import { isResponseOk } from "./frontend-utilities"
 import type {
   AdminSafeUser,
+  SelfProfile,
   AuthToken,
   Comment,
   CommentId,
@@ -59,7 +60,7 @@ export const verifyUser = () =>
 /* getSelf
  * Request information about the current user and display it */
 export const getSelf = (claim: TokenClaim) =>
-  getOneUser(claim.user).then(res => res.body as AdminSafeUser)
+  getOneUser(claim.user).then(res => res.body as SelfProfile)
 
 /** verifySelf
  * Verify token information and then retrieve self information using getSelf
@@ -90,7 +91,7 @@ export const getAllUsers = () =>
 export const getOneUser = (userId: UserId) =>
   fetch(`${getSimpleCommentURL()}/user/${userId}`, {
     credentials: "include",
-  }).then(res => resolveBody<AdminSafeUser | PublicSafeUser>(res))
+  }).then(res => resolveBody<SelfProfile | PublicSafeUser>(res))
 
 /** Create a user
  * @async
