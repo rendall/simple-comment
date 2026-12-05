@@ -15,6 +15,7 @@ import type {
   Comment,
   Discussion,
   ServerResponse,
+  ServerResponseSuccess,
   User,
 } from "../../../lib/simple-comment-types"
 
@@ -32,7 +33,11 @@ vi.mock("../../../frontend-utilities", async importOriginal => ({
 
 const discussionId = "refresh-topic"
 const dateCreated = new Date()
-const author: User = { id: "author", name: "Comment author" }
+const author: User = {
+  id: "author",
+  name: "Comment author",
+  email: "author@example.test",
+}
 const original = {
   id: "existing-comment",
   parentId: discussionId,
@@ -49,7 +54,7 @@ const posted = {
 }
 const edited = { ...original, text: "Saved comment edit" }
 
-const success = <T>(body: T, status = 200): ServerResponse<T> => ({
+const success = <T>(body: T, status = 200): ServerResponseSuccess<T> => ({
   ok: true,
   status,
   statusText: "Success",
@@ -194,3 +199,39 @@ test.each(successfulWrites)(
     expect(getOneDiscussion).toHaveBeenCalledTimes(3)
   }
 )
+
+test("a second confirmed write supersedes the first replacement read", async () => {
+  const { viewer, widget } = await showDiscussion()
+  const olderRead = await startSignInRefresh(viewer)
+  const firstReplacement = holdDiscussionRead()
+  await respond(await submitPost(), success(posted, 201))
+  expect(screen.getByText(posted.text)).toBeInTheDocument()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(3)
+
+  const secondReplacement = holdDiscussionRead()
+  await respond(await submitEdit(), success(edited))
+  expect(screen.getByText(posted.text)).toBeInTheDocument()
+  expect(screen.getByText(edited.text)).toBeInTheDocument()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(4)
+
+  await respond(firstReplacement, discussion(original, posted))
+  expect(screen.queryByText(original.text)).not.toBeInTheDocument()
+  expect(screen.getByText(edited.text)).toBeInTheDocument()
+  expect(screen.getByText(posted.text)).toBeInTheDocument()
+  expect(loadingIndicator(widget.container)).toBeInTheDocument()
+
+  const otherComment = {
+    ...posted,
+    id: "other-comment",
+    text: "A comment only in the current response",
+  }
+  await respond(secondReplacement, discussion(edited, posted, otherComment))
+  expect(await screen.findByText(otherComment.text)).toBeInTheDocument()
+  expect(loadingIndicator(widget.container)).not.toBeInTheDocument()
+
+  await respond(olderRead, discussion(original))
+  expect(screen.getAllByText(posted.text)).toHaveLength(1)
+  expect(screen.getByText(edited.text)).toBeInTheDocument()
+  expect(screen.getByText(otherComment.text)).toBeInTheDocument()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(4)
+})
