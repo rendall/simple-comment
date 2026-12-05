@@ -430,6 +430,20 @@ describe("Comment moderation", () => {
       } as APIGatewayEvent)
   }
 
+  test("saves edits exactly at the configured UTF-16 length limit", async () => {
+    const existing = comment("maximum-length-edit")
+    await comments.insertOne(existing)
+    const text = `😀${"a".repeat(policy.maxCommentLengthChars - 2)}`
+
+    expect(
+      await service.commentPUT(existing.id, text, author.id)
+    ).toMatchObject({
+      statusCode: 200,
+      body: { text },
+    })
+    expect(await comments.findOne({ id: existing.id })).toMatchObject({ text })
+  })
+
   test("rejects edits one UTF-16 code unit over the limit without changing the saved comment", async () => {
     const existing = held("overlength-edit", { heldBy: moderator.id })
     await comments.insertOne(existing)

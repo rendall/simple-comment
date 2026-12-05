@@ -19,7 +19,7 @@ Apply the existing posting length limit to comment edits and cover the change in
 
 ## Validation
 
-- [ ] T01 `[tests]` Add a case in `src/tests/backend/comment.moderation.test.ts` for an authorized changed edit exactly at `policy.maxCommentLengthChars`. Include a character that uses two UTF-16 code units. Assert `200` and verify the replacement in MongoDB.
+- [x] T01 `[tests]` Add a case in `src/tests/backend/comment.moderation.test.ts` for an authorized changed edit exactly at `policy.maxCommentLengthChars`. Include a character that uses two UTF-16 code units. Assert `200` and verify the replacement in MongoDB.
   - Depends on C01.
   - Trace
     - “A changed edit at the limit succeeds and is saved.” (Acceptance Criteria)
