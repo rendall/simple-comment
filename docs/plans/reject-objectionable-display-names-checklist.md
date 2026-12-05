@@ -58,7 +58,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Run the existing backend suites with harmless fixture terms. Check literal substring, case and Unicode normalization, permitted names, the exact `400` body on all three writes, and no inserts or profile changes on rejection. Include a permitted administrator edit that matches and is rejected. In the guest handler cases verify that neither response mode issues credentials for a rejected name. Seed an already matching name and a padded equivalent name. Pause an email-only update after its account lookup, complete an allowed rename, then resume the email update and confirm both changes survive. Check that missing and empty lists add no term restriction, and that an unreadable or invalid runtime file uses the generic diagnostic and allows an otherwise valid write. Keep the comment moderation and existing auth checks passing. Verify all three OpenAPI `400` responses against the documented plain-text body.
+- [x] T01 `[validation]` Run the existing backend suites with harmless fixture terms. Check literal substring, case and Unicode normalization, permitted names, the exact `400` body on all three writes, and no inserts or profile changes on rejection. Include a permitted administrator edit that matches and is rejected. In the guest handler cases verify that neither response mode issues credentials for a rejected name. Seed an already matching name and a padded equivalent name. Pause an email-only update after its account lookup, complete an allowed rename, then resume the email update and confirm both changes survive. Check that missing and empty lists add no term restriction, and that an unreadable or invalid runtime file uses the generic diagnostic and allows an otherwise valid write. Keep the comment moderation and existing auth checks passing. Verify all three OpenAPI `400` responses against the documented plain-text body.
   - Depends on C01 through C03 and C06.
   - Command
     ```sh
@@ -71,6 +71,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
       src/tests/backend/comment-publication.test.ts \
       src/tests/backend/comment.moderation.test.ts
     ```
+  - Evidence — All 365 tests passed across the seven backend suites. The database fixtures cover no account write on a rejected signup, whole-profile preservation on rejected guest, registered and administrator edits, padded existing names and an email-only write overlapping an accepted rename. Both guest response modes returned the exact plain-text `400` without credentials. The existing matcher and authorization regressions and all three OpenAPI examples passed.
   - Trace
     - “Cover all three writes, a match inside a longer name, case and Unicode normalization, an allowed name, no write on failure, and both guest response modes with no credentials on rejection.” (Validation Strategy)
     - “Exercise unchanged and padded saved names, an email-only edit, a rejected rename with another field, and an email-only write overlapping an accepted rename.” (Validation Strategy)
