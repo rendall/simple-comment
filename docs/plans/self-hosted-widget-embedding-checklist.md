@@ -15,7 +15,7 @@ These items can proceed after checklist approval using the setting and guest beh
 - [x] C02 `[docs]` Reconcile the copied-assets alternative in `docs/INSTALLATION.md` with the production file tree. Explain how to obtain the complete public files from one compatible build, preserve their layout and load local CSS overrides after the widget stylesheet. Reconcile `docs/STYLING.md` wherever it describes this procedure. T01 checks the file set.
   - Trace:
     - “The fallback uses the public `js/`, `css/`, and referenced support files from the same build” (In Scope)
-- [ ] C03 `[docs]` Update `docs/TROUBLESHOOTING.md` to distinguish asset loading, API configuration and trusted origins, topic referrer checks, and session failures. Name the relevant CSP directives and origins, data URL avatars and partial inline styling under restrictive policies. T01 checks the guidance.
+- [x] C03 `[docs]` Update `docs/TROUBLESHOOTING.md` to distinguish asset loading, API configuration and trusted origins, topic referrer checks, and session failures. Name the relevant CSP directives and origins, data URL avatars and partial inline styling under restrictive policies. T01 checks the guidance.
   - Trace:
     - “Give the relevant directive and resource origin when troubleshooting” (In Scope)
 - [ ] C04 `[docs]` Explain upgrade behavior in `docs/MAINTENANCE.md` and link to it from the install procedure. Cover stable published URLs, replacing copied assets together with a compatible API release, and reload guidance for open pages, including the plain-text Markdown fallback. T01 checks the draft and T02 checks the hosted cutover.

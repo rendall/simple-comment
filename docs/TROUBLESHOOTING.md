@@ -34,11 +34,12 @@ Open your browser's developer tools. Most browsers offer a **Console** for messa
 
 - Check that the stylesheet, entry module and the module's supporting files return the expected CSS or JavaScript, rather than a 404 or an HTML error page. A module error mentioning MIME type can mean that the host served the wrong content.
 - Confirm that the stylesheet, the widget container and the module are present in your page. Check the actual addresses and retain all generated supporting files from one build. See [Embed the widget](INSTALLATION.md#embed-the-widget).
-- If your website restricts scripts, styles or connections using Content Security Policy (CSP), check which request is blocked. Where you control the policy, allow the specific intended asset and API addresses in the relevant directives, including [connect-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src) for API connections. Do not disable the entire policy.
+- For a remote embed, check for module CORS errors on the entry and its imported JavaScript. The asset server must serve these public modules with an appropriate CORS header and JavaScript MIME type. API access has its own trusted-origin settings.
+- If the Console reports a Content Security Policy (CSP) violation, check the blocked resource and directive. The asset origin needs permission under `script-src` and `style-src` (or their element-specific directives when set). The API origin needs permission under `connect-src`. Avatars use data URLs and can be missing if `img-src` blocks them. Restricting inline styles can affect some widget styling even when the stylesheet and commenting work. Keep your existing security policy and use narrowly scoped resource permissions where your site permits them.
 
 ### The widget cannot load a discussion or cannot post
 
-In the Network tab, find the request to your own comment API. Check its URL and response.
+In the Network tab, find the request to your own comment API. Check its URL and response. A relative API URL resolves against the publisher’s page. If the functions are on a separate deployment, build with its absolute API URL and redeploy.
 
 - **CORS error:** verify that the exact origin of your website (scheme, hostname and port) appears in `ALLOW_ORIGIN`, and that your widget uses the intended API address. Check the settings for [your chosen arrangement](INSTALLATION.md#4-add-comments-to-your-website). Redeploy and use the matching widget files.
 - **HTTP 403 on a write while signed in:** the API may have rejected the requesting origin or the user's permission. Verify the origin and cookie-write settings and read the response before changing participation policies. CORS permission and authorization to write are different checks. Wildcards and page patterns do not grant cookie-authenticated write access.
