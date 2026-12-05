@@ -84,7 +84,11 @@ import {
 } from "./messages"
 import { comparePassword, getAuthToken, hashPassword } from "./crypt"
 import * as jwt from "jsonwebtoken"
-import { isGuestId, isValidResult } from "./shared-utilities"
+import {
+  isGuestId,
+  isValidResult,
+  REGISTERED_HANDLE_RESERVED_ERROR,
+} from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
 import { getCommentPublication } from "./comment-publication"
 import { getBackendEnv } from "./env"
@@ -371,7 +375,7 @@ export class MongodbService extends AbstractDbService {
     if (isGuestId(newUser.id) && authUserId !== newUser.id) {
       return {
         ...error403Forbidden,
-        body: "New user id must not be in a guest id format",
+        body: REGISTERED_HANDLE_RESERVED_ERROR,
       }
     }
 

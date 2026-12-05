@@ -51,6 +51,7 @@ import {
   isDiscussion,
   toAdminSafeUser,
 } from "../../../src/lib/backend-utilities"
+import { validateRegisteredHandle } from "../../../src/lib/shared-utilities"
 import * as fs from "fs"
 import {
   alphaUserInput,
@@ -912,12 +913,41 @@ describe("Full API service test", () => {
       })
   })
 
+  test.each(["ab1-_", "a".repeat(36)])(
+    "POST to /user saves the valid registered handle %s unchanged",
+    async id => {
+      const adminUser = getAuthUser(u => u.isAdmin!)
+      const account = { ...testNewUser, id, email: mockEmail() }
+      const result = await service.userPOST(account, adminUser.id)
+      expect(result).toMatchObject({ statusCode: 201, body: { id } })
+      expect(await db.collection("users").findOne({ id })).toMatchObject({ id })
+    }
+  )
+
+  test.each(["abc", "abcd", "a".repeat(37), "Abcde", "abc d", "abc.d"])(
+    "POST to /user rejects the invalid registered handle %s",
+    async id => {
+      const result = await service.userPOST({ ...testNewUser, id })
+      expect(result).toEqual({
+        statusCode: 400,
+        body: expect.any(String),
+      })
+      expect(validateRegisteredHandle(id)).toEqual({
+        isValid: false,
+        reason: result.body,
+      })
+    }
+  )
+
   test("POST to /user with guest id and admin credentials should fail", async () => {
     const guestUser = { ...testNewUser, id: generateGuestId() }
     const authUser = getAuthUser(u => u.isAdmin!)
-    expect.assertions(1)
     const e = await service.userPOST(guestUser, authUser.id)
     expect(e).toHaveProperty("statusCode", 403)
+    expect(validateRegisteredHandle(guestUser.id)).toEqual({
+      isValid: false,
+      reason: e.body,
+    })
   })
   test("POST to /user with guest id and same credentials should succeed", () => {
     const id = generateGuestId()
