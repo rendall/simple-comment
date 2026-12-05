@@ -95,7 +95,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
       src/tests/backend/cookie-write-origin.test.ts \
       src/tests/backend/api.test.ts
     ```
-  - Evidence — Four focused backend suites passed all 269 tests on runtime revision `3fe1939`, rebased over #418. Disposable fixtures verified active, missing and reserved subjects, anonymous-equivalent public reads, protected `401`, role and target checks, and lookup failures. Handler tests covered Strict and partitioned cookies, Bearer precedence, no-store responses and trusted browser-write origins.
+  - Evidence — Four focused backend suites passed all 269 tests on runtime revision `3fe1939`, rebased over #418. Disposable fixtures verified active, missing and reserved subjects, anonymous-equivalent public reads, protected `401`, role and target checks, and lookup failures. Handler tests covered Strict and partitioned cookies, Bearer precedence, no-store responses and trusted browser-write origins. Both notification regression suites also passed all 131 tests with the approved inactive-author status and one account read for a self edit.
   - Trace
     - “Use deterministic service and handler tests on disposable data to check active, missing and deleted subjects, public fallback, and service failures.” (Validation Strategy)
     - “Cover both cookie modes and Bearer, existing provenance and precedence, and bootstrap conflicts including concurrent owner initialization.” (Validation Strategy)
