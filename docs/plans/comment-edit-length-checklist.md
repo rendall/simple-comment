@@ -23,7 +23,7 @@ Apply the existing posting length limit to comment edits and cover the change in
   - Depends on C01.
   - Trace
     - “A changed edit at the limit succeeds and is saved.” (Acceptance Criteria)
-- [ ] T02 `[tests]` Add a case in `src/tests/backend/comment.moderation.test.ts` for an authorized changed edit one UTF-16 code unit over the configured limit. Assert `413` with the exact body `Comment too long` and compare the stored record before and after the request.
+- [x] T02 `[tests]` Add a case in `src/tests/backend/comment.moderation.test.ts` for an authorized changed edit one UTF-16 code unit over the configured limit. Assert `413` with the exact body `Comment too long` and compare the stored record before and after the request.
   - Depends on C01 for a passing run.
   - Trace
     - “An authorized changed edit one UTF-16 code unit over returns `413` with `Comment too long` and preserves the stored record.” (Acceptance Criteria)

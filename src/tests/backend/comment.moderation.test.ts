@@ -430,6 +430,24 @@ describe("Comment moderation", () => {
       } as APIGatewayEvent)
   }
 
+  test("rejects edits one UTF-16 code unit over the limit without changing the saved comment", async () => {
+    const existing = held("overlength-edit", { heldBy: moderator.id })
+    await comments.insertOne(existing)
+    const filter = { id: existing.id }
+    const before = await comments.findOne(filter)
+    const text = `😀${"a".repeat(policy.maxCommentLengthChars - 1)}`
+    const request = createRequest()
+
+    expect(
+      await request("comment", "PUT", existing.id, author, text)
+    ).toMatchObject({
+      statusCode: 413,
+      headers: { "Content-Type": "text/plain" },
+      body: "Comment too long",
+    })
+    expect(await comments.findOne(filter)).toEqual(before)
+  })
+
   test("serves the documented account, comment, and discussion responses", async () => {
     const request = createRequest()
 
