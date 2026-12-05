@@ -13,6 +13,7 @@ import type {
   Topic,
   AdminSafeUser,
   SelfProfile,
+  NameReview,
   DeletedComment,
   PublicSafeUser,
   UpdateUser,
@@ -571,6 +572,44 @@ export class MongodbService extends AbstractDbService {
       : users.map(toPublicSafeUser)
 
     return { ...success200OK, body: outUsers }
+  }
+
+  reviewNames = async (
+    authUserId?: UserId,
+    targetId?: UserId
+  ): Promise<Success<NameReview[]> | Error> => {
+    const actor = await this.findActiveUser(authUserId)
+    if (!actor) return error401UserNotAuthenticated
+    const { isModerator, privilege } = getUserRole(actor)
+    if (!isModerator) return error403UserNotAuthorized
+
+    const target = targetId ? await this.findActiveUser(targetId) : null
+    if (targetId && !target) return error404UserUnknown
+    if (target && privilege <= getUserRole(target).privilege)
+      return error403UserNotAuthorized
+
+    const candidates = target
+      ? [target]
+      : await (await this.getAccounts())
+          .find<NamedAccount>(
+            { ...activeAccountFilter, pendingName: { $exists: true } },
+            { readPreference: "primary" }
+          )
+          .toArray()
+
+    return {
+      ...success200OK,
+      body: candidates
+        .filter(account => privilege > getUserRole(account).privilege)
+        .map(account => ({
+          id: account.id,
+          name: account.name,
+          ...(account.pendingName && { pendingName: account.pendingName }),
+          ...(!account.nameManuallyHeld && {
+            publicRevision: account.nameRevision ?? "",
+          }),
+        })),
+    }
   }
 
   /**

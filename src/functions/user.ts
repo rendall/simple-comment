@@ -8,6 +8,7 @@ import {
 import { MongodbService } from "../lib/MongodbService"
 import type {
   AdminSafeUser,
+  NameReview,
   PublicSafeUser,
   Success,
   UserId,
@@ -59,16 +60,22 @@ export const handler = async (event: NetlifyRequest) => {
   const authUserId = getUserId(event, eventHeaders) ?? undefined
   const targetId = getTargetId(event.path, "user") as UserId
 
+  const review = event.queryStringParameters?.nameReview
+  if (review !== undefined) headers["Cache-Control"] = "private, no-store"
+
   const handleMethod = (
     method: NetlifyRequest["httpMethod"]
   ): Promise<
     | Success<
         (PublicSafeUser | AdminSafeUser) | (AdminSafeUser[] | PublicSafeUser[])
       >
+    | Success<NameReview[]>
     | Error
   > => {
     switch (method) {
       case "GET": {
+        if (review === "1")
+          return service.reviewNames(authUserId, targetId ?? undefined)
         if (targetId) return service.userGET(targetId, authUserId)
         else return service.userListGET(authUserId)
       }

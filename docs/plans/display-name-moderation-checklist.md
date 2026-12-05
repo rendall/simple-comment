@@ -60,7 +60,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “Expose pending names only in the account holder's private profile and authorized review responses.” (Keep public and private representations separate)
     - “Use explicit response fields, non-cacheable private responses, and the existing viewer guards.” (Keep public and private representations separate)
 
-- [ ] C08 `[api]` Serve the pending-name list and targeted account lookup for review through `src/functions/user.ts` and `src/lib/MongodbService.ts`. Reuse the active-account check and effective privilege helper. Limit results to strictly lower-privilege accounts, including those with no comments. Project the identifier, public and proposed names, available actions, and the version needed for conditional moderation. Keep private responses non-cacheable and describe the endpoints in `src/schema/simple-comment-openapi3.json`.
+- [x] C08 `[api]` Serve the pending-name list and targeted account lookup for review through `src/functions/user.ts` and `src/lib/MongodbService.ts`. Reuse the active-account check and effective privilege helper. Limit results to strictly lower-privilege accounts, including those with no comments. Project the identifier, public and proposed names, available actions, and the version needed for conditional moderation. Keep private responses non-cacheable and describe the endpoints in `src/schema/simple-comment-openapi3.json`.
   - Depends on C07.
   - Validation — Extend `user.privilege.test.ts` and the API handler coverage for signed-out, ordinary, lower, equal, higher, self, and deleted-account cases. Check complete response bodies for email, challenge and other unrelated data.
   - Trace

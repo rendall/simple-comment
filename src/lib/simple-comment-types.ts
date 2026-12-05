@@ -140,6 +140,13 @@ export type AdminSafeUser = PublicSafeUser &
 export type SelfProfile = AdminSafeUser & {
   nameModeration?: { pendingName?: string; manuallyHeld?: true }
 }
+export type NameReview = {
+  id: UserId
+  name: string
+  pendingName?: { name: string; revision: string }
+  publicRevision?: string
+}
+export type NameReviewAction = "approve" | "dismiss" | "hide"
 // The information that may be expected for a new user
 export type NewUser = {
   id: UserId
