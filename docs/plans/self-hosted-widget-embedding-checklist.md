@@ -12,7 +12,7 @@ These items can proceed after checklist approval using the setting and guest beh
   - Trace:
     - “Make the deployment-hosted snippet the preferred path” (In Scope)
     - “The guide presents one copyable snippet using the adopter's own deployment” (Acceptance Criteria)
-- [ ] C02 `[docs]` Reconcile the copied-assets alternative in `docs/INSTALLATION.md` with the production file tree. Explain how to obtain the complete public files from one compatible build, preserve their layout and load local CSS overrides after the widget stylesheet. Reconcile `docs/STYLING.md` wherever it describes this procedure. T01 checks the file set.
+- [x] C02 `[docs]` Reconcile the copied-assets alternative in `docs/INSTALLATION.md` with the production file tree. Explain how to obtain the complete public files from one compatible build, preserve their layout and load local CSS overrides after the widget stylesheet. Reconcile `docs/STYLING.md` wherever it describes this procedure. T01 checks the file set.
   - Trace:
     - “The fallback uses the public `js/`, `css/`, and referenced support files from the same build” (In Scope)
 - [ ] C03 `[docs]` Update `docs/TROUBLESHOOTING.md` to distinguish asset loading, API configuration and trusted origins, topic referrer checks, and session failures. Name the relevant CSP directives and origins, data URL avatars and partial inline styling under restrictive policies. T01 checks the guidance.

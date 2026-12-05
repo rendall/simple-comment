@@ -377,11 +377,11 @@ For the sibling HTTPS subdomains in step 4.1, load the widget directly from your
 
 With the absolute API URL and trusted origins from step 4.1 configured, continue to [Make a test page](#make-a-test-page).
 
-##### Get the widget files
+##### Alternative: Copy the public widget files
 
 The widget consists of a JavaScript module, a stylesheet and their supporting files. If you chose step 4.2, the files are already available on your combined Netlify deployment. Skip to [Make a test page](#make-a-test-page).
 
-For a separate website, use the public widget files from the same version of your own deployment, not from the project's public demo. Netlify provides a [download-a-deploy option](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#download-a-deploy) for successful deploys. If you use it, extract the ZIP and check that all the files described below are present. If the archive is unavailable or incomplete, use the local build method.
+Choose this route if your separate website needs to serve the assets itself. Use public files from a build that matches your own deployed API. Netlify provides a [download-a-deploy option](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#download-a-deploy) for successful deploys. If you use it, extract the ZIP and check that all the files described below are present. If the archive is unavailable or incomplete, use the local build method.
 
 To build the files locally, open your local project folder and make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the public API URL from your updated Netlify settings to your local `.env` file:
 
@@ -399,7 +399,7 @@ The generated frontend files are in the `dist/` folder. This step does not requi
 
 From the same build, publish the generated `js/` and `css/` directories, any generated `assets/` directory, and any other supporting public assets they reference on your website. Preserve the relative directory structure. The entry module can import other generated modules, so copying only `simple-comment.js` is not sufficient. Do not copy backend packages, your source checkout, `.env`, or private moderation files. You do not need to replace your website's HTML pages with the demonstration pages.
 
-**Checkpoint:** The JavaScript entry point, stylesheet and supporting files should be available on your website. Do not mix files from different builds.
+**Checkpoint:** Open the published entry and stylesheet URLs and check that their supporting files are available at the same relative paths. For custom styling, load your own stylesheet after the widget stylesheet. [Styling guide](STYLING.md#the-easiest-approach-override-the-default-stylesheet)
 
 ##### Make a test page
 
