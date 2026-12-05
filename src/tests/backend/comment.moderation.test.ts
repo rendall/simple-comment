@@ -365,7 +365,8 @@ describe("Comment moderation", () => {
         (await service.commentPOST(submitted.id, text, reviewer.id)).statusCode
       ).toBe(404)
       expect(
-        (await service.commentPUT(submitted.id, text, reviewer.id)).statusCode
+        (await service.commentPUT(submitted.id, overlength, reviewer.id))
+          .statusCode
       ).toBe(403)
     }
   )
@@ -429,6 +430,38 @@ describe("Comment moderation", () => {
         body,
       } as APIGatewayEvent)
   }
+
+  test("saves edits exactly at the configured UTF-16 length limit", async () => {
+    const existing = comment("maximum-length-edit")
+    await comments.insertOne(existing)
+    const text = `😀${"a".repeat(policy.maxCommentLengthChars - 2)}`
+
+    expect(
+      await service.commentPUT(existing.id, text, author.id)
+    ).toMatchObject({
+      statusCode: 200,
+      body: { text },
+    })
+    expect(await comments.findOne({ id: existing.id })).toMatchObject({ text })
+  })
+
+  test("rejects edits one UTF-16 code unit over the limit without changing the saved comment", async () => {
+    const existing = held("overlength-edit", { heldBy: moderator.id })
+    await comments.insertOne(existing)
+    const filter = { id: existing.id }
+    const before = await comments.findOne(filter)
+    const text = `😀${"a".repeat(policy.maxCommentLengthChars - 1)}`
+    const request = createRequest()
+
+    expect(
+      await request("comment", "PUT", existing.id, author, text)
+    ).toMatchObject({
+      statusCode: 413,
+      headers: { "Content-Type": "text/plain" },
+      body: "Comment too long",
+    })
+    expect(await comments.findOne(filter)).toEqual(before)
+  })
 
   test("serves the documented account, comment, and discussion responses", async () => {
     const request = createRequest()
