@@ -450,8 +450,7 @@
   }
 
   const onUserIdInput = () => {
-    userId = formatUserId(userId.replace(/\s/g, "-"))
-    if (userId.length > 3) userIdManuallyChanged = true
+    userIdManuallyChanged = true
     checkSignupHandle()
   }
 
@@ -497,12 +496,10 @@
     switch (selectedIndex) {
       case LoginTab.signup: {
         const hasDisplayName = displayName && displayName.trim().length > 0
-        const hasUserId = userId && userId.trim().length > 0
-        if (hasDisplayName && !hasUserId) {
-          userIdManuallyChanged = false
+        if (hasDisplayName && !userId && !userIdManuallyChanged) {
           userId = formatUserId(displayName)
         }
-        if (userId) checkSignupHandle()
+        if (userId || userIdManuallyChanged) checkSignupHandle()
         break
       }
 

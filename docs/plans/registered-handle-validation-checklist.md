@@ -25,7 +25,7 @@ The approved scope covers registered handle validation and signup feedback, the 
     - “Run the suggestion and manual edits through the same validator before checking availability or submitting signup.” (In Scope)
     - “Cover the derived suggestion and check that availability feedback cannot replace an error for the current handle.” (Validation Strategy)
 
-- [ ] C03 `[frontend]` Preserve raw manual edits in `onUserIdInput` in `src/components/Login.svelte`. Keep `formatUserId` for the derived suggestion. Keep manual input under the visitor's control when the display name changes, including while the handle is short or invalid.
+- [x] C03 `[frontend]` Preserve raw manual edits in `onUserIdInput` in `src/components/Login.svelte`. Keep `formatUserId` for the derived suggestion. Keep manual input under the visitor's control when the display name changes, including while the handle is short or invalid.
   - Depends on C02.
   - Validation — Extend `Login.auth-service.test.ts` to verify invalid characters remain visible and get explained. Check that the component passes a corrected handle with an underscore unchanged to signup. Verify a later display-name edit preserves a manually edited handle.
   - Trace

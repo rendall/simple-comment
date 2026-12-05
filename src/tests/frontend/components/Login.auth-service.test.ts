@@ -345,6 +345,37 @@ describe("Login auth-service delegation", () => {
     ).not.toBeInTheDocument()
   })
 
+  test("preserves manual handle edits and submits a corrected underscore handle", async () => {
+    const { authService } = renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    await fillSignupDetails()
+    const handle = screen.getByLabelText("User handle")
+
+    await fireEvent.input(handle, { target: { value: "A B_cd" } })
+    expect(handle).toHaveValue("A B_cd")
+    expect(screen.getByText(/only lower-case letters/)).toBeVisible()
+    await submitForm("#signup-form")
+    expect(authService.signup).not.toHaveBeenCalled()
+
+    await fireEvent.input(handle, { target: { value: "ab" } })
+    await fireEvent.input(screen.getByLabelText("Display name"), {
+      target: { value: "Alice Changed" },
+    })
+    expect(handle).toHaveValue("ab")
+    expect(handle.closest(".input-field")).toHaveTextContent(
+      "at least 5 characters"
+    )
+
+    await fireEvent.input(handle, { target: { value: "a1_b-" } })
+    await submitForm("#signup-form")
+    expect(authService.signup).toHaveBeenCalledExactlyOnceWith({
+      userId: "a1_b-",
+      password: "secret",
+      displayName: "Alice Changed",
+      email: "alice@example.com",
+    })
+  })
+
   test("delegates new guest submissions to authService.loginGuest", async () => {
     const { authService } = renderLogin()
 
