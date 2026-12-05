@@ -28,6 +28,7 @@ import {
   joinValidations,
   validateDisplayName,
   validateEmail,
+  validateRegisteredHandle,
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
@@ -732,23 +733,14 @@ export const validateUser = (
   // Note: If validation criteria changes, it is possible that current
   // users who do not match the new criteria would be stuck unable
   // to update their user information
-  const idCheck = validateUserId(user.id)
-  const notGuestIdCheck: ValidationResult = isGuestId(user.id)
-    ? { isValid: false, reason: `User id '${user.id}' must not be a guest id.` }
-    : { isValid: true }
+  const idCheck = validateRegisteredHandle(user.id)
   const emailCheck = validateEmail(user.email)
   const nameCheck = validateDisplayName(user.name)
   const passwordCheck: ValidationResult = user.hash
     ? { isValid: true }
     : validatePassword(user.password)
 
-  return joinValidations([
-    idCheck,
-    notGuestIdCheck,
-    emailCheck,
-    nameCheck,
-    passwordCheck,
-  ])
+  return joinValidations([idCheck, emailCheck, nameCheck, passwordCheck])
 }
 
 const commonPasswords = [
