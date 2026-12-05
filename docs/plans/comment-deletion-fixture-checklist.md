@@ -2,7 +2,7 @@
 
 Source plan: [Issue #403](https://github.com/rendall/simple-comment/issues/403) and the approved plan and checklist in the implementation thread.
 
-- [ ] C01 `[tests]` Move the author deletion success case in `src/tests/backend/MongodbService.test.ts` into the existing `comment soft deletion` group. Call `commentDELETE(target.id, author.id)` with its per-test fixtures and assert `202`. Validate with T01 and T02.
+- [x] C01 `[tests]` Move the author deletion success case in `src/tests/backend/MongodbService.test.ts` into the existing `comment soft deletion` group. Call `commentDELETE(target.id, author.id)` with its per-test fixtures and assert `202`. Validate with T01 and T02.
   - Trace
     - “Reuse its per-test author and comment, and keep the `202` assertion for an author deletion without a reason.” (In Scope)
 - [ ] T01 `[validation]` Repeat the controlled reproduction in a disposable checkout. Have the admin delete the shared comment that previously triggered the collision, then confirm the author deletes its own live fixture and receives `202`. Record the target IDs, stored state, and response bodies.
