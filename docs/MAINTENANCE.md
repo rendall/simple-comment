@@ -46,6 +46,12 @@ To change `PARTITIONED_COOKIES`, deploy the chosen mode with a fresh `JWT_SECRET
 
 For an authentication rollback, rebuild a compatible release with a fresh key, trusted session-origin checks and matching widget files. Netlify retains each deploy’s Functions settings. Verify that former deployments still holding a retired key are out of service or access-restricted. Check sign-in, reply and logout before reopening participation. [Configuration](CONFIGURATION.md#partitioned-sessions) · [Netlify Functions settings](https://docs.netlify.com/build/functions/environment-variables/#overrides-and-limitations)
 
+## Update embedded widget files
+
+The deployment-hosted snippet uses stable URLs that follow your published deployment. Publish the widget files and Functions together. Reload an already-open page to pick up the new widget. If an older page requests a Markdown module that is no longer available, comments can fall back to plain text until you reload.
+
+If your website serves copied assets, replace the complete public widget file set together, preserving its directory layout. Use files from a build compatible with the deployed API, especially when an upgrade changes how guest sign-in works. Follow the [copied-assets procedure](INSTALLATION.md#alternative-copy-the-public-widget-files).
+
 ## Upgrading an existing installation
 
 Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)

@@ -18,7 +18,7 @@ These items can proceed after checklist approval using the setting and guest beh
 - [x] C03 `[docs]` Update `docs/TROUBLESHOOTING.md` to distinguish asset loading, API configuration and trusted origins, topic referrer checks, and session failures. Name the relevant CSP directives and origins, data URL avatars and partial inline styling under restrictive policies. T01 checks the guidance.
   - Trace:
     - “Give the relevant directive and resource origin when troubleshooting” (In Scope)
-- [ ] C04 `[docs]` Explain upgrade behavior in `docs/MAINTENANCE.md` and link to it from the install procedure. Cover stable published URLs, replacing copied assets together with a compatible API release, and reload guidance for open pages, including the plain-text Markdown fallback. T01 checks the draft and T02 checks the hosted cutover.
+- [x] C04 `[docs]` Explain upgrade behavior in `docs/MAINTENANCE.md` and link to it from the install procedure. Cover stable published URLs, replacing copied assets together with a compatible API release, and reload guidance for open pages, including the plain-text Markdown fallback. T01 checks the draft and T02 checks the hosted cutover.
   - Trace:
     - “Explain that the two stable URLs follow the published deployment” (In Scope)
     - “including when a hosted release changes guest sign-in” (Acceptance Criteria)

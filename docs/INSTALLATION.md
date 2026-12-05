@@ -409,6 +409,8 @@ By default, the widget derives a discussion identifier from the current page URL
 
 **Checkpoint:** Open the test page over HTTPS. You should see a styled discussion area with the option to participate. If it is blank or cannot load a discussion, check that the files and any imported modules load, that the API URL and trusted origins are correct, and that your site's Content Security Policy permits the API connection. See [Troubleshooting](#troubleshooting).
 
+See [Update embedded widget files](MAINTENANCE.md#update-embedded-widget-files) when you upgrade.
+
 ### 5. Check your installation
 
 You have already tested the comment service on its demonstration page. Now check that it works from your website, both as an ordinary reader and as the installation owner. This is especially important when the two sites have different addresses.
