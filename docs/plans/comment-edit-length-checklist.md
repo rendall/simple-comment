@@ -27,7 +27,7 @@ Apply the existing posting length limit to comment edits and cover the change in
   - Depends on C01 for a passing run.
   - Trace
     - “An authorized changed edit one UTF-16 code unit over returns `413` with `Comment too long` and preserves the stored record.” (Acceptance Criteria)
-- [ ] T03 `[tests]` Exercise the existing non-author edit assertion in `src/tests/backend/comment.moderation.test.ts` with oversized replacement text and confirm it returns `403`. Run the full `comment.moderation` suite for the boundary cases and existing moderation and unchanged-text behavior.
+- [x] T03 `[tests]` Exercise the existing non-author edit assertion in `src/tests/backend/comment.moderation.test.ts` with oversized replacement text and confirm it returns `403`. Run the full `comment.moderation` suite for the boundary cases and existing moderation and unchanged-text behavior.
   - Depends on C01, T01, and T02.
   - Trace
     - “An oversized request from a non-author still receives `403`.” (Acceptance Criteria)

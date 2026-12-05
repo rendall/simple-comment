@@ -365,7 +365,8 @@ describe("Comment moderation", () => {
         (await service.commentPOST(submitted.id, text, reviewer.id)).statusCode
       ).toBe(404)
       expect(
-        (await service.commentPUT(submitted.id, text, reviewer.id)).statusCode
+        (await service.commentPUT(submitted.id, overlength, reviewer.id))
+          .statusCode
       ).toBe(403)
     }
   )
