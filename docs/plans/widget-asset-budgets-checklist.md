@@ -42,7 +42,7 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
     - “Grow a deferred chunk with initial totals still passing and require a combined-budget failure.” (Validation Strategy)
     - “Keep these tests runnable through the existing validation setup.” (Validation Strategy)
 
-- [ ] C04 `[build]` Define `ci:build` in `package.json`. Use the existing `cross-env` dependency to scope `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` to the existing `yarn run build` invocation. On success, immediately run `yarn --silent run perf:assets dist --check-budget` and propagate its exit status. Run the fixture suite from C03 after the asset check succeeds.
+- [x] C04 `[build]` Define `ci:build` in `package.json`. Use the existing `cross-env` dependency to scope `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` to the existing `yarn run build` invocation. On success, immediately run `yarn --silent run perf:assets dist --check-budget` and propagate its exit status. Run the fixture suite from C03 after the asset check succeeds.
   - Depends on C03.
   - Verification — T03 and T04 exercise `ci:build` through both parity entry points. Confirm each invokes the production build once.
   - Trace
