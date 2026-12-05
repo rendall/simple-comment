@@ -2,11 +2,11 @@
 
 ## Production asset report
 
-From a checkout with the reporter, use the Node version in `.nvmrc` and Yarn 1. Build the production embed with a fixed API URL so that both revisions use the same build input.
+From a checkout with the reporter, use the Node version in `.nvmrc` and Yarn 1.22.22. Build the production embed with the same fixed inputs for both revisions.
 
 ```sh
 yarn install --frozen-lockfile --production=false
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend --mode production
+CI=true TZ=UTC NODE_ENV=production VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend --mode production
 yarn --silent run perf:assets dist
 ```
 
@@ -48,6 +48,22 @@ The build ran in production mode with `VITE_SIMPLE_COMMENT_API_URL=/.netlify/fun
 | Initial CSS                      |      14,440 |      2,418 |
 | **Initial total**                | **217,049** | **69,467** |
 | **Additional deferred Markdown** | **101,698** | **42,163** |
+
+## Required production asset budgets
+
+`yarn run ci:local` and GitHub's required build gate call `yarn run ci:build`. It runs the existing production build once and checks the JavaScript and CSS emitted in `dist`. With the dependencies installed, run `yarn run ci:build` for the same build and check, or run `yarn --silent run perf:assets dist --check-budget` to check an existing build made under the same inputs.
+
+The four limits cover the regular embed's initial and combined initial-plus-deferred asset totals, in raw and gzip bytes, with no extra host preloads. Use the exact Node release in `.nvmrc`, its bundled zlib `1.3.1-470d3a2`, Yarn 1.22.22 and the frozen lockfile. The shared build sets `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The check prints all four measurements and limits, the asset paths, and the compression profile. Equality passes. An overage or a failed measurement exits nonzero. [Authoritative budget definition](../scripts/embed-asset-budgets.json) · [Required GitHub build gate](../.github/workflows/netlify-api-test.yml)
+
+The approval baseline was measured on December 5, 2026 at master `ab977e0de1a9a33f0cb916f7f361ac577be6678c` with that profile on Debian 13.6 x86-64, Node 22.22.0 and Vite 6.4.5. Two reports from the same fresh build matched exactly. [Baseline inventory and rationale](plans/widget-asset-budgets.md#fresh-master-measurement)
+
+| Asset group | Raw bytes | Gzip bytes |
+| --- | ---: | ---: |
+| Initial JS/CSS | 220,464 | 70,825 |
+| Additional deferred JS/CSS | 101,698 | 42,163 |
+| Combined initial and deferred JS/CSS | 322,162 | 112,988 |
+
+The approved startup limits leave room for a little more than twice the growth observed since the historical reference. The combined limits also constrain growth in deferred code and styles. When a check fails, use the listed asset paths and a matched base report to identify what grew. For performance-sensitive PRs, provide proportionate matched before-and-after evidence even when the check passes. A change to a limit or a scoped exception requires explicit maintainer approval and a documented rationale, evidence and any conditions. Apply approved changes through the authoritative budget definition and record the decision in the relevant issue or PR. [Initial approval record](https://github.com/rendall/simple-comment/pull/420#issuecomment-7441390809) · [Performance policy](PERFORMANCE_POLICY.md)
 
 ## Browser diagnostics
 

@@ -30,6 +30,7 @@
     "build:backend": "yarn run build:netlify",
     "build:frontend": "vite build --config ./vite.config.ts",
     "build:netlify": "webpack --config ./webpack.netlify.functions.cjs",
+    "ci:build": "cross-env CI=true NODE_ENV=production TZ=UTC VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build && yarn --silent run perf:assets dist --check-budget && node --test scripts/measure-embed-assets.test.ts",
     "ci:local": "bash ./scripts/ci-local.sh",
     "fix": "eslint . --fix && prettier . --write",
     "lint": "eslint .",
