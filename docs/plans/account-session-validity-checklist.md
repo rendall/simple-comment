@@ -85,7 +85,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Run the existing service and handler suites for inactive-session and authorization evidence. Use fixed disposable records in `src/tests/backend/MongodbService.test.ts` for an active subject, a missing subject, and a deletion that leaves a reservation. Assert active verification success, `401` for inactive sessions on `/verify` and representative protected requests, anonymous-equivalent public results, current-role decisions, and `5xx` for a failed lookup. Preserve missing-target coverage. In `session-cookie-origin.test.ts` and `cookie-write-origin.test.ts`, cover both cookie modes, Bearer, precedence, no-store verification responses, and the existing origin policy. Keep transport fixtures isolated from any default MongoDB endpoint. Use one backend run for T01 and T02.
+- [x] T01 `[validation]` Run the existing service and handler suites for inactive-session and authorization evidence. Use fixed disposable records in `src/tests/backend/MongodbService.test.ts` for an active subject, a missing subject, and a deletion that leaves a reservation. Assert active verification success, `401` for inactive sessions on `/verify` and representative protected requests, anonymous-equivalent public results, current-role decisions, and `5xx` for a failed lookup. Preserve missing-target coverage. In `session-cookie-origin.test.ts` and `cookie-write-origin.test.ts`, cover both cookie modes, Bearer, precedence, no-store verification responses, and the existing origin policy. Keep transport fixtures isolated from any default MongoDB endpoint. Use one backend run for T01 and T02.
   - Depends on C01, C02 and C05 through C09.
   - Command
     ```sh
@@ -95,6 +95,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
       src/tests/backend/cookie-write-origin.test.ts \
       src/tests/backend/api.test.ts
     ```
+  - Evidence — Four focused backend suites passed all 269 tests on runtime revision `3fe1939`, rebased over #418. Disposable fixtures verified active, missing and reserved subjects, anonymous-equivalent public reads, protected `401`, role and target checks, and lookup failures. Handler tests covered Strict and partitioned cookies, Bearer precedence, no-store responses and trusted browser-write origins.
   - Trace
     - “Use deterministic service and handler tests on disposable data to check active, missing and deleted subjects, public fallback, and service failures.” (Validation Strategy)
     - “Cover both cookie modes and Bearer, existing provenance and precedence, and bootstrap conflicts including concurrent owner initialization.” (Validation Strategy)
