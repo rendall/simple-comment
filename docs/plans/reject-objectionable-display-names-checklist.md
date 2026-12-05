@@ -27,7 +27,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
     - “Apply the check to the trimmed name in `userPOST()`” (In Scope / Check names before writing accounts)
     - “Keep the existing request, authorization and field-validation rules.” (In Scope / Check names before writing accounts)
 
-- [ ] C03 `[backend]` Screen an intentional rename in `MongodbService.userPUT()` after the existing actor, target and field checks. Compare submitted and stored names after trimming both. Omit an absent or equivalent name from the permitted fields passed to the existing guarded `findOneAndUpdate()`. Check a distinct name as it would be saved and return the shared `400` before writing any field on a match. Keep the existing success contract and use the same lookup and update operations. Validate with T01 and T03.
+- [x] C03 `[backend]` Screen an intentional rename in `MongodbService.userPUT()` after the existing actor, target and field checks. Compare submitted and stored names after trimming both. Omit an absent or equivalent name from the permitted fields passed to the existing guarded `findOneAndUpdate()`. Check a distinct name as it would be saved and return the shared `400` before writing any field on a match. Keep the existing success contract and use the same lookup and update operations. Validate with T01 and T03.
   - Depends on C01.
   - Trace
     - “compare a supplied name with the stored name after trimming both for comparison” (In Scope / Check names before writing accounts)

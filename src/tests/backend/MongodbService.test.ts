@@ -349,6 +349,10 @@ describe("Account privilege persistence and administration", () => {
   const admin = account("admin-account", Privilege.Admin)
   const peer = account("peer-admin-account", Privilege.Admin)
   const owner = account(ownerId, Privilege.Admin)
+  const guest = {
+    ...account("guest-ds423-name4", Privilege.User),
+    challenge: "fixture-challenge",
+  }
   let db: Db
 
   beforeAll(async () => {
@@ -547,6 +551,83 @@ describe("Account privilege persistence and administration", () => {
       )
     }
   )
+
+  test.each([
+    { target: regular, actor: regular },
+    { target: regular, actor: admin },
+    { target: guest, actor: guest },
+  ])(
+    "rejects a matching rename of $target.id by $actor.id without changing the profile",
+    async ({ target, actor }) => {
+      const users = db.collection<User>("users")
+      await users.insertMany([{ ...regular }, { ...admin }, { ...guest }])
+      const previous = await users.findOne({ id: target.id })
+
+      const response = await service.userPUT(
+        target.id,
+        {
+          name: "Ari Willow Beaconhurst",
+          email: "updated@example.com",
+        },
+        actor.id
+      )
+
+      expect(response.statusCode).toBe(400)
+      expect(response.body).toBe("Please choose another display name.")
+      expect(await users.findOne({ id: target.id })).toEqual(previous)
+    }
+  )
+
+  test.each([{}, { name: "Ari Willow Beaconhurst" }])(
+    "preserves the stored matching name on an email edit with %j",
+    async fields => {
+      const users = db.collection<User>("users")
+      const name = " Ari Willow Beaconhurst "
+      const email = "updated@example.com"
+      await users.insertOne({ ...guest, name })
+
+      expect(
+        await service.userPUT(guest.id, { ...fields, email }, guest.id)
+      ).toMatchObject({ statusCode: 204, body: { name, email } })
+      expect(await users.findOne({ id: guest.id })).toMatchObject({
+        name,
+        email,
+      })
+    }
+  )
+
+  test("preserves a concurrent rename during an email-only update", async () => {
+    const users = db.collection("users")
+    await users.insertOne({ ...regular })
+    const name = "Accepted Rename"
+    const email = "updated@example.com"
+    const update = jest
+      .spyOn(Collection.prototype, "findOneAndUpdate")
+      .mockImplementationOnce(
+        async (filter, change, options?: FindOneAndUpdateOptions) => {
+          update.mockRestore()
+          expect(
+            await service.userPUT(regular.id, { name }, regular.id)
+          ).toMatchObject({ statusCode: 204, body: { name } })
+          return users.findOneAndUpdate(filter, change, { ...options })
+        }
+      )
+
+    try {
+      expect(
+        await service.userPUT(regular.id, { email }, regular.id)
+      ).toMatchObject({
+        statusCode: 204,
+        body: { name, email },
+      })
+      expect(await users.findOne({ id: regular.id })).toMatchObject({
+        name,
+        email,
+      })
+    } finally {
+      update.mockRestore()
+    }
+  })
 
   test("keeps ordinary and owner self-service available for permitted fields", async () => {
     const users = db.collection<User>("users")

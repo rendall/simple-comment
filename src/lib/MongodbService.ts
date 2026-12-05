@@ -608,6 +608,11 @@ export class MongodbService extends AbstractDbService {
     }
 
     const newProps = toUpdatedUser(user)
+    if (
+      newProps.name !== undefined &&
+      newProps.name.trim() === foundUser.name?.trim()
+    )
+      delete newProps.name
     const updatedUser = { ...foundUser, ...newProps }
 
     const checkUser = isGuestId(targetId)
@@ -620,17 +625,23 @@ export class MongodbService extends AbstractDbService {
         body: checkUser.reason,
       }
     }
+    if (newProps.name !== undefined && containsModerationTerm(newProps.name))
+      return error400DisplayNameRejected
 
     const users = await this.getAccounts()
     const modifyResult = await users.findOneAndUpdate(
       { _id: foundUser._id, ...activeAccountFilter },
-      { $set: updatedUser }
+      { $set: newProps },
+      { returnDocument: "after" }
     )
 
     if (!modifyResult.ok) return error500UpdateError
-    if (!modifyResult.value) return error404UserUnknown
+    if (!isUser(modifyResult.value)) return error404UserUnknown
 
-    return { ...success204UserUpdated, body: toAdminSafeUser(updatedUser) }
+    return {
+      ...success204UserUpdated,
+      body: toAdminSafeUser(modifyResult.value),
+    }
   }
 
   /**
