@@ -69,7 +69,7 @@ export const handler = async (event: NetlifyRequest) => {
     | Success<
         (PublicSafeUser | AdminSafeUser) | (AdminSafeUser[] | PublicSafeUser[])
       >
-    | Success<NameReview[]>
+    | Success<NameReview[] | string>
     | Error
   > => {
     switch (method) {
@@ -84,6 +84,12 @@ export const handler = async (event: NetlifyRequest) => {
           return service.userPOST(getNewUserInfo(event.body), authUserId)
         else return new Promise<Error>(resolve => resolve(error400BadRequest))
       case "PUT":
+        if (review === "approve" || review === "dismiss") {
+          const revision = new URLSearchParams(event.body ?? "").get("revision")
+          return targetId && revision !== null
+            ? service.moderateName(targetId, review, revision, authUserId)
+            : Promise.resolve(error400BadRequest)
+        }
         if (isDefined(event.body))
           return service.userPUT(
             targetId,

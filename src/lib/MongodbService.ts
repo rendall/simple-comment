@@ -14,6 +14,7 @@ import type {
   AdminSafeUser,
   SelfProfile,
   NameReview,
+  NameReviewAction,
   DeletedComment,
   PublicSafeUser,
   UpdateUser,
@@ -610,6 +611,47 @@ export class MongodbService extends AbstractDbService {
           }),
         })),
     }
+  }
+
+  moderateName = async (
+    targetId: UserId,
+    action: Exclude<NameReviewAction, "hide">,
+    revision: string,
+    authUserId?: UserId
+  ): Promise<Success | Error> => {
+    const actor = await this.findActiveUser(authUserId)
+    if (!actor) return error401UserNotAuthenticated
+    const { isModerator, privilege } = getUserRole(actor)
+    if (!isModerator) return error403UserNotAuthorized
+    const target = await this.findActiveUser(targetId)
+    if (!target) return error404UserUnknown
+    if (privilege <= getUserRole(target).privilege)
+      return error403UserNotAuthorized
+
+    const pending = target.pendingName
+    if (!pending || pending.revision !== revision) return nameChanged
+
+    const result = await (
+      await this.getAccounts()
+    ).updateOne(
+      {
+        _id: target._id,
+        ...activeAccountFilter,
+        ...currentNameRevision(target),
+        privilege: target.privilege ?? { $exists: false },
+      },
+      {
+        $set: {
+          nameRevision: randomUUID(),
+          ...(action === "approve" && { name: pending.name }),
+        },
+        $unset: {
+          pendingName: "",
+          ...(action === "approve" && { nameManuallyHeld: "" }),
+        },
+      }
+    )
+    return result.matchedCount ? success204UserUpdated : nameChanged
   }
 
   /**

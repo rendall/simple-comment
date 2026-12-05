@@ -67,7 +67,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “It needs to work for accounts that have never commented” (Give visitors and moderators a small review flow)
     - “Require effective moderator privileges and a strictly lower-privilege target to list, inspect, approve, dismiss, or manually hide a name.” (Give visitors and moderators a small review flow)
 
-- [ ] C09 `[api]` Resolve a pending submission through one guarded approve-or-dismiss operation in `src/functions/user.ts` and `src/lib/MongodbService.ts`. Reuse C08 authorization and existing write provenance checks. Compare the submitted revision on the active target atomically. Approval publishes that candidate and clears the hold. Dismissal discards it and keeps the public value and any manual hold. Describe the request and outcome in `src/schema/simple-comment-openapi3.json`.
+- [x] C09 `[api]` Resolve a pending submission through one guarded approve-or-dismiss operation in `src/functions/user.ts` and `src/lib/MongodbService.ts`. Reuse C08 authorization and existing write provenance checks. Compare the submitted revision on the active target atomically. Approval publishes that candidate and clears the hold. Dismissal discards it and keeps the public value and any manual hold. Describe the request and outcome in `src/schema/simple-comment-openapi3.json`.
   - Depends on C08.
   - Validation — With disposable MongoDB through the backend suite, assert denied self, peer and higher-target decisions. Reject a stale revision after a rename, change away and back, or deletion. Verify approval and dismissal with and without a manual hold.
   - Trace
