@@ -1,14 +1,18 @@
 # Authentication operation ownership checklist
 
-Status — Draft for checklist review
+Status — Draft for checklist approval after coordinated review
 
-Source plan: [Approved scope with cancellation decision at `f04af36`](https://github.com/rendall/simple-comment/blob/f04af36f4e7e18554b146e19daa36d001cce1775/docs/plans/authentication-operation-ownership.md) · [Issue #212](https://github.com/rendall/simple-comment/issues/212)
+Source plan: [Approved scope and merge order at `c80d878`](https://github.com/rendall/simple-comment/blob/c80d878679254e0a9cae300200c7f0c1ae0cea6a/docs/plans/authentication-operation-ownership.md) · [Issue #212](https://github.com/rendall/simple-comment/issues/212)
 
 ## Scope Lock
 
 - Keep one active authentication operation in the widget. With the existing XState lifecycle, admit only allowed commands and settle only the admitted operation. Keep its identity and any attached draft ID in frontend memory. [In scope](authentication-operation-ownership.md#in-scope)
 - Draft cancellation detaches the comment or reply. An admitted sign-in remains responsible for its normal session result. Service destruction invalidates the operation and stops further managed work. [Cancellation decision](authentication-operation-ownership.md#draft-cancellation-and-service-destruction)
-- Keep the API, cookie and provenance rules, ordinary request counts, and guest credential handling. The separately reviewed #293 work owns changes to guest and owner initialization. [Plan boundaries](authentication-operation-ownership.md#out-of-scope) · [#293 handoff](https://github.com/rendall/simple-comment/issues/293#issuecomment-7437912598)
+- Keep the API, cookie and provenance rules, ordinary request counts, and guest credential handling. The separately reviewed #293 work owns changes to guest and owner initialization. [Plan boundaries](authentication-operation-ownership.md#out-of-scope) · [#293 handoff](https://github.com/rendall/simple-comment/issues/212#issuecomment-7439073704)
+
+## Start State and Merge Order
+
+After checklist approval, fetch `origin/master`, rebase the assigned #212 branch onto it, and record that revision as the comparison base before changing application code. Land #212 before #293. #316 starts dependent work on merged #293 and #274. #274 can land on either side of #212. Backend Correctness and Widget Integration proceed independently under their recorded handoffs. [Agreed sequence](authentication-operation-ownership.md#coordination-with-293)
 
 ## Atomic Implementation Items
 
@@ -22,10 +26,12 @@ Source plan: [Approved scope with cancellation decision at `f04af36`](https://gi
 - [ ] C02 `[frontend]` Bind each draft outcome to its originating request. Update draft registration, cancellation and completion in `src/lib/auth-service.ts`, the submission and cleanup handlers in `src/components/Login.svelte`, and request handling in `src/components/CommentInput.svelte` where needed. Pass the captured request ID when the draft initiates authentication. Admit it only while that same request is pending. A manual sign-in carries no draft ID. Reject a second draft with a caller-specific busy result while the first draft or its authentication is active. Cancel only the matching draft and let admitted authentication finish through C01. Scope local validation and form cleanup to their captured ID. Consume or detach a request once so later callbacks cannot take it over or post its text.
   - Depends on C01.
   - Validation — Add deterministic cases in `src/tests/frontend/auth-service.auth-request.test.ts`. Cancel the draft with final verification pending in login, signup and guest sign-in. Cover success and failure, ordinary session settlement, a busy second submission, and a fresh action after settlement. Check a stale ID before admission and manual sign-in without a draft outcome. Use `src/tests/frontend/components/CommentInput.auth-service.test.ts` and `Login.auth-service.test.ts` to cover the draft that can post, the busy caller, and cleanup, reusing existing cases where they provide the evidence. T02 checks the browser effect.
+  - Shared signup evidence — Keep one delegation path and one combined case in `Login.auth-service.test.ts`. A locally invalid signup handle ends its own draft request without calling signup. A deliberate retry submits a corrected handle with its new request ID. If #274 has merged, use its validator and assert that a valid manually typed underscore reaches signup unchanged. Otherwise cover attribution under the current validator and pass the case to #274 for the handle assertion. [#274 handoff](https://github.com/rendall/simple-comment/issues/212#issuecomment-7439043147)
   - Trace
     - “Give each admitted operation a unique identity and an optional immutable comment-auth request ID.” (In Scope)
     - “Refuse a command carrying a stale request ID before any effect.” (In Scope)
     - “The cancelled draft receives no later success or remote-error outcome and never proceeds to posting.” (Draft Cancellation and Service Destruction)
+    - “The later of #212 and #274 rebases and verifies the combined signup case.” (Coordination with #293)
 
 - [ ] C03 `[frontend]` Invalidate the admitted operation in `destroy()` in `src/lib/auth-service.ts` before stopping its interpreter. Use C01's shared boundary for checks before later managed steps and before publishing either success or failure. Keep the existing teardown call from `src/components/SimpleComment.svelte`. An already issued request may finish, and its result is discarded by the destroyed service.
   - Depends on C01 and C02.
@@ -43,20 +49,23 @@ Source plan: [Approved scope with cancellation decision at `f04af36`](https://gi
     - “Verify that a draft cancellation adds zero requests and that a rejected command sends none.” (Validation Strategy)
     - “A verified replacement may replace it and successful explicit logout clears it.” (In Scope)
 
-- [ ] T02 `[validation]` Run focused disposable browser smoke with the real widget and API. Check login, signup, guest recovery and logout. Dismiss a reply or comment during sign-in, then verify the browser's session and confirm that the dismissed draft stays unposted. Verify that a later deliberate action can use the established session. Record the browser, cookie mode, revision and results without cookies or credentials. Keep this evidence separate from CI parity. [Cypress guide](../CYPRESS.md)
+- [ ] T02 `[validation]` Run focused browser smoke on a disposable local widget and API. Reuse the existing login, signup, auto-login and logout coverage where it demonstrates the scenario. Use one guest recovery case and one dismissal case, extending existing fixtures only where coverage is missing. Dismiss a reply or comment during sign-in, then verify the browser's session and confirm that the dismissed draft stays unposted. Verify that a later deliberate action can use the established session. Record the browser, cookie mode, revision, fixture and results without cookies or credentials. Keep this evidence separate from CI parity. [Cypress guide](../CYPRESS.md)
   - Depends on T01.
   - Trace
     - “Use disposable browser smoke for ordinary sign-in, signup, guest recovery, logout and the agreed cancellation behavior.” (Validation Strategy)
     - “Check the actual cookie outcome independently of the visible form.” (Validation Strategy)
+    - “Use the shared #388/#400 release rehearsal for hosted verification with matching widget and Functions builds.” (Coordination with #293)
 
-- [ ] T03 `[validation]` Run `yarn run ci:local` and attach the deterministic results, matched request counts, browser smoke and integration disposition to the #212 implementation PR. [CI parity](../norms/ci-parity.md)
+- [ ] T03 `[validation]` Run `yarn run ci:local` and attach the deterministic results, matched request counts, local browser smoke, reusable test paths and integration handoff to the #212 implementation PR. [CI parity](../norms/ci-parity.md)
   - Depends on T01 and T02.
   - Trace
     - “Run `yarn run ci:local` for implementation review and carry the combined #293 checks into release readiness.” (Validation Strategy)
 
-## #293 Merge Handoff
+## Shared Verification Handoffs
 
-Prefer #212 first. If #212 is first, link the #212 revision and evidence in #293 for its combined checks. If approved #293 changes land first, base #212 on that merged contract and run the combined checks in the #212 PR before merge. The second implementation records evidence for inactive-session and temporary-failure startup, first guest and owner sign-in, returning guest recovery, and a cancelled draft with successful session settlement. When #293 changes guest bootstrap, verify that the final claim and profile match the ID returned by `POST /gauth`. This review requirement follows the merge order. The first implementation can open its PR against the current contract. [Approved sequencing](authentication-operation-ownership.md#coordination-with-293) · [Account session proposal](https://github.com/rendall/simple-comment/blob/945afd4d1cf5569a52290faa9be822f6dd6dc208/docs/plans/account-session-validity.md)
+- **#293** — Share the #212 PR, test paths and merged revision. #293 reuses the service and dismissal cases on its rebased implementation. It records the combined inactive-session and temporary-failure startup, first guest and owner sign-in, returning guest recovery, and dismissed draft with successful sign-in on the new contract. Verify the issued guest ID in the final claim and profile through the existing calls. Attribute the planned guest request reduction to #293. [Account session plan](https://github.com/rendall/simple-comment/blob/c8ede38fcf3fa80f95f9949395589d89740bc4e1/docs/plans/account-session-validity.md)
+- **#316** — Reuse the #293 guest fixture on the final `POST /gauth` path for a queued name, its private notice from the existing self-profile response, and returning without a name edit. Include an email-only edit where applicable. #316 owns the checks that keep private name fields out of guest persistence, preserve the reusable ID and challenge, and prevent the neutral public label from being submitted as a name. #274's existing handle checks supply the signup validation evidence. [Name moderation handoff](https://github.com/rendall/simple-comment/issues/316#issuecomment-7439072132)
+- **Hosted release** — Reuse the #388/#400 rehearsal with matching widget and Functions revisions. Use that run for #385's embed and redeploy evidence and the fresh-guest, returning-guest and owner checks after the release upgrade. #212's PR evidence comes from T01 through T03. [Hosted rehearsal handoff](https://github.com/rendall/simple-comment/issues/400#issuecomment-7439122394)
 
 ## Behavior Slices
 
