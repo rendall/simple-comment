@@ -264,13 +264,15 @@ export class MongodbService extends AbstractDbService {
   private getAccounts = async () =>
     (await this.getDb()).collection<StoredAccount>("users")
 
-  private findActiveUser = async (id?: UserId) =>
-    id === undefined
-      ? null
-      : (await this.getAccounts()).findOne<WithId<User>>({
-          id,
-          ...activeAccountFilter,
-        })
+  private findActiveUser = async (id?: UserId) => {
+    if (typeof id !== "string" || id.length === 0) return null
+
+    const user = await (await this.getAccounts()).findOne<WithId<User>>(
+      { id, ...activeAccountFilter },
+      { readPreference: "primary" }
+    )
+    return user?.id === id ? user : null
+  }
 
   constructor(
     connectionString: string,

@@ -21,7 +21,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “validate the token signature, expiry and nonempty string user ID” (In Scope / Account authorization)
     - “retain existing handling of malformed and expired credentials” (In Scope / Account authorization)
 
-- [ ] C02 `[backend]` Make `findActiveUser()` in `src/lib/MongodbService.ts` use a primary read over the existing `users.id` index. Accept only the exact requested ID on an active record, exclude reservations, and skip the lookup when no usable ID is present. Let database errors propagate. Validate with T01 and T05.
+- [x] C02 `[backend]` Make `findActiveUser()` in `src/lib/MongodbService.ts` use a primary read over the existing `users.id` index. Accept only the exact requested ID on an active record, exclude reservations, and skip the lookup when no usable ID is present. Let database errors propagate. Validate with T01 and T05.
   - Trace
     - “Centralize the check in the existing active-account lookup, using the `users.id` index and primary reads.” (In Scope / Account authorization)
     - “An active result must match the signed ID and exclude deleted-account reservations.” (In Scope / Account authorization)
