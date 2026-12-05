@@ -43,7 +43,7 @@ import {
 } from "./auth-persistence"
 import { loginMachine } from "./login.xstate"
 import { error401BadCredentials, error404UserUnknown } from "./messages"
-import { isGuestId } from "./shared-utilities"
+import { isGuestId, NEUTRAL_PUBLIC_NAME } from "./shared-utilities"
 import type {
   Email,
   ServerResponse,
@@ -523,6 +523,17 @@ export const createAuthService = (
 
           try {
             const storedId = await reuseStoredGuest()
+            if (
+              !storedId &&
+              nameEdited === false &&
+              displayName === NEUTRAL_PUBLIC_NAME
+            ) {
+              failSignIn(
+                operation,
+                "Enter a display name to create a new guest account."
+              )
+              return
+            }
             const guestId = storedId ?? (await createNewGuest())
 
             const { name: storedName, email: storedEmail } = guestIdentity ?? {}

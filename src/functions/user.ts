@@ -54,14 +54,15 @@ const getAllowHeaders = (event: NetlifyRequest) => {
 
 export const handler = async (event: NetlifyRequest) => {
   const eventHeaders = toDefinedHeaders(event.headers)
-  const headers = getAllowHeaders(event)
+  const review = event.queryStringParameters?.nameReview
+  const headers = {
+    ...getAllowHeaders(event),
+    ...(review !== undefined && { "Cache-Control": "private, no-store" }),
+  }
   const blocked = getCookieWriteError(event, eventHeaders)
   if (blocked) return addHeaders(blocked, headers)
   const authUserId = getUserId(event, eventHeaders) ?? undefined
   const targetId = getTargetId(event.path, "user") as UserId
-
-  const review = event.queryStringParameters?.nameReview
-  if (review !== undefined) headers["Cache-Control"] = "private, no-store"
 
   const handleMethod = (
     method: NetlifyRequest["httpMethod"]

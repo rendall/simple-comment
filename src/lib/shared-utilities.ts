@@ -93,6 +93,8 @@ export const validateEmail = (email: string): ValidationResult => {
 // This validation is intended to be as broad as possible but
 // may still get it wrong in your use case
 // (q.v. https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/ )
+export const NEUTRAL_PUBLIC_NAME = "Community member"
+
 export const normalizeDisplayName = (name: string) => name.trim()
 
 export const validateDisplayName = (name: string): ValidationResult => {

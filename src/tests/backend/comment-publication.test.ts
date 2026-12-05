@@ -4,8 +4,7 @@ import { getCommentPublication } from "../../lib/comment-publication"
 
 jest.mock("../../lib/moderation-terms", () => ({
   ...jest.requireActual("../../lib/moderation-terms"),
-  containsModerationTerm: (text: string) =>
-    text.toLowerCase().includes("idiot"),
+  readModerationTerms: () => ["idiot"],
 }))
 
 const approved = { isApproved: true }

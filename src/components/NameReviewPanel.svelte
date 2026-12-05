@@ -44,14 +44,16 @@
     busy = true
     error = ""
     try {
-      const result = await reviewName(entry.id, action, revision)
+      await reviewName(entry.id, action, revision)
+      if (!closed) await load(loadedAccountId)
+    } catch (failure) {
       if (closed) return
-      if (!result.ok) error = result.status === 409
-        ? "The name changed. Review the current submission."
-        : "Could not update the name."
-      await load(loadedAccountId)
-    } catch {
-      if (!closed) error = "Could not update the name."
+      if ((failure as { status?: number } | null)?.status === 409) {
+        error = "The name changed. Review the current submission."
+        await load(loadedAccountId)
+      } else {
+        error = "Could not update the name."
+      }
     } finally {
       if (!closed) busy = false
     }

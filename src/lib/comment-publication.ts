@@ -4,7 +4,7 @@ import {
   containsCommentMarkdownLink,
   extractCommentMarkdownText,
 } from "./comment-markdown-moderation"
-import { containsModerationTerm } from "./moderation-terms"
+import { containsModerationTerm } from "./moderation-term-match"
 
 const containsLink = (text: string) =>
   text.split(/[\s<>(){}[\]"'`*,;]+/).some(token => {

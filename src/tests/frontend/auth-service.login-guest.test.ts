@@ -122,6 +122,32 @@ describe("auth-service guest login", () => {
     expect(get(authService.currentUser)).toEqual(guestUser)
   })
 
+  test("email-only recovery omits the hydrated neutral name", async () => {
+    const authService = await bootstrapLoggedOut()
+    const profile = {
+      ...guestUser,
+      name: "Community member",
+      nameModeration: { pendingName: "Private candidate" },
+    }
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
+    mockUpdateUser.mockResolvedValue(validGuestUpdateResponse)
+    mockVerifySelf.mockResolvedValue(profile)
+
+    await authService.loginGuest({
+      displayName: "Community member",
+      nameEdited: false,
+      email: "updated@example.com",
+      storedGuest: { ...profile, challenge: "stored-guest-challenge" },
+    })
+
+    expect(mockUpdateUser).toHaveBeenCalledWith({
+      id: guestUser.id,
+      email: "updated@example.com",
+    })
+    expect(get(authService.currentUser)).toEqual(profile)
+  })
+
   test("updates reused guest profile when submitted identity changes", async () => {
     const authService = await bootstrapLoggedOut()
 

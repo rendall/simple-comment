@@ -95,12 +95,13 @@ import {
   isValidResult,
   joinValidations,
   normalizeDisplayName,
+  NEUTRAL_PUBLIC_NAME,
   REGISTERED_HANDLE_RESERVED_ERROR,
   validateDisplayName,
   validateEmail,
 } from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
-import { containsModerationTerm } from "./moderation-terms"
+import { containsModerationTerm } from "./moderation-term-match"
 import { getCommentPublication } from "./comment-publication"
 import { getBackendEnv } from "./env"
 import { expireSessionCookie } from "./session-cookie"
@@ -121,15 +122,13 @@ type NamedAccount = User & {
 }
 type StoredAccount = NamedAccount | AccountReservation
 
-const neutralPublicName = "Community member"
-
 const initialName = (
   name: string
 ): Pick<NamedAccount, "name" | "pendingName" | "nameRevision"> => {
   if (!containsModerationTerm(name)) return { name }
   const revision = randomUUID()
   return {
-    name: neutralPublicName,
+    name: NEUTRAL_PUBLIC_NAME,
     pendingName: { name, revision },
     nameRevision: revision,
   }
@@ -650,7 +649,7 @@ export class MongodbService extends AbstractDbService {
           nameRevision: randomUUID(),
           ...(action === "approve" && pending && { name: pending.name }),
           ...(action === "hide" && {
-            name: neutralPublicName,
+            name: NEUTRAL_PUBLIC_NAME,
             nameManuallyHeld: true,
           }),
         },
@@ -790,8 +789,11 @@ export class MongodbService extends AbstractDbService {
     )
 
     if (!modifyResult.ok) return error500UpdateError
-    if (!modifyResult.value)
-      return nameUpdate ? nameChanged : error404UserUnknown
+    if (!modifyResult.value) {
+      return nameUpdate && (await this.findActiveUser(targetId))
+        ? nameChanged
+        : error404UserUnknown
+    }
 
     return {
       ...success204UserUpdated,

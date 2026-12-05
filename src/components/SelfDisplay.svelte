@@ -57,7 +57,7 @@
       }
     } catch (error) {
       if (revision === viewerRevision)
-        nameError = (error as Error).message
+        nameError = error instanceof Error ? error.message : "Could not save your display name."
     } finally {
       if (revision === viewerRevision) savingName = false
     }
