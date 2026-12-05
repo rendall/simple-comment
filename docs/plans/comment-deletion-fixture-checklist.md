@@ -11,8 +11,9 @@ Source plan: [Issue #403](https://github.com/rendall/simple-comment/issues/403) 
   - Trace
     - “Repeat the controlled collision check with the isolated fixture.” (Validation Strategy)
     - “Preserve the distinction between the demonstrated failure mechanism and the unconfirmed cause of the original failure.” (Plan approval)
-- [ ] T02 `[validation]` Run `yarn test:backend --runInBand MongodbService.test.ts` and verify the full suite passes, including the admin and soft-deletion cases.
+- [x] T02 `[validation]` Run `yarn test:backend --runInBand MongodbService.test.ts` and verify the full suite passes, including the admin and soft-deletion cases.
   - Depends on C01.
+  - Evidence — All 107 tests passed with Node 22.22.0 and MongoDB 8.2.1.
   - Trace
     - “Existing admin and soft-deletion coverage continues to pass.” (Acceptance Criteria)
 - [ ] T03 `[validation]` Run `yarn run ci:local` and record the result before submitting the implementation PR.
