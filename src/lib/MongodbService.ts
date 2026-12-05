@@ -106,7 +106,14 @@ const {
 } = getBackendEnv()
 
 type AccountReservation = Pick<User, "_id" | "id"> & { dateDeleted: Date }
-type StoredAccount = User | AccountReservation
+type PendingName = { name: string; revision: string }
+type NamedAccount = User & {
+  // The existing name field is the public value in all author projections.
+  pendingName?: PendingName
+  nameRevision?: string
+  nameManuallyHeld?: boolean
+}
+type StoredAccount = NamedAccount | AccountReservation
 
 const activeAccountFilter = { dateDeleted: { $exists: false } }
 
@@ -273,7 +280,7 @@ export class MongodbService extends AbstractDbService {
 
     const user = await (
       await this.getAccounts()
-    ).findOne<WithId<User>>(
+    ).findOne<WithId<NamedAccount>>(
       { id, ...activeAccountFilter },
       { readPreference: "primary" }
     )
