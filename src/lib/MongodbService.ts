@@ -766,10 +766,7 @@ export class MongodbService extends AbstractDbService {
     const nameUpdate =
       name !== undefined &&
       name !== foundUser.pendingName?.name &&
-      (name !== foundUser.name ||
-        foundUser.nameIsPlaceholder ||
-        foundUser.pendingName ||
-        foundUser.nameManuallyHeld)
+      (foundUser.nameIsPlaceholder || name !== foundUser.name)
     const set: Partial<NamedAccount> = profileFields
     let clearPending = false
 

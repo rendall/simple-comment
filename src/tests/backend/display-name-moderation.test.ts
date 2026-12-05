@@ -122,6 +122,17 @@ test("isolates pending names, guards moderation revisions and keeps manual holds
     ).statusCode
   ).toBe(204)
   const published = await review(account)
+  await service.userPUT(account, { name: "PaperCrane Next" }, account)
+  const pending = await review(account)
+  await service.userPUT(account, { name: published.name }, account)
+  expect(await review(account)).toEqual(pending)
+  await service.moderateName(
+    account,
+    "dismiss",
+    pending.pendingName!.revision,
+    reviewer
+  )
+  const afterDismiss = await review(account)
   const comments = (await service.getDb()).collection("comments")
   const common = {
     userId: account,
@@ -152,7 +163,7 @@ test("isolates pending names, guards moderation revisions and keeps manual holds
       await service.moderateName(
         account,
         "hide",
-        published.publicRevision!,
+        afterDismiss.publicRevision!,
         reviewer
       )
     ).statusCode
