@@ -21,7 +21,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
     - “Expose the existing `containsModerationTerm()` check for reuse by the account service” (In Scope / Check names before writing accounts)
     - “before inserting an account or issuing credentials in either guest response mode” (In Scope / Check names before writing accounts)
 
-- [ ] C02 `[backend]` Apply the same rejection in `MongodbService.userPOST()` to the trimmed name that the account would store. Keep the existing field validation, signup permissions, handles and ID-conflict responses. Check the name before hashing the password or inserting the account. Validate with T01 and T03.
+- [x] C02 `[backend]` Apply the same rejection in `MongodbService.userPOST()` to the trimmed name that the account would store. Keep the existing field validation, signup permissions, handles and ID-conflict responses. Check the name before hashing the password or inserting the account. Validate with T01 and T03.
   - Depends on C01.
   - Trace
     - “Apply the check to the trimmed name in `userPOST()`” (In Scope / Check names before writing accounts)

@@ -450,11 +450,14 @@ export class MongodbService extends AbstractDbService {
       return userExists
     }
 
-    const hash = await hashPassword(newUser.password)
     const { id, name, email, isVerified } = newUser
+    const trimmedName = name.trim()
+    if (containsModerationTerm(trimmedName)) return error400DisplayNameRejected
+
+    const hash = await hashPassword(newUser.password)
     const user: User = {
       id,
-      name: name.trim(),
+      name: trimmedName,
       email,
       hash,
       privilege: Privilege.User,

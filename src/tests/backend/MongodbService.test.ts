@@ -209,6 +209,17 @@ describe("User ID uniqueness", () => {
     }
   )
 
+  test("rejects a matching registered display name before creating the account", async () => {
+    const response = await service.userPOST({
+      ...registration,
+      name: " Ari Willow Beaconhurst ",
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect(response.body).toBe("Please choose another display name.")
+    expect(await users.countDocuments()).toBe(0)
+  })
+
   test("propagates a guest insert failure for an unrelated constraint", async () => {
     const failure = new MongoServerError({
       code: 11000,
