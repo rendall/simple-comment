@@ -132,8 +132,9 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “Compare matched ordinary discussion reads against the base using the same fixture and inspect the query shape and request counts.” (Validation Strategy)
     - “No visitor startup request is added.” (Acceptance Criteria)
 
-- [ ] T03 `[validation]` Record terms-file deployment evidence. Build with a harmless fixture and verify it is available to the intended deployed function packages and absent from the public build. Run the packaged guest signup with a fixture match and confirm the self-profile shows a pending submission. Run `yarn run validate:moderation-terms` with a malformed fixture and record rejection.
+- [x] T03 `[validation]` Record terms-file deployment evidence. Build with a harmless fixture and verify it is available to the intended deployed function packages and absent from the public build. Run the packaged guest signup with a fixture match and confirm the self-profile shows a pending submission. Run `yarn run validate:moderation-terms` with a malformed fixture and record rejection.
   - Depends on C01 and C07.
+  - Evidence — Local Netlify packaging included the harmless terms fixture in the `comment`, `user`, and `gauth` archives. Other function archives and the public build omitted it. Executing the packaged guest function produced the same queued-name outcome for cookie and token-only issuance. The packaged self-profile returned the neutral public name and the private proposal. A malformed UTF-8 fixture failed `yarn run validate:moderation-terms`. Using invalid UTF-8 in the extracted runtime package produced a generic diagnostic, allowed guest creation and a name update, and preserved an existing manual hold.
   - Trace
     - “Verify packaged functions receive the harmless terms fixture and that the public build omits it.” (Validation Strategy)
     - “An invalid terms file fails build validation.” (Acceptance Criteria)
