@@ -80,6 +80,8 @@ describe("Comment edit", () => {
     cy.wait("@verifyUser")
     cy.wait("@getSelf")
     cy.wait("@getTopic")
+    // Signing in reloads the discussion and closes any open comment menu.
+    cy.wait("@getTopic")
 
     cy.get(`#${commentId} .overflow-menu-button`).click()
     cy.get(`#${commentId} .comment-edit-button`).click()
