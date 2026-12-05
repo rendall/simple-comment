@@ -137,6 +137,9 @@ export type PublicSafeUser = Pick<
 // This is a user that is safe to return from the server to admin
 export type AdminSafeUser = PublicSafeUser &
   Pick<User, "email" | "isVerified" | "challenge">
+export type SelfProfile = AdminSafeUser & {
+  nameModeration?: { pendingName?: string; manuallyHeld?: true }
+}
 // The information that may be expected for a new user
 export type NewUser = {
   id: UserId

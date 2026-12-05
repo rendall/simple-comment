@@ -47,7 +47,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “A clean replacement publishes immediately and clears a pending automatic review when no manual hold is in force.” (Decide what becomes public when the profile changes)
     - “A profile edit that changes other fields must never restore stale name data.” (Give visitors and moderators a small review flow)
 
-- [ ] C06 `[frontend]` Keep private name review data out of guest recovery in `src/lib/auth-persistence.ts`. Preserve the existing saved credential and public profile fields used for recovery.
+- [x] C06 `[frontend]` Keep private name review data out of guest recovery in `src/lib/auth-persistence.ts`. Preserve the existing saved credential and public profile fields used for recovery.
   - Depends on C02.
   - Validation — Run `yarn test:frontend:unit auth-persistence auth-service.persistence`. Check the stored record after sign-in and confirm the saved guest pair remains usable.
   - Trace
