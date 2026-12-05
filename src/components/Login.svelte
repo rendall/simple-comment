@@ -10,9 +10,7 @@
   import { getOneUser } from "../apiClient"
   import {
     debounceFunc,
-    isValidationTrue,
     validatePassword,
-    validateUserId,
     formatUserId,
   } from "../frontend-utilities"
   import InputField from "./low-level/InputField.svelte"
@@ -20,8 +18,10 @@
     isGuestId,
     isValidResult,
     joinValidations,
+    REGISTERED_HANDLE_GUIDANCE,
     validateDisplayName,
     validateEmail,
+    validateRegisteredHandle,
   } from "../lib/shared-utilities"
   import { onDestroy, onMount } from "svelte"
   import PasswordInput from "./low-level/PasswordInput.svelte"
@@ -38,7 +38,6 @@
   const DISPLAY_NAME_HELPER_TEXT = "This is the name that others will see"
   const USER_EMAIL_HELPER_TEXT =
     "Used only for verification and approved notifications. We never show or share your email."
-  const USER_ID_HELPER_TEXT = "This is the user id that uniquely identifies you"
 
   export let currentUser: User | undefined
   export let authService: AuthService
@@ -62,7 +61,7 @@
   let userEmailStatus: "error" | "success" | undefined = undefined
 
   let userId = ""
-  let userIdHelperText: string | undefined = undefined
+  let userIdHelperText = REGISTERED_HANDLE_GUIDANCE
   let userIdStatus: "error" | "success" | undefined = undefined
   let userIdManuallyChanged = false
 
@@ -83,7 +82,7 @@
         localStorage.getItem("simple_comment_login_tab") ?? ""
       ) as LoginTab)
 
-  let lastIdChecked: UserId | undefined = undefined
+  let handleCheckVersion = 0
   let handledAuthRequestId: string | undefined = undefined
 
   const updateStatusDisplay = (message = "", error = false) => {
@@ -327,44 +326,28 @@
     // send("RESET")
   }
 
-  const checkUserIdExists = async (idToCheck?: UserId) => {
-    const id = idToCheck ?? userId
+  const checkUserIdExists = async (id: UserId, version: number) => {
+    if (version !== handleCheckVersion || id !== userId) return
 
-    if (!onSubmitCheckUserIdValid(id).isValid) return
+    const exists = await getOneUser(id).then(
+      () => true,
+      () => false
+    )
+    if (version !== handleCheckVersion || id !== userId) return
 
-    try {
-      await getOneUser(id)
-      userIdHelperText = `The handle '${id}' is already taken. Please try another one.`
-      userIdStatus = "error"
-    } catch {
-      userIdHelperText = "This handle is available."
-      userIdStatus = "success"
-    }
-
-    lastIdChecked = id
+    userIdHelperText = exists
+      ? `The handle '${id}' is already taken. Please try another one.`
+      : "This handle is available."
+    userIdStatus = exists ? "error" : "success"
   }
 
   const checkUserIdExists_debounced = debounceFunc(checkUserIdExists, 400)
 
-  const onSubmitCheckUserIdValid = (userId: UserId) => {
-    const validation = validateUserId(userId)
-
-    if (isValidationTrue(validation)) {
-      userIdHelperText = "..."
-      userIdStatus = "success"
-    } else {
-      userIdStatus = "error"
-      userIdHelperText = validation.reason
-    }
-    return validation
-  }
-
-  const checkUserIdValid = (idToCheck?: UserId) => {
-    const id = idToCheck ?? userId
-    const result = validateUserId(id)
+  const checkUserIdValid = () => {
+    const result = validateRegisteredHandle(userId)
 
     if (isValidResult(result)) {
-      userIdHelperText = "..."
+      userIdHelperText = REGISTERED_HANDLE_GUIDANCE
       userIdStatus = undefined
     } else {
       userIdStatus = "error"
@@ -374,7 +357,10 @@
     return result
   }
 
-  const checkUserIdValid_debounced = debounceFunc(checkUserIdValid, 300)
+  const checkSignupHandle = () => {
+    const version = ++handleCheckVersion
+    if (checkUserIdValid().isValid) checkUserIdExists_debounced(userId, version)
+  }
 
   const checkLoginValid = (): ValidationResult => {
     const userIdResult: ValidationResult =
@@ -427,11 +413,9 @@
     checkDisplayName_debounced()
     if (!userIdManuallyChanged && displayName.length > 3) {
       const formattedUserId = formatUserId(displayName)
-      if (formattedUserId === lastIdChecked) return
-      userIdHelperText = "..."
-      userIdStatus = undefined
-      checkUserIdExists_debounced(formattedUserId)
+      if (formattedUserId === userId) return
       userId = formattedUserId
+      checkSignupHandle()
     }
   }
   const onGuestDisplayNameInput = () => {
@@ -467,22 +451,12 @@
 
   const onUserIdInput = () => {
     userId = formatUserId(userId.replace(/\s/g, "-"))
-    if (userId.length <= 3) {
-      userIdHelperText = USER_ID_HELPER_TEXT
-      userIdStatus = undefined
-      return
-    }
-    userIdHelperText = "..."
-    userIdStatus = undefined
-    userIdManuallyChanged = true
-    checkUserIdValid_debounced(userId)
-    checkUserIdExists_debounced(userId)
+    if (userId.length > 3) userIdManuallyChanged = true
+    checkSignupHandle()
   }
 
   const onUserIdBlur = () => {
-    if (userId === lastIdChecked) return
-    checkUserIdValid_debounced(userId)
-    checkUserIdExists_debounced(userId)
+    if (!userIdStatus) checkUserIdValid()
   }
 
   const checkPasswordValid = () => {
@@ -527,8 +501,8 @@
         if (hasDisplayName && !hasUserId) {
           userIdManuallyChanged = false
           userId = formatUserId(displayName)
-          checkUserIdExists()
         }
+        if (userId) checkSignupHandle()
         break
       }
 
@@ -551,17 +525,13 @@
   })
 
   onDestroy(() => {
+    handleCheckVersion++
     unsubscribeAuthRuntimeSnapshot()
     unsubscribeAuthCurrentUser()
     unsubscribeAuthRequest()
   })
 
   $: selectedTab = selectedIndex
-
-  $: {
-    if (userId.length < 3 && !userIdStatus)
-      userIdHelperText = USER_ID_HELPER_TEXT
-  }
 </script>
 
 <section class="simple-comment-login" class:is-loading={!isLoaded}>

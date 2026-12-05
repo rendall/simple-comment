@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/svelte"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import type { Writable } from "svelte/store"
@@ -8,6 +14,7 @@ import {
   createGuestUser,
   createUser,
   getGuestToken,
+  getOneUser,
   postAuth,
   updateUser,
   verifySelf,
@@ -60,6 +67,7 @@ const mockVerifySelf = vi.mocked(verifySelf)
 const mockPostAuth = vi.mocked(postAuth)
 const mockCreateUser = vi.mocked(createUser)
 const mockGetGuestToken = vi.mocked(getGuestToken)
+const mockGetOneUser = vi.mocked(getOneUser)
 const mockCreateGuestUser = vi.mocked(createGuestUser)
 const mockUpdateUser = vi.mocked(updateUser)
 const mockVerifyUser = vi.mocked(verifyUser)
@@ -123,6 +131,21 @@ const submitForm = async (selector: string): Promise<void> => {
   await fireEvent.submit(form as HTMLFormElement)
 }
 
+const fillSignupDetails = async () => {
+  await fireEvent.input(screen.getByLabelText("Display name"), {
+    target: { value: "Alice Example" },
+  })
+  await fireEvent.input(screen.getByLabelText("Email"), {
+    target: { value: "alice@example.com" },
+  })
+  await fireEvent.input(screen.getByLabelText("Password"), {
+    target: { value: "secret" },
+  })
+  await fireEvent.input(screen.getByLabelText("Confirm password"), {
+    target: { value: "secret" },
+  })
+}
+
 describe("Login auth-service delegation", () => {
   beforeEach(() => {
     Element.prototype.animate =
@@ -132,6 +155,7 @@ describe("Login auth-service delegation", () => {
     mockPostAuth.mockResolvedValue({ ok: true } as never)
     mockCreateUser.mockResolvedValue({ ok: true } as never)
     mockGetGuestToken.mockResolvedValue({ ok: true } as never)
+    mockGetOneUser.mockReset().mockRejectedValue({ status: 404 })
     mockCreateGuestUser.mockResolvedValue({ ok: true } as never)
     mockUpdateUser.mockResolvedValue({ ok: true } as never)
     mockVerifyUser.mockResolvedValue({ ok: true } as never)
@@ -185,20 +209,9 @@ describe("Login auth-service delegation", () => {
     const { authService } = renderLogin()
 
     await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
-    await fireEvent.input(screen.getByLabelText("Display name"), {
-      target: { value: "Alice Example" },
-    })
+    await fillSignupDetails()
     await fireEvent.input(screen.getByLabelText("User handle"), {
       target: { value: "alice-user" },
-    })
-    await fireEvent.input(screen.getByLabelText("Email"), {
-      target: { value: "alice@example.com" },
-    })
-    await fireEvent.input(screen.getByLabelText("Password"), {
-      target: { value: "secret" },
-    })
-    await fireEvent.input(screen.getByLabelText("Confirm password"), {
-      target: { value: "secret" },
     })
     await submitForm("#signup-form")
 
@@ -260,6 +273,76 @@ describe("Login auth-service delegation", () => {
       })
     })
     expect(authService.reportLocalValidationError).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    ["abcd", /at least 5 characters/],
+    ["guest-aa123-abc12", /reserved for guest accounts/],
+  ])(
+    "explains an invalid signup handle before submission (%s)",
+    async (handle, error) => {
+      const { authService } = renderLogin()
+
+      await fireEvent.click(
+        await screen.findByRole("button", { name: "Signup" })
+      )
+      expect(screen.getByText(/5–36 characters.*underscores/)).toBeVisible()
+
+      await fillSignupDetails()
+      await fireEvent.input(screen.getByLabelText("User handle"), {
+        target: { value: handle },
+      })
+      expect(await screen.findByText(error)).toBeVisible()
+      await submitForm("#signup-form")
+
+      expect(mockGetOneUser).not.toHaveBeenCalledWith(handle)
+      expect(authService.signup).not.toHaveBeenCalled()
+    }
+  )
+
+  test("validates the handle suggested on signup tab entry and after a name edit", async () => {
+    renderLogin()
+    await fireEvent.input(screen.getByLabelText("Display Name"), {
+      target: { value: "Alice Example" },
+    })
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+
+    expect(screen.getByLabelText("User handle")).toHaveValue("alice-example")
+    await waitFor(() =>
+      expect(mockGetOneUser).toHaveBeenCalledWith("alice-example")
+    )
+
+    await fireEvent.input(screen.getByLabelText("Display name"), {
+      target: { value: "Abcd" },
+    })
+    expect(screen.getByLabelText("User handle")).toHaveValue("abcd")
+    expect(screen.getByText(/at least 5 characters/)).toBeVisible()
+    expect(mockGetOneUser).not.toHaveBeenCalledWith("abcd")
+  })
+
+  test("keeps the current handle error when an older availability request finishes", async () => {
+    let rejectAvailability!: (reason: unknown) => void
+    mockGetOneUser.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectAvailability = reject
+        })
+    )
+    renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    const handle = screen.getByLabelText("User handle")
+    await fireEvent.input(handle, { target: { value: "alice-example" } })
+    await waitFor(() =>
+      expect(mockGetOneUser).toHaveBeenCalledWith("alice-example")
+    )
+
+    await fireEvent.input(handle, { target: { value: "abcd" } })
+    await act(() => rejectAvailability({ status: 404 }))
+
+    expect(screen.getByText(/at least 5 characters/)).toBeVisible()
+    expect(
+      screen.queryByText("This handle is available.")
+    ).not.toBeInTheDocument()
   })
 
   test("delegates new guest submissions to authService.loginGuest", async () => {
