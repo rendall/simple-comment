@@ -15,6 +15,12 @@ const guest = { ...user, id: "guest-ab123-abc12" }
 const login = { userId: user.id, password: "example-password" }
 const signup = { ...login, displayName: user.name, email: user.email }
 const guestForm = { displayName: guest.name, email: guest.email }
+const savedMatchingGuest = { ...guest, name: " Ari Willow Beaconhurst " }
+const recoveryForm = {
+  displayName: savedMatchingGuest.name.trim(),
+  email: savedMatchingGuest.email,
+}
+const newEmail = "changed@example.test"
 const claim = (id: string) => ({ user: id, exp: 9999999999 })
 let createAuthService: typeof import("../../lib/auth-service").createAuthService
 
@@ -42,6 +48,7 @@ test.each<{
   run: (service: AuthService) => Promise<unknown>
   steps: [string, unknown, number?][]
   finalId?: string
+  expectedUpdateBody?: string
 }>([
   {
     scenario: "startup",
@@ -85,15 +92,29 @@ test.each<{
   },
   {
     scenario: "returning guest",
-    savedGuest: guest,
-    run: service => service.loginGuest(guestForm),
+    savedGuest: savedMatchingGuest,
+    run: service => service.loginGuest(recoveryForm),
     steps: [
       ["POST /auth", "token"],
       ["GET /verify", claim(guest.id)],
       ["GET /verify", claim(guest.id)],
-      [`GET /user/${guest.id}`, guest],
+      [`GET /user/${guest.id}`, savedMatchingGuest],
     ],
     finalId: guest.id,
+  },
+  {
+    scenario: "returning guest email edit",
+    savedGuest: savedMatchingGuest,
+    run: service => service.loginGuest({ ...recoveryForm, email: newEmail }),
+    steps: [
+      ["POST /auth", "token"],
+      ["GET /verify", claim(guest.id)],
+      [`PUT /user/${guest.id}`, null, 204],
+      ["GET /verify", claim(guest.id)],
+      [`GET /user/${guest.id}`, { ...savedMatchingGuest, email: newEmail }],
+    ],
+    finalId: guest.id,
+    expectedUpdateBody: "email=changed%40example.test",
   },
   {
     scenario: "logout",
@@ -103,7 +124,15 @@ test.each<{
   },
 ])(
   "preserves the ordinary $scenario request sequence",
-  async ({ scenario, savedGuest, startingUser, run, steps, finalId }) => {
+  async ({
+    scenario,
+    savedGuest,
+    startingUser,
+    run,
+    steps,
+    finalId,
+    expectedUpdateBody,
+  }) => {
     // postAuth uses the browser's btoa. Install only that part of its environment.
     Object.defineProperty(globalThis, "window", {
       configurable: true,
@@ -132,7 +161,9 @@ test.each<{
       }
       for (const [, body, status] of steps)
         fetch.mockResolvedValueOnce(
-          Response.json(body, { status: status ?? 200 })
+          status === 204
+            ? new Response(null, { status })
+            : Response.json(body, { status: status ?? 200 })
         )
 
       await run(service)
@@ -150,6 +181,12 @@ test.each<{
           "name=Alice%20Example&email=alice%40example.test"
         )
         expect(request?.headers).toBeUndefined()
+      }
+      if (expectedUpdateBody) {
+        const request = fetch.mock.calls.find(
+          ([, init]) => init?.method === "PUT"
+        )?.[1]
+        expect(request?.body).toBe(expectedUpdateBody)
       }
     } finally {
       Reflect.deleteProperty(globalThis, "window")

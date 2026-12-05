@@ -34,7 +34,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
     - “Reject the whole update on a match so the prior name and any other profile fields stay intact.” (In Scope / Check names before writing accounts)
     - “an email-only write cannot restore an older name after a concurrent rename” (In Scope / Check names before writing accounts)
 
-- [ ] C04 `[frontend]` Send only changed fields from `createAuthService().loginGuest()` in `src/lib/auth-service.ts` using the existing partial `updateUser()` call. Compare names after trimming for update intent. Keep the existing operation guard, verification, saved guest identity and error and draft settlement. Keep using the current form error for a `400`; a rejected edit keeps the saved credentials available for retry. Validate with T02 and T04.
+- [x] C04 `[frontend]` Send only changed fields from `createAuthService().loginGuest()` in `src/lib/auth-service.ts` using the existing partial `updateUser()` call. Compare names after trimming for update intent. Keep the existing operation guard, verification, saved guest identity and error and draft settlement. Keep using the current form error for a `400`; a rejected edit keeps the saved credentials available for retry. Validate with T02 and T04.
   - Depends on C03.
   - Trace
     - “send just the fields the visitor changed using the existing partial update call” (In Scope / Reuse existing errors and guest recovery)

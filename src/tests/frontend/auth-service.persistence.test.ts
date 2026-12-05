@@ -14,6 +14,7 @@ import {
   deleteAuth,
   createGuestSession,
   postAuth,
+  updateUser,
   verifySelf,
   verifyUser,
 } from "../../apiClient"
@@ -23,6 +24,7 @@ jest.mock("../../apiClient", () => ({
   deleteAuth: jest.fn(),
   createGuestSession: jest.fn(),
   postAuth: jest.fn(),
+  updateUser: jest.fn(),
   verifySelf: jest.fn(),
   verifyUser: jest.fn(),
 }))
@@ -31,6 +33,7 @@ const mockCreateUser = jest.mocked(createUser)
 const mockDeleteAuth = jest.mocked(deleteAuth)
 const mockCreateGuestSession = jest.mocked(createGuestSession)
 const mockPostAuth = jest.mocked(postAuth)
+const mockUpdateUser = jest.mocked(updateUser)
 const mockVerifySelf = jest.mocked(verifySelf)
 const mockVerifyUser = jest.mocked(verifyUser)
 
@@ -345,6 +348,37 @@ describe("auth-service persistence integration", () => {
     expect(persistence.saveStoredUser).not.toHaveBeenCalled()
     expect(persistence.loadStoredUser()).toEqual(guestUser)
     expect(mockCreateGuestSession).not.toHaveBeenCalled()
+  })
+
+  test("keeps the saved guest and ends the draft after a rejected name edit", async () => {
+    const persistence = createStatefulPersistence(guestUser)
+    const authService = await bootstrapLoggedOut(persistence)
+    const { requestId } = authService.requestAuth("comment-submit")
+    const error = { status: 400, body: "Please choose another display name." }
+    const displayName = "Ari Willow Beaconhurst"
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
+    mockUpdateUser.mockRejectedValueOnce(error)
+
+    await authService.loginGuest({
+      requestId,
+      displayName,
+      email: guestUser.email,
+    })
+
+    expect(mockUpdateUser).toHaveBeenCalledWith({
+      id: guestUser.id,
+      name: displayName,
+    })
+    expect(get(authService.authOutcome)).toEqual({
+      status: "remoteError",
+      requestId,
+      error,
+    })
+    expect(persistence.loadStoredGuestIdentity()).toEqual(guestUser)
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
+    expect(mockVerifySelf).not.toHaveBeenCalled()
   })
 
   test("keeps a rejected pair until a replacement is verified", async () => {

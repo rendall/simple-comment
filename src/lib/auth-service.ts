@@ -522,14 +522,18 @@ export const createAuthService = (
             const storedId = await reuseStoredGuest()
             const guestId = storedId ?? (await createNewGuest())
 
-            const { name: storedName, email: storedEmail } = guestIdentity ?? {}
+            const { name: storedName = "", email: storedEmail } =
+              guestIdentity ?? {}
+            const nameChanged = displayName.trim() !== storedName.trim()
+            const emailChanged = email !== storedEmail
 
-            const shouldUpdateStoredGuest =
-              storedId && (displayName !== storedName || email !== storedEmail)
-
-            if (shouldUpdateStoredGuest) {
+            if (storedId && (nameChanged || emailChanged)) {
               const updateResponse = await runStep(operation, () =>
-                updateUser({ id: storedId, name: displayName, email })
+                updateUser({
+                  id: storedId,
+                  ...(nameChanged && { name: displayName }),
+                  ...(emailChanged && { email }),
+                })
               )
 
               if (!updateResponse.ok) throw updateResponse
