@@ -52,6 +52,7 @@
   let statusMessage = ""
 
   let displayName = ""
+  let guestNameEdited = false
   let displayNameHelperText = DISPLAY_NAME_HELPER_TEXT
   let displayNameStatus: "error" | "success" | undefined = undefined
 
@@ -174,6 +175,7 @@
 
     const rejection = await authService.loginGuest({
       displayName,
+      ...(loadStoredUser()?.challenge && { nameEdited: guestNameEdited }),
       email: userEmail,
       ...(requestId && { requestId }),
     })
@@ -419,6 +421,7 @@
     }
   }
   const onGuestDisplayNameInput = () => {
+    guestNameEdited = true
     displayNameHelperText = "..."
     displayNameStatus = undefined
     checkDisplayName_debounced()

@@ -81,7 +81,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “Hide the exact public version the moderator saw.” (Give visitors and moderators a small review flow)
     - “Replace it with the neutral label, preserve any already-pending proposal, and require review for replacements while the manual hold is in force.” (Give visitors and moderators a small review flow)
 
-- [ ] C11 `[frontend]` Preserve the returning guest's name decision across sign-in. In `Login.svelte` and `src/lib/auth-service.ts` distinguish an intentional name edit from hydration of a stored name or neutral label, including when only the email changes. Keep the existing operation guards and use the existing final profile read.
+- [x] C11 `[frontend]` Preserve the returning guest's name decision across sign-in. In `Login.svelte` and `src/lib/auth-service.ts` distinguish an intentional name edit from hydration of a stored name or neutral label, including when only the email changes. Keep the existing operation guards and use the existing final profile read.
   - Depends on C07.
   - Validation — Run `yarn test:frontend:unit auth-service.login-guest` and the Login component suite. Check untouched, email-only, and intentional edits for both recovery and fresh guest creation.
   - Trace
