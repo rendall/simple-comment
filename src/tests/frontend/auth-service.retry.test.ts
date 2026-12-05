@@ -78,20 +78,26 @@ const guestPayload = { displayName: guestUser.name, email: guestUser.email }
 const retryCases = [
   {
     command: "login",
-    run: (service: AuthService) =>
-      service.login({ userId: registeredUser.id, password: "password123" }),
+    run: (service: AuthService, requestId?: string) =>
+      service.login({
+        userId: registeredUser.id,
+        password: "password123",
+        requestId,
+      }),
     firstRequest: mockPostAuth,
     user: registeredUser,
   },
   {
     command: "signup",
-    run: (service: AuthService) => service.signup(signupPayload),
+    run: (service: AuthService, requestId?: string) =>
+      service.signup({ ...signupPayload, requestId }),
     firstRequest: mockCreateUser,
     user: registeredUser,
   },
   {
     command: "loginGuest",
-    run: (service: AuthService) => service.loginGuest(guestPayload),
+    run: (service: AuthService, requestId?: string) =>
+      service.loginGuest({ ...guestPayload, requestId }),
     firstRequest: mockGetGuestToken,
     user: guestUser,
   },
@@ -108,7 +114,7 @@ let authService: AuthService
 const startFailedAttempt = async (retryCase: (typeof retryCases)[number]) => {
   const firstRequest = authService.requestAuth("comment-submit")
   retryCase.firstRequest.mockRejectedValueOnce(firstError)
-  await retryCase.run(authService)
+  await retryCase.run(authService, firstRequest.requestId)
 
   expect(get(authService.sessionState)).toBe("error")
   expect(get(authService.authRuntimeSnapshot).error).toEqual(firstError)
@@ -124,7 +130,7 @@ const startFailedAttempt = async (retryCase: (typeof retryCases)[number]) => {
   return authService.requestAuth("comment-submit")
 }
 
-const expectRetryFailure = (requestId: string) => {
+const expectRetryFailure = (requestId: string | undefined) => {
   expect(get(authService.sessionState)).toBe("error")
   expect(get(authService.authRuntimeSnapshot).error).toEqual(retryError)
   expect(get(authService.currentUser)).toBeUndefined()
@@ -182,6 +188,45 @@ describe("auth-service retries after a remote error", () => {
     authService.destroy()
   })
 
+  test("admits only one command through final verification", async () => {
+    const verification = Promise.withResolvers<AdminSafeUser>()
+    const verifying = Promise.withResolvers<void>()
+    mockVerifySelf.mockImplementationOnce(() => {
+      verifying.resolve()
+      return verification.promise
+    })
+
+    const login = authService.login(signupPayload)
+    await verifying.promise
+    await authService.signup(signupPayload)
+    expect(mockCreateUser).not.toHaveBeenCalled()
+    expect(mockPostAuth).toHaveBeenCalledTimes(1)
+    expect(get(authService.sessionState)).toBe("verifying")
+
+    verification.resolve(registeredUser)
+    await login
+    await authService.signup(signupPayload)
+    expect(mockCreateUser).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toEqual(registeredUser)
+    expect(persistence.saveStoredUser).toHaveBeenCalledTimes(1)
+  })
+
+  test("keeps ownership while publishing the terminal session state", async () => {
+    mockVerifySelf.mockResolvedValue(registeredUser)
+    let competingLogin: ReturnType<AuthService["login"]> | undefined
+    const unsubscribe = authService.sessionState.subscribe(state => {
+      if (state === "loggedIn")
+        competingLogin = authService.login(signupPayload)
+    })
+
+    await authService.login(signupPayload)
+    unsubscribe()
+    expect(competingLogin).toBeDefined()
+    await expect(competingLogin).resolves.toBe("busy")
+    expect(mockPostAuth).toHaveBeenCalledTimes(1)
+    expect(persistence.saveStoredUser).toHaveBeenCalledTimes(1)
+  })
+
   describe.each(retryCases)("$command", retryCase => {
     test("stays verifying until the retry's user verification succeeds", async () => {
       const { requestId } = await startFailedAttempt(retryCase)
@@ -195,7 +240,7 @@ describe("auth-service retries after a remote error", () => {
         return retryCase.user
       })
 
-      await retryCase.run(authService)
+      await retryCase.run(authService, requestId)
 
       expect(mockVerifySelf).toHaveBeenCalledTimes(1)
       expect(stateDuringVerification).toBe("verifying")
@@ -216,7 +261,7 @@ describe("auth-service retries after a remote error", () => {
       const { requestId } = await startFailedAttempt(retryCase)
       mockVerifySelf.mockRejectedValueOnce(retryError)
 
-      await retryCase.run(authService)
+      await retryCase.run(authService, requestId)
 
       expect(mockVerifySelf).toHaveBeenCalledTimes(1)
       expectRetryFailure(requestId)
@@ -232,7 +277,7 @@ describe("auth-service retries after a remote error", () => {
           retryCase.firstRequest.mockRejectedValueOnce(retryError)
         }
 
-        await retryCase.run(authService)
+        await retryCase.run(authService, requestId)
 
         expect(mockVerifySelf).not.toHaveBeenCalled()
         expectRetryFailure(requestId)
@@ -251,7 +296,7 @@ describe("auth-service retries after a remote error", () => {
         mockPostAuth.mockRejectedValueOnce(retryError)
       }
 
-      await signupCase.run(authService)
+      await signupCase.run(authService, requestId)
 
       expect(mockCreateUser).toHaveBeenCalledTimes(1)
       expect(mockPostAuth).toHaveBeenCalledTimes(1)

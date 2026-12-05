@@ -239,6 +239,7 @@ describe("auth-service guest login", () => {
     mockPostAuth.mockRejectedValueOnce(error)
 
     await authService.loginGuest({
+      requestId,
       displayName: guestUser.name,
       email: guestUser.email,
       storedGuest: guestUser,
@@ -296,6 +297,7 @@ describe("auth-service guest login", () => {
     mockVerifySelf.mockResolvedValue(updatedGuestUser)
 
     await authService.loginGuest({
+      requestId,
       displayName: updatedGuestUser.name,
       email: updatedGuestUser.email,
       storedGuest: guestUser,

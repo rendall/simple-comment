@@ -27,6 +27,7 @@
   import PasswordInput from "./low-level/PasswordInput.svelte"
   import PasswordTwinInput from "./low-level/PasswordTwinInput.svelte"
   import Avatar from "./low-level/Avatar.svelte"
+  import { authRejectionMessage } from "../lib/auth-service"
   import type {
     AuthRequestState,
     AuthRuntimeSnapshot,
@@ -83,7 +84,6 @@
       ) as LoginTab)
 
   let lastIdChecked: UserId | undefined = undefined
-  let pendingAuthRequestId: string | undefined = undefined
   let handledAuthRequestId: string | undefined = undefined
 
   const updateStatusDisplay = (message = "", error = false) => {
@@ -94,13 +94,8 @@
   const reportLocalError = (message: string) =>
     updateStatusDisplay(message, true)
 
-  const reportPendingAuthValidationError = (message: string) => {
-    if (!pendingAuthRequestId) return
-
-    authService.reportLocalValidationError({
-      message,
-      requestId: pendingAuthRequestId,
-    })
+  const reportPendingAuthValidationError = (message: string, requestId?: string) => {
+    if (requestId) authService.reportLocalValidationError({ message, requestId })
   }
 
   const onGuestClick = async (e: Event) => {
@@ -118,21 +113,26 @@
     await submitSignup()
   }
 
-  const submitLogin = async () => {
+  const submitLogin = async (requestId?: string) => {
     updateStatusDisplay()
 
     const result = checkLoginValid()
 
     if (!isValidResult(result)) {
       reportLocalError(result.reason)
-      reportPendingAuthValidationError(result.reason)
+      reportPendingAuthValidationError(result.reason, requestId)
       return
     }
 
-    await authService.login({ userId, password: userPassword })
+    const rejection = await authService.login({
+      userId,
+      password: userPassword,
+      ...(requestId && { requestId }),
+    })
+    if (rejection && !requestId) reportLocalError(authRejectionMessage(rejection))
   }
 
-  const submitSignup = async () => {
+  const submitSignup = async (requestId?: string) => {
     updateStatusDisplay()
 
     const result = joinValidations([
@@ -145,19 +145,21 @@
 
     if (!isValidResult(result)) {
       reportLocalError(result.reason)
-      reportPendingAuthValidationError(result.reason)
+      reportPendingAuthValidationError(result.reason, requestId)
       return
     }
 
-    await authService.signup({
+    const rejection = await authService.signup({
       userId,
       password: userPassword,
       displayName,
       email: userEmail,
+      ...(requestId && { requestId }),
     })
+    if (rejection && !requestId) reportLocalError(authRejectionMessage(rejection))
   }
 
-  const submitGuestLogin = async () => {
+  const submitGuestLogin = async (requestId?: string) => {
     updateStatusDisplay()
 
     const guestValidationResult = joinValidations([
@@ -167,14 +169,16 @@
 
     if (!isValidResult(guestValidationResult)) {
       reportLocalError(guestValidationResult.reason)
-      reportPendingAuthValidationError(guestValidationResult.reason)
+      reportPendingAuthValidationError(guestValidationResult.reason, requestId)
       return
     }
 
-    await authService.loginGuest({
+    const rejection = await authService.loginGuest({
       displayName,
       email: userEmail,
+      ...(requestId && { requestId }),
     })
+    if (rejection && !requestId) reportLocalError(authRejectionMessage(rejection))
   }
 
   const handleAuthRuntimeSnapshot = ({ state, error }: AuthRuntimeSnapshot) => {
@@ -212,31 +216,25 @@
     if (handledAuthRequestId === requestId) return
 
     handledAuthRequestId = requestId
-    pendingAuthRequestId = requestId
 
-    try {
-      switch (selectedIndex) {
-        case LoginTab.guest:
-          await submitGuestLogin()
-          break
+    switch (selectedIndex) {
+      case LoginTab.guest:
+        await submitGuestLogin(requestId)
+        break
 
-        case LoginTab.signup:
-          await submitSignup()
-          break
+      case LoginTab.signup:
+        await submitSignup(requestId)
+        break
 
-        case LoginTab.login:
-          await submitLogin()
-          break
+      case LoginTab.login:
+        await submitLogin(requestId)
+        break
 
-        default:
-          reportLocalError(`Unknown selectedTabIndex ${selectedIndex}`)
-          reportPendingAuthValidationError(
-            `Unknown selectedTabIndex ${selectedIndex}`
-          )
-          break
+      default: {
+        const message = `Unknown selectedTabIndex ${selectedIndex}`
+        reportLocalError(message)
+        reportPendingAuthValidationError(message, requestId)
       }
-    } finally {
-      pendingAuthRequestId = undefined
     }
   }
 
