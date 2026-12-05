@@ -492,50 +492,27 @@ export class MongodbService extends AbstractDbService {
     if (targetUserId === undefined)
       return { ...error400BadRequest, body: "resource is undefined" }
 
-    if (!authUserId && !policy.canPublicReadUser) {
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser && !policy.canPublicReadUser) {
       return error401UserNotAuthenticated
     }
 
     if (
-      isGuestId(authUserId) &&
+      isGuestId(authUser?.id) &&
       !policy.canGuestReadUser &&
       !policy.canPublicReadUser
     ) {
       return error403UserNotAuthorized
     }
 
-    const users = await this.getAccounts()
-    const user = await users.findOne({ id: targetUserId })
-    if (!user || isAccountReservation(user)) return error404UserUnknown
+    const user =
+      targetUserId === authUserId
+        ? authUser
+        : await this.findActiveUser(targetUserId)
+    if (!user) return error404UserUnknown
 
-    const storedAuthUser = authUserId
-      ? await users.findOne({ id: authUserId })
-      : null
-    const isDeletedAuthUser = isAccountReservation(storedAuthUser)
-    const authUser = isDeletedAuthUser ? null : storedAuthUser
-    const isHardcodedModerator =
-      !isDeletedAuthUser && authUserId === simpleCommentModeratorId
-    const isValidGuest =
-      !isDeletedAuthUser &&
-      isGuestId(authUserId) &&
-      (policy.canGuestReadUser || policy.canPublicReadUser)
-
-    if (
-      authUserId &&
-      !authUser &&
-      !isValidGuest &&
-      !isHardcodedModerator &&
-      !policy.canPublicReadUser
-    ) {
-      return {
-        ...error404UserUnknown,
-        body: "Authenticating user is unknown",
-      }
-    }
-
-    const isAdmin = getUserRole(authUser).isAdmin || isHardcodedModerator
-    const isSelf = authUser && targetUserId === authUser.id
-    const body = toSafeUser(user, isSelf || isAdmin)
+    const isSelf = authUser?.id === targetUserId
+    const body = toSafeUser(user, isSelf || getUserRole(authUser).isAdmin)
     return { ...success200OK, body }
   }
 
@@ -549,7 +526,7 @@ export class MongodbService extends AbstractDbService {
   ): Promise<Success<AdminSafeUser[] | PublicSafeUser[]> | Error> => {
     const usersCollection = await this.getAccounts()
     const users = await usersCollection
-      .find<User>(activeAccountFilter)
+      .find<User>(activeAccountFilter, { readPreference: "primary" })
       .toArray()
     const authUser = users.find(u => u.id === authUserId)
     const { isAdmin } = getUserRole(authUser)

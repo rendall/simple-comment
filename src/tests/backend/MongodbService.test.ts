@@ -542,6 +542,44 @@ describe("Account privilege persistence and administration", () => {
   })
 
   describe("Reserved deleted account IDs", () => {
+    test("uses one active account read for the authenticated self profile", async () => {
+      await db.collection("users").insertOne(regular)
+      const read = jest.spyOn(Collection.prototype, "findOne")
+      try {
+        expect(await service.userGET(regular.id, regular.id)).toMatchObject({
+          statusCode: 200,
+          body: { id: regular.id, email: regular.email },
+        })
+        expect(read).toHaveBeenCalledTimes(1)
+      } finally {
+        read.mockRestore()
+      }
+    })
+
+    test("applies public profile policy to a missing owner or guest", async () => {
+      await db.collection("users").insertOne(regular)
+      const publicRead = jest.replaceProperty(policy, "canPublicReadUser", true)
+      const guestRead = jest.replaceProperty(policy, "canGuestReadUser", true)
+      try {
+        const anonymous = await service.userGET(regular.id)
+        expect(anonymous.statusCode).toBe(200)
+        expect(anonymous.body).not.toHaveProperty("email")
+        const guestId = generateGuestId()
+        for (const id of [ownerId, guestId]) {
+          expect(await service.userGET(regular.id, id)).toEqual(anonymous)
+        }
+        publicRead.replaceValue(false)
+        for (const id of [ownerId, guestId]) {
+          expect(await service.userGET(regular.id, id)).toBe(
+            error401UserNotAuthenticated
+          )
+        }
+      } finally {
+        publicRead.restore()
+        guestRead.restore()
+      }
+    })
+
     test("verifies only the active account identified by the session", async () => {
       await db.collection("users").insertMany([regular, owner])
       const activeToken = getAuthToken(regular.id)
@@ -1151,7 +1189,7 @@ describe("Full API service test", () => {
       .userGET(unknownTargetUser.id, adminUserTest.id)
       .then(e => expect(e).toBe(error404UserUnknown))
   })
-  test("GET to /user/{userId} with an unknown authenticating user and public user reads disabled should return 404 authenticating user is unknown", async () => {
+  test("returns 401 for a profile read with an inactive actor when public reads are disabled", async () => {
     const targetUser = getAuthUser()
     const unknownAuthUser = mockUser()
     const originalCanPublicReadUser = policy.canPublicReadUser
@@ -1161,10 +1199,7 @@ describe("Full API service test", () => {
     try {
       expect.assertions(1)
       const e = await service.userGET(targetUser.id, unknownAuthUser.id)
-      expect(e).toEqual({
-        ...error404UserUnknown,
-        body: "Authenticating user is unknown",
-      })
+      expect(e).toBe(error401UserNotAuthenticated)
     } finally {
       policy.canPublicReadUser = originalCanPublicReadUser
     }

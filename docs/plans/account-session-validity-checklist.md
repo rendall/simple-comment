@@ -48,7 +48,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “Return `401` from `/verify` and protected operations for a missing or reserved account.” (In Scope / Account authorization)
     - “An account lookup failure returns a `5xx` service error.” (In Scope / Account authorization)
 
-- [ ] C06 `[backend]` Use the active actor for profile visibility in `MongodbService.userGET()`. Remove the owner and guest exceptions based solely on a signed ID. Use one record for actor and target on self reads. Preserve public-safe responses under existing policy and require an active self or administrator for private fields. Preserve `userListGET()`'s public summary contract and reuse the list for actor identification. Validate with T01 and T05.
+- [x] C06 `[backend]` Use the active actor for profile visibility in `MongodbService.userGET()`. Remove the owner and guest exceptions based solely on a signed ID. Use one record for actor and target on self reads. Preserve public-safe responses under existing policy and require an active self or administrator for private fields. Preserve `userListGET()`'s public summary contract and reuse the list for actor identification. Validate with T01 and T05.
   - Depends on C02 and C03.
   - Trace
     - “Profile GETs become read-only and use the same active-account rules as other reads.” (In Scope / Account creation and session issuance)
