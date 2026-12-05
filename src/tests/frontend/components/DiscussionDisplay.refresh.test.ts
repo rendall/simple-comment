@@ -15,6 +15,7 @@ import type {
   Comment,
   Discussion,
   ServerResponse,
+  ServerResponseError,
   ServerResponseSuccess,
   User,
 } from "../../../lib/simple-comment-types"
@@ -58,6 +59,12 @@ const success = <T>(body: T, status = 200): ServerResponseSuccess<T> => ({
   ok: true,
   status,
   statusText: "Success",
+  body,
+})
+const unavailable = (body: string): ServerResponseError => ({
+  ok: false,
+  status: 503,
+  statusText: "Service Unavailable",
   body,
 })
 const discussion = (...replies: Comment[]): ServerResponse<Discussion> =>
@@ -234,4 +241,76 @@ test("a second confirmed write supersedes the first replacement read", async () 
   expect(screen.getByText(edited.text)).toBeInTheDocument()
   expect(screen.getByText(otherComment.text)).toBeInTheDocument()
   expect(getOneDiscussion).toHaveBeenCalledTimes(4)
+})
+
+test("ignores a superseded error and keeps the saved comment when the current read fails", async () => {
+  const errorLog = vi
+    .spyOn(console, "error")
+    .mockImplementation(() => undefined)
+  const { viewer, widget } = await showDiscussion()
+  const olderRead = await startSignInRefresh(viewer)
+  const replacement = holdDiscussionRead()
+  await respond(await submitPost(), success(posted, 201))
+
+  const oldError = unavailable("Obsolete discussion error")
+  olderRead.reject(oldError)
+  await expect(olderRead.promise).rejects.toBe(oldError)
+  await tick()
+  expect(errorLog).not.toHaveBeenCalled()
+  expect(loadingIndicator(widget.container)).toBeInTheDocument()
+  expect(screen.getByText(posted.text)).toBeInTheDocument()
+
+  await respond(replacement, unavailable("Current discussion error"))
+  expect(errorLog).toHaveBeenCalledOnce()
+  expect(errorLog).toHaveBeenCalledWith(
+    expect.stringContaining("Current discussion error")
+  )
+  expect(loadingIndicator(widget.container)).not.toBeInTheDocument()
+  expect(screen.getByText(posted.text)).toBeInTheDocument()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(3)
+})
+
+test("removes a comment omitted from the valid replacement discussion", async () => {
+  const { viewer } = await showDiscussion()
+  const olderRead = await startSignInRefresh(viewer)
+  const replacement = holdDiscussionRead()
+  await respond(await submitPost(), success(posted, 201))
+  expect(screen.getByText(original.text)).toBeInTheDocument()
+
+  await respond(replacement, discussion(posted))
+  expect(screen.queryByText(original.text)).not.toBeInTheDocument()
+  await respond(olderRead, discussion(original))
+  expect(screen.queryByText(original.text)).not.toBeInTheDocument()
+  expect(screen.getByText(posted.text)).toBeInTheDocument()
+})
+
+test.each(successfulWrites)(
+  "$method with no pending read does not fetch again",
+  async ({ submit, response }) => {
+    const { widget } = await showDiscussion(author)
+    expect(loadingIndicator(widget.container)).not.toBeInTheDocument()
+    expect(getOneDiscussion).toHaveBeenCalledTimes(1)
+
+    await respond(await submit(), response)
+    expect(screen.getByText(response.body.text)).toBeInTheDocument()
+    expect(getOneDiscussion).toHaveBeenCalledTimes(1)
+  }
+)
+
+test("a failed write leaves the pending discussion read in place", async () => {
+  const { viewer, widget } = await showDiscussion()
+  const read = await startSignInRefresh(viewer)
+  const write = await submitPost()
+  const writeError = unavailable("Comment could not be saved")
+  write.reject(writeError)
+  await expect(write.promise).rejects.toBe(writeError)
+  await tick()
+  expect(loadingIndicator(widget.container)).toBeInTheDocument()
+
+  const refreshed = { ...original, text: "Text from the pending read" }
+  await respond(read, discussion(refreshed))
+  expect(screen.getByText(refreshed.text)).toBeInTheDocument()
+  expect(screen.queryByText(posted.text)).not.toBeInTheDocument()
+  expect(loadingIndicator(widget.container)).not.toBeInTheDocument()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(2)
 })
