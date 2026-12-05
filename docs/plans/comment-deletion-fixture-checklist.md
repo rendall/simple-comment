@@ -16,8 +16,9 @@ Source plan: [Issue #403](https://github.com/rendall/simple-comment/issues/403) 
   - Evidence — All 107 tests passed with Node 22.22.0 and MongoDB 8.2.1.
   - Trace
     - “Existing admin and soft-deletion coverage continues to pass.” (Acceptance Criteria)
-- [ ] T03 `[validation]` Run `yarn run ci:local` and record the result before submitting the implementation PR.
+- [x] T03 `[validation]` Run `yarn run ci:local` and record the result before submitting the implementation PR.
   - Depends on T01 and T02.
+  - Evidence — Local CI passed on `2c1cb1f` with Node 22.22.0 and MongoDB 8.2.1. Lint, formatting, type checking, production builds, and all 1,411 tests passed.
   - Trace
     - “Run `yarn run ci:local` before submitting a PR.” (Validation Strategy)
 
