@@ -451,6 +451,7 @@ describe("Login auth-service delegation", () => {
     await waitFor(() => {
       expect(authService.loginGuest).toHaveBeenCalledWith({
         displayName: "Updated Guest",
+        nameEdited: true,
         email: "updated@example.com",
       })
     })
