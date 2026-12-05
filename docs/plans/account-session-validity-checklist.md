@@ -107,7 +107,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “First-time guest and owner sign-in issue credentials only after an active account is established.” (Acceptance Criteria)
     - “Check the OpenAPI 3 request and both guest response modes.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Run the existing `auth-service.transport.test.ts`, `auth-service.persistence.test.ts`, `auth-service.auth-request.test.ts` and `auth-service.login-guest.test.ts` with `yarn test:frontend:unit --runTestsByPath`. Use the fetch-level table to compare `POST /gauth → GET /verify → GET /user/{id}` with the five-call base. Confirm that the other five #212 request counts stay at 2 for startup, 3 for login, 4 for signup, 4 for returning guest without edits, and 1 for logout. Fresh guest creation must remain a simple POST using the existing form encoding. Reuse controlled responses to exercise the final claim mismatch before the profile request, a mismatched or public-only profile, the teardown guard between calls, and dismissal with successful session settlement. Verify that a failed attempt keeps a saved guest pair and starts no further creation, and keep the startup `401`, transient failure, definitive rejection, switching and logout cases passing.
+- [x] T03 `[validation]` Run the existing `auth-service.transport.test.ts`, `auth-service.persistence.test.ts`, `auth-service.auth-request.test.ts` and `auth-service.login-guest.test.ts` with `yarn test:frontend:unit --runTestsByPath`. Use the fetch-level table to compare `POST /gauth → GET /verify → GET /user/{id}` with the five-call base. Confirm that the other five #212 request counts stay at 2 for startup, 3 for login, 4 for signup, 4 for returning guest without edits, and 1 for logout. Fresh guest creation must remain a simple POST using the existing form encoding. Reuse controlled responses to exercise the final claim mismatch before the profile request, a mismatched or public-only profile, the teardown guard between calls, and dismissal with successful session settlement. Verify that a failed attempt keeps a saved guest pair and starts no further creation, and keep the startup `401`, transient failure, definitive rejection, switching and logout cases passing.
   - Depends on C04 and C05.
   - Command
     ```sh
@@ -117,6 +117,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
       src/tests/frontend/auth-service.auth-request.test.ts \
       src/tests/frontend/auth-service.login-guest.test.ts
     ```
+  - Evidence — The four named frontend suites passed all 58 tests. First guest sign-in now uses three requests instead of five. Signed-in startup, ordinary login, signup, returning guest without edits and logout still use 2, 3, 4, 4 and 1 requests respectively. The traces verify the simple guest POST, mismatch guards, persistence and teardown. The combined Login suite passed all 18 cases, including #274's registered-handle results.
   - Trace
     - “First guest sign-in goes from five API requests to three with the same preflight behavior.” (Acceptance Criteria)
     - “Reuse #212's transport, persistence and draft regressions and its existing browser scenario.” (Validation Strategy)
