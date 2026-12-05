@@ -1,6 +1,6 @@
 # Active account session validity checklist
 
-Status — Approved for implementation at `af7a2b5` · Implementation base `5bedb24`
+Status — Implemented under checklist approval `af7a2b5` · Validated on master base `ab977e0`
 
 Source plan: [Reconciled plan at `0518a3e`](https://github.com/rendall/simple-comment/blob/0518a3e15cddf3098c5e1c3d60b670256a5c3459/docs/plans/account-session-validity.md) · [Approved design at `c8ede38`](https://github.com/rendall/simple-comment/blob/c8ede38fcf3fa80f95f9949395589d89740bc4e1/docs/plans/account-session-validity.md) · [Issue #293](https://github.com/rendall/simple-comment/issues/293)
 
@@ -140,8 +140,9 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “Compare the indexed read and request counts on `/verify`, self-profile, discussion and first guest sign-in.” (Validation Strategy)
     - “Use matched signed-in startup timings and the existing embed asset report to assess the cost of the new `/verify` read.” (Validation Strategy)
 
-- [ ] T06 `[validation]` Run `yarn run ci:local` on the completed branch and verify the required hosted GitHub checks on the implementation PR. Record the revision, backend and frontend results, local smoke, performance evidence and any concrete limitation. Link the matching-build hosted authentication and demo rollout handoff to the existing #388/#400 rehearsal. [CI parity](../norms/ci-parity.md) · [Shared rehearsal](https://github.com/rendall/simple-comment/issues/400)
+- [x] T06 `[validation]` Run `yarn run ci:local` on the completed branch and verify the required hosted GitHub checks on the implementation PR. Record the revision, backend and frontend results, local smoke, performance evidence and any concrete limitation. Link the matching-build hosted authentication and demo rollout handoff to the existing #388/#400 rehearsal. [CI parity](../norms/ci-parity.md) · [Shared rehearsal](https://github.com/rendall/simple-comment/issues/400)
   - Depends on C10, C11 and T01 through T05.
+  - Evidence — `yarn run ci:local` passed on `c50645f` with 10 environment, 1,097 backend, 282 frontend unit and 68 frontend component tests. All four required hosted gates passed on that implementation revision. T04 records the default Strict Chromium smoke and first-owner persistence check. T05 records the matched asset, account-read and warm authentication measurements. The matching-build hosted browser verification and approved demo rollout remain open in the release rehearsal. [Hosted CI](https://github.com/rendall/simple-comment/actions/runs/47541812246) · [Release rehearsal](https://github.com/rendall/simple-comment/issues/400#end-to-end-installation-and-hosted-rehearsal)
   - Trace
     - “run `yarn run ci:local` plus the required hosted CI checks” (Validation Strategy)
     - “The shared #388/#400 rehearsal covers hosted authentication with matching widget and Functions builds.” (Validation Strategy)
