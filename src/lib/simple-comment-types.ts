@@ -148,6 +148,8 @@ export type NewUser = {
 
 // The payload POSTed by the client to the `/user` endpoint
 export type CreateUserPayload = NewUser
+export type GuestProfile = Pick<NewUser, "name" | "email">
+export type GuestSession = { id: UserId; token: AuthToken }
 
 // The information that can be updated for a user
 export type UpdateUser = Partial<Omit<NewUser, "id">>

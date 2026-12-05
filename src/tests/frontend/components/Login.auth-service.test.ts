@@ -11,9 +11,8 @@ import type { Writable } from "svelte/store"
 import { readable, writable } from "svelte/store"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import {
-  createGuestUser,
   createUser,
-  getGuestToken,
+  createGuestSession,
   getOneUser,
   postAuth,
   updateUser,
@@ -29,9 +28,8 @@ import type {
 import type { User } from "../../../lib/simple-comment-types"
 
 vi.mock("../../../apiClient", () => ({
-  createGuestUser: vi.fn(),
   createUser: vi.fn(),
-  getGuestToken: vi.fn(),
+  createGuestSession: vi.fn(),
   getOneUser: vi.fn(),
   postAuth: vi.fn(),
   updateUser: vi.fn(),
@@ -66,9 +64,8 @@ type AuthServiceUnderTest = AuthService & {
 const mockVerifySelf = vi.mocked(verifySelf)
 const mockPostAuth = vi.mocked(postAuth)
 const mockCreateUser = vi.mocked(createUser)
-const mockGetGuestToken = vi.mocked(getGuestToken)
+const mockCreateGuestSession = vi.mocked(createGuestSession)
 const mockGetOneUser = vi.mocked(getOneUser)
-const mockCreateGuestUser = vi.mocked(createGuestUser)
 const mockUpdateUser = vi.mocked(updateUser)
 const mockVerifyUser = vi.mocked(verifyUser)
 const directAuthCommandNames = [
@@ -76,8 +73,7 @@ const directAuthCommandNames = [
   "verifyUser",
   "postAuth",
   "createUser",
-  "getGuestToken",
-  "createGuestUser",
+  "createGuestSession",
   "updateUser",
   "deleteAuth",
 ] as const
@@ -154,9 +150,8 @@ describe("Login auth-service delegation", () => {
     mockVerifySelf.mockRejectedValue({ status: 401 })
     mockPostAuth.mockResolvedValue({ ok: true } as never)
     mockCreateUser.mockResolvedValue({ ok: true } as never)
-    mockGetGuestToken.mockResolvedValue({ ok: true } as never)
+    mockCreateGuestSession.mockResolvedValue({ ok: true } as never)
     mockGetOneUser.mockReset().mockRejectedValue({ status: 404 })
-    mockCreateGuestUser.mockResolvedValue({ ok: true } as never)
     mockUpdateUser.mockResolvedValue({ ok: true } as never)
     mockVerifyUser.mockResolvedValue({ ok: true } as never)
   })
@@ -386,8 +381,7 @@ describe("Login auth-service delegation", () => {
         email: "guest@example.com",
       })
     })
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
   test("submits selected auth form when authService has a pending auth request", async () => {
@@ -460,8 +454,7 @@ describe("Login auth-service delegation", () => {
         email: "updated@example.com",
       })
     })
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
   test("keeps login validation local before authService.login", async () => {

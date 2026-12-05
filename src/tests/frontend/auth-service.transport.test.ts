@@ -77,9 +77,7 @@ test.each<{
     scenario: "fresh guest",
     run: service => service.loginGuest(guestForm),
     steps: [
-      ["POST /gauth", "token"],
-      ["GET /verify", claim(guest.id)],
-      ["POST /user", guest, 201],
+      ["POST /gauth", { id: guest.id }],
       ["GET /verify", claim(guest.id)],
       [`GET /user/${guest.id}`, guest],
     ],
@@ -146,6 +144,65 @@ test.each<{
         )
       ).toEqual(steps.map(([request]) => request))
       expect(get(service.currentUser)?.id).toBe(finalId)
+      if (scenario === "fresh guest") {
+        const request = fetch.mock.calls[0][1]
+        expect(request?.body).toBe(
+          "name=Alice%20Example&email=alice%40example.test"
+        )
+        expect(request?.headers).toBeUndefined()
+      }
+    } finally {
+      Reflect.deleteProperty(globalThis, "window")
+      service.destroy()
+    }
+  }
+)
+
+test.each(["unexpected claim", "public profile"] as const)(
+  "keeps saved guest credentials when a replacement returns a %s",
+  async failure => {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { btoa: globalThis.btoa },
+    })
+    const newId = "guest-cd456-def34"
+    const fetch = jest
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected request"))
+      .mockResolvedValueOnce(new Response("Unauthenticated", { status: 401 }))
+      .mockResolvedValueOnce(new Response("Bad credentials", { status: 401 }))
+      .mockResolvedValueOnce(Response.json({ id: newId }))
+      .mockResolvedValueOnce(
+        Response.json(claim(failure === "unexpected claim" ? guest.id : newId))
+      )
+    if (failure === "public profile") {
+      fetch.mockResolvedValueOnce(
+        Response.json({ id: newId, name: guest.name })
+      )
+    }
+    const saveStoredUser = jest.fn()
+    const clearStoredUser = jest.fn()
+    const service = createAuthService({
+      persistence: {
+        loadStoredUser: () => guest,
+        loadStoredGuestIdentity: () => guest,
+        saveStoredUser,
+        clearStoredUser,
+      },
+    })
+    try {
+      await service.init()
+      await service.loginGuest(guestForm)
+
+      const expected = ["/verify", "/auth", "/gauth", "/verify"]
+      if (failure === "public profile") expected.push(`/user/${newId}`)
+      expect(
+        fetch.mock.calls.map(([url]) => new URL(String(url)).pathname)
+      ).toEqual(expected)
+      expect(get(service.currentUser)).toBeUndefined()
+      expect(get(service.sessionState)).toBe("error")
+      expect(saveStoredUser).not.toHaveBeenCalled()
+      expect(clearStoredUser).not.toHaveBeenCalled()
     } finally {
       Reflect.deleteProperty(globalThis, "window")
       service.destroy()

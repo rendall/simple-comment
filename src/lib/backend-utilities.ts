@@ -639,7 +639,7 @@ export const toTopic = (obj: GenericObj) =>
 export const getUpdateTopicInfo = (body: string): Topic =>
   narrowType<Topic>(parseQuery(body), ["title", "isLocked"]) as Topic
 
-export const isError = (res: Success | Error): res is Error =>
+export const isError = <T>(res: Success<T> | Error): res is Error =>
   res.statusCode >= 400
 
 export const isApiError = (error: unknown): error is Error => {

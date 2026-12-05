@@ -45,6 +45,7 @@ import {
 import { getBackendEnv } from "../../../src/lib/env"
 import * as jwt from "jsonwebtoken"
 import policy from "../../policy.json"
+import * as backendUtilities from "../../lib/backend-utilities"
 import {
   generateGuestId,
   isComment,
@@ -128,32 +129,68 @@ describe("User ID uniqueness", () => {
     ["guest", "guest-ab123-abcde"],
   ] as const)(
     "returns the existing conflict when two %s registrations reach the insert",
-    async (_, authUserId) => {
-      const id = authUserId ?? registration.id
-      const payload = {
-        ...registration,
-        id,
-        password: authUserId ? "" : registration.password,
-      }
+    async (_, guestId) => {
+      const id = guestId ?? registration.id
+      if (guestId)
+        jest.spyOn(backendUtilities, "generateGuestId").mockReturnValue(guestId)
+      const register = guestId
+        ? () => service.gauthPOST(registration)
+        : () => service.userPOST(registration)
       const inserts = waitForBothInserts()
 
-      const responses = await Promise.all([
-        service.userPOST(payload, authUserId),
-        service.userPOST(payload, authUserId),
-      ])
+      const responses = await Promise.all([register(), register()])
       const [created, conflict] = responses.sort(
         (left, right) => left.statusCode - right.statusCode
       )
 
       expect(inserts).toHaveBeenCalledTimes(2)
-      expect(created).toMatchObject({ statusCode: 201, body: { id } })
-      expect(conflict).toEqual({
-        ...error409UserExists,
-        body: `UserId '${id}' exists`,
+      expect(created).toMatchObject({
+        statusCode: guestId ? 200 : 201,
+        body: { id },
       })
+      expect(conflict).toEqual(
+        guestId
+          ? error409UserExists
+          : { ...error409UserExists, body: `UserId '${id}' exists` }
+      )
       expect(await users.countDocuments({ id })).toBe(1)
     }
   )
+
+  test.each(["isGuestAccountAllowed", "canGuestCreateUser"] as const)(
+    "rejects guest creation when %s is disabled",
+    async flag => {
+      const disabled = jest.replaceProperty(policy, flag, false)
+      try {
+        expect(await service.gauthPOST(registration)).toMatchObject({
+          statusCode: 403,
+        })
+        expect(await users.countDocuments()).toBe(0)
+      } finally {
+        disabled.restore()
+      }
+    }
+  )
+
+  test("rejects an invalid guest profile before inserting an account", async () => {
+    expect(
+      await service.gauthPOST({ ...registration, email: "" })
+    ).toMatchObject({
+      statusCode: 400,
+    })
+    expect(await users.countDocuments()).toBe(0)
+  })
+
+  test("propagates a guest insert failure for an unrelated constraint", async () => {
+    const failure = new MongoServerError({
+      code: 11000,
+      keyPattern: { email: 1 },
+    })
+    jest.spyOn(Collection.prototype, "insertOne").mockRejectedValueOnce(failure)
+
+    await expect(service.gauthPOST(registration)).rejects.toBe(failure)
+    expect(await users.countDocuments()).toBe(0)
+  })
 
   test.each([
     ["an unrelated key", { email: 1 }],
@@ -277,6 +314,7 @@ describe("Account privilege persistence and administration", () => {
 
   beforeAll(async () => {
     db = await service.getDb()
+    await db.collection("users").createIndex({ id: 1 }, { unique: true })
   })
 
   beforeEach(async () => {
@@ -544,9 +582,21 @@ describe("Account privilege persistence and administration", () => {
         { id: ownerId, dateDeleted },
       ])
 
-      expect(
-        await service.userPOST({ ...signup(guestId), password: "" }, guestId)
-      ).toMatchObject({ statusCode: 409 })
+      const generateId = jest
+        .spyOn(backendUtilities, "generateGuestId")
+        .mockReturnValueOnce(guestId)
+      try {
+        expect(await service.gauthPOST(signup(guestId))).toMatchObject({
+          statusCode: 409,
+        })
+        expect(
+          await db
+            .collection("users")
+            .countDocuments({ id: guestId, dateDeleted })
+        ).toBe(1)
+      } finally {
+        generateId.mockRestore()
+      }
       expect(await service.userPOST(signup(regular.id), guestId)).toMatchObject(
         { statusCode: 404 }
       )
@@ -958,17 +1008,22 @@ describe("Full API service test", () => {
       reason: e.body,
     })
   })
-  test("POST to /user with guest id and same credentials should succeed", () => {
-    const id = generateGuestId()
-    const guestUser = {
-      id,
-      name: randomString(alphaUserInput),
-      password: mockPassword(),
-      email: mockEmail(),
-    }
-    return service
-      .userPOST(guestUser, id)
-      .then(value => expect(value).toHaveProperty("statusCode", 201))
+  test("creates an active guest and its recovery credentials before issuing a session", async () => {
+    const profile = { name: "Guest Account", email: "guest@example.test" }
+    const created = await service.gauthPOST(profile)
+    if (typeof created.body === "string") throw new Error(created.body)
+    const { id, token } = created.body
+
+    expect(created.statusCode).toBe(200)
+    const stored = await service.userGET(id, id)
+    expect(stored).toMatchObject({
+      statusCode: 200,
+      body: { id, ...profile, challenge: expect.any(String) },
+    })
+    expect(decodeAuthToken(token).user).toBe(id)
+    expect(
+      await service.userPOST({ ...profile, id, password: "" }, id)
+    ).toMatchObject({ statusCode: 403 })
   })
   if (policy.canPublicCreateUser === true) {
     test("POST to /user without credentials should create user", async () => {
@@ -1283,21 +1338,15 @@ describe("Full API service test", () => {
   })
 
   test("Admins should be able to modify guest users", async () => {
-    // PUT to /user/{userId} with userId as guestId should succeed
-    const id = generateGuestId()
-    const guestUser = {
-      id,
-      name: randomString(alphaUserInput),
-      password: mockPassword(),
-      email: mockEmail(),
-    }
+    const guestUser = { name: "Guest for update", email: mockEmail() }
+    const created = await service.gauthPOST(guestUser)
+    if (typeof created.body === "string") throw new Error(created.body)
     const adminAuthUser = getAuthUser(u => u.isAdmin!)
     const updatedGuestUser: User = {
       ...guestUser,
+      id: created.body.id,
       name: randomString(alphaUserInput, 25),
     }
-
-    await service.userPOST(guestUser, id)
 
     expect.assertions(1)
     return service
@@ -1311,23 +1360,18 @@ describe("Full API service test", () => {
   })
 
   test("Guest users should never be made into admins", async () => {
-    // PUT to /user/{userId} with guestUser  changing isAdmin should fail
-    const id = generateGuestId()
-    const guestUser = {
-      id,
-      name: randomString(alphaUserInput),
-      password: mockPassword(),
-      email: mockEmail(),
-    }
+    const guestUser = { name: "Guest for role check", email: mockEmail() }
+    const created = await service.gauthPOST(guestUser)
+    if (typeof created.body === "string") throw new Error(created.body)
     const adminAuthUser = getAuthUser(u => u.isAdmin!)
     const updatedGuestUser: User = {
       ...guestUser,
+      id: created.body.id,
       name: randomString(alphaUserInput, 25),
       isAdmin: true,
     }
     expect.assertions(1)
 
-    await service.userPOST(guestUser, id)
     const e = await service.userPUT(
       updatedGuestUser.id,
       updatedGuestUser,

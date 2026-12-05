@@ -6,6 +6,8 @@ import type {
   CommentId,
   Discussion,
   Error,
+  GuestProfile,
+  GuestSession,
   NewUser,
   PublicSafeUser,
   Success,
@@ -184,7 +186,9 @@ describe("Ensures API specs match controller service", () => {
       throw "Error: not implemented"
     }
 
-    gauthPOST = async (): Promise<AuthToken | Error> => {
+    gauthPOST = async (
+      _profile: GuestProfile
+    ): Promise<Success<GuestSession> | Error> => {
       throw "Error: not implemented"
     }
 

@@ -21,10 +21,9 @@ import type {
 } from "../../../lib/simple-comment-types"
 
 vi.mock("../../../apiClient", () => ({
-  createGuestUser: vi.fn(),
   createUser: vi.fn(),
   deleteAuth: vi.fn(),
-  getGuestToken: vi.fn(),
+  createGuestSession: vi.fn(),
   getOneUser: vi.fn(),
   postAuth: vi.fn(),
   postComment: vi.fn(),

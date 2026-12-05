@@ -18,6 +18,8 @@ import type {
   NewTopic,
   Email,
   CreateUserPayload,
+  GuestProfile,
+  GuestSession,
 } from "./simple-comment-types"
 import { Action, Privilege } from "./simple-comment-types"
 import { isUserAllowedTo } from "./policyEnforcement"
@@ -87,7 +89,10 @@ import * as jwt from "jsonwebtoken"
 import {
   isGuestId,
   isValidResult,
+  joinValidations,
   REGISTERED_HANDLE_RESERVED_ERROR,
+  validateDisplayName,
+  validateEmail,
 } from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
 import { getCommentPublication } from "./comment-publication"
@@ -396,20 +401,18 @@ export class MongodbService extends AbstractDbService {
 
     if (hasReadOnlyUserRole(newUser)) return error403ForbiddenToModify
 
-    if (isGuestId(newUser.id) && authUserId !== newUser.id) {
+    if (isGuestId(newUser.id)) {
       return {
         ...error403Forbidden,
         body: REGISTERED_HANDLE_RESERVED_ERROR,
       }
     }
 
-    if (!isGuestId(newUser.id) && !newUser.password) {
+    if (!newUser.password) {
       return error400PasswordMissing
     }
 
-    const userCheck = isGuestId(newUser.id)
-      ? validateGuestUser(newUser, authUserId)
-      : validateUser(newUser)
+    const userCheck = validateUser(newUser)
     if (!isValidResult(userCheck)) {
       return {
         ...error400BadRequest,
@@ -454,20 +457,16 @@ export class MongodbService extends AbstractDbService {
       return userExists
     }
 
-    const hash = isGuestId(newUser.id)
-      ? ""
-      : await hashPassword(newUser.password)
+    const hash = await hashPassword(newUser.password)
     const { id, name, email, isVerified } = newUser
-    const userDetails = {
+    const user: User = {
       id,
       name: name.trim(),
       email,
+      hash,
       privilege: Privilege.User,
       ...(isVerified !== undefined && { isVerified }),
     }
-    const user: User = isGuestId(newUser.id)
-      ? { ...userDetails, challenge: generateGuestChallenge() }
-      : { ...userDetails, hash }
 
     try {
       const result = await users.insertOne(user)
@@ -1359,23 +1358,49 @@ export class MongodbService extends AbstractDbService {
     }
   }
 
-  /**
-   * returns AuthToken with a guest id
-   *
-   **/
-  gauthPOST = () =>
-    new Promise<Success<AuthToken> | Error>((resolve, reject) => {
-      if (!policy.isGuestAccountAllowed) {
-        reject({
-          ...error403Forbidden,
-          body: "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`",
-        })
-        return
+  gauthPOST = async ({
+    name,
+    email,
+  }: GuestProfile): Promise<Success<GuestSession> | Error> => {
+    if (!policy.isGuestAccountAllowed) {
+      return {
+        ...error403Forbidden,
+        body: "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`",
       }
-      const guestUserId = generateGuestId()
-      const gauthToken = getAuthToken(guestUserId)
-      resolve({ ...success200OK, body: gauthToken })
-    })
+    }
+    if (!policy.canGuestCreateUser) {
+      return {
+        ...error403Forbidden,
+        body: "Guest account creation is disabled by `canGuestCreateUser:false`",
+      }
+    }
+
+    const validation = joinValidations([
+      validateDisplayName(name),
+      validateEmail(email),
+    ])
+    if (!isValidResult(validation))
+      return { ...error400BadRequest, body: validation.reason }
+
+    const id = generateGuestId()
+    if (id === simpleCommentModeratorId) return error409UserExists
+
+    const users = await this.getAccounts()
+    try {
+      const result = await users.insertOne({
+        id,
+        name: name.trim(),
+        email,
+        privilege: Privilege.User,
+        challenge: generateGuestChallenge(),
+      })
+      if (!result.acknowledged) return error500UpdateError
+    } catch (error) {
+      if (isDuplicateUserIdError(error)) return error409UserExists
+      throw error
+    }
+    return { ...success200OK, body: { id, token: getAuthToken(id) } }
+  }
 
   /**
    * Create a discussion

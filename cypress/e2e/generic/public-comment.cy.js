@@ -64,6 +64,7 @@ describe("Guest comment baseline", () => {
           id: guestUserId,
           name: guestName,
           email: guestEmail,
+          challenge: "guest-recovery-fixture",
           isAdmin: false,
         },
       })
@@ -71,27 +72,14 @@ describe("Guest comment baseline", () => {
 
     cy.intercept("POST", "/.netlify/functions/gauth", req => {
       expect(req.method).to.equal("POST")
+      expect(req.body).to.equal(
+        `name=${encodeURIComponent(guestName)}&email=${encodeURIComponent(guestEmail)}`
+      )
       req.reply({
         statusCode: 200,
-        body: "OK",
+        body: { id: guestUserId },
       })
-    }).as("getGuestToken")
-
-    cy.intercept("POST", "/.netlify/functions/user", req => {
-      expect(req.method).to.equal("POST")
-      expect(req.body).to.include(`id=${guestUserId}`)
-      expect(req.body).to.include(`name=${encodeURIComponent(guestName)}`)
-      expect(req.body).to.include(`email=${encodeURIComponent(guestEmail)}`)
-      req.reply({
-        statusCode: 201,
-        body: {
-          id: guestUserId,
-          name: guestName,
-          email: guestEmail,
-          isAdmin: false,
-        },
-      })
-    }).as("postUser")
+    }).as("createGuestSession")
 
     cy.intercept("POST", `/.netlify/functions/comment/${discussionId}`, req => {
       expect(req.method).to.equal("POST")
@@ -115,9 +103,7 @@ describe("Guest comment baseline", () => {
       cy.get("form.comment-form .comment-submit-button").click()
     })
 
-    cy.wait("@getGuestToken")
-    cy.wait("@verifyUser")
-    cy.wait("@postUser")
+    cy.wait("@createGuestSession")
     cy.wait("@verifyUser")
     cy.wait("@getSelf")
     cy.wait("@postComment")
