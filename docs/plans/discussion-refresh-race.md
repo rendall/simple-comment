@@ -1,6 +1,6 @@
 # Keep saved comments visible during discussion refresh
 
-Status — Draft for review
+Status — Approved for implementation
 
 [#409](https://github.com/rendall/simple-comment/issues/409) · [Plan conventions](../norms/plan.md)
 
