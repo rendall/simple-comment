@@ -29,12 +29,11 @@ import { Privilege } from "../../../lib/simple-comment-types"
 
 vi.mock("../../../apiClient", () => ({
   approveComment: vi.fn(),
-  createGuestUser: vi.fn(),
   createNewTopic: vi.fn(),
   createUser: vi.fn(),
   deleteAuth: vi.fn(),
   deleteComment: vi.fn(),
-  getGuestToken: vi.fn(),
+  createGuestSession: vi.fn(),
   getOneDiscussion: vi.fn(),
   getOneUser: vi.fn(),
   holdComment: vi.fn(),

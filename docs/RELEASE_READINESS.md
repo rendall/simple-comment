@@ -1,0 +1,31 @@
+# Road to 1.0
+
+Simple Comment 1.0 means there are no known material defects in supported functionality. Backlog work can continue after release. This roadmap tracks release priorities, and [#400](https://github.com/rendall/simple-comment/issues/400) holds the detailed verification checklist.
+
+## Required before 1.0
+
+- [ ] [#212](https://github.com/rendall/simple-comment/issues/212) — Correct authentication operation ownership and cancellation. Keep the fix focused on those behaviors.
+- [ ] [#293](https://github.com/rendall/simple-comment/issues/293) — Verify and enforce active-account session validity, including after account deletion.
+- [ ] [#278](https://github.com/rendall/simple-comment/issues/278) — Enforce the maximum comment length on edits.
+- [ ] [#274](https://github.com/rendall/simple-comment/issues/274) — Align frontend and backend user-handle validation.
+- [ ] [#316](https://github.com/rendall/simple-comment/issues/316) — Address moderation of public display names.
+- [ ] [#403](https://github.com/rendall/simple-comment/issues/403) — Investigate and resolve the intermittent deletion test failure with bounded effort.
+- [ ] [#388](https://github.com/rendall/simple-comment/issues/388) — Complete hosted cross-site verification and reconcile supported installation guidance.
+- [ ] [#400](https://github.com/rendall/simple-comment/issues/400) — Complete the release-readiness checklist, including the end-to-end installation rehearsal and final security and release review.
+
+## Implemented milestones
+
+- [x] Opt-in partitioned cookie sessions for cross-site installations landed in [PR #399](https://github.com/rendall/simple-comment/pull/399). Hosted verification remains open under [#388](https://github.com/rendall/simple-comment/issues/388).
+- [x] [#299](https://github.com/rendall/simple-comment/issues/299) — Session integrity.
+- [x] [#213](https://github.com/rendall/simple-comment/issues/213) — Guest identity recovery and logout.
+- [x] Comment moderation and automatic holds for links and objectionable words. [PR #306](https://github.com/rendall/simple-comment/pull/306)
+- [x] Comment notifications. [PR #277](https://github.com/rendall/simple-comment/pull/277)
+
+## Optional before 1.0
+
+Consider these investigations if they point to a small, useful implementation.
+
+- [ ] [#385](https://github.com/rendall/simple-comment/issues/385) — Simpler widget embedding.
+- [ ] [#389](https://github.com/rendall/simple-comment/issues/389) — Getting Started diagnostic widget.
+
+[#344](https://github.com/rendall/simple-comment/issues/344), [#391](https://github.com/rendall/simple-comment/issues/391), and [#404](https://github.com/rendall/simple-comment/issues/404) can proceed independently or after 1.0. Documentation improvements can ship independently of software releases.

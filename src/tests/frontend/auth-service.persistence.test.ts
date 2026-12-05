@@ -10,29 +10,26 @@ import type {
   TokenClaim,
 } from "../../lib/simple-comment-types"
 import {
-  createGuestUser,
   createUser,
   deleteAuth,
-  getGuestToken,
+  createGuestSession,
   postAuth,
   verifySelf,
   verifyUser,
 } from "../../apiClient"
 
 jest.mock("../../apiClient", () => ({
-  createGuestUser: jest.fn(),
   createUser: jest.fn(),
   deleteAuth: jest.fn(),
-  getGuestToken: jest.fn(),
+  createGuestSession: jest.fn(),
   postAuth: jest.fn(),
   verifySelf: jest.fn(),
   verifyUser: jest.fn(),
 }))
 
-const mockCreateGuestUser = jest.mocked(createGuestUser)
 const mockCreateUser = jest.mocked(createUser)
 const mockDeleteAuth = jest.mocked(deleteAuth)
-const mockGetGuestToken = jest.mocked(getGuestToken)
+const mockCreateGuestSession = jest.mocked(createGuestSession)
 const mockPostAuth = jest.mocked(postAuth)
 const mockVerifySelf = jest.mocked(verifySelf)
 const mockVerifyUser = jest.mocked(verifyUser)
@@ -69,6 +66,13 @@ const explicitGuest: StoredGuestIdentity = {
   email: "explicit@example.com",
 }
 
+const signupPayload = {
+  userId: verifiedUser.id,
+  password: "password123",
+  displayName: verifiedUser.name,
+  email: verifiedUser.email,
+}
+
 const validAuthResponse: ServerResponse<AuthToken> = {
   status: 200,
   ok: true,
@@ -97,11 +101,11 @@ const validTokenClaimResponse: ServerResponse<TokenClaim> = {
   body: { user: guestUser.id, exp: 9999999999 },
 }
 
-const validGuestCreateResponse: ServerResponse<AdminSafeUser> = {
-  status: 201,
+const validGuestSessionResponse: ServerResponse<{ id: string }> = {
+  status: 200,
   ok: true,
-  statusText: "Created",
-  body: guestUser,
+  statusText: "OK",
+  body: { id: guestUser.id },
 }
 
 const createPersistence = ({
@@ -147,6 +151,99 @@ describe("auth-service persistence integration", () => {
     jest.clearAllMocks()
   })
 
+  test("stops a destroyed signup before its next request", async () => {
+    const persistence = createPersistence()
+    const authService = createAuthService({ persistence })
+    mockVerifySelf.mockRejectedValueOnce({ status: 401 })
+    await authService.init()
+    const response = Promise.withResolvers<ServerResponse<AdminSafeUser>>()
+    mockCreateUser.mockReturnValueOnce(response.promise)
+    mockPostAuth.mockResolvedValueOnce(validAuthResponse)
+    mockVerifySelf.mockResolvedValueOnce(verifiedUser)
+
+    const { requestId } = authService.requestAuth("comment-submit")
+    const signup = authService.signup({ ...signupPayload, requestId })
+    expect(mockCreateUser).toHaveBeenCalledTimes(1)
+    authService.destroy()
+    response.resolve(validSignupResponse)
+    await signup
+
+    expect(mockPostAuth).not.toHaveBeenCalled()
+    expect(mockVerifySelf).toHaveBeenCalledTimes(1)
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(get(authService.authOutcome)).toEqual({ status: "none" })
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+    expect(await authService.login(signupPayload)).toBe("unavailable")
+    expect(authService.requestAuth("reply-submit")).toEqual({
+      rejection: "unavailable",
+    })
+  })
+
+  test("ignores verification success after destroying a sign-in", async () => {
+    const persistence = createPersistence()
+    const authService = createAuthService({ persistence })
+    mockVerifySelf.mockRejectedValueOnce({ status: 401 })
+    await authService.init()
+    const response = Promise.withResolvers<AdminSafeUser>()
+    const reached = Promise.withResolvers<void>()
+    mockPostAuth.mockResolvedValueOnce(validAuthResponse)
+    mockVerifySelf.mockImplementationOnce(() => {
+      reached.resolve()
+      return response.promise
+    })
+
+    const { requestId } = authService.requestAuth("comment-submit")
+    const login = authService.login({ ...signupPayload, requestId })
+    await reached.promise
+    authService.destroy()
+    response.resolve(verifiedUser)
+    await login
+
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(get(authService.sessionState)).toBe("verifying")
+    expect(get(authService.authOutcome)).toEqual({ status: "none" })
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+  })
+
+  test("ignores startup 401 after destroying the auth service", async () => {
+    const persistence = createPersistence()
+    const authService = createAuthService({ persistence })
+    const response = Promise.withResolvers<AdminSafeUser>()
+    mockVerifySelf.mockReturnValueOnce(response.promise)
+
+    const startup = authService.init()
+    expect(mockVerifySelf).toHaveBeenCalledTimes(1)
+    authService.destroy()
+    response.reject({ status: 401 })
+    await startup
+
+    expect(get(authService.sessionState)).toBe("verifying")
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(persistence.clearStoredUser).not.toHaveBeenCalled()
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+  })
+
+  test("ignores logout success after destroying the auth service", async () => {
+    const persistence = createPersistence({ storedGuest: persistedGuest })
+    const authService = createAuthService({
+      persistence,
+      initialUser: guestUser,
+    })
+    await authService.init()
+    const response = Promise.withResolvers<ServerResponse<string>>()
+    mockDeleteAuth.mockReturnValueOnce(response.promise)
+
+    const logout = authService.logout()
+    expect(mockDeleteAuth).toHaveBeenCalledTimes(1)
+    authService.destroy()
+    response.resolve(validLogoutResponse)
+    await logout
+
+    expect(get(authService.sessionState)).toBe("loggingOut")
+    expect(get(authService.currentUser)).toEqual(guestUser)
+    expect(persistence.clearStoredUser).not.toHaveBeenCalled()
+  })
+
   test("saves verified users after successful init", async () => {
     const persistence = createPersistence()
     const authService = createAuthService({ persistence })
@@ -182,7 +279,7 @@ describe("auth-service persistence integration", () => {
     expect(persistence.loadStoredUser()).toEqual(guestUser)
     expect(mockVerifySelf).toHaveBeenCalledTimes(1)
     expect(mockPostAuth).not.toHaveBeenCalled()
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
 
     mockPostAuth.mockResolvedValue(validAuthResponse)
     mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
@@ -194,7 +291,7 @@ describe("auth-service persistence integration", () => {
     })
 
     expect(mockPostAuth).toHaveBeenCalledWith(guestUser.id, guestUser.challenge)
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
     expect(get(authService.currentUser)).toEqual(guestUser)
     expect(persistence.loadStoredUser()).toEqual(guestUser)
   })
@@ -222,7 +319,7 @@ describe("auth-service persistence integration", () => {
     expect(get(authService.currentUser)).toBeUndefined()
     expect(persistence.loadStoredUser()).toEqual(guestUser)
     expect(mockPostAuth).not.toHaveBeenCalled()
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
   test("does not publish or save a mismatched recovered self profile", async () => {
@@ -234,6 +331,7 @@ describe("auth-service persistence integration", () => {
     mockVerifySelf.mockResolvedValue(verifiedUser)
 
     await authService.loginGuest({
+      requestId,
       displayName: guestUser.name,
       email: guestUser.email,
       storedGuest: guestUser,
@@ -246,7 +344,7 @@ describe("auth-service persistence integration", () => {
     })
     expect(persistence.saveStoredUser).not.toHaveBeenCalled()
     expect(persistence.loadStoredUser()).toEqual(guestUser)
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
   test("keeps a rejected pair until a replacement is verified", async () => {
@@ -258,29 +356,24 @@ describe("auth-service persistence integration", () => {
       challenge: "n2C",
     }
     mockPostAuth.mockRejectedValue({ status: 401, body: "Bad credentials" })
-    mockGetGuestToken.mockRejectedValueOnce({ status: 503 })
+    mockCreateGuestSession.mockRejectedValueOnce({ status: 503 })
     const payload = { displayName: guestUser.name, email: guestUser.email }
 
     await authService.loginGuest(payload)
 
     expect(persistence.loadStoredUser()).toEqual(guestUser)
     expect(get(authService.currentUser)).toBeUndefined()
-    expect(mockGetGuestToken).toHaveBeenCalledTimes(1)
+    expect(mockCreateGuestSession).toHaveBeenCalledTimes(1)
 
-    mockGetGuestToken.mockResolvedValue(validAuthResponse)
-    mockVerifyUser.mockResolvedValue({
-      ...validTokenClaimResponse,
-      body: { ...validTokenClaimResponse.body, user: replacement.id },
-    })
-    mockCreateGuestUser.mockResolvedValue({
-      ...validGuestCreateResponse,
-      body: replacement,
+    mockCreateGuestSession.mockResolvedValue({
+      ...validGuestSessionResponse,
+      body: { id: replacement.id },
     })
     mockVerifySelf.mockResolvedValue(replacement)
 
     await authService.loginGuest(payload)
 
-    expect(mockGetGuestToken).toHaveBeenCalledTimes(2)
+    expect(mockCreateGuestSession).toHaveBeenCalledTimes(2)
     expect(persistence.loadStoredUser()).toEqual(replacement)
     expect(get(authService.currentUser)).toEqual(replacement)
   })
@@ -296,7 +389,7 @@ describe("auth-service persistence integration", () => {
     })
 
     expect(persistence.loadStoredUser()).toEqual(guestUser)
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
     expect(get(authService.currentUser)).toBeUndefined()
   })
 
@@ -374,9 +467,7 @@ describe("auth-service persistence integration", () => {
     const persistence = createPersistence()
     const authService = await bootstrapLoggedOut(persistence)
 
-    mockGetGuestToken.mockResolvedValue(validAuthResponse)
-    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
-    mockCreateGuestUser.mockResolvedValue(validGuestCreateResponse)
+    mockCreateGuestSession.mockResolvedValue(validGuestSessionResponse)
     mockVerifySelf.mockResolvedValue(guestUser)
 
     await authService.loginGuest({

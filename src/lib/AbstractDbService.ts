@@ -13,6 +13,8 @@ import type {
   PublicSafeUser,
   UpdateUser,
   NewUser,
+  GuestProfile,
+  GuestSession,
   TokenClaim,
 } from "./simple-comment-types"
 
@@ -140,10 +142,9 @@ export abstract class AbstractDbService {
     authUserId?: UserId
   ) => Promise<Success | Error>
 
-  /**
-   * returns an authenticated guest token
-   **/
-  abstract gauthPOST: () => Promise<AuthToken | Error>
+  abstract gauthPOST: (
+    profile: GuestProfile
+  ) => Promise<Success<GuestSession> | Error>
 
   /**
    * Create a discussion

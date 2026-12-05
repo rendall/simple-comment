@@ -641,18 +641,22 @@ describe("comment notification lifecycle", () => {
         await db
           .collection<User>("users")
           .updateOne({ id: author.id }, { $set: { privilege } })
-        const authorLookup = jest.spyOn(Collection.prototype, "findOne")
+        const find = jest.spyOn(Collection.prototype, "find")
 
         const response = await service.commentPUT(
           editableComment.id,
           updatedText,
           author.id
         )
-        const additionalLookups = authorLookup.mock.calls.length
-        authorLookup.mockRestore()
+        const accountReads = find.mock.contexts.filter(
+          collection =>
+            collection instanceof Collection &&
+            collection.collectionName === "users"
+        )
+        find.mockRestore()
 
         await expectUpdated(response)
-        expect(additionalLookups).toBe(0)
+        expect(accountReads).toHaveLength(1)
         expect(notifyModerators).toHaveBeenCalledTimes(1)
         const [message] = notifyModerators.mock.calls[0]
         expect(message).toContain(author.name)
@@ -882,7 +886,7 @@ describe("comment notification lifecycle", () => {
       parentId: topic.id,
       userId: "unknown-author",
       text: commentText,
-      statusCode: 404,
+      statusCode: 401,
     },
     {
       name: "missing parent",

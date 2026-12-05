@@ -18,6 +18,8 @@ import type {
   NewTopic,
   Email,
   CreateUserPayload,
+  GuestProfile,
+  GuestSession,
 } from "./simple-comment-types"
 import { Action, Privilege } from "./simple-comment-types"
 import { isUserAllowedTo } from "./policyEnforcement"
@@ -84,7 +86,14 @@ import {
 } from "./messages"
 import { comparePassword, getAuthToken, hashPassword } from "./crypt"
 import * as jwt from "jsonwebtoken"
-import { isGuestId, isValidResult } from "./shared-utilities"
+import {
+  isGuestId,
+  isValidResult,
+  joinValidations,
+  REGISTERED_HANDLE_RESERVED_ERROR,
+  validateDisplayName,
+  validateEmail,
+} from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
 import { getCommentPublication } from "./comment-publication"
 import { getBackendEnv } from "./env"
@@ -94,7 +103,6 @@ const {
   jwtSecret,
   moderatorContactEmail: simpleCommentModeratorEmail,
   moderatorId: simpleCommentModeratorId,
-  moderatorPassword: simpleCommentModeratorPassword,
 } = getBackendEnv()
 
 type AccountReservation = Pick<User, "_id" | "id"> & { dateDeleted: Date }
@@ -260,13 +268,17 @@ export class MongodbService extends AbstractDbService {
   private getAccounts = async () =>
     (await this.getDb()).collection<StoredAccount>("users")
 
-  private findActiveUser = async (id?: UserId) =>
-    id === undefined
-      ? null
-      : (await this.getAccounts()).findOne<WithId<User>>({
-          id,
-          ...activeAccountFilter,
-        })
+  private findActiveUser = async (id?: UserId) => {
+    if (typeof id !== "string" || id.length === 0) return null
+
+    const user = await (
+      await this.getAccounts()
+    ).findOne<WithId<User>>(
+      { id, ...activeAccountFilter },
+      { readPreference: "primary" }
+    )
+    return user?.id === id ? user : null
+  }
 
   constructor(
     connectionString: string,
@@ -279,59 +291,80 @@ export class MongodbService extends AbstractDbService {
     this._notificationService = notificationService
   }
 
-  /**
-   * Accept a user name and password, return authentication token
-   *
-   * returns AuthToken
-   **/
-  authPOST = (identification: string | Email, password: string) =>
-    new Promise<Success<AuthToken> | Error>((resolve, reject) =>
-      this.getAccounts()
-        .then(users =>
-          users.findOne(
-            isEmail(identification)
-              ? { email: identification }
-              : { id: identification }
-          )
+  private initializeOwner = async (
+    users: Collection<StoredAccount>,
+    password: string,
+    account?: User
+  ) => {
+    let owner = account
+    if (!owner) {
+      const newOwner: User = {
+        id: simpleCommentModeratorId,
+        name: "Simple Comment Moderator",
+        privilege: Privilege.Admin,
+        hash: await hashPassword(password),
+        email: simpleCommentModeratorEmail,
+      }
+      try {
+        const inserted = await users.insertOne(newOwner)
+        if (!inserted.acknowledged) throw error500UpdateError
+        return
+      } catch (error) {
+        if (!isDuplicateUserIdError(error)) throw error
+        const stored = await users.findOne(
+          { id: simpleCommentModeratorId },
+          { readPreference: "primary" }
         )
-        .then(async user => {
-          if (isAccountReservation(user)) {
-            reject(error404UserUnknown)
-            return
-          }
+        if (isAccountReservation(stored)) throw error404UserUnknown
+        if (!isUser(stored) || stored.id !== simpleCommentModeratorId)
+          throw error
+        owner = stored
+      }
+    }
 
-          const account = isUser(user) ? user : undefined
-          if ((account?.id ?? identification) === simpleCommentModeratorId) {
-            if (password !== getBackendEnv().moderatorPassword) {
-              reject(error401BadCredentials)
-              return
-            }
+    if (!("privilege" in owner)) {
+      await users
+        .updateOne(
+          {
+            _id: owner._id,
+            ...activeAccountFilter,
+            privilege: { $exists: false },
+          },
+          { $set: { privilege: Privilege.Admin } }
+        )
+        .catch(() => console.error("Owner privilege initialization failed"))
+    }
+  }
 
-            const authToken = getAuthToken(simpleCommentModeratorId)
-            resolve({ ...success200OK, body: authToken })
-          } else if (!account) {
-            reject(error404UserUnknown)
-          } else if (isGuestId(identification)) {
-            // Guest authentication relies only on a challenge
-            if (password === account.challenge) {
-              const authToken = getAuthToken(account.id)
-              resolve({ ...success200OK, body: authToken })
-            } else reject(error401BadCredentials)
-          } else {
-            if (!account.hash) {
-              reject(error401BadCredentials)
-              return
-            }
-            const isSame = await comparePassword(password, account.hash)
-            if (!isSame) reject(error401BadCredentials)
-            else {
-              const authToken = getAuthToken(account.id)
-              resolve({ ...success200OK, body: authToken })
-            }
-          }
-        })
-        .catch(reject)
+  /** Accept credentials and return an authentication token for the account. */
+  authPOST = async (
+    identification: string | Email,
+    password: string
+  ): Promise<Success<AuthToken>> => {
+    const users = await this.getAccounts()
+    const user = await users.findOne(
+      isEmail(identification)
+        ? { email: identification }
+        : { id: identification },
+      { readPreference: "primary" }
     )
+    if (isAccountReservation(user)) throw error404UserUnknown
+
+    const account = isUser(user) ? user : undefined
+    if ((account?.id ?? identification) === simpleCommentModeratorId) {
+      if (password !== getBackendEnv().moderatorPassword)
+        throw error401BadCredentials
+      await this.initializeOwner(users, password, account)
+      return { ...success200OK, body: getAuthToken(simpleCommentModeratorId) }
+    }
+
+    if (!account) throw error404UserUnknown
+    const validCredentials = isGuestId(identification)
+      ? password === account.challenge
+      : account.hash && (await comparePassword(password, account.hash))
+    if (!validCredentials) throw error401BadCredentials
+    return { ...success200OK, body: getAuthToken(account.id) }
+  }
 
   /**
    * User created
@@ -341,7 +374,8 @@ export class MongodbService extends AbstractDbService {
     newUser: CreateUserPayload,
     authUserId?: UserId
   ): Promise<Success<AdminSafeUser> | Error> => {
-    if (!authUserId && !policy.canPublicCreateUser) {
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser && !policy.canPublicCreateUser) {
       return {
         ...error401UserNotAuthenticated,
         body: "Policy violation: no authentication and canPublicCreateUser is false",
@@ -350,7 +384,7 @@ export class MongodbService extends AbstractDbService {
 
     if (
       !policy.canPublicCreateUser &&
-      isGuestId(authUserId) &&
+      isGuestId(authUser?.id) &&
       !policy.canGuestCreateUser
     ) {
       return {
@@ -368,20 +402,18 @@ export class MongodbService extends AbstractDbService {
 
     if (hasReadOnlyUserRole(newUser)) return error403ForbiddenToModify
 
-    if (isGuestId(newUser.id) && authUserId !== newUser.id) {
+    if (isGuestId(newUser.id)) {
       return {
         ...error403Forbidden,
-        body: "New user id must not be in a guest id format",
+        body: REGISTERED_HANDLE_RESERVED_ERROR,
       }
     }
 
-    if (!isGuestId(newUser.id) && !newUser.password) {
+    if (!newUser.password) {
       return error400PasswordMissing
     }
 
-    const userCheck = isGuestId(newUser.id)
-      ? validateGuestUser(newUser, authUserId)
-      : validateUser(newUser)
+    const userCheck = validateUser(newUser)
     if (!isValidResult(userCheck)) {
       return {
         ...error400BadRequest,
@@ -390,22 +422,10 @@ export class MongodbService extends AbstractDbService {
     }
 
     const users = await this.getAccounts()
-    const authUser = authUserId ? await users.findOne({ id: authUserId }) : null
 
     const userExists = {
       ...error409UserExists,
       body: `UserId '${newUser.id}' exists`,
-    }
-    const authUserUnknown = {
-      ...error404UserUnknown,
-      body: "Authenticating user is unknown",
-    }
-    if (isAccountReservation(authUser)) {
-      return newUser.id === authUserId ? userExists : authUserUnknown
-    }
-    const isValidGuest = isGuestId(authUserId) && policy.canGuestCreateUser
-    if (!isValidGuest && authUserId && !authUser) {
-      return authUserUnknown
     }
 
     const hasAdminOnlyProps = adminOnlyModifiableUserProperties.some(
@@ -426,20 +446,16 @@ export class MongodbService extends AbstractDbService {
       return userExists
     }
 
-    const hash = isGuestId(newUser.id)
-      ? ""
-      : await hashPassword(newUser.password)
+    const hash = await hashPassword(newUser.password)
     const { id, name, email, isVerified } = newUser
-    const userDetails = {
+    const user: User = {
       id,
       name: name.trim(),
       email,
+      hash,
       privilege: Privilege.User,
       ...(isVerified !== undefined && { isVerified }),
     }
-    const user: User = isGuestId(newUser.id)
-      ? { ...userDetails, challenge: generateGuestChallenge() }
-      : { ...userDetails, hash }
 
     try {
       const result = await users.insertOne(user)
@@ -465,97 +481,27 @@ export class MongodbService extends AbstractDbService {
     if (targetUserId === undefined)
       return { ...error400BadRequest, body: "resource is undefined" }
 
-    if (!authUserId && !policy.canPublicReadUser) {
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser && !policy.canPublicReadUser) {
       return error401UserNotAuthenticated
     }
 
     if (
-      isGuestId(authUserId) &&
+      isGuestId(authUser?.id) &&
       !policy.canGuestReadUser &&
       !policy.canPublicReadUser
     ) {
       return error403UserNotAuthorized
     }
 
-    const users = await this.getAccounts()
-    let user = await users.findOne({ id: targetUserId })
+    const user =
+      targetUserId === authUserId
+        ? authUser
+        : await this.findActiveUser(targetUserId)
+    if (!user) return error404UserUnknown
 
-    if (!user) {
-      const isModerator =
-        authUserId === targetUserId && authUserId === simpleCommentModeratorId
-
-      if (!isModerator) {
-        return error404UserUnknown
-      }
-
-      // The Big Moderator is authenticated but has no user object in the database
-      // We shall create it now
-      const hash = await hashPassword(simpleCommentModeratorPassword)
-
-      const adminUser: User = {
-        id: targetUserId,
-        name: "Simple Comment Moderator",
-        privilege: Privilege.Admin,
-        hash,
-        email: simpleCommentModeratorEmail,
-      }
-      try {
-        await users.insertOne(adminUser)
-        return { ...success200OK, body: toAdminSafeUser(adminUser) }
-      } catch (error) {
-        if (!isDuplicateUserIdError(error)) throw error
-        user = await users.findOne({ id: targetUserId })
-        if (!user) throw error
-      }
-    }
-
-    if (isAccountReservation(user)) return error404UserUnknown
-
-    if (
-      targetUserId === simpleCommentModeratorId &&
-      authUserId === targetUserId &&
-      !("privilege" in user)
-    ) {
-      await users
-        .updateOne(
-          {
-            id: targetUserId,
-            ...activeAccountFilter,
-            privilege: { $exists: false },
-          },
-          { $set: { privilege: Privilege.Admin } }
-        )
-        .catch(() => console.error("Owner privilege initialization failed"))
-    }
-
-    const storedAuthUser = authUserId
-      ? await users.findOne({ id: authUserId })
-      : null
-    const isDeletedAuthUser = isAccountReservation(storedAuthUser)
-    const authUser = isDeletedAuthUser ? null : storedAuthUser
-    const isHardcodedModerator =
-      !isDeletedAuthUser && authUserId === simpleCommentModeratorId
-    const isValidGuest =
-      !isDeletedAuthUser &&
-      isGuestId(authUserId) &&
-      (policy.canGuestReadUser || policy.canPublicReadUser)
-
-    if (
-      authUserId &&
-      !authUser &&
-      !isValidGuest &&
-      !isHardcodedModerator &&
-      !policy.canPublicReadUser
-    ) {
-      return {
-        ...error404UserUnknown,
-        body: "Authenticating user is unknown",
-      }
-    }
-
-    const isAdmin = getUserRole(authUser).isAdmin || isHardcodedModerator
-    const isSelf = authUser && targetUserId === authUser.id
-    const body = toSafeUser(user, isSelf || isAdmin)
+    const isSelf = authUser?.id === targetUserId
+    const body = toSafeUser(user, isSelf || getUserRole(authUser).isAdmin)
     return { ...success200OK, body }
   }
 
@@ -569,7 +515,7 @@ export class MongodbService extends AbstractDbService {
   ): Promise<Success<AdminSafeUser[] | PublicSafeUser[]> | Error> => {
     const usersCollection = await this.getAccounts()
     const users = await usersCollection
-      .find<User>(activeAccountFilter)
+      .find<User>(activeAccountFilter, { readPreference: "primary" })
       .toArray()
     const authUser = users.find(u => u.id === authUserId)
     const { isAdmin } = getUserRole(authUser)
@@ -610,13 +556,8 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
-    const users = await this.getAccounts()
     const authUser = await this.findActiveUser(authUserId)
-    if (!authUser)
-      return {
-        ...error404UserUnknown,
-        body: "Authenticating user not found",
-      }
+    if (!authUser) return error401UserNotAuthenticated
 
     const { isAdmin, privilege } = getUserRole(authUser)
     const isSelf = targetId === authUser.id
@@ -649,7 +590,7 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
-    const foundUser = await this.findActiveUser(targetId)
+    const foundUser = isSelf ? authUser : await this.findActiveUser(targetId)
 
     if (!foundUser) {
       return error404UserUnknown
@@ -663,7 +604,7 @@ export class MongodbService extends AbstractDbService {
     const updatedUser = { ...foundUser, ...newProps }
 
     const checkUser = isGuestId(targetId)
-      ? validateGuestUser(updatedUser, authUserId, isAdmin)
+      ? validateGuestUser(updatedUser, authUser.id, isAdmin)
       : validateUser(updatedUser)
 
     if (!isValidResult(checkUser)) {
@@ -673,6 +614,7 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
+    const users = await this.getAccounts()
     const modifyResult = await users.findOneAndUpdate(
       { _id: foundUser._id, ...activeAccountFilter },
       { $set: updatedUser }
@@ -698,35 +640,31 @@ export class MongodbService extends AbstractDbService {
       return error401UserNotAuthenticated
     }
 
-    const users = await this.getAccounts()
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser) return error401UserNotAuthenticated
 
     if (userId === simpleCommentModeratorId) {
       return error403Forbidden
     }
 
-    const foundUser = await this.findActiveUser(userId)
+    const isSelf = authUser.id === userId
+    const foundUser = isSelf ? authUser : await this.findActiveUser(userId)
 
     if (!foundUser) {
       return error404UserUnknown
     }
 
-    const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error401UserNotAuthenticated
-    }
-
     const { isAdmin, privilege } = getUserRole(authUser)
-    const canDelete =
-      authUserId === userId
-        ? isAdmin || policy.canUserDeleteSelf
-        : canAdministerTarget(privilege, foundUser)
+    const canDelete = isSelf
+      ? isAdmin || policy.canUserDeleteSelf
+      : canAdministerTarget(privilege, foundUser)
 
     if (!canDelete) {
       return error403UserNotAuthorized
     }
 
     try {
+      const users = await this.getAccounts()
       const reservation: AccountReservation = {
         id: userId,
         dateDeleted: new Date(),
@@ -755,11 +693,10 @@ export class MongodbService extends AbstractDbService {
     text: string,
     authUserId?: UserId
   ): Promise<Success<Comment> | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser) return error401UserNotAuthenticated
 
-    const policyCheck = isUserAllowedTo(authUserId, Action.postComment)
+    const policyCheck = isUserAllowedTo(authUser.id, Action.postComment)
 
     if (policyCheck !== true) {
       return { ...error403Forbidden, body: policyCheck }
@@ -767,12 +704,6 @@ export class MongodbService extends AbstractDbService {
 
     if (text.length > policy.maxCommentLengthChars) {
       return error413CommentTooLong
-    }
-
-    const authUser = await this.findActiveUser(authUserId)
-
-    if (authUser === null) {
-      return error404UserUnknown
     }
 
     const comments: Collection<Comment | DeletedComment | Discussion> = (
@@ -792,7 +723,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     const lastComment = (await comments.findOne(
-      { userId: authUserId, dateDeleted: { $exists: false } },
+      { userId: authUser.id, dateDeleted: { $exists: false } },
       { sort: { dateCreated: -1 } }
     )) as Comment
 
@@ -812,7 +743,7 @@ export class MongodbService extends AbstractDbService {
       text,
       dateCreated: new Date(),
       parentId,
-      userId: authUserId,
+      userId: authUser.id,
       ...getCommentPublication(text, getUserRole(authUser).isModerator),
     } as Comment
 
@@ -870,10 +801,6 @@ export class MongodbService extends AbstractDbService {
       return error404CommentNotFound
     }
 
-    if (!authUserId && !policy.canPublicReadDiscussion) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
     if (!authUser && !policy.canPublicReadDiscussion) {
@@ -881,7 +808,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     if (
-      isGuestId(authUserId) &&
+      isGuestId(authUser?.id) &&
       !policy.canPublicReadDiscussion &&
       !policy.canGuestReadDiscussion
     ) {
@@ -1078,17 +1005,8 @@ export class MongodbService extends AbstractDbService {
     text: string,
     authUserId?: UserId
   ): Promise<Success<Comment> | Error> => {
-    const users = await this.getAccounts()
-    const authUser = authUserId
-      ? await users
-          .find<User>({ id: authUserId, ...activeAccountFilter })
-          .limit(1)
-          .next()
-      : null
-
-    if (!authUser) {
-      return error401UserNotAuthenticated
-    }
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser) return error401UserNotAuthenticated
 
     const comments: Collection<Comment | Discussion> = (
       await this.getDb()
@@ -1115,6 +1033,10 @@ export class MongodbService extends AbstractDbService {
 
     if (foundComment.text === text) {
       return error400NoUpdate
+    }
+
+    if (text.length > policy.maxCommentLengthChars) {
+      return error413CommentTooLong
     }
 
     const { isAdmin, isModerator } = getUserRole(authUser)
@@ -1292,15 +1214,8 @@ export class MongodbService extends AbstractDbService {
     authUserId?: UserId,
     deletedReason?: string
   ): Promise<Success | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error404UserUnknown
-    }
+    if (!authUser) return error401UserNotAuthenticated
 
     const comments: Collection<Comment | Discussion> = (
       await this.getDb()
@@ -1374,23 +1289,50 @@ export class MongodbService extends AbstractDbService {
     }
   }
 
-  /**
-   * returns AuthToken with a guest id
-   *
-   **/
-  gauthPOST = () =>
-    new Promise<Success<AuthToken> | Error>((resolve, reject) => {
-      if (!policy.isGuestAccountAllowed) {
-        reject({
-          ...error403Forbidden,
-          body: "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`",
-        })
-        return
+  gauthPOST = async ({
+    name,
+    email,
+  }: GuestProfile): Promise<Success<GuestSession> | Error> => {
+    if (!policy.isGuestAccountAllowed) {
+      return {
+        ...error403Forbidden,
+        body: "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`",
       }
-      const guestUserId = generateGuestId()
-      const gauthToken = getAuthToken(guestUserId)
-      resolve({ ...success200OK, body: gauthToken })
-    })
+    }
+    if (!policy.canGuestCreateUser) {
+      return {
+        ...error403Forbidden,
+        body: "Guest account creation is disabled by `canGuestCreateUser:false`",
+      }
+    }
+
+    const trimmedName = name.trim()
+    const validation = joinValidations([
+      validateDisplayName(trimmedName),
+      validateEmail(email),
+    ])
+    if (!isValidResult(validation))
+      return { ...error400BadRequest, body: validation.reason }
+
+    const id = generateGuestId()
+    if (id === simpleCommentModeratorId) return error409UserExists
+
+    const users = await this.getAccounts()
+    try {
+      const result = await users.insertOne({
+        id,
+        name: trimmedName,
+        email,
+        privilege: Privilege.User,
+        challenge: generateGuestChallenge(),
+      })
+      if (!result.acknowledged) return error500UpdateError
+    } catch (error) {
+      if (isDuplicateUserIdError(error)) return error409UserExists
+      throw error
+    }
+    return { ...success200OK, body: { id, token: getAuthToken(id) } }
+  }
 
   /**
    * Create a discussion
@@ -1405,14 +1347,10 @@ export class MongodbService extends AbstractDbService {
     newTopic: NewTopic,
     authUserId?: UserId
   ): Promise<Success<Topic> | Error> => {
-    if (!policy.canFirstVisitCreateTopic && !authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
-    if (authUserId && !authUser && !policy.canFirstVisitCreateTopic) {
-      return error404UserUnknown
+    if (!authUser && !policy.canFirstVisitCreateTopic) {
+      return error401UserNotAuthenticated
     }
 
     const { isAdmin } = getUserRole(authUser)
@@ -1420,7 +1358,7 @@ export class MongodbService extends AbstractDbService {
       return error403UserNotAuthorized
     }
 
-    if (!authUserId || !isAdmin) {
+    if (!isAdmin) {
       // User is anonymous, public can create topics, and referrer restrictions are true
       // Let's validate the topic. We do that by comparing the proposed topicId with the `referer` header
       // They should be the same. If not, reject it
@@ -1500,14 +1438,10 @@ export class MongodbService extends AbstractDbService {
     targetId: TopicId,
     authUserId?: UserId
   ): Promise<Success<Discussion> | Error> => {
-    if (!authUserId && !policy.canPublicReadDiscussion) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
     if (!authUser && !policy.canPublicReadDiscussion) {
-      return error404UserUnknown
+      return error401UserNotAuthenticated
     }
 
     const { isAdmin, isModerator } = getUserRole(authUser)
@@ -1695,14 +1629,10 @@ export class MongodbService extends AbstractDbService {
   topicListGET = async (
     authUserId?: UserId
   ): Promise<Success<Topic[]> | Error> => {
-    if (!authUserId && !policy.canPublicReadDiscussion) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
-    if (authUserId && !authUser && !policy.canPublicReadDiscussion) {
-      return error404UserUnknown
+    if (!authUser && !policy.canPublicReadDiscussion) {
+      return error401UserNotAuthenticated
     }
 
     const db = await this.getDb()
@@ -1729,15 +1659,8 @@ export class MongodbService extends AbstractDbService {
     topic: Pick<Topic, "title" | "isLocked">,
     authUserId?: UserId
   ): Promise<Success<Topic> | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error404UserUnknown
-    }
+    if (!authUser) return error401UserNotAuthenticated
 
     const targetId = topicId
     const comments: Collection<Comment | Topic> = (
@@ -1790,15 +1713,8 @@ export class MongodbService extends AbstractDbService {
     topicId: TopicId,
     authUserId?: UserId
   ): Promise<Success | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error404UserUnknown
-    }
+    if (!authUser) return error401UserNotAuthenticated
 
     const discussions: Collection<Comment | Topic> = (
       await this.getDb()
@@ -1867,11 +1783,10 @@ export class MongodbService extends AbstractDbService {
   verifyGET = async (
     token?: AuthToken | null
   ): Promise<Success<TokenClaim> | Error> => {
+    if (!isDefined(token)) return error400BadRequest
+    let claim: unknown
     try {
-      if (!isDefined(token)) return error400BadRequest
-      const claim = jwt.verify(token, jwtSecret, { ignoreExpiration: false })
-      if (!isTokenClaim(claim)) return error400BadRequest
-      else return { ...success200OK, body: claim }
+      claim = jwt.verify(token, jwtSecret)
     } catch (error) {
       console.error(error)
       if (error instanceof jwt.TokenExpiredError) {
@@ -1882,6 +1797,11 @@ export class MongodbService extends AbstractDbService {
       }
       return error400BadRequest
     }
+
+    if (!isTokenClaim(claim)) return error400BadRequest
+    if (!(await this.findActiveUser(claim.user)))
+      return error401UserNotAuthenticated
+    return { ...success200OK, body: claim }
   }
 
   close = async () => {

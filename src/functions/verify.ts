@@ -32,6 +32,7 @@ const getAllowHeaders = (event: APIGatewayEvent) => {
   const allowedHeaders = {
     "Access-Control-Allow-Methods": "GET,OPTIONS",
     "Access-Control-Allow-Credentials": "true",
+    "Cache-Control": "no-store",
   }
   const eventHeaders = toDefinedHeaders(event.headers)
   const allowedOriginHeaders = getAllowOriginHeaders(

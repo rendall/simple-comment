@@ -809,7 +809,7 @@ describe("comment endpoint notification wiring", () => {
           Authorization: `Bearer ${tokenFor("missing-user")}`,
         },
       },
-      statusCode: 404,
+      statusCode: 401,
     },
     {
       name: "missing parent",

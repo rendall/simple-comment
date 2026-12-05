@@ -21,10 +21,9 @@ import type {
 } from "../../../lib/simple-comment-types"
 
 vi.mock("../../../apiClient", () => ({
-  createGuestUser: vi.fn(),
   createUser: vi.fn(),
   deleteAuth: vi.fn(),
-  getGuestToken: vi.fn(),
+  createGuestSession: vi.fn(),
   getOneUser: vi.fn(),
   postAuth: vi.fn(),
   postComment: vi.fn(),
@@ -153,6 +152,22 @@ describe("CommentInput auth-service delegation", () => {
     await waitFor(() => {
       expect(authService.requestAuth).toHaveBeenCalledWith("comment-submit")
     })
+  })
+
+  test("reports a busy draft and allows a deliberate retry", async () => {
+    const { authService } = renderCommentInput()
+    vi.mocked(authService.requestAuth).mockReturnValueOnce({
+      rejection: "busy",
+    })
+
+    await submitComment()
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Authentication is already in progress."
+    )
+    expect(mockPostComment).not.toHaveBeenCalled()
+    await submitComment()
+    expect(authService.requestAuth).toHaveBeenCalledTimes(2)
   })
 
   test("does not process an abandoned auth request when switching reply forms", async () => {
