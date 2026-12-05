@@ -57,7 +57,7 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
     - “Preserve the frozen install flags, gate order and aggregate required check.” (In Scope)
     - “Select the exact Node version from `.nvmrc` in the hosted build gate and require the matching runtime for local parity.” (In Scope)
 
-- [ ] C06 `[docs]` Add the fresh master baseline and the budget procedure to `docs/PERFORMANCE.md`. Record the build and compression inputs, graph boundary, approval and rationale. Link directly to the authoritative definition and describe the approval and exception process. Keep the historical reference and its measurement conditions. Preserve the requirement for matched before-and-after evidence on performance-sensitive PRs.
+- [x] C06 `[docs]` Add the fresh master baseline and the budget procedure to `docs/PERFORMANCE.md`. Record the build and compression inputs, graph boundary, approval and rationale. Link directly to the authoritative definition and describe the approval and exception process. Keep the historical reference and its measurement conditions. Preserve the requirement for matched before-and-after evidence on performance-sensitive PRs.
   - Depends on C01 and C05.
   - Verification — Confirm the guide's reference totals against the plan, verify the links to the approval and the definition, and check the documented command and toolchain against T04.
   - Trace
