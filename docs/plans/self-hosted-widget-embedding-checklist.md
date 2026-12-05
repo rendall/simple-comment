@@ -1,6 +1,6 @@
 # Self-hosted widget embedding checklist
 
-Status — Submitted for approval · Master baseline `5e2db24`
+Status — Documentation preparation complete · Local verification baseline `5bedb24`
 
 Source plan: [Approved #385 plan at 28a72b1](https://github.com/rendall/simple-comment/blob/28a72b1ccad039bef8f45a2212d0bd7843a6dfa9/docs/plans/self-hosted-widget-embedding.md)
 
@@ -22,10 +22,12 @@ These items can proceed after checklist approval using the setting and guest beh
   - Trace:
     - “Explain that the two stable URLs follow the published deployment” (In Scope)
     - “including when a hosted release changes guest sign-in” (Acceptance Criteria)
-- [ ] T01 `[validation]` Review C01–C04 against the production file tree, the approved snippet and the existing investigation matrix. Confirm the instructions name the required public assets, preserve CSS overrides and security protections, and describe each failure at the correct layer. Record the reviewed revision and the setting and guest contract used for preparation.
+- [x] T01 `[validation]` Review C01–C04 against the production file tree, the approved snippet and the existing investigation matrix. Confirm the instructions name the required public assets, preserve CSS overrides and security protections, and describe each failure at the correct layer. Record the reviewed revision and the setting and guest contract used for preparation.
   - Depends on: C01, C02, C03, C04.
   - Trace:
     - “Review the copied-assets instructions against the verified production file tree” (Validation Strategy)
+
+T01 evidence from master `5bedb24`. A local Vite production build with `VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions` passed the frontend artifact check. The approved snippet matched the built JS and CSS paths. The asset report found the referenced deferred Markdown module under `assets/`. The guide links and configuration were checked against this build and the investigation matrix. This revision uses the existing bodyless `POST /gauth` followed by guest profile creation through `POST /user`. Hosted evidence and release wording are tracked below.
 
 ## Release reconciliation and hosted evidence
 
