@@ -5,8 +5,9 @@ Source plan: [Issue #403](https://github.com/rendall/simple-comment/issues/403) 
 - [x] C01 `[tests]` Move the author deletion success case in `src/tests/backend/MongodbService.test.ts` into the existing `comment soft deletion` group. Call `commentDELETE(target.id, author.id)` with its per-test fixtures and assert `202`. Validate with T01 and T02.
   - Trace
     - “Reuse its per-test author and comment, and keep the `202` assertion for an author deletion without a reason.” (In Scope)
-- [ ] T01 `[validation]` Repeat the controlled reproduction in a disposable checkout. Have the admin delete the shared comment that previously triggered the collision, then confirm the author deletes its own live fixture and receives `202`. Record the target IDs, stored state, and response bodies.
+- [x] T01 `[validation]` Repeat the controlled reproduction in a disposable checkout. Have the admin delete the shared comment that previously triggered the collision, then confirm the author deletes its own live fixture and receives `202`. Record the target IDs, stored state, and response bodies.
   - Depends on C01.
+  - Evidence — With MongoDB 8.2.1, the admin soft-deleted `topic-id-12_50e-ck69-utp8y` and received `202 Comment deleted`. The author found its own `soft-delete-target` live, deleted it, and received `202 Comment deleted`. Before isolation, the forced collision returned `404 Comment '<id>' not found` to an existing author. The original intermittent run recorded the status only, so its cause remains unconfirmed.
   - Trace
     - “Repeat the controlled collision check with the isolated fixture.” (Validation Strategy)
     - “Preserve the distinction between the demonstrated failure mechanism and the unconfirmed cause of the original failure.” (Plan approval)
