@@ -10,6 +10,7 @@ import { writable, type Writable } from "svelte/store"
 import { beforeEach, expect, test, vi } from "vitest"
 import { getOneDiscussion, postComment, putComment } from "../../../apiClient"
 import SimpleComment from "../../../components/SimpleComment.svelte"
+import * as frontendUtilities from "../../../frontend-utilities"
 import * as auth from "../../../lib/auth-service"
 import type {
   Comment,
@@ -76,7 +77,7 @@ const discussion = (...replies: Comment[]): ServerResponse<Discussion> =>
     replies,
   })
 
-const showDiscussion = async (initialUser?: User) => {
+const showDiscussion = async (initialUser?: User, ...replies: Comment[]) => {
   const viewer = writable(initialUser)
   const authService = auth.createAuthService({ initialUser })
   vi.spyOn(auth, "createAuthService").mockReturnValueOnce({
@@ -84,7 +85,9 @@ const showDiscussion = async (initialUser?: User) => {
     currentUser: viewer,
     init: vi.fn().mockResolvedValue(undefined),
   })
-  vi.mocked(getOneDiscussion).mockResolvedValueOnce(discussion(original))
+  vi.mocked(getOneDiscussion).mockResolvedValueOnce(
+    discussion(original, ...replies)
+  )
   const widget = render(SimpleComment, {
     discussionId,
     title: "Discussion refresh",
@@ -313,4 +316,42 @@ test("a failed write leaves the pending discussion read in place", async () => {
   expect(screen.queryByText(posted.text)).not.toBeInTheDocument()
   expect(loadingIndicator(widget.container)).not.toBeInTheDocument()
   expect(getOneDiscussion).toHaveBeenCalledTimes(2)
+})
+
+test("a delayed edit acknowledgement cannot restore a deleted parent", async () => {
+  const child = {
+    ...posted,
+    id: "surviving-reply",
+    parentId: original.id,
+    text: "A reply to the deleted comment",
+  }
+  const { viewer } = await showDiscussion(undefined, child)
+  const read = await startSignInRefresh(viewer)
+  const write = await submitEdit()
+  const deleted = { ...original, text: null, dateDeleted: new Date() }
+
+  await respond(read, discussion(deleted, child))
+  expect(screen.getByText(/This comment was deleted/)).toBeInTheDocument()
+  await respond(write, success(edited))
+
+  expect(screen.getByText(/This comment was deleted/)).toBeInTheDocument()
+  expect(screen.getByText(child.text)).toBeInTheDocument()
+  expect(screen.queryByText(edited.text)).not.toBeInTheDocument()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(2)
+})
+
+test("drops the replacement response after destroying the widget", async () => {
+  const { viewer, widget } = await showDiscussion()
+  const olderRead = await startSignInRefresh(viewer)
+  const replacement = holdDiscussionRead()
+  await respond(await submitPost(), success(posted, 201))
+  expect(getOneDiscussion).toHaveBeenCalledTimes(3)
+  const threadComments = vi.spyOn(frontendUtilities, "threadComments")
+
+  widget.unmount()
+  await respond(replacement, discussion(original, posted))
+  await respond(olderRead, discussion(original))
+  expect(threadComments).not.toHaveBeenCalled()
+  expect(screen.queryByText(posted.text)).not.toBeInTheDocument()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(3)
 })

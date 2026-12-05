@@ -46,7 +46,8 @@ Source plan: [Approved plan at `0da31b5`](https://github.com/rendall/simple-comm
     - “A valid current GET can apply a later change, omission, or redaction.” (Acceptance Criteria)
     - “Use matched request counts as the performance evidence.” (Validation Strategy)
 
-- [ ] T03 `[validation]` Run `yarn test:frontend:components`. Check that the existing `DiscussionDisplay.moderation.test.ts` cases still pass for viewer switching, logout, redaction, deletion with descendants, hide, and approve. Confirm the focused tests or existing tests cover the late-edit deletion guard and discarded responses after widget destruction. Fill only a remaining gap in those guards. Record the base and candidate revisions, fail-first results, matched request counts, and component results.
+- [x] T03 `[validation]` Run `yarn test:frontend:components`. Check that the existing `DiscussionDisplay.moderation.test.ts` cases still pass for viewer switching, logout, redaction, deletion with descendants, hide, and approve. Confirm the focused tests or existing tests cover the late-edit deletion guard and discarded responses after widget destruction. Fill only a remaining gap in those guards. Record the base and candidate revisions, fail-first results, matched request counts, and component results.
+  - Evidence — All 61 component tests passed with the runtime changes at `a8c7029`. A delayed edit left the deleted-parent placeholder and its reply intact. An unmounted widget dropped both reads without applying them. The 10 existing moderation cases passed. C01 and C02 record the fail-first results, and T01 and T02 record the GET counts against `5c0f283`.
   - Depends on T01 and T02.
   - Trace
     - “Preserve immediate viewer redaction and the rejection of late responses from a previous viewer or destroyed widget.” (In Scope)
