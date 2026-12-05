@@ -54,7 +54,8 @@ Source plan: [Approved plan at `0da31b5`](https://github.com/rendall/simple-comm
     - “A late edit cannot restore a known deleted record.” (Acceptance Criteria)
     - “Reuse existing moderation and viewer-switch tests where they already demonstrate the corresponding acceptance criteria.” (Validation Strategy)
 
-- [ ] T04 `[validation]` Run `yarn run test:cypress --spec cypress/e2e/generic/error-recovery.cy.js` using the existing disposable local services. Record the browser and test result or a concrete environment blocker. [Cypress guide](../CYPRESS.md)
+- [x] T04 `[validation]` Run `yarn run test:cypress --spec cypress/e2e/generic/error-recovery.cy.js` using the existing disposable local services. Record the browser and test result or a concrete environment blocker. [Cypress guide](../CYPRESS.md)
+  - Evidence — Both the guest and signup cases passed in Cypress 15.21.2 with headless Chromium 156 and Node 22.22.0. The production build used `SIMPLE_COMMENT_API_URL=./.netlify/functions` and ran on Vite preview with offline Netlify Functions and a disposable MongoDB instance.
   - Depends on T03.
   - Trace
     - “Run the existing Cypress signup error-recovery spec against disposable local services as a browser smoke check. Record the result or a concrete environment blocker.” (Validation Strategy)
