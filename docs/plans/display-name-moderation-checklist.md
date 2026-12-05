@@ -118,14 +118,14 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
 
 - [x] T02 `[validation]` Record matched baseline and candidate read evidence. Compare ordinary topic and focused-comment query shape and request counts with the same fixture, and check startup requests against the baseline. Verify the review request is made only when an authorized moderator opens the panel. Run matched `yarn ci:build` asset reports on the baseline and candidate. Record initial raw, initial gzip, combined raw and combined gzip bytes plus remaining headroom against all four existing #417 limits. Bring any overage back for review.
   - Depends on C02 and C13.
-  - Evidence — Matched production builds used Node 22.22.0, zlib 1.3.1-470d3a2, Yarn 1.22.22 and the same production CI settings. The baseline was `52a873f`. The table records the candidate asset gate, in bytes.
+  - Evidence — Matched production builds used Node 22.22.0, zlib 1.3.1-470d3a2, Yarn 1.22.22 and the same production CI settings. The baseline was `52a873f`. The table records the asset gate after review at `fb26f01`, in bytes.
 
     | Widget JS and CSS | Baseline | Candidate | Limit | Remaining |
     | --- | ---: | ---: | ---: | ---: |
-    | Initial raw | 220,619 | 224,698 | 228,000 | 3,302 |
-    | Initial gzip | 70,852 | 72,355 | 74,000 | 1,645 |
-    | Combined raw | 322,317 | 329,279 | 332,000 | 2,721 |
-    | Combined gzip | 113,015 | 115,975 | 117,000 | 1,025 |
+    | Initial raw | 220,619 | 224,940 | 228,000 | 3,060 |
+    | Initial gzip | 70,852 | 72,487 | 74,000 | 1,513 |
+    | Combined raw | 322,317 | 329,521 | 332,000 | 2,479 |
+    | Combined gzip | 113,015 | 116,107 | 117,000 | 893 |
 
   - Read evidence — Matched localhost Chromium runs each issued two initial API requests, one topic read and one session check, with no review request. MongoDB profiling matched one find and one aggregation for a signed-out topic read and one aggregation for the focused comment. Both aggregations retained the two author lookups. The review module loads on demand.
   - Trace
@@ -144,6 +144,12 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
   - Evidence — `yarn ci:local` passed on `8f2ada5`. All 1,463 environment, backend, frontend unit, and frontend component tests passed. The ten asset-budget tests and all four production limits passed. The browser smoke is recorded under T01. Hosted verification remains in [#400](https://github.com/rendall/simple-comment/issues/400).
   - Trace
     - “Run the required `yarn run ci:local` separately from the browser checks.” (Validation Strategy)
+
+## PR #422 review follow-up
+
+- Local Cypress passed both legacy-name recovery cases. An empty saved name recovered without a profile write. A saved name that trimmed to one character recovered with an email-only update and preserved the original name and guest ID. Neither case created a new guest.
+- Committed regressions inspect the complete topic and focused-comment responses, including nested replies, and the complete comment create and edit responses. The private candidate and review fields are absent. Approval, dismissal, and hide each return HTTP 403 for self, equal-privilege, and higher-privilege targets without changing the account record.
+- `yarn ci:local` passed on `fb26f01` with 1,473 application tests and the ten asset-budget tests. The updated production measurements are recorded under T02. Hosted verification remains in #400.
 
 ## Behavior Slices
 
