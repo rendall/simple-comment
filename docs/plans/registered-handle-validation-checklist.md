@@ -40,7 +40,8 @@ The approved scope covers registered handle validation and signup feedback, the 
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Run the agreed signup regression on the merged behavior of #274 and #212 if #274 is the second implementation to land. Use `Login.auth-service.test.ts` to verify that an invalid handle shows its field error and makes no signup call, and that a corrected handle with an underscore reaches signup unchanged with the proper initiating request attribution. Verify manual signup has no draft attribution under the #212 contract. If #274 lands first, give #212 the reusable tests and record the handoff so its second PR runs the same check.
+- [x] T01 `[validation]` Run the agreed signup regression on the merged behavior of #274 and #212 if #274 is the second implementation to land. Use `Login.auth-service.test.ts` to verify that an invalid handle shows its field error and makes no signup call, and that a corrected handle with an underscore reaches signup unchanged with the proper initiating request attribution. Verify manual signup has no draft attribution under the #212 contract. If #274 lands first, give #212 the reusable tests and record the handoff so its second PR runs the same check.
+  - Evidence — All 17 Login component tests passed on `4cbb0db`, including the invalid-handle, retained-suggestion, and corrected underscore cases. Master at `5e2db24` did not contain #212. The combined draft-attribution check remains with the second PR, using those cases as the signup controls.
   - Depends on C02 and C03.
   - Trace
     - “Keep the two behaviors separate and run the combined component suite on the second merge.” (Coordination)
