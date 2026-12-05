@@ -1306,8 +1306,9 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
+    const trimmedName = name.trim()
     const validation = joinValidations([
-      validateDisplayName(name),
+      validateDisplayName(trimmedName),
       validateEmail(email),
     ])
     if (!isValidResult(validation))
@@ -1320,7 +1321,7 @@ export class MongodbService extends AbstractDbService {
     try {
       const result = await users.insertOne({
         id,
-        name: name.trim(),
+        name: trimmedName,
         email,
         privilege: Privilege.User,
         challenge: generateGuestChallenge(),

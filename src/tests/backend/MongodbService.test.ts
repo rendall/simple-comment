@@ -182,6 +182,17 @@ describe("User ID uniqueness", () => {
     expect(await users.countDocuments()).toBe(0)
   })
 
+  test.each([
+    [" \t ", "Display name is required."],
+    [" A ", "Display name is too short."],
+  ])("rejects guest name %j after trimming", async (name, reason) => {
+    expect(await service.gauthPOST({ ...registration, name })).toMatchObject({
+      statusCode: 400,
+      body: reason,
+    })
+    expect(await users.countDocuments()).toBe(0)
+  })
+
   test("propagates a guest insert failure for an unrelated constraint", async () => {
     const failure = new MongoServerError({
       code: 11000,
@@ -1139,7 +1150,10 @@ describe("Full API service test", () => {
   })
   test("creates an active guest and its recovery credentials before issuing a session", async () => {
     const profile = { name: "Guest Account", email: "guest@example.test" }
-    const created = await service.gauthPOST(profile)
+    const created = await service.gauthPOST({
+      ...profile,
+      name: ` ${profile.name} `,
+    })
     if (typeof created.body === "string") throw new Error(created.body)
     const { id, token } = created.body
 
