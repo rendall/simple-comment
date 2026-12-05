@@ -23,7 +23,7 @@
     "vitest": "^4.1.11"
   },
   "optionalDependencies": {
-    "netlify-cli": "^24.0.1"
+    "netlify-cli": "^27.23.0"
   },
   "scripts": {
     "build": "yarn run build:backend && yarn run build:frontend",
