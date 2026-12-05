@@ -132,6 +132,15 @@ const initialName = (
   }
 }
 
+const nameChanged = {
+  statusCode: 409,
+  body: "The display name changed. Review it again.",
+}
+
+const currentNameRevision = (account: NamedAccount) => ({
+  nameRevision: account.nameRevision ?? { $exists: false as const },
+})
+
 const activeAccountFilter = { dateDeleted: { $exists: false } }
 
 const isAccountReservation = (
@@ -641,16 +650,49 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
+    const { name, ...profileFields } = newProps
+    const nameUpdate =
+      name !== undefined &&
+      name !== foundUser.pendingName?.name &&
+      (name !== foundUser.name ||
+        foundUser.pendingName ||
+        foundUser.nameManuallyHeld)
+    const set: Partial<NamedAccount> = profileFields
+    let clearPending = false
+
+    if (nameUpdate) {
+      const revision = randomUUID()
+      set.nameRevision = revision
+      if (
+        foundUser.nameManuallyHeld ||
+        (name !== foundUser.name && containsModerationTerm(name))
+      ) {
+        set.pendingName = { name, revision }
+      } else {
+        set.name = name
+        clearPending = true
+      }
+    }
+
     const users = await this.getAccounts()
     const modifyResult = await users.findOneAndUpdate(
-      { _id: foundUser._id, ...activeAccountFilter },
-      { $set: updatedUser }
+      {
+        _id: foundUser._id,
+        ...activeAccountFilter,
+        ...(nameUpdate && currentNameRevision(foundUser)),
+      },
+      { $set: set, ...(clearPending && { $unset: { pendingName: "" } }) },
+      { returnDocument: "after" }
     )
 
     if (!modifyResult.ok) return error500UpdateError
-    if (!modifyResult.value) return error404UserUnknown
+    if (!modifyResult.value)
+      return nameUpdate ? nameChanged : error404UserUnknown
 
-    return { ...success204UserUpdated, body: toAdminSafeUser(updatedUser) }
+    return {
+      ...success204UserUpdated,
+      body: toAdminSafeUser(modifyResult.value as NamedAccount),
+    }
   }
 
   /**

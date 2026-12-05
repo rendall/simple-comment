@@ -40,7 +40,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “wire the same decision into its proposed guest creation in `POST /gauth`” (Decide what becomes public when the profile changes)
     - “Name review is a successful profile outcome” (Decide what becomes public when the profile changes)
 
-- [ ] C05 `[backend]` Apply the name decision to intentional changes in `MongodbService.userPUT` after existing self or administrator authorization and field validation. Use conditional, field-scoped writes on the active account so an email-only save cannot restore stale name data. Track the edited name version for review. Preserve an unchanged name or submission. Publish clean replacements only when no manual hold is in force. Under a manual hold, retain the public fallback and queue the replacement.
+- [x] C05 `[backend]` Apply the name decision to intentional changes in `MongodbService.userPUT` after existing self or administrator authorization and field validation. Use conditional, field-scoped writes on the active account so an email-only save cannot restore stale name data. Track the edited name version for review. Preserve an unchanged name or submission. Publish clean replacements only when no manual hold is in force. Under a manual hold, retain the public fallback and queue the replacement.
   - Depends on C04.
   - Validation — In `MongodbService.test.ts`, exercise matching, clean, unchanged and manual-hold edits, unrelated profile updates, and runtime terms failure. Check that concurrent non-name writes preserve the new name state and that a deleted target cannot be written.
   - Trace
