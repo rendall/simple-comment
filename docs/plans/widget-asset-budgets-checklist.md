@@ -34,7 +34,7 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
     - “Report the zlib version and use Node builds with the documented bundled zlib.” (In Scope)
     - “Treat an incompatible measurement toolchain as a setup error.” (In Scope)
 
-- [ ] C03 `[test]` Add deterministic fixture tests in `scripts/measure-embed-assets.test.ts` with Node's built-in test runner. Use small temporary files and call the reporter's measurement and comparison logic with fixture-specific limits. Cover below-limit, equality, and one-byte overages independently for each metric. Add deferred growth that leaves both startup totals passing and fails a combined cap. Exercise the CLI with a missing referenced asset and check for a nonzero exit naming that asset. Verify the invalid-definition and incompatible-runtime diagnostics. Keep fixture limits out of the production definition.
+- [x] C03 `[test]` Add deterministic fixture tests in `scripts/measure-embed-assets.test.ts` with Node's built-in test runner. Use small temporary files and call the reporter's measurement and comparison logic with fixture-specific limits. Cover below-limit, equality, and one-byte overages independently for each metric. Add deferred growth that leaves both startup totals passing and fails a combined cap. Exercise the CLI with a missing referenced asset and check for a nonzero exit naming that asset. Verify the invalid-definition and incompatible-runtime diagnostics. Keep fixture limits out of the production definition.
   - Depends on C01 and C02.
   - Verification — Run the focused suite in T02. Wire the suite into both required paths through C04 and C05.
   - Trace
