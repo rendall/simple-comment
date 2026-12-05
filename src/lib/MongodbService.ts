@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
@@ -96,6 +97,7 @@ import {
   validateEmail,
 } from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
+import { containsModerationTerm } from "./moderation-terms"
 import { getCommentPublication } from "./comment-publication"
 import { getBackendEnv } from "./env"
 import { expireSessionCookie } from "./session-cookie"
@@ -115,6 +117,20 @@ type NamedAccount = User & {
   nameManuallyHeld?: boolean
 }
 type StoredAccount = NamedAccount | AccountReservation
+
+const neutralPublicName = "Community member"
+
+const initialName = (
+  name: string
+): Pick<NamedAccount, "name" | "pendingName" | "nameRevision"> => {
+  if (!containsModerationTerm(name)) return { name }
+  const revision = randomUUID()
+  return {
+    name: neutralPublicName,
+    pendingName: { name, revision },
+    nameRevision: revision,
+  }
+}
 
 const activeAccountFilter = { dateDeleted: { $exists: false } }
 
@@ -456,9 +472,9 @@ export class MongodbService extends AbstractDbService {
 
     const hash = await hashPassword(newUser.password)
     const { id, name, email, isVerified } = newUser
-    const user: User = {
+    const user: NamedAccount = {
       id,
-      name: normalizeDisplayName(name),
+      ...initialName(normalizeDisplayName(name)),
       email,
       hash,
       privilege: Privilege.User,
@@ -1332,7 +1348,7 @@ export class MongodbService extends AbstractDbService {
     try {
       const result = await users.insertOne({
         id,
-        name: trimmedName,
+        ...initialName(trimmedName),
         email,
         privilege: Privilege.User,
         challenge: generateGuestChallenge(),

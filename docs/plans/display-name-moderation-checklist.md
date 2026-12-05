@@ -33,7 +33,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “An unchanged value or unrelated profile edit leaves the name decision intact.” (Decide what becomes public when the profile changes)
   - [#293 normalization follow-up](https://github.com/rendall/simple-comment/issues/316#issuecomment-7441697883)
 
-- [ ] C04 `[backend]` Apply one shared initial-name decision in `MongodbService.userPOST` and `MongodbService.gauthPOST` after existing field validation. Store the candidate privately on a match and publish the neutral fallback. Preserve normal registration and guest issuance responses, including the cookie-mode created ID and the token-only contract. Keep the fixed owner bootstrap name.
+- [x] C04 `[backend]` Apply one shared initial-name decision in `MongodbService.userPOST` and `MongodbService.gauthPOST` after existing field validation. Store the candidate privately on a match and publish the neutral fallback. Preserve normal registration and guest issuance responses, including the cookie-mode created ID and the token-only contract. Keep the fixed owner bootstrap name.
   - Depends on C01, C02, and C03.
   - Validation — Use `MongodbService.test.ts` and the existing handler tests in `api.test.ts` to verify clean and matching registrations, both guest issuance modes, and known terms-load failure. Assert the guest's ID still verifies and the resulting account is active.
   - Trace
