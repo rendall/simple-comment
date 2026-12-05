@@ -66,7 +66,8 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
 
 ## Atomic Validation Items
 
-- [ ] T02 `[validation]` Run `node --test scripts/measure-embed-assets.test.ts` under the expected Node version. Record the fixture results and verify that the report-only CLI still emits JSON and honors `--preload` for a valid graph. Each independent overage must identify its metric, observed bytes, cap and excess. The measurement-error case must exit nonzero and name the affected path.
+- [x] T02 `[validation]` Run `node --test scripts/measure-embed-assets.test.ts` under the expected Node version. Record the fixture results and verify that the report-only CLI still emits JSON and honors `--preload` for a valid graph. Each independent overage must identify its metric, observed bytes, cap and excess. The measurement-error case must exit nonzero and name the affected path.
+  - Evidence — All ten fixtures passed under Node 22.22.0. Strict type checking of the reporter and fixture suite passed. The report-only CLI also matched the original JSON for the master build.
   - Depends on C03.
   - Trace
     - “An ordinary production build passes. A deliberate overage in any metric fails and names the metric, measured bytes, limit and excess.” (Acceptance Criteria)
