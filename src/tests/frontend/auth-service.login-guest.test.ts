@@ -148,6 +148,43 @@ describe("auth-service guest login", () => {
     expect(get(authService.currentUser)).toEqual(profile)
   })
 
+  test("recovers an invalid legacy name without sending a name update", async () => {
+    const authService = await bootstrapLoggedOut()
+    const legacy = { ...guestUser, name: "  A  " }
+    mockPostAuth.mockResolvedValue(validAuthResponse)
+    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
+    mockVerifySelf.mockResolvedValue(legacy)
+
+    await authService.loginGuest({
+      storedGuest: legacy,
+      displayName: legacy.name,
+      nameEdited: false,
+      email: legacy.email,
+    })
+
+    expect(mockPostAuth).toHaveBeenCalledWith(legacy.id, legacy.challenge)
+    expect(mockUpdateUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toEqual(legacy)
+  })
+
+  test("validates the name again before fallback guest creation", async () => {
+    const authService = await bootstrapLoggedOut()
+    mockPostAuth.mockRejectedValue({ status: 401, body: "Bad credentials" })
+
+    await authService.loginGuest({
+      storedGuest: { ...guestUser, name: "  A  " },
+      displayName: "  A  ",
+      nameEdited: false,
+      email: guestUser.email,
+    })
+
+    expect(mockPostAuth).toHaveBeenCalledTimes(1)
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
+    expect(mockUpdateUser).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toBeUndefined()
+  })
+
   test("updates reused guest profile when submitted identity changes", async () => {
     const authService = await bootstrapLoggedOut()
 

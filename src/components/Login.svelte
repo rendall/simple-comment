@@ -33,7 +33,10 @@
     AuthRuntimeSnapshot,
     AuthService,
   } from "../lib/auth-service"
-  import { loadStoredUser } from "../lib/auth-persistence"
+  import {
+    loadStoredGuestIdentity,
+    loadStoredUser,
+  } from "../lib/auth-persistence"
 
   const DISPLAY_NAME_HELPER_TEXT = "This is the name that others will see"
   const USER_EMAIL_HELPER_TEXT =
@@ -53,6 +56,7 @@
 
   let displayName = ""
   let guestNameEdited = false
+  let storedGuest = loadStoredGuestIdentity()
   let displayNameHelperText = DISPLAY_NAME_HELPER_TEXT
   let displayNameStatus: "error" | "success" | undefined = undefined
 
@@ -162,8 +166,10 @@
   const submitGuestLogin = async (requestId?: string) => {
     updateStatusDisplay()
 
+    storedGuest = loadStoredGuestIdentity()
+    const nameEdited = guestNameEdited || displayName !== (storedGuest?.name ?? "")
     const guestValidationResult = joinValidations([
-      checkDisplayNameValid(),
+      ...(!storedGuest || nameEdited ? [checkDisplayNameValid()] : []),
       checkUserEmailValid(),
     ])
 
@@ -175,7 +181,7 @@
 
     const rejection = await authService.loginGuest({
       displayName,
-      ...(loadStoredUser()?.challenge && { nameEdited: guestNameEdited }),
+      ...(storedGuest && { nameEdited }),
       email: userEmail,
       ...(requestId && { requestId }),
     })
@@ -253,7 +259,7 @@
   let unsubscribeAuthRequest = () => undefined
 
   const hydrateStoredUserFields = () => {
-    const storedUser = loadStoredUser()
+    const storedUser = loadStoredUser() ?? storedGuest
 
     if (!storedUser) return
 
@@ -585,9 +591,9 @@
             id="guest-name"
             labelText="Display Name"
             onInput={onGuestDisplayNameInput}
-            onBlur={checkDisplayNameValid}
+            onBlur={() => { if (!storedGuest || guestNameEdited) checkDisplayNameValid() }}
             status={displayNameStatus}
-            required
+            required={!storedGuest || guestNameEdited}
           />
           <InputField
             bind:value={userEmail}

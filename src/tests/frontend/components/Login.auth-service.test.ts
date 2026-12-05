@@ -458,6 +458,65 @@ describe("Login auth-service delegation", () => {
     expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
+  test.each(["", "  A  "])(
+    "can recover untouched legacy name %j and edit only the email",
+    async legacyName => {
+      localStorage.setItem(
+        "simple_comment_user",
+        JSON.stringify({
+          id: "guest-ab123-abc12",
+          challenge: "stored-challenge",
+          name: legacyName,
+          email: "stored@example.com",
+        })
+      )
+      const { authService } = renderLogin()
+
+      const nameInput = await screen.findByLabelText("Display Name")
+      expect(nameInput).toHaveValue(legacyName)
+      expect(nameInput).not.toBeRequired()
+      await submitForm("#guest-login-form")
+      expect(authService.loginGuest).toHaveBeenLastCalledWith({
+        displayName: legacyName,
+        nameEdited: false,
+        email: "stored@example.com",
+      })
+
+      await fireEvent.input(screen.getByLabelText("Email"), {
+        target: { value: "updated@example.com" },
+      })
+      await submitForm("#guest-login-form")
+      expect(authService.loginGuest).toHaveBeenLastCalledWith({
+        displayName: legacyName,
+        nameEdited: false,
+        email: "updated@example.com",
+      })
+    }
+  )
+
+  test("validates an intentional guest name edit even with saved credentials", async () => {
+    localStorage.setItem(
+      "simple_comment_user",
+      JSON.stringify({
+        id: "guest-ab123-abc12",
+        challenge: "stored-challenge",
+        name: "Valid Guest",
+        email: "stored@example.com",
+      })
+    )
+    const { authService } = renderLogin()
+    await fireEvent.input(await screen.findByLabelText("Display Name"), {
+      target: { value: "  A  " },
+    })
+    await submitForm("#guest-login-form")
+    expect(
+      await screen.findByText("Display name is too short.", {
+        selector: "#status-display",
+      })
+    ).toBeVisible()
+    expect(authService.loginGuest).not.toHaveBeenCalled()
+  })
+
   test("keeps login validation local before authService.login", async () => {
     const { authService } = renderLogin()
 
