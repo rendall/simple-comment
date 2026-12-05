@@ -32,7 +32,7 @@ Apply the existing posting length limit to comment edits and cover the change in
   - Trace
     - “An oversized request from a non-author still receives `403`.” (Acceptance Criteria)
     - “Preserve authorization, moderation and unchanged-text behavior.” (Plan approval)
-- [ ] T04 `[validation]` Run the backend `api` suite and confirm the OpenAPI PUT entry matches the observed `413`, `text/plain`, and `Comment too long` response. Record the test and contract results.
+- [x] T04 `[validation]` Run the backend `api` suite and confirm the OpenAPI PUT entry matches the observed `413`, `text/plain`, and `Comment too long` response. Record the test and contract results.
   - Depends on C02 and T02.
   - Trace
     - “Run the MongoDB-backed boundary and moderation tests and the backend API tests. Verify the OpenAPI PUT response matches the runtime status and content type.” (Validation Strategy)
