@@ -80,3 +80,37 @@ describe("Draft dismissal during returning guest sign-in", () => {
     })
   })
 })
+
+describe("Draft retry after a rejected guest name", () => {
+  // Use the same harmless term configured in the disposable Functions build.
+  const term = Cypress.env("displayNameTerm")
+  const testWithTerms = term ? it : it.skip
+
+  testWithTerms(
+    "keeps the draft until a permitted guest name is submitted",
+    () => {
+      const topic = "display-name-rejection"
+      const text = "This draft posts only after the name is accepted"
+
+      cy.intercept("POST", `${api}/gauth`).as("guestSignup")
+      cy.intercept("POST", `${api}/comment/${topic}`).as("postDraft")
+      cy.visit(`/?topicId=${topic}`)
+      cy.get(`${form} #guest-name`).should("be.visible").type(`Ari ${term}son`)
+      cy.get(`${form} #guest-email`).type("display-name-fixture@example.test")
+      cy.get(`${form} .comment-field`).type(text)
+      cy.get(`${form} .comment-submit-button`).click()
+
+      cy.wait("@guestSignup").its("response.statusCode").should("equal", 400)
+      cy.contains("Please choose another display name.").should("be.visible")
+      cy.getCookie(cookie, { log: false }).should("be.null")
+      cy.get("@postDraft.all").should("have.length", 0)
+      cy.get(`${form} .comment-field`).should("have.value", text)
+
+      cy.get(`${form} #guest-name`).clear().type("Ari Example")
+      cy.get(`${form} .comment-submit-button`).click()
+      cy.wait("@guestSignup").its("response.statusCode").should("equal", 200)
+      cy.wait("@postDraft").its("response.statusCode").should("equal", 201)
+      cy.contains("article.comment-body", text).should("be.visible")
+    }
+  )
+})

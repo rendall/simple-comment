@@ -384,6 +384,56 @@ describe("Login auth-service delegation", () => {
     expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
+  test.each(["signup", "guest"] as const)(
+    "shows the server's display-name error and lets the visitor retry %s",
+    async flow => {
+      const { authService } = renderLogin()
+      if (flow === "signup") {
+        await fireEvent.click(
+          await screen.findByRole("button", { name: "Signup" })
+        )
+        await fillSignupDetails()
+      } else {
+        await fireEvent.input(await screen.findByLabelText("Email"), {
+          target: { value: "guest@example.com" },
+        })
+      }
+      const input = screen.getByLabelText(
+        flow === "signup" ? "Display name" : "Display Name"
+      )
+      const form = flow === "signup" ? "#signup-form" : "#guest-login-form"
+      const command =
+        flow === "signup" ? authService.signup : authService.loginGuest
+      vi.mocked(command).mockImplementationOnce(async () => {
+        authService.authRuntimeSnapshot.set({
+          state: "error",
+          nextEvents: ["SIGNUP", "GUEST"],
+          error: {
+            status: 400,
+            ok: false,
+            statusText: "Bad Request",
+            body: "Please choose another display name.",
+          },
+        })
+      })
+
+      await fireEvent.input(input, {
+        target: { value: "Ari Willow Beaconhurst" },
+      })
+      await submitForm(form)
+      expect(
+        await screen.findByText(/Please choose another display name\./)
+      ).toBeVisible()
+
+      await fireEvent.input(input, { target: { value: "Ari Example" } })
+      await submitForm(form)
+      expect(command).toHaveBeenCalledTimes(2)
+      expect(command).toHaveBeenLastCalledWith(
+        expect.objectContaining({ displayName: "Ari Example" })
+      )
+    }
+  )
+
   test("submits selected auth form when authService has a pending auth request", async () => {
     const { authService } = renderLogin()
 

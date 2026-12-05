@@ -155,7 +155,7 @@ Link filtering works without any terms file. If you want to configure additional
 | `SIMPLE_COMMENT_FETCH_MODERATION_TERMS` | Set to `true` only if you configured the private Netlify Blobs terms file | Builds       | Configuration |
 | `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` | Netlify access token for the selected project                             | Builds       | Secret        |
 
-The build obtains `SITE_ID` from Netlify. It fetches the private file and bundles it into the comment function, not the public widget files. Do not publish the file or token. Use these settings only in trusted deploy contexts.
+The build obtains `SITE_ID` from Netlify. It fetches the private file and bundles it only into the `comment`, `user` and `gauth` functions. Keep the file and token private. Use these settings only in trusted deploy contexts.
 
 ## What configuration checks tell you
 

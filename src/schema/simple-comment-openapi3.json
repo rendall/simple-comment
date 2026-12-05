@@ -1113,12 +1113,13 @@
             }
           },
           "400": {
-            "description": "Request format not understood",
+            "description": "Missing or invalid profile details, including a rejected display name.",
             "content": {
               "text/plain": {
                 "schema": {
                   "type": "string"
-                }
+                },
+                "example": "Please choose another display name."
               }
             }
           },
@@ -1278,12 +1279,13 @@
             "description": "User {userId} updated"
           },
           "400": {
-            "description": "Missing request body or invalid user details",
+            "description": "Missing request body or invalid user details, including a rejected display name. A rejected name preserves the existing profile.",
             "content": {
               "text/plain": {
                 "schema": {
                   "type": "string"
-                }
+                },
+                "example": "Please choose another display name."
               }
             }
           },
@@ -1616,12 +1618,13 @@
             }
           },
           "400": {
-            "description": "The guest profile is missing or invalid",
+            "description": "The guest profile is missing or invalid, including a rejected display name. Account and session creation require an accepted name.",
             "content": {
               "text/plain": {
                 "schema": {
                   "type": "string"
-                }
+                },
+                "example": "Please choose another display name."
               }
             }
           },
