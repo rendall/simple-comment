@@ -50,7 +50,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
   - Trace
     - “Document the existing `400` shape and neutral message for the three operations in OpenAPI 3 and the API guide.” (In Scope / Package and document the existing private list)
 
-- [ ] C07 `[docs]` Update `docs/MODERATION.md` and `docs/CONFIGURATION.md` for the additional private Function packages and display-name use. Describe substring false positives, the optional empty or missing list, and the approved generic runtime fallback for an unreadable or invalid file. Keep the existing file upload and build validation instructions. Validate against T03.
+- [x] C07 `[docs]` Update `docs/MODERATION.md` and `docs/CONFIGURATION.md` for the additional private Function packages and display-name use. Describe substring false positives, the optional empty or missing list, and the approved generic runtime fallback for an unreadable or invalid file. Keep the existing file upload and build validation instructions. Validate against T03.
   - Depends on C05.
   - Trace
     - “Update moderation and configuration guidance for the additional Functions.” (In Scope / Package and document the existing private list)

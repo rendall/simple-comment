@@ -47,8 +47,8 @@ These steps send the moderation terms file from your computer straight to Netlif
    ```
 
 4. In Netlify, set `SIMPLE_COMMENT_FETCH_MODERATION_TERMS=true` and set `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` to a Netlify personal access token with access to this site. If your Netlify plan offers scope selection, scope both variables to Builds in the trusted deploy contexts where the list should apply; otherwise use the default scope. See [configuration scopes](CONFIGURATION.md#on-netlify). Netlify supplies the build's `SITE_ID`.
-5. Trigger a Netlify deploy. When enabled, the build reads the Blob before validation. If the key exists, the build writes it to the project root and Netlify bundles it with the comment function via `included_files`. If the key is missing, the build removes any local copy and continues. A failed read stops the build. With fetching disabled, the build leaves any local list in place.
-6. To update the list, validate and upload the replacement to the same store and key, then deploy again. To disable term holds, upload an empty list and deploy again. The site-wide Blob persists across deploys, including clean rebuilds of the functions directory.
+5. Trigger a Netlify deploy. When enabled, the build reads the Blob before validation. If the key exists, the build writes it to the project root and Netlify bundles it privately with the `comment`, `user` and `gauth` functions via `included_files`. If the key is missing, the build removes any local copy and continues. A failed read stops the build. With fetching disabled, the build leaves any local list in place.
+6. To update the list, validate and upload the replacement to the same store and key, then deploy again. To disable term screening, upload an empty list and deploy again. The site-wide Blob persists across deploys, including clean rebuilds of the functions directory.
 
 Linking this checkout to a Netlify project can cause `yarn start` to fail with `Unauthorized` when the local backend contacts Netlify. Follow the cleanup steps below after uploading the terms if you use this checkout for local development.
 
@@ -78,7 +78,11 @@ After uploading, open a terminal in the project folder and run these steps in or
    yarn start
    ```
 
-A missing or empty list leaves link filtering active. An unreadable or invalid file supplied to the build fails validation. If a packaged file is unreadable or invalid at runtime, the function logs a generic configuration error and continues filtering links. See [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/#getstore) and the [CLI reference](https://cli.netlify.com/commands/blobs/).
+A missing or empty list leaves link filtering active and adds no term restrictions. An unreadable or invalid file supplied to the build fails validation. If a packaged file is unreadable or invalid at runtime, the function logs a generic configuration error and uses an empty list. See [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/#getstore) and the [CLI reference](https://cli.netlify.com/commands/blobs/).
+
+## Display names
+
+The private list applies to registered and guest signup and intentional display-name changes. A case-insensitive substring match returns “Please choose another display name.” even when the term appears inside a legitimate name. Existing names stay saved until an accepted rename. Returning guests can sign in with their saved names and update their email through the usual flow. [API response](API.md#user)
 
 ## Automatic publication policy
 
