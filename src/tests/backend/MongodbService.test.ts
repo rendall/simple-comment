@@ -48,7 +48,6 @@ import policy from "../../policy.json"
 import {
   generateGuestId,
   isComment,
-  isDeletedComment,
   isDiscussion,
   toAdminSafeUser,
 } from "../../../src/lib/backend-utilities"
@@ -1631,19 +1630,6 @@ describe("Full API service test", () => {
         expect(value).toEqual(expect.objectContaining(success202CommentDeleted))
       )
   })
-  test("DELETE comment to /comment/{commentId} by the user should delete the comment and return 202 Comment deleted", () => {
-    const selfUser = getAuthUser(u => !u.isAdmin)
-    const targetComment = chooseRandomElement(
-      testComments
-        .filter(isComment)
-        .filter(c => !isDeletedComment(c))
-        .filter(c => c.userId === selfUser.id)
-    )
-    return service
-      .commentDELETE(targetComment.id, targetComment.userId!)
-      .then(value => expect(value).toHaveProperty("statusCode", 202))
-  })
-
   describe("comment soft deletion", () => {
     const author: User = {
       id: "soft-delete-author",
@@ -1694,6 +1680,13 @@ describe("Full API service test", () => {
         ],
       })
       await db.collection<User>("users").deleteOne({ id: author.id })
+    })
+
+    test("returns 202 when the author deletes a comment without a reason", async () => {
+      expect(await service.commentDELETE(target.id, author.id)).toHaveProperty(
+        "statusCode",
+        202
+      )
     })
 
     const expectRetainedDeletion = async (deletedBy: User["id"]) => {
