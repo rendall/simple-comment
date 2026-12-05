@@ -705,7 +705,8 @@ export const validatePassword = (password?: string): ValidationResult => {
 export const validateGuestUser = (
   guest: { id: UserId; name: string; email: string },
   authId?: UserId,
-  isAdmin = false
+  isAdmin = false,
+  checkName = true
 ): ValidationResult => {
   if (!authId) return { isValid: false, reason: "Authorization ID is missing" }
   const authCheck: ValidationResult =
@@ -723,7 +724,9 @@ export const validateGuestUser = (
         reason: `Guest user id '${guest.id}' must be in guest id format.`,
       }
   const emailCheck = validateEmail(guest.email)
-  const nameCheck = validateDisplayName(guest.name)
+  const nameCheck = checkName
+    ? validateDisplayName(guest.name)
+    : { isValid: true as const }
   const result = joinValidations([
     authCheck,
     idCheck,
@@ -735,14 +738,17 @@ export const validateGuestUser = (
 }
 
 export const validateUser = (
-  user: User & { password?: string }
+  user: User & { password?: string },
+  checkName = true
 ): ValidationResult => {
   // Note: If validation criteria changes, it is possible that current
   // users who do not match the new criteria would be stuck unable
   // to update their user information
   const idCheck = validateRegisteredHandle(user.id)
   const emailCheck = validateEmail(user.email)
-  const nameCheck = validateDisplayName(user.name)
+  const nameCheck = checkName
+    ? validateDisplayName(user.name)
+    : { isValid: true as const }
   const passwordCheck: ValidationResult = user.hash
     ? { isValid: true }
     : validatePassword(user.password)

@@ -90,6 +90,7 @@ import {
   isGuestId,
   isValidResult,
   joinValidations,
+  normalizeDisplayName,
   REGISTERED_HANDLE_RESERVED_ERROR,
   validateDisplayName,
   validateEmail,
@@ -457,7 +458,7 @@ export class MongodbService extends AbstractDbService {
     const { id, name, email, isVerified } = newUser
     const user: User = {
       id,
-      name: name.trim(),
+      name: normalizeDisplayName(name),
       email,
       hash,
       privilege: Privilege.User,
@@ -608,11 +609,14 @@ export class MongodbService extends AbstractDbService {
     }
 
     const newProps = toUpdatedUser(user)
+    const changesName = newProps.name !== undefined
+    if (newProps.name !== undefined)
+      newProps.name = normalizeDisplayName(newProps.name)
     const updatedUser = { ...foundUser, ...newProps }
 
     const checkUser = isGuestId(targetId)
-      ? validateGuestUser(updatedUser, authUser.id, isAdmin)
-      : validateUser(updatedUser)
+      ? validateGuestUser(updatedUser, authUser.id, isAdmin, changesName)
+      : validateUser(updatedUser, changesName)
 
     if (!isValidResult(checkUser)) {
       return {
@@ -1313,7 +1317,7 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
-    const trimmedName = name.trim()
+    const trimmedName = normalizeDisplayName(name)
     const validation = joinValidations([
       validateDisplayName(trimmedName),
       validateEmail(email),

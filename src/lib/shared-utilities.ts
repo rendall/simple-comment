@@ -93,7 +93,10 @@ export const validateEmail = (email: string): ValidationResult => {
 // This validation is intended to be as broad as possible but
 // may still get it wrong in your use case
 // (q.v. https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/ )
+export const normalizeDisplayName = (name: string) => name.trim()
+
 export const validateDisplayName = (name: string): ValidationResult => {
+  name = normalizeDisplayName(name)
   if (name.length === 0)
     return { isValid: false, reason: "Display name is required." }
   if (name.length < 2)
