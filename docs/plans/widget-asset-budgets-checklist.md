@@ -1,6 +1,6 @@
 # Production widget asset budgets checklist
 
-Status — Submitted for checklist approval in PR #420
+Status — Approved for implementation in PR #420 on December 5, 2026
 
 Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](https://github.com/rendall/simple-comment/pull/420) · [Issue #417](https://github.com/rendall/simple-comment/issues/417)
 
@@ -12,7 +12,8 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
 
 ## Before Implementation
 
-- [ ] T01 `[validation]` Fetch `origin/master` and record the revision used to start implementation. Confirm PR #420's branch includes that base before changing code. If master has moved since the plan's measured commit, measure the new base using the same profile. Record the four totals and inventory alongside the approved reference. Return material changes in the asset graph or headroom to the maintainer for review.
+- [x] T01 `[validation]` Fetch `origin/master` and record the revision used to start implementation. Confirm PR #420's branch includes that base before changing code. If master has moved since the plan's measured commit, measure the new base using the same profile. Record the four totals and inventory alongside the approved reference. Return material changes in the asset graph or headroom to the maintainer for review.
+  - Evidence — The branch includes master `ab977e0`, the measured plan revision. A fresh report from the retained production output matched the approved baseline and inventory byte for byte.
   - Trace
     - “Recheck master before implementation validation and bring material baseline changes back for review.” (Review Decision)
 
@@ -99,4 +100,4 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
 - **Extra beyond plan** — None. The API URL rename remains scoped to #419.
 - **Atomicity fixes needed** — None. Shared command definition and parity wiring are distinct. The two parity call sites change together to preserve the same validation path.
 - **Validation mapping gaps** — None. Each implementation item names its verification, and the final runs cover the required aggregate check.
-- **Pass/Fail: checklist achieves plan goals** — Pass. Checklist approval is pending.
+- **Pass/Fail: checklist achieves plan goals** — Pass. The maintainer approved checklist revision `c0f092a` in the task conversation.
