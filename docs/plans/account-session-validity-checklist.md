@@ -77,7 +77,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
   - Trace
     - “Adjust the widget's guest sign-in, the OpenAPI 3 contract and the affected API, policy and maintenance guides together.” (In Scope / Account creation and session issuance)
 
-- [ ] C11 `[docs]` Update `docs/CONFIGURATION.md` and `docs/MAINTENANCE.md` for owner creation during `/auth`, guest writes during `/gauth`, and matched API and widget releases. Include both routes in the existing account-write pause and describe the demo's operator-controlled signing-key rotation and guest recovery check. Preserve the existing database and application recovery procedures. Validate with T04 and T06.
+- [x] C11 `[docs]` Update `docs/CONFIGURATION.md` and `docs/MAINTENANCE.md` for owner creation during `/auth`, guest writes during `/gauth`, and matched API and widget releases. Include both routes in the existing account-write pause and describe the demo's operator-controlled signing-key rotation and guest recovery check. Preserve the existing database and application recovery procedures. Validate with T04 and T06.
   - Depends on C03 and C04.
   - Trace
     - “Document `/gauth` and first-time owner `/auth` as account writes for maintenance.” (In Scope / Account creation and session issuance)
