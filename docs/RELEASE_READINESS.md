@@ -8,13 +8,14 @@ Simple Comment 1.0 means there are no known material defects in supported functi
 - [x] [#293](https://github.com/rendall/simple-comment/issues/293) — Verify and enforce active-account session validity, including after account deletion.
 - [x] [#278](https://github.com/rendall/simple-comment/issues/278) — Enforce the maximum comment length on edits.
 - [x] [#274](https://github.com/rendall/simple-comment/issues/274) — Align frontend and backend user-handle validation.
-- [ ] [#423](https://github.com/rendall/simple-comment/issues/423) — Reject new or changed public display names that match the existing private moderation terms.
+- [x] [#423](https://github.com/rendall/simple-comment/issues/423) — Reject new or changed public display names that match the existing private moderation terms.
 - [x] [#403](https://github.com/rendall/simple-comment/issues/403) — Investigate and resolve the intermittent deletion test failure with bounded effort.
 - [ ] [#388](https://github.com/rendall/simple-comment/issues/388) — Complete hosted cross-site verification and reconcile supported installation guidance.
 - [ ] [#400](https://github.com/rendall/simple-comment/issues/400) — Complete the release-readiness checklist, including the end-to-end installation rehearsal and final security and release review.
 
 ## Implemented milestones
 
+- [x] [#417](https://github.com/rendall/simple-comment/issues/417) — Automated production widget asset-size budgets in local and GitHub CI. [PR #420](https://github.com/rendall/simple-comment/pull/420)
 - [x] Opt-in partitioned cookie sessions for cross-site installations landed in [PR #399](https://github.com/rendall/simple-comment/pull/399). Hosted verification remains open under [#388](https://github.com/rendall/simple-comment/issues/388).
 - [x] [#299](https://github.com/rendall/simple-comment/issues/299) — Session integrity.
 - [x] [#213](https://github.com/rendall/simple-comment/issues/213) — Guest identity recovery and logout.
