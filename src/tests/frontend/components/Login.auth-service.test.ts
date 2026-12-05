@@ -205,19 +205,19 @@ describe("Login auth-service delegation", () => {
     expect(mockPostAuth).not.toHaveBeenCalled()
   })
 
-  test("delegates valid signup submissions to authService.signup", async () => {
+  test("submits a manual underscore handle without draft attribution", async () => {
     const { authService } = renderLogin()
 
     await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
     await fillSignupDetails()
     await fireEvent.input(screen.getByLabelText("User handle"), {
-      target: { value: "alice-user" },
+      target: { value: "alice_user" },
     })
     await submitForm("#signup-form")
 
     await waitFor(() => {
-      expect(authService.signup).toHaveBeenCalledWith({
-        userId: "alice-user",
+      expect(authService.signup).toHaveBeenCalledExactlyOnceWith({
+        userId: "alice_user",
         password: "secret",
         displayName: "Alice Example",
         email: "alice@example.com",
@@ -229,18 +229,12 @@ describe("Login auth-service delegation", () => {
   test("binds invalid signup and corrected retry to their own drafts", async () => {
     const { authService } = renderLogin()
     await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
-
-    for (const [label, value] of [
-      ["Display name", "Alice Example"],
-      ["User handle", "!"],
-      ["Email", "alice@example.com"],
-      ["Password", "secret"],
-      ["Confirm password", "secret"],
-    ]) {
-      await fireEvent.input(screen.getByLabelText(label, { exact: true }), {
-        target: { value },
-      })
-    }
+    await fillSignupDetails()
+    const handle = screen.getByLabelText("User handle")
+    const error =
+      "'abcd' has only 4 characters, but it must be at least 5 characters long."
+    await fireEvent.input(handle, { target: { value: "abcd" } })
+    expect(handle.closest(".input-field")).toHaveTextContent(error)
 
     authService.authRequest.set({
       status: "pending",
@@ -248,24 +242,23 @@ describe("Login auth-service delegation", () => {
       requestId: "invalid-draft",
     })
     await waitFor(() => {
-      expect(authService.reportLocalValidationError).toHaveBeenCalledWith(
-        expect.objectContaining({ requestId: "invalid-draft" })
-      )
+      expect(authService.reportLocalValidationError).toHaveBeenCalledWith({
+        message: error,
+        requestId: "invalid-draft",
+      })
     })
     expect(authService.signup).not.toHaveBeenCalled()
 
     authService.authRequest.set({ status: "idle" })
-    await fireEvent.input(screen.getByLabelText("User handle"), {
-      target: { value: "alice-user" },
-    })
+    await fireEvent.input(handle, { target: { value: "alice_user" } })
     authService.authRequest.set({
       status: "pending",
       reason: "comment-submit",
       requestId: "corrected-draft",
     })
     await waitFor(() => {
-      expect(authService.signup).toHaveBeenCalledWith({
-        userId: "alice-user",
+      expect(authService.signup).toHaveBeenCalledExactlyOnceWith({
+        userId: "alice_user",
         password: "secret",
         displayName: "Alice Example",
         email: "alice@example.com",
