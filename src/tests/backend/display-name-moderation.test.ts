@@ -122,6 +122,29 @@ test("isolates pending names, guards moderation revisions and keeps manual holds
     ).statusCode
   ).toBe(204)
   const published = await review(account)
+  const comments = (await service.getDb()).collection("comments")
+  const common = {
+    userId: account,
+    parentId: "review-thread",
+    dateCreated: new Date(),
+  }
+  await comments.insertMany([
+    { ...common, id: "published", text: "Visible", isApproved: true },
+    { ...common, id: "held", text: "Pending comment", isApproved: false },
+    {
+      ...common,
+      id: "hidden",
+      text: "Manually hidden",
+      isApproved: false,
+      heldBy: reviewer,
+    },
+    { ...common, id: "deleted", text: null, dateDeleted: new Date() },
+  ])
+  const publicationBefore = await comments
+    .find({ userId: account })
+    .sort({ id: 1 })
+    .toArray()
+
   expect(published.name).toBe("PaperCrane One")
 
   expect(
@@ -155,6 +178,12 @@ test("isolates pending names, guards moderation revisions and keeps manual holds
     ((await service.userGET(account, account)).body as SelfProfile)
       .nameModeration
   ).toEqual({ manuallyHeld: true })
+
+  const publicationAfter = await comments
+    .find({ userId: account })
+    .sort({ id: 1 })
+    .toArray()
+  expect(publicationAfter).toEqual(publicationBefore)
 
   await service.userPUT(account, { name: "Another Name" }, account)
   const beforeDeletion = await review(account)
