@@ -87,7 +87,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
   - Trace
     - “A guest signing back in with no intentional name edit keeps their existing published and pending state.” (Give visitors and moderators a small review flow)
 
-- [ ] C12 `[frontend]` Show the self-profile review notice and replacement flow in `src/components/SelfDisplay.svelte` using `src/lib/auth-service.ts` and `src/apiClient.ts`. Reuse C03's name validation. Read private state from the authenticated profile, use the existing update endpoint for both account types, and refresh the self profile after an explicit save. Guard late results on logout, account switch, and destruction. Preserve normal signup and sign-in request counts.
+- [x] C12 `[frontend]` Show the self-profile review notice and replacement flow in `src/components/SelfDisplay.svelte` using `src/lib/auth-service.ts` and `src/apiClient.ts`. Reuse C03's name validation. Read private state from the authenticated profile, use the existing update endpoint for both account types, and refresh the self profile after an explicit save. Guard late results on logout, account switch, and destruction. Preserve normal signup and sign-in request counts.
   - Depends on C11 and C06.
   - Validation — Extend `SelfDisplay.auth-service.test.ts` and reuse the auth cleanup component tests. Check a neutral notice, successful replacement, failure handling and delayed old-viewer results.
   - Trace

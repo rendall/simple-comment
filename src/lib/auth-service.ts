@@ -31,6 +31,7 @@ import {
   deleteAuth,
   postAuth,
   updateUser,
+  getOneUser,
   verifySelf,
   verifyUser,
 } from "../apiClient"
@@ -165,6 +166,7 @@ export type AuthService = {
   loginGuest: (
     payload: GuestLoginPayload & AuthOperation
   ) => Promise<CommandRejection | void>
+  updateDisplayName: (name: string) => Promise<void>
   logout: () => Promise<CommandRejection | void>
   destroy: () => void
 }
@@ -558,6 +560,34 @@ export const createAuthService = (
         },
         requestId
       ),
+    updateDisplayName: async name => {
+      const current = get(currentUserStore)
+      if (!current || destroyed || activeOperation)
+        throw new Error("The current profile is unavailable.")
+
+      const isCurrent = () =>
+        !destroyed && !activeOperation && get(currentUserStore) === current
+      const result = await updateUser({ id: current.id, name })
+      if (!isCurrent()) return
+      if (!result.ok) throw new Error("Could not save your display name.")
+
+      const profile = await getOneUser(current.id)
+      if (!isCurrent()) return
+      if (
+        !profile.ok ||
+        profile.body.id !== current.id ||
+        !("email" in profile.body)
+      )
+        throw new Error("Could not refresh your profile.")
+
+      currentUserStore.set(profile.body)
+      if (
+        !destroyed &&
+        !activeOperation &&
+        get(currentUserStore) === profile.body
+      )
+        persistence.saveStoredUser(profile.body)
+    },
     logout: () =>
       runOperation({ type: "LOGOUT" }, async operation => {
         try {
