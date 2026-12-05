@@ -76,7 +76,7 @@
     "bcryptjs": "^2.4.3",
     "carbon-icons-svelte": "^13.10.0",
     "concurrently": "^7.1.0",
-    "cypress": "^15.14.1",
+    "cypress": "^15.21.2",
     "dotenv": "^16.0.0",
     "eslint": "^10.1.0",
     "eslint-plugin-svelte": "^3.16.0",
@@ -111,14 +111,8 @@
     "xstate": "^4.38.1"
   },
   "resolutions": {
-    "@cypress/request": "^3.0.0",
     "async": ">2.6.4 || ^2.6.4",
     "glob-parent": ">6.0.2 || ^6.0.2",
     "vite": "6.4.5"
-  },
-  "documentation": {
-    "resolutions": {
-      "@cypress/request": "Resolved to version 3.0.0 to address security vulnerability. q.v. https://github.com/advisories/GHSA-p8p7-x288-28g6"
-    }
   }
 }
