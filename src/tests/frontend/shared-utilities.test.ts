@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { joinValidations, validateUserId } from "../../lib/shared-utilities" // replace with your actual module
+import {
+  joinValidations,
+  validateRegisteredHandle,
+  validateUserId,
+} from "../../lib/shared-utilities"
 import type {
   InvalidResult,
   ValidationResult,
@@ -114,5 +118,26 @@ describe("validateUserId", () => {
     expect(result.reason).toContain(
       "'i$#' must have only lower-case letters, numbers and the characters - and _, but 'i$#' contains $,#"
     )
+  })
+})
+
+describe("validateRegisteredHandle", () => {
+  it.each(["ab1-_", "a".repeat(36), "guest-example"])("accepts %s", handle =>
+    expect(validateRegisteredHandle(handle)).toEqual({ isValid: true })
+  )
+
+  it.each([
+    ["abc", "at least 5 characters"],
+    ["abcd", "at least 5 characters"],
+    ["a".repeat(37), "no more than 36 characters"],
+    ["Abcde", "only lower-case letters"],
+    ["abc d", "only lower-case letters"],
+    ["abc.d", "only lower-case letters"],
+    ["guest-aa123-abc12", "reserved for guest accounts"],
+  ])("rejects %s with matching guidance", (handle, guidance) => {
+    expect(validateRegisteredHandle(handle)).toEqual({
+      isValid: false,
+      reason: expect.stringContaining(guidance),
+    })
   })
 })
