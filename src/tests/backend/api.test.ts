@@ -6,6 +6,8 @@ import type {
   CommentId,
   Discussion,
   Error,
+  GuestProfile,
+  GuestSession,
   NewUser,
   PublicSafeUser,
   Success,
@@ -47,6 +49,33 @@ describe("Ensures API specs match controller service", () => {
       }
     }
   } = JSON.parse(apiSpecText)
+
+  test("documents guest creation and active-account verification", () => {
+    expect(apiSpecJSON.paths["/gauth"].post).toMatchObject({
+      requestBody: { required: true, content: { "text/plain": {} } },
+      responses: {
+        200: {
+          content: {
+            "application/json": {
+              schema: {
+                required: ["id"],
+                properties: { id: { type: "string" } },
+              },
+            },
+            "text/plain": { schema: { type: "string" } },
+          },
+        },
+        400: {},
+        409: {},
+      },
+    })
+    expect(apiSpecJSON.paths["/verify"].get).toMatchObject({
+      responses: {
+        401: { description: expect.stringContaining("missing or deleted") },
+        500: { description: expect.stringContaining("account lookup") },
+      },
+    })
+  })
 
   test("documents moderation responses and viewer-dependent fields", () => {
     const commentResponse = {
@@ -184,7 +213,9 @@ describe("Ensures API specs match controller service", () => {
       throw "Error: not implemented"
     }
 
-    gauthPOST = async (): Promise<AuthToken | Error> => {
+    gauthPOST = async (
+      _profile: GuestProfile
+    ): Promise<Success<GuestSession> | Error> => {
       throw "Error: not implemented"
     }
 

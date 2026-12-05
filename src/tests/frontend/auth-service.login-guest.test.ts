@@ -8,8 +8,7 @@ import type {
   TokenClaim,
 } from "../../lib/simple-comment-types"
 import {
-  createGuestUser,
-  getGuestToken,
+  createGuestSession,
   postAuth,
   updateUser,
   verifySelf,
@@ -17,16 +16,14 @@ import {
 } from "../../apiClient"
 
 jest.mock("../../apiClient", () => ({
-  createGuestUser: jest.fn(),
-  getGuestToken: jest.fn(),
+  createGuestSession: jest.fn(),
   postAuth: jest.fn(),
   updateUser: jest.fn(),
   verifySelf: jest.fn(),
   verifyUser: jest.fn(),
 }))
 
-const mockCreateGuestUser = jest.mocked(createGuestUser)
-const mockGetGuestToken = jest.mocked(getGuestToken)
+const mockCreateGuestSession = jest.mocked(createGuestSession)
 const mockPostAuth = jest.mocked(postAuth)
 const mockUpdateUser = jest.mocked(updateUser)
 const mockVerifySelf = jest.mocked(verifySelf)
@@ -54,13 +51,6 @@ const validAuthResponse: ServerResponse<AuthToken> = {
   body: "auth-token",
 }
 
-const validGuestTokenResponse: ServerResponse<AuthToken> = {
-  status: 200,
-  ok: true,
-  statusText: "OK",
-  body: "guest-token",
-}
-
 const validTokenClaimResponse: ServerResponse<TokenClaim> = {
   status: 200,
   ok: true,
@@ -68,11 +58,11 @@ const validTokenClaimResponse: ServerResponse<TokenClaim> = {
   body: { user: guestUser.id, exp: 9999999999 },
 }
 
-const validGuestCreateResponse: ServerResponse<AdminSafeUser> = {
-  status: 201,
+const validGuestSessionResponse: ServerResponse<{ id: string }> = {
+  status: 200,
   ok: true,
-  statusText: "Created",
-  body: guestUser,
+  statusText: "OK",
+  body: { id: guestUser.id },
 }
 
 const validGuestUpdateResponse: ServerResponse<AdminSafeUser> = {
@@ -125,8 +115,7 @@ describe("auth-service guest login", () => {
       "stored-guest-challenge"
     )
     expect(mockVerifyUser).toHaveBeenCalledTimes(1)
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
     expect(mockUpdateUser).not.toHaveBeenCalled()
     expect(mockVerifySelf).toHaveBeenCalledTimes(1)
     expect(get(authService.sessionState)).toBe("loggedIn")
@@ -170,9 +159,7 @@ describe("auth-service guest login", () => {
   ])("creates a new guest with unusable credentials %j", async storedGuest => {
     const authService = await bootstrapLoggedOut()
 
-    mockGetGuestToken.mockResolvedValue(validGuestTokenResponse)
-    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
-    mockCreateGuestUser.mockResolvedValue(validGuestCreateResponse)
+    mockCreateGuestSession.mockResolvedValue(validGuestSessionResponse)
     mockVerifySelf.mockResolvedValue(guestUser)
 
     await authService.loginGuest({
@@ -182,11 +169,9 @@ describe("auth-service guest login", () => {
     })
 
     expect(mockPostAuth).not.toHaveBeenCalled()
-    expect(mockGetGuestToken).toHaveBeenCalledTimes(1)
-    expect(mockVerifyUser).toHaveBeenCalledTimes(1)
-    expect(mockCreateGuestUser).toHaveBeenCalledTimes(1)
-    expect(mockCreateGuestUser).toHaveBeenCalledWith({
-      id: guestUser.id,
+    expect(mockCreateGuestSession).toHaveBeenCalledTimes(1)
+    expect(mockVerifyUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).toHaveBeenCalledWith({
       name: "Guest Example",
       email: "guest@example.com",
     })
@@ -204,9 +189,7 @@ describe("auth-service guest login", () => {
       ...error,
       ok: false,
     })
-    mockGetGuestToken.mockResolvedValue(validGuestTokenResponse)
-    mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
-    mockCreateGuestUser.mockResolvedValue(validGuestCreateResponse)
+    mockCreateGuestSession.mockResolvedValue(validGuestSessionResponse)
     mockVerifySelf.mockResolvedValue(guestUser)
 
     await authService.loginGuest({
@@ -219,8 +202,7 @@ describe("auth-service guest login", () => {
     })
 
     expect(mockPostAuth).toHaveBeenCalledTimes(1)
-    expect(mockGetGuestToken).toHaveBeenCalledTimes(1)
-    expect(mockCreateGuestUser).toHaveBeenCalledTimes(1)
+    expect(mockCreateGuestSession).toHaveBeenCalledTimes(1)
     expect(get(authService.sessionState)).toBe("loggedIn")
     expect(get(authService.currentUser)).toEqual(guestUser)
   })
@@ -239,14 +221,14 @@ describe("auth-service guest login", () => {
     mockPostAuth.mockRejectedValueOnce(error)
 
     await authService.loginGuest({
+      requestId,
       displayName: guestUser.name,
       email: guestUser.email,
       storedGuest: guestUser,
     })
 
     expect(mockVerifyUser).not.toHaveBeenCalled()
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
     expect(get(authService.sessionState)).toBe("error")
     expect(get(authService.authOutcome)).toEqual({
       status: "remoteError",
@@ -272,14 +254,13 @@ describe("auth-service guest login", () => {
     }
     await authService.loginGuest(input)
 
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
     expect(get(authService.sessionState)).toBe("error")
 
     await authService.loginGuest(input)
 
     expect(mockPostAuth).toHaveBeenCalledTimes(2)
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
     expect(get(authService.sessionState)).toBe("loggedIn")
     expect(get(authService.currentUser)).toEqual(guestUser)
   })
@@ -296,6 +277,7 @@ describe("auth-service guest login", () => {
     mockVerifySelf.mockResolvedValue(updatedGuestUser)
 
     await authService.loginGuest({
+      requestId,
       displayName: updatedGuestUser.name,
       email: updatedGuestUser.email,
       storedGuest: guestUser,
@@ -303,7 +285,7 @@ describe("auth-service guest login", () => {
 
     expect(mockUpdateUser).not.toHaveBeenCalled()
     expect(mockVerifySelf).not.toHaveBeenCalled()
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
     expect(get(authService.currentUser)).toBeUndefined()
     expect(get(authService.authOutcome)).toMatchObject({
       status: "remoteError",
@@ -314,7 +296,7 @@ describe("auth-service guest login", () => {
   test("leaves currentUser undefined and transitions to error on guest login failure", async () => {
     const authService = await bootstrapLoggedOut()
 
-    mockGetGuestToken.mockRejectedValue({
+    mockCreateGuestSession.mockRejectedValue({
       status: 403,
       ok: false,
       statusText: "Forbidden",
@@ -326,8 +308,7 @@ describe("auth-service guest login", () => {
       email: "guest@example.com",
     })
 
-    expect(mockGetGuestToken).toHaveBeenCalledTimes(1)
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).toHaveBeenCalledTimes(1)
     expect(get(authService.sessionState)).toBe("error")
     expect(get(authService.currentUser)).toBeUndefined()
   })

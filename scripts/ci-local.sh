@@ -9,10 +9,16 @@ set -euo pipefail
 TZ="UTC"
 export TZ
 
+yarn_version=$(yarn --version)
+if [[ "$yarn_version" != "1.22.22" ]]; then
+  printf 'ci:local requires Yarn 1.22.22 (found %s).\n' "$yarn_version" >&2
+  exit 1
+fi
+
 yarn --frozen-lockfile --production=false
 yarn run lint
 yarn run prettier --list-different .
 yarn run typecheck
-yarn run build
+yarn run ci:build
 
 yarn test

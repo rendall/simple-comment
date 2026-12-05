@@ -30,7 +30,11 @@ A backup is useful only if you can restore it. Repeat the rehearsal after materi
 4. Apply only the required database changes using the matching release checkout. For the unique user ID index, follow the account-write gate below.
 5. Publish the compatible release and verify your own demonstration page. If you publish widget files separately on your website, replace the whole generated asset set with files from the same build. Check a fresh discussion, guest or ordinary-user posting, owner login and moderation visibility using the [installation smoke checks](INSTALLATION.md#5-check-your-installation). If notifications are enabled, check delivery as well.
 
-Guest sign-in uses `POST /gauth`. An older widget can receive HTTP 405 when trying to start a guest session against the updated API. Publish the matching widget files and make sure the embed loads the updated assets. [Guest authentication API](API.md#gauth)
+The widget sends the guest profile to `POST /gauth`, which creates the account before issuing the session. Publish the matching widget files with the API and reload open demo tabs before testing guest sign-in. Older widget builds may send a request without the required profile. [Guest authentication API](API.md#gauth)
+
+### Upgrade the demo's account sessions
+
+For the Simple Comment demo's account-session upgrade, the operator deploys the matching API and widget builds with a one-time `JWT_SECRET` rotation in an approved window. Record the deployed revision and use the [signing-key procedure](CONFIGURATION.md#generate-a-signing-key). Visitors sign in again and Bearer API clients obtain fresh tokens. Preserve browser storage for returning guests. On the demonstration page, check the configured owner sign-in, a new guest sign-in and recovery of a previously saved guest under the same ID. [Account session rollout](https://github.com/rendall/simple-comment/issues/400)
 
 ## If an update goes wrong
 
@@ -72,7 +76,7 @@ For a comment index rollback, use Atlas or your MongoDB administrative tool to r
 
 Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](plans/unique-user-id-index.md#account-write-gate-and-rollback)
 
-Use the deployment's controls to suspend the account endpoint, including its direct routes, and drain work already in flight. Cover ordinary and guest registration, account updates, deletion into a reservation, and authenticated owner GETs that can create the owner or initialize a missing privilege. Pause other writers that target the accounts collection too. If the account endpoint cannot be isolated, use a short API maintenance window.
+Use the deployment's controls to suspend all account-writing routes and drain work already in flight. Cover `POST /user`, account updates and deletion under `/user/{id}`, guest creation in `POST /gauth`, and owner initialization in `POST /auth`. Include authenticated owner profile reads if an older deployment can still initialize the owner that way. Pause scripts and other services that write to the accounts collection. If those API routes cannot be isolated, use a short API maintenance window.
 
 ```sh
 yarn setup:database --only=users.id
@@ -95,11 +99,11 @@ See the [shared command behavior](plans/database-index-setup.md#command-behavior
 
 ## Pause account writes safely
 
-For a live user ID index upgrade, plan a maintenance window. The application must not accept account writes while uniqueness is being established. Hiding the widget or disabling a signup button is insufficient: the API has direct routes, and an authenticated owner profile read can create or initialize an account.
+For a live user ID index upgrade, plan a maintenance window. Suspend the direct API routes listed above while uniqueness is being established. A hidden widget or disabled signup button leaves those routes accessible.
 
 One approach on Netlify is to [disable the project](https://docs.netlify.com/manage/projects/disable-project/) temporarily using **Project configuration → Configuration → Danger zone → Disable project**. This affects the entire project, including your website if you host both together. This method was exercised on the Simple Comment demo in [#377](https://github.com/rendall/simple-comment/issues/377); it does not prove that every other deployment or alias is disabled.
 
-- Identify every live API address and deploy URL that shares this database. Check signed-out requests to direct account routes such as `/.netlify/functions/user` and `/.netlify/functions/user/TEST-ID`, including known aliases. Confirm that the platform is serving an offline response and that these probes do not invoke the account function. Check [function logs](https://docs.netlify.com/build/functions/logs/). Stop if any route reaches the app.
+- Identify every live API address and deploy URL that shares this database. Check signed-out requests to `/.netlify/functions/user`, `/.netlify/functions/user/TEST-ID`, `/.netlify/functions/gauth` and `/.netlify/functions/auth`, including known aliases. Confirm that the platform is serving an offline response and that these probes do not invoke the functions. Check [function logs](https://docs.netlify.com/build/functions/logs/). Stop if any route reaches the app.
 - Stop scripts, jobs and other services that write accounts. Allow in-flight requests to finish according to the actual deployment's execution limits; verify that no outstanding writes remain. Do not rely on a universal timeout.
 - While writes are paused, take the required backup, check, apply only eligible missing indexes, and independently verify the unique `users.id` index.
 - Only after verification and confirmation of a compatible application release, re-enable access for a controlled smoke check, keeping unrelated writers paused. If the platform cannot isolate the smoke check from public access, minimize that exposure and disable the project again immediately if it fails. Check account creation, sign-in and reads with test credentials before resuming other writers. The unique index must remain in place.

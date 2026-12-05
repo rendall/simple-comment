@@ -39,19 +39,21 @@ import {
 } from "../../../src/lib/messages"
 import {
   comparePassword,
+  getAuthToken,
   getExpirationTime,
   hashPassword,
 } from "../../../src/lib/crypt"
 import { getBackendEnv } from "../../../src/lib/env"
 import * as jwt from "jsonwebtoken"
 import policy from "../../policy.json"
+import * as backendUtilities from "../../lib/backend-utilities"
 import {
   generateGuestId,
   isComment,
-  isDeletedComment,
   isDiscussion,
   toAdminSafeUser,
 } from "../../../src/lib/backend-utilities"
+import { validateRegisteredHandle } from "../../../src/lib/shared-utilities"
 import * as fs from "fs"
 import {
   alphaUserInput,
@@ -73,7 +75,8 @@ const MONGO_DB = global.__MONGO_DB_NAME__
 
 describe("User ID uniqueness", () => {
   const service = new MongodbService(MONGO_URI, `${MONGO_DB}-unique-user-ids`)
-  const ownerId = getBackendEnv().moderatorId
+  const { moderatorId: ownerId, moderatorPassword: ownerPassword } =
+    getBackendEnv()
   const registration = {
     id: "concurrent-signup",
     name: "Test Account",
@@ -127,32 +130,79 @@ describe("User ID uniqueness", () => {
     ["guest", "guest-ab123-abcde"],
   ] as const)(
     "returns the existing conflict when two %s registrations reach the insert",
-    async (_, authUserId) => {
-      const id = authUserId ?? registration.id
-      const payload = {
-        ...registration,
-        id,
-        password: authUserId ? "" : registration.password,
-      }
+    async (_, guestId) => {
+      const id = guestId ?? registration.id
+      if (guestId)
+        jest.spyOn(backendUtilities, "generateGuestId").mockReturnValue(guestId)
+      const register = guestId
+        ? () => service.gauthPOST(registration)
+        : () => service.userPOST(registration)
       const inserts = waitForBothInserts()
 
-      const responses = await Promise.all([
-        service.userPOST(payload, authUserId),
-        service.userPOST(payload, authUserId),
-      ])
+      const responses = await Promise.all([register(), register()])
       const [created, conflict] = responses.sort(
         (left, right) => left.statusCode - right.statusCode
       )
 
       expect(inserts).toHaveBeenCalledTimes(2)
-      expect(created).toMatchObject({ statusCode: 201, body: { id } })
-      expect(conflict).toEqual({
-        ...error409UserExists,
-        body: `UserId '${id}' exists`,
+      expect(created).toMatchObject({
+        statusCode: guestId ? 200 : 201,
+        body: { id },
       })
+      expect(conflict).toEqual(
+        guestId
+          ? error409UserExists
+          : { ...error409UserExists, body: `UserId '${id}' exists` }
+      )
       expect(await users.countDocuments({ id })).toBe(1)
     }
   )
+
+  test.each(["isGuestAccountAllowed", "canGuestCreateUser"] as const)(
+    "rejects guest creation when %s is disabled",
+    async flag => {
+      const disabled = jest.replaceProperty(policy, flag, false)
+      try {
+        expect(await service.gauthPOST(registration)).toMatchObject({
+          statusCode: 403,
+        })
+        expect(await users.countDocuments()).toBe(0)
+      } finally {
+        disabled.restore()
+      }
+    }
+  )
+
+  test("rejects an invalid guest profile before inserting an account", async () => {
+    expect(
+      await service.gauthPOST({ ...registration, email: "" })
+    ).toMatchObject({
+      statusCode: 400,
+    })
+    expect(await users.countDocuments()).toBe(0)
+  })
+
+  test.each([
+    [" \t ", "Display name is required."],
+    [" A ", "Display name is too short."],
+  ])("rejects guest name %j after trimming", async (name, reason) => {
+    expect(await service.gauthPOST({ ...registration, name })).toMatchObject({
+      statusCode: 400,
+      body: reason,
+    })
+    expect(await users.countDocuments()).toBe(0)
+  })
+
+  test("propagates a guest insert failure for an unrelated constraint", async () => {
+    const failure = new MongoServerError({
+      code: 11000,
+      keyPattern: { email: 1 },
+    })
+    jest.spyOn(Collection.prototype, "insertOne").mockRejectedValueOnce(failure)
+
+    await expect(service.gauthPOST(registration)).rejects.toBe(failure)
+    expect(await users.countDocuments()).toBe(0)
+  })
 
   test.each([
     ["an unrelated key", { email: 1 }],
@@ -170,22 +220,22 @@ describe("User ID uniqueness", () => {
     expect(await users.countDocuments()).toBe(0)
   })
 
-  test("returns the same stored owner when both initializations reach the insert", async () => {
+  test("issues sessions for one stored owner when both sign-ins reach the insert", async () => {
     const inserts = waitForBothInserts()
 
     const [first, second] = await Promise.all([
-      service.userGET(ownerId, ownerId),
-      service.userGET(ownerId, ownerId),
+      service.authPOST(ownerId, ownerPassword),
+      service.authPOST(ownerId, ownerPassword),
     ])
 
     const accounts = await users.find<User>({ id: ownerId }).toArray()
     expect(inserts).toHaveBeenCalledTimes(2)
     expect(accounts).toHaveLength(1)
-    expect(first).toMatchObject({
-      statusCode: 200,
-      body: toAdminSafeUser(accounts[0]),
-    })
-    expect(second).toEqual(first)
+    expect(accounts[0].privilege).toBe(Privilege.Admin)
+    for (const result of [first, second]) {
+      expect(result.statusCode).toBe(200)
+      expect(decodeAuthToken(result.body).user).toBe(ownerId)
+    }
   })
 
   const arrangeWinningRecord = (
@@ -211,10 +261,9 @@ describe("User ID uniqueness", () => {
     }
     arrangeWinningRecord(winner)
 
-    expect(await service.userGET(ownerId, ownerId)).toMatchObject({
-      statusCode: 200,
-      body: toAdminSafeUser(winner),
-    })
+    const result = await service.authPOST(ownerId, ownerPassword)
+    expect(result.statusCode).toBe(200)
+    expect(decodeAuthToken(result.body).user).toBe(ownerId)
     expect(
       await users.find({ id: ownerId }, { projection: { _id: 0 } }).toArray()
     ).toEqual([winner])
@@ -224,7 +273,9 @@ describe("User ID uniqueness", () => {
     const reservation = { id: ownerId, dateDeleted: new Date("2026-01-01") }
     arrangeWinningRecord(reservation)
 
-    expect(await service.userGET(ownerId, ownerId)).toBe(error404UserUnknown)
+    await expect(service.authPOST(ownerId, ownerPassword)).rejects.toBe(
+      error404UserUnknown
+    )
     expect(
       await users.find({ id: ownerId }, { projection: { _id: 0 } }).toArray()
     ).toEqual([reservation])
@@ -246,7 +297,9 @@ describe("User ID uniqueness", () => {
         .spyOn(Collection.prototype, "insertOne")
         .mockRejectedValueOnce(failure)
 
-      await expect(service.userGET(ownerId, ownerId)).rejects.toBe(failure)
+      await expect(service.authPOST(ownerId, ownerPassword)).rejects.toBe(
+        failure
+      )
       expect(reads).toHaveBeenCalledTimes(lookups)
       expect(await users.countDocuments()).toBe(0)
     }
@@ -273,6 +326,7 @@ describe("Account privilege persistence and administration", () => {
 
   beforeAll(async () => {
     db = await service.getDb()
+    await db.collection("users").createIndex({ id: 1 }, { unique: true })
   })
 
   beforeEach(async () => {
@@ -302,15 +356,18 @@ describe("Account privilege persistence and administration", () => {
     await expect(service.authPOST(ownerId, rotatedPassword)).rejects.toBe(
       error401BadCredentials
     )
+    expect(await service.userGET(ownerId, ownerId)).toBe(error404UserUnknown)
+    expect(await users.findOne({ id: ownerId })).toBeNull()
     await expectOwnerToken(ownerId, originalOwnerPassword)
+
+    const storedOwner = await users.findOne({ id: ownerId })
+    if (!storedOwner?.hash)
+      throw new Error("Expected a bootstrapped owner hash")
     expect(await service.userGET(ownerId, ownerId)).toMatchObject({
       statusCode: 200,
       body: { id: ownerId, isOwner: true },
     })
 
-    const storedOwner = await users.findOne({ id: ownerId })
-    if (!storedOwner?.hash)
-      throw new Error("Expected a bootstrapped owner hash")
     await expect(
       comparePassword(originalOwnerPassword, storedOwner.hash)
     ).resolves.toBe(true)
@@ -334,6 +391,7 @@ describe("Account privilege persistence and administration", () => {
 
   test("persists role 0 for regular registration and role 2 for owner bootstrap", async () => {
     const users = db.collection<User>("users")
+    await service.authPOST(ownerId, originalOwnerPassword)
     expect(await service.userGET(ownerId, ownerId)).toMatchObject({
       statusCode: 200,
       body: { privilege: Privilege.Owner, isOwner: true },
@@ -366,7 +424,7 @@ describe("Account privilege persistence and administration", () => {
     })
     expect(await users.findOne({ id: ownerId })).not.toHaveProperty("privilege")
 
-    await service.userGET(ownerId, ownerId)
+    await service.authPOST(ownerId, originalOwnerPassword)
     expect(await users.findOne({ id: ownerId })).toMatchObject({
       privilege: Privilege.Admin,
     })
@@ -375,6 +433,7 @@ describe("Account privilege persistence and administration", () => {
       { id: ownerId },
       { $set: { privilege: Privilege.User } }
     )
+    await service.authPOST(ownerId, originalOwnerPassword)
     expect(await service.userGET(ownerId, ownerId)).toMatchObject({
       body: { privilege: Privilege.Owner, isOwner: true },
     })
@@ -494,6 +553,64 @@ describe("Account privilege persistence and administration", () => {
   })
 
   describe("Reserved deleted account IDs", () => {
+    test("uses one active account read for the authenticated self profile", async () => {
+      await db.collection("users").insertOne(regular)
+      const read = jest.spyOn(Collection.prototype, "findOne")
+      try {
+        expect(await service.userGET(regular.id, regular.id)).toMatchObject({
+          statusCode: 200,
+          body: { id: regular.id, email: regular.email },
+        })
+        expect(read).toHaveBeenCalledTimes(1)
+      } finally {
+        read.mockRestore()
+      }
+    })
+
+    test("applies public profile policy to a missing owner or guest", async () => {
+      await db.collection("users").insertOne(regular)
+      const publicRead = jest.replaceProperty(policy, "canPublicReadUser", true)
+      const guestRead = jest.replaceProperty(policy, "canGuestReadUser", true)
+      try {
+        const anonymous = await service.userGET(regular.id)
+        expect(anonymous.statusCode).toBe(200)
+        expect(anonymous.body).not.toHaveProperty("email")
+        const guestId = generateGuestId()
+        for (const id of [ownerId, guestId]) {
+          expect(await service.userGET(regular.id, id)).toEqual(anonymous)
+        }
+        publicRead.replaceValue(false)
+        for (const id of [ownerId, guestId]) {
+          expect(await service.userGET(regular.id, id)).toBe(
+            error401UserNotAuthenticated
+          )
+        }
+      } finally {
+        publicRead.restore()
+        guestRead.restore()
+      }
+    })
+
+    test("verifies only the active account identified by the session", async () => {
+      await db.collection("users").insertMany([regular, owner])
+      const activeToken = getAuthToken(regular.id)
+      const missingToken = getAuthToken("unknown-account")
+      expect(await service.verifyGET(activeToken)).toMatchObject({
+        statusCode: 200,
+        body: { user: regular.id },
+      })
+      expect(await service.verifyGET(missingToken)).toBe(
+        error401UserNotAuthenticated
+      )
+
+      expect(await service.userDELETE(regular.id, ownerId)).toBe(
+        success202UserDeleted
+      )
+      expect(await service.verifyGET(activeToken)).toBe(
+        error401UserNotAuthenticated
+      )
+    })
+
     const dateDeleted = new Date("2026-01-01T12:00:00Z")
     const signup = (id: string) => ({
       id,
@@ -535,16 +652,53 @@ describe("Account privilege persistence and administration", () => {
         { id: ownerId, dateDeleted },
       ])
 
-      expect(
-        await service.userPOST({ ...signup(guestId), password: "" }, guestId)
-      ).toMatchObject({ statusCode: 409 })
-      expect(await service.userPOST(signup(regular.id), guestId)).toMatchObject(
-        { statusCode: 404 }
-      )
+      const generateId = jest
+        .spyOn(backendUtilities, "generateGuestId")
+        .mockReturnValueOnce(guestId)
+      try {
+        expect(await service.gauthPOST(signup(guestId))).toMatchObject({
+          statusCode: 409,
+        })
+        expect(
+          await db
+            .collection("users")
+            .countDocuments({ id: guestId, dateDeleted })
+        ).toBe(1)
+      } finally {
+        generateId.mockRestore()
+      }
       await expect(
         service.authPOST(ownerId, getBackendEnv().moderatorPassword)
       ).rejects.toBe(error404UserUnknown)
       expect(await service.userGET(ownerId, ownerId)).toBe(error404UserUnknown)
+    })
+
+    test("applies anonymous registration rules to an inactive actor", async () => {
+      const { id } = moderator
+      await db.collection("users").insertOne({ id, dateDeleted })
+      const publicSignup = jest.replaceProperty(
+        policy,
+        "canPublicCreateUser",
+        false
+      )
+      try {
+        expect(await service.userPOST(signup(regular.id), id)).toMatchObject({
+          statusCode: 401,
+        })
+        publicSignup.replaceValue(true)
+        expect(
+          await service.userPOST(
+            { ...signup(regular.id), isVerified: true },
+            id
+          )
+        ).toMatchObject({ statusCode: 403 })
+        expect(await service.userPOST(signup(regular.id), id)).toMatchObject({
+          statusCode: 201,
+          body: { id: regular.id, privilege: Privilege.User },
+        })
+      } finally {
+        publicSignup.restore()
+      }
     })
 
     test("removes the reservation from comment authors and denies author access", async () => {
@@ -576,6 +730,7 @@ describe("Account privilege persistence and administration", () => {
       })
       const result = await service.topicGET(topic.id, regular.id)
       expect(result).toMatchObject({ statusCode: 200 })
+      expect(result).toEqual(await service.topicGET(topic.id))
       const replies = (result.body as Discussion).replies
       expect(replies).toMatchObject([
         { id: published.id, text: published.text },
@@ -591,6 +746,47 @@ describe("Account privilege persistence and administration", () => {
       expect(
         await service.commentPUT(published.id, "An edit", regular.id)
       ).toBe(error401UserNotAuthenticated)
+      expect(await service.commentDELETE(published.id, regular.id)).toBe(
+        error401UserNotAuthenticated
+      )
+      expect(
+        await service.commentPOST(topic.id, "A new comment", regular.id)
+      ).toBe(error401UserNotAuthenticated)
+
+      const publicRead = jest.replaceProperty(
+        policy,
+        "canPublicReadDiscussion",
+        false
+      )
+      const publicCreate = jest.replaceProperty(
+        policy,
+        "canFirstVisitCreateTopic",
+        false
+      )
+      try {
+        expect(await service.topicGET(topic.id, regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+        expect(await service.topicListGET(regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+        expect(await service.topicPOST(topic, regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+        expect(
+          await service.topicPUT(
+            topic.id,
+            { title: "Changed", isLocked: true },
+            regular.id
+          )
+        ).toBe(error401UserNotAuthenticated)
+        expect(await service.topicDELETE(topic.id, regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+      } finally {
+        publicRead.restore()
+        publicCreate.restore()
+      }
     })
 
     test("keeps only the original ID and deletion time and prevents reuse", async () => {
@@ -621,8 +817,11 @@ describe("Account privilege persistence and administration", () => {
         statusCode: 409,
       })
       expect(await service.userDELETE(regular.id, regular.id)).toBe(
-        error404UserUnknown
+        error401UserNotAuthenticated
       )
+      expect(
+        await service.userPUT(regular.id, { name: "Late edit" }, regular.id)
+      ).toBe(error401UserNotAuthenticated)
       expect(await users.findOne(reservation)).toEqual(deleted)
     })
 
@@ -913,24 +1112,61 @@ describe("Full API service test", () => {
       })
   })
 
+  test.each(["ab1-_", "a".repeat(36)])(
+    "POST to /user saves the valid registered handle %s unchanged",
+    async id => {
+      const adminUser = getAuthUser(u => u.isAdmin!)
+      const account = { ...testNewUser, id, email: mockEmail() }
+      const result = await service.userPOST(account, adminUser.id)
+      expect(result).toMatchObject({ statusCode: 201, body: { id } })
+      expect(await db.collection("users").findOne({ id })).toMatchObject({ id })
+    }
+  )
+
+  test.each(["abc", "abcd", "a".repeat(37), "Abcde", "abc d", "abc.d"])(
+    "POST to /user rejects the invalid registered handle %s",
+    async id => {
+      const result = await service.userPOST({ ...testNewUser, id })
+      expect(result).toEqual({
+        statusCode: 400,
+        body: expect.any(String),
+      })
+      expect(validateRegisteredHandle(id)).toEqual({
+        isValid: false,
+        reason: result.body,
+      })
+    }
+  )
+
   test("POST to /user with guest id and admin credentials should fail", async () => {
     const guestUser = { ...testNewUser, id: generateGuestId() }
     const authUser = getAuthUser(u => u.isAdmin!)
-    expect.assertions(1)
     const e = await service.userPOST(guestUser, authUser.id)
     expect(e).toHaveProperty("statusCode", 403)
+    expect(validateRegisteredHandle(guestUser.id)).toEqual({
+      isValid: false,
+      reason: e.body,
+    })
   })
-  test("POST to /user with guest id and same credentials should succeed", () => {
-    const id = generateGuestId()
-    const guestUser = {
-      id,
-      name: randomString(alphaUserInput),
-      password: mockPassword(),
-      email: mockEmail(),
-    }
-    return service
-      .userPOST(guestUser, id)
-      .then(value => expect(value).toHaveProperty("statusCode", 201))
+  test("creates an active guest and its recovery credentials before issuing a session", async () => {
+    const profile = { name: "Guest Account", email: "guest@example.test" }
+    const created = await service.gauthPOST({
+      ...profile,
+      name: ` ${profile.name} `,
+    })
+    if (typeof created.body === "string") throw new Error(created.body)
+    const { id, token } = created.body
+
+    expect(created.statusCode).toBe(200)
+    const stored = await service.userGET(id, id)
+    expect(stored).toMatchObject({
+      statusCode: 200,
+      body: { id, ...profile, challenge: expect.any(String) },
+    })
+    expect(decodeAuthToken(token).user).toBe(id)
+    expect(
+      await service.userPOST({ ...profile, id, password: "" }, id)
+    ).toMatchObject({ statusCode: 403 })
   })
   if (policy.canPublicCreateUser === true) {
     test("POST to /user without credentials should create user", async () => {
@@ -1037,7 +1273,7 @@ describe("Full API service test", () => {
       .userGET(unknownTargetUser.id, adminUserTest.id)
       .then(e => expect(e).toBe(error404UserUnknown))
   })
-  test("GET to /user/{userId} with an unknown authenticating user and public user reads disabled should return 404 authenticating user is unknown", async () => {
+  test("returns 401 for a profile read with an inactive actor when public reads are disabled", async () => {
     const targetUser = getAuthUser()
     const unknownAuthUser = mockUser()
     const originalCanPublicReadUser = policy.canPublicReadUser
@@ -1047,10 +1283,7 @@ describe("Full API service test", () => {
     try {
       expect.assertions(1)
       const e = await service.userGET(targetUser.id, unknownAuthUser.id)
-      expect(e).toEqual({
-        ...error404UserUnknown,
-        body: "Authenticating user is unknown",
-      })
+      expect(e).toBe(error401UserNotAuthenticated)
     } finally {
       policy.canPublicReadUser = originalCanPublicReadUser
     }
@@ -1245,21 +1478,15 @@ describe("Full API service test", () => {
   })
 
   test("Admins should be able to modify guest users", async () => {
-    // PUT to /user/{userId} with userId as guestId should succeed
-    const id = generateGuestId()
-    const guestUser = {
-      id,
-      name: randomString(alphaUserInput),
-      password: mockPassword(),
-      email: mockEmail(),
-    }
+    const guestUser = { name: "Guest for update", email: mockEmail() }
+    const created = await service.gauthPOST(guestUser)
+    if (typeof created.body === "string") throw new Error(created.body)
     const adminAuthUser = getAuthUser(u => u.isAdmin!)
     const updatedGuestUser: User = {
       ...guestUser,
+      id: created.body.id,
       name: randomString(alphaUserInput, 25),
     }
-
-    await service.userPOST(guestUser, id)
 
     expect.assertions(1)
     return service
@@ -1273,23 +1500,18 @@ describe("Full API service test", () => {
   })
 
   test("Guest users should never be made into admins", async () => {
-    // PUT to /user/{userId} with guestUser  changing isAdmin should fail
-    const id = generateGuestId()
-    const guestUser = {
-      id,
-      name: randomString(alphaUserInput),
-      password: mockPassword(),
-      email: mockEmail(),
-    }
+    const guestUser = { name: "Guest for role check", email: mockEmail() }
+    const created = await service.gauthPOST(guestUser)
+    if (typeof created.body === "string") throw new Error(created.body)
     const adminAuthUser = getAuthUser(u => u.isAdmin!)
     const updatedGuestUser: User = {
       ...guestUser,
+      id: created.body.id,
       name: randomString(alphaUserInput, 25),
       isAdmin: true,
     }
     expect.assertions(1)
 
-    await service.userPOST(guestUser, id)
     const e = await service.userPUT(
       updatedGuestUser.id,
       updatedGuestUser,
@@ -1601,19 +1823,6 @@ describe("Full API service test", () => {
         expect(value).toEqual(expect.objectContaining(success202CommentDeleted))
       )
   })
-  test("DELETE comment to /comment/{commentId} by the user should delete the comment and return 202 Comment deleted", () => {
-    const selfUser = getAuthUser(u => !u.isAdmin)
-    const targetComment = chooseRandomElement(
-      testComments
-        .filter(isComment)
-        .filter(c => !isDeletedComment(c))
-        .filter(c => c.userId === selfUser.id)
-    )
-    return service
-      .commentDELETE(targetComment.id, targetComment.userId!)
-      .then(value => expect(value).toHaveProperty("statusCode", 202))
-  })
-
   describe("comment soft deletion", () => {
     const author: User = {
       id: "soft-delete-author",
@@ -1664,6 +1873,13 @@ describe("Full API service test", () => {
         ],
       })
       await db.collection<User>("users").deleteOne({ id: author.id })
+    })
+
+    test("returns 202 when the author deletes a comment without a reason", async () => {
+      expect(await service.commentDELETE(target.id, author.id)).toHaveProperty(
+        "statusCode",
+        202
+      )
     })
 
     const expectRetainedDeletion = async (deletedBy: User["id"]) => {

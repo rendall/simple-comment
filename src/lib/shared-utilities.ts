@@ -10,6 +10,14 @@ export const isValidResult = (
   validation: ValidationResult
 ): validation is ValidResult => validation.isValid
 
+const USER_ID_MIN_LENGTH = 5
+const USER_ID_MAX_LENGTH = 36
+const INVALID_USER_ID_CHARACTERS = /[^a-z0-9_-]/g
+
+export const REGISTERED_HANDLE_GUIDANCE = `Use ${USER_ID_MIN_LENGTH}–${USER_ID_MAX_LENGTH} characters: lowercase letters (a–z), digits (0–9), hyphens (-), or underscores (_).`
+export const REGISTERED_HANDLE_RESERVED_ERROR =
+  "This handle format is reserved for guest accounts."
+
 export const validateUserId = (userId: string): ValidationResult => {
   if (typeof userId !== "string")
     return {
@@ -20,20 +28,20 @@ export const validateUserId = (userId: string): ValidationResult => {
   type Validation = [(userId: string) => boolean, (id?: string) => string]
   const validations: Validation[] = [
     [
-      id => id.length < 5,
+      id => id.length < USER_ID_MIN_LENGTH,
       id =>
-        `'${id}' has only ${id?.length} characters, but it must be at least 5 characters long.`,
+        `'${id}' has only ${id?.length} characters, but it must be at least ${USER_ID_MIN_LENGTH} characters long.`,
     ],
     [
-      id => id.length > 36,
+      id => id.length > USER_ID_MAX_LENGTH,
       id =>
-        `'${id}' has ${id?.length} characters, but it must be no more than 36 characters long.`,
+        `'${id}' has ${id?.length} characters, but it must be no more than ${USER_ID_MAX_LENGTH} characters long.`,
     ],
     [
-      id => id.match(/[^a-z0-9-_]/g) !== null,
+      id => id.match(INVALID_USER_ID_CHARACTERS) !== null,
       id =>
         `'${id}' must have only lower-case letters, numbers and the characters - and _, but '${id}' contains ${id?.match(
-          /[^a-z0-9-_]/g
+          INVALID_USER_ID_CHARACTERS
         )}`,
     ],
   ]
@@ -97,6 +105,17 @@ export const validateDisplayName = (name: string): ValidationResult => {
 
 export const isGuestId = (userId?: UserId) =>
   userId && userId.match(/^guest-[a-z]{2}\d{3}-[a-z0-9]{5}$/) !== null
+
+export const validateRegisteredHandle = (handle: UserId): ValidationResult => {
+  if (handle === "")
+    return { isValid: false, reason: "User handle is required." }
+
+  const validation = validateUserId(handle)
+  if (isValidResult(validation) && isGuestId(handle))
+    return { isValid: false, reason: REGISTERED_HANDLE_RESERVED_ERROR }
+
+  return validation
+}
 
 export const isRtl = (text: string) =>
   // eslint-disable-next-line no-misleading-character-class

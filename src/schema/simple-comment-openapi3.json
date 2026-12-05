@@ -47,17 +47,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Authenticating user is unknown and public discussion reads are disabled",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -114,7 +104,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -125,16 +115,6 @@
           },
           "403": {
             "description": "User is not authorized to create topics. Cookie-authenticated writes from untrusted origins are forbidden.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Authenticating user is unknown when first-visit creation is disabled",
             "content": {
               "text/plain": {
                 "schema": {
@@ -228,7 +208,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -301,7 +281,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -396,7 +376,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -416,7 +396,7 @@
             }
           },
           "404": {
-            "description": "Topic or authenticating user was not found",
+            "description": "Topic {topicId} not found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -489,7 +469,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -509,7 +489,7 @@
             }
           },
           "404": {
-            "description": "Parent topic, parent comment, or authenticating user was not found",
+            "description": "Parent topic or comment was not found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -587,7 +567,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -670,7 +650,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -696,6 +676,17 @@
                 "schema": {
                   "type": "string"
                 }
+              }
+            }
+          },
+          "413": {
+            "description": "Replacement text exceeds the configured maximum comment length in UTF-16 code units. The same limit applies when creating a comment.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Comment too long"
               }
             }
           },
@@ -759,7 +750,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -779,7 +770,7 @@
             }
           },
           "404": {
-            "description": "Comment or authenticating user was not found",
+            "description": "Comment {commentId} not found",
             "content": {
               "text/plain": {
                 "schema": {
@@ -873,7 +864,7 @@
             }
           },
           "401": {
-            "description": "Caller is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -985,7 +976,7 @@
             }
           },
           "401": {
-            "description": "Reviewer is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1092,9 +1083,9 @@
       },
       "post": {
         "summary": "Create a user",
-        "description": "Anonymous registration is available when public user creation is enabled. Guest registration is subject to the guest creation policy.",
+        "description": "Creates a registered account. Anonymous registration follows the public user creation policy. Create guest accounts through POST /gauth.",
         "requestBody": {
-          "description": "Supply id, name, and email. Regular accounts require a password of at least seven characters, with no leading or trailing whitespace. Common passwords are rejected. Guest registration uses the guest ID and may omit the password. Only administrators can supply isVerified. Requests containing privilege, isModerator, isAdmin, or isOwner are rejected with HTTP 403. Send ampersand-separated key=value pairs with percent-encoded values. Encode spaces as %20 and literal plus signs as %2B.",
+          "description": "Supply id, name, and email. The id is the user handle and must contain 5–36 characters using only lowercase ASCII letters (a–z), digits (0–9), hyphens, and underscores. Invalid handle syntax returns HTTP 400. The generated guest ID format (for example, guest-aa123-abc12) is reserved for POST /gauth. Using it as a regular account handle returns HTTP 403. Regular accounts require a password of at least seven characters, with no leading or trailing whitespace. Common passwords are rejected. Only administrators can supply isVerified. Requests containing privilege, isModerator, isAdmin, or isOwner are rejected with HTTP 403. Send ampersand-separated key=value pairs with percent-encoded values. Encode spaces as %20 and literal plus signs as %2B.",
           "required": true,
           "content": {
             "text/plain": {
@@ -1105,10 +1096,6 @@
                 "regular": {
                   "summary": "Regular account",
                   "value": "id=sample-user&name=Sample%20User&email=sample%40example.com&password=sample-password"
-                },
-                "guest": {
-                  "summary": "Guest account",
-                  "value": "id=17f530fc-a648-45d2-91cc-14aad63b39ed&name=Guest%20User&email=guest%40example.com"
                 }
               }
             }
@@ -1136,7 +1123,7 @@
             }
           },
           "401": {
-            "description": "Requesting user is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1147,16 +1134,6 @@
           },
           "403": {
             "description": "Requesting user is not authorized. Cookie-authenticated writes from untrusted origins are forbidden.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Authenticating user is unknown",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1227,7 +1204,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1311,7 +1288,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1402,7 +1379,7 @@
             }
           },
           "401": {
-            "description": "User is not authenticated",
+            "description": "An active account is required for this request.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1458,7 +1435,7 @@
     "/auth": {
       "post": {
         "summary": "Log in with HTTP Basic credentials",
-        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. Successful login from a trusted origin sets the active session cookie, even when the request starts without a cookie. API clients using a cookie jar can send the API's exact origin in the Origin header.",
+        "description": "Send the user ID or email and password in the HTTP Basic Authorization header. Successful login from a trusted origin sets the active session cookie, even when the request starts without a cookie. API clients using a cookie jar can send the API's exact origin in the Origin header. On first sign-in with the configured owner credentials, the account is created before the session is issued.",
         "responses": {
           "200": {
             "description": "User authenticated",
@@ -1536,7 +1513,7 @@
       },
       "delete": {
         "summary": "Log out by expiring the session cookie",
-        "description": "Expires the active session cookie in its current browser scope for a trusted request, including when the browser sends no cookie. API clients using a cookie jar can send the API's exact origin in the Origin header. Previously issued JWTs remain valid until expiry or signing-key rotation.",
+        "description": "Expires the active session cookie in its current browser scope for a trusted request, including when the browser sends no cookie. API clients using a cookie jar can send the API's exact origin in the Origin header. A previously issued JWT still requires an active account and remains subject to expiry and signing-key rotation.",
         "security": [],
         "responses": {
           "202": {
@@ -1573,26 +1550,38 @@
     },
     "/gauth": {
       "post": {
-        "summary": "Issue a guest authentication token",
-        "description": "A successful POST from a trusted origin sets the active session cookie by default. A nonempty token query value requests a JWT in the response body without setting a cookie. A token-only client may omit provenance headers. Any supplied provenance must be trusted.",
+        "summary": "Create a guest account and issue a session",
+        "description": "Creates a guest account when isGuestAccountAllowed and canGuestCreateUser are enabled. A successful request issues a session after the account is stored. Cookie mode requires a trusted origin. Token-only clients may omit provenance headers. Any supplied provenance must be trusted.",
         "security": [],
         "parameters": [
           {
             "name": "token",
             "in": "query",
-            "description": "Any nonempty value returns a plain-text JWT without setting a cookie. If omitted or empty, the response body is OK and the session cookie is set for a trusted request.",
+            "description": "Any nonempty value returns a plain-text JWT without setting a cookie. If omitted or empty, a trusted request sets the active session cookie and returns the created account ID in JSON.",
             "schema": {
               "type": "string"
             },
             "example": "true"
           }
         ],
+        "requestBody": {
+          "description": "Supply name and email as ampersand-separated, percent-encoded form fields. The server allocates the guest ID.",
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "name=Guest%20Example&email=guest%40example.com"
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Guest token issued. The body contains the JWT in token-only mode and OK in cookie mode.",
+            "description": "Guest account created and session issued. Cookie mode returns the guest ID in JSON. Token-only mode returns the JWT as plain text.",
             "headers": {
               "Set-Cookie": {
-                "description": "In cookie mode, sets the HttpOnly simple_comment_token cookie to the JWT. The cookie uses SameSite=Strict or SameSite=None with Secure, depending on the deployment configuration.",
+                "description": "Cookie mode sets the active HttpOnly session cookie for the deployment's configured mode.",
                 "schema": {
                   "type": "string"
                 }
@@ -1606,16 +1595,48 @@
               }
             },
             "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Created guest account ID"
+                    }
+                  }
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "JWT returned in token-only mode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The guest profile is missing or invalid",
+            "content": {
               "text/plain": {
                 "schema": {
                   "type": "string"
-                },
-                "example": "OK"
+                }
               }
             }
           },
           "403": {
             "description": "The request lacks trusted provenance or guest accounts are disabled by policy",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The allocated guest ID is already in use or reserved",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1639,11 +1660,11 @@
     },
     "/verify": {
       "get": {
-        "summary": "Verify a token and return its claims",
-        "description": "Send the JWT in the active cookie for this deployment or as an HTTP Bearer token. The active cookie takes precedence.",
+        "summary": "Verify a token and its active account",
+        "description": "Send the JWT in the active cookie for this deployment or as an HTTP Bearer token. The active cookie takes precedence. Verification succeeds only while the account exists and is active. Responses use Cache-Control: no-store.",
         "responses": {
           "200": {
-            "description": "Verified JWT claims",
+            "description": "Verified JWT claims for an active account",
             "content": {
               "application/json": {
                 "schema": {
@@ -1678,7 +1699,7 @@
             }
           },
           "401": {
-            "description": "No credentials were supplied or the active session cookie is unusable",
+            "description": "No usable credentials were supplied, or the token's account is missing or deleted",
             "content": {
               "text/plain": {
                 "schema": {
@@ -1698,7 +1719,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Service error, including an unavailable account lookup",
             "content": {
               "text/plain": {
                 "schema": {

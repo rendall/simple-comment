@@ -1,13 +1,19 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/svelte"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import type { Writable } from "svelte/store"
 import { readable, writable } from "svelte/store"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import {
-  createGuestUser,
   createUser,
-  getGuestToken,
+  createGuestSession,
+  getOneUser,
   postAuth,
   updateUser,
   verifySelf,
@@ -22,9 +28,8 @@ import type {
 import type { User } from "../../../lib/simple-comment-types"
 
 vi.mock("../../../apiClient", () => ({
-  createGuestUser: vi.fn(),
   createUser: vi.fn(),
-  getGuestToken: vi.fn(),
+  createGuestSession: vi.fn(),
   getOneUser: vi.fn(),
   postAuth: vi.fn(),
   updateUser: vi.fn(),
@@ -59,8 +64,8 @@ type AuthServiceUnderTest = AuthService & {
 const mockVerifySelf = vi.mocked(verifySelf)
 const mockPostAuth = vi.mocked(postAuth)
 const mockCreateUser = vi.mocked(createUser)
-const mockGetGuestToken = vi.mocked(getGuestToken)
-const mockCreateGuestUser = vi.mocked(createGuestUser)
+const mockCreateGuestSession = vi.mocked(createGuestSession)
+const mockGetOneUser = vi.mocked(getOneUser)
 const mockUpdateUser = vi.mocked(updateUser)
 const mockVerifyUser = vi.mocked(verifyUser)
 const directAuthCommandNames = [
@@ -68,8 +73,7 @@ const directAuthCommandNames = [
   "verifyUser",
   "postAuth",
   "createUser",
-  "getGuestToken",
-  "createGuestUser",
+  "createGuestSession",
   "updateUser",
   "deleteAuth",
 ] as const
@@ -123,6 +127,21 @@ const submitForm = async (selector: string): Promise<void> => {
   await fireEvent.submit(form as HTMLFormElement)
 }
 
+const fillSignupDetails = async () => {
+  await fireEvent.input(screen.getByLabelText("Display name"), {
+    target: { value: "Alice Example" },
+  })
+  await fireEvent.input(screen.getByLabelText("Email"), {
+    target: { value: "alice@example.com" },
+  })
+  await fireEvent.input(screen.getByLabelText("Password"), {
+    target: { value: "secret" },
+  })
+  await fireEvent.input(screen.getByLabelText("Confirm password"), {
+    target: { value: "secret" },
+  })
+}
+
 describe("Login auth-service delegation", () => {
   beforeEach(() => {
     Element.prototype.animate =
@@ -131,8 +150,8 @@ describe("Login auth-service delegation", () => {
     mockVerifySelf.mockRejectedValue({ status: 401 })
     mockPostAuth.mockResolvedValue({ ok: true } as never)
     mockCreateUser.mockResolvedValue({ ok: true } as never)
-    mockGetGuestToken.mockResolvedValue({ ok: true } as never)
-    mockCreateGuestUser.mockResolvedValue({ ok: true } as never)
+    mockCreateGuestSession.mockResolvedValue({ ok: true } as never)
+    mockGetOneUser.mockReset().mockRejectedValue({ status: 404 })
     mockUpdateUser.mockResolvedValue({ ok: true } as never)
     mockVerifyUser.mockResolvedValue({ ok: true } as never)
   })
@@ -181,36 +200,168 @@ describe("Login auth-service delegation", () => {
     expect(mockPostAuth).not.toHaveBeenCalled()
   })
 
-  test("delegates valid signup submissions to authService.signup", async () => {
+  test("submits a manual underscore handle without draft attribution", async () => {
     const { authService } = renderLogin()
 
     await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
-    await fireEvent.input(screen.getByLabelText("Display name"), {
-      target: { value: "Alice Example" },
-    })
+    await fillSignupDetails()
     await fireEvent.input(screen.getByLabelText("User handle"), {
-      target: { value: "alice-user" },
-    })
-    await fireEvent.input(screen.getByLabelText("Email"), {
-      target: { value: "alice@example.com" },
-    })
-    await fireEvent.input(screen.getByLabelText("Password"), {
-      target: { value: "secret" },
-    })
-    await fireEvent.input(screen.getByLabelText("Confirm password"), {
-      target: { value: "secret" },
+      target: { value: "alice_user" },
     })
     await submitForm("#signup-form")
 
     await waitFor(() => {
-      expect(authService.signup).toHaveBeenCalledWith({
-        userId: "alice-user",
+      expect(authService.signup).toHaveBeenCalledExactlyOnceWith({
+        userId: "alice_user",
         password: "secret",
         displayName: "Alice Example",
         email: "alice@example.com",
       })
     })
     expect(mockCreateUser).not.toHaveBeenCalled()
+  })
+
+  test("binds invalid signup and corrected retry to their own drafts", async () => {
+    const { authService } = renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    await fillSignupDetails()
+    const handle = screen.getByLabelText("User handle")
+    const error =
+      "'abcd' has only 4 characters, but it must be at least 5 characters long."
+    await fireEvent.input(handle, { target: { value: "abcd" } })
+    expect(handle.closest(".input-field")).toHaveTextContent(error)
+
+    authService.authRequest.set({
+      status: "pending",
+      reason: "comment-submit",
+      requestId: "invalid-draft",
+    })
+    await waitFor(() => {
+      expect(authService.reportLocalValidationError).toHaveBeenCalledWith({
+        message: error,
+        requestId: "invalid-draft",
+      })
+    })
+    expect(authService.signup).not.toHaveBeenCalled()
+
+    authService.authRequest.set({ status: "idle" })
+    await fireEvent.input(handle, { target: { value: "alice_user" } })
+    authService.authRequest.set({
+      status: "pending",
+      reason: "comment-submit",
+      requestId: "corrected-draft",
+    })
+    await waitFor(() => {
+      expect(authService.signup).toHaveBeenCalledExactlyOnceWith({
+        userId: "alice_user",
+        password: "secret",
+        displayName: "Alice Example",
+        email: "alice@example.com",
+        requestId: "corrected-draft",
+      })
+    })
+    expect(authService.reportLocalValidationError).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    ["abcd", /at least 5 characters/],
+    ["guest-aa123-abc12", /reserved for guest accounts/],
+  ])(
+    "explains an invalid signup handle before submission (%s)",
+    async (handle, error) => {
+      const { authService } = renderLogin()
+
+      await fireEvent.click(
+        await screen.findByRole("button", { name: "Signup" })
+      )
+      expect(screen.getByText(/5–36 characters.*underscores/)).toBeVisible()
+
+      await fillSignupDetails()
+      await fireEvent.input(screen.getByLabelText("User handle"), {
+        target: { value: handle },
+      })
+      expect(await screen.findByText(error)).toBeVisible()
+      await submitForm("#signup-form")
+
+      expect(mockGetOneUser).not.toHaveBeenCalledWith(handle)
+      expect(authService.signup).not.toHaveBeenCalled()
+    }
+  )
+
+  test("validates the handle suggested on signup tab entry and after a name edit", async () => {
+    renderLogin()
+    await fireEvent.input(screen.getByLabelText("Display Name"), {
+      target: { value: "Alice Example" },
+    })
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+
+    expect(screen.getByLabelText("User handle")).toHaveValue("alice-example")
+    await waitFor(() =>
+      expect(mockGetOneUser).toHaveBeenCalledWith("alice-example")
+    )
+
+    await fireEvent.input(screen.getByLabelText("Display name"), {
+      target: { value: "Abcd" },
+    })
+    expect(screen.getByLabelText("User handle")).toHaveValue("abcd")
+    expect(screen.getByText(/at least 5 characters/)).toBeVisible()
+    expect(mockGetOneUser).not.toHaveBeenCalledWith("abcd")
+  })
+
+  test("keeps the current handle error when an older availability request finishes", async () => {
+    let rejectAvailability!: (reason: unknown) => void
+    mockGetOneUser.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectAvailability = reject
+        })
+    )
+    renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    const handle = screen.getByLabelText("User handle")
+    await fireEvent.input(handle, { target: { value: "alice-example" } })
+    await waitFor(() =>
+      expect(mockGetOneUser).toHaveBeenCalledWith("alice-example")
+    )
+
+    await fireEvent.input(handle, { target: { value: "abcd" } })
+    await act(() => rejectAvailability({ status: 404 }))
+
+    expect(screen.getByText(/at least 5 characters/)).toBeVisible()
+    expect(
+      screen.queryByText("This handle is available.")
+    ).not.toBeInTheDocument()
+  })
+
+  test("preserves manual handle edits and submits a corrected underscore handle", async () => {
+    const { authService } = renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    await fillSignupDetails()
+    const handle = screen.getByLabelText("User handle")
+
+    await fireEvent.input(handle, { target: { value: "A B_cd" } })
+    expect(handle).toHaveValue("A B_cd")
+    expect(screen.getByText(/only lower-case letters/)).toBeVisible()
+    await submitForm("#signup-form")
+    expect(authService.signup).not.toHaveBeenCalled()
+
+    await fireEvent.input(handle, { target: { value: "ab" } })
+    await fireEvent.input(screen.getByLabelText("Display name"), {
+      target: { value: "Alice Changed" },
+    })
+    expect(handle).toHaveValue("ab")
+    expect(handle.closest(".input-field")).toHaveTextContent(
+      "at least 5 characters"
+    )
+
+    await fireEvent.input(handle, { target: { value: "a1_b-" } })
+    await submitForm("#signup-form")
+    expect(authService.signup).toHaveBeenCalledExactlyOnceWith({
+      userId: "a1_b-",
+      password: "secret",
+      displayName: "Alice Changed",
+      email: "alice@example.com",
+    })
   })
 
   test("delegates new guest submissions to authService.loginGuest", async () => {
@@ -230,8 +381,7 @@ describe("Login auth-service delegation", () => {
         email: "guest@example.com",
       })
     })
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
   test("submits selected auth form when authService has a pending auth request", async () => {
@@ -254,6 +404,7 @@ describe("Login auth-service delegation", () => {
       expect(authService.loginGuest).toHaveBeenCalledWith({
         displayName: "Guest Example",
         email: "guest@example.com",
+        requestId: "request-1",
       })
     })
     expect(authService.reportLocalValidationError).not.toHaveBeenCalled()
@@ -303,8 +454,7 @@ describe("Login auth-service delegation", () => {
         email: "updated@example.com",
       })
     })
-    expect(mockGetGuestToken).not.toHaveBeenCalled()
-    expect(mockCreateGuestUser).not.toHaveBeenCalled()
+    expect(mockCreateGuestSession).not.toHaveBeenCalled()
   })
 
   test("keeps login validation local before authService.login", async () => {
