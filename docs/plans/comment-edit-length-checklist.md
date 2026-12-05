@@ -12,7 +12,7 @@ Apply the existing posting length limit to comment edits and cover the change in
   - Trace
     - “Apply the existing UTF-16 length check after authentication, author authorization, and unchanged-text handling, and before moderation or database writes.” (In Scope)
     - “Reuse the existing configured comment-length limit and error response.” (Plan approval)
-- [ ] C02 `[docs]` In `src/schema/simple-comment-openapi3.json`, document `413` for `PUT /comment/{commentId}` as a `text/plain` string response with the message `Comment too long`. Describe the limit as the same configured maximum used for creation, measured in UTF-16 code units. Validate with T04.
+- [x] C02 `[docs]` In `src/schema/simple-comment-openapi3.json`, document `413` for `PUT /comment/{commentId}` as a `text/plain` string response with the message `Comment too long`. Describe the limit as the same configured maximum used for creation, measured in UTF-16 code units. Validate with T04.
   - Depends on C01 for response parity.
   - Trace
     - “Document the plain-text `413` response in `src/schema/simple-comment-openapi3.json`.” (In Scope)
