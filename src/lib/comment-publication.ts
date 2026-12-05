@@ -4,10 +4,7 @@ import {
   containsCommentMarkdownLink,
   extractCommentMarkdownText,
 } from "./comment-markdown-moderation"
-import {
-  normalizeModerationText,
-  readModerationTerms,
-} from "./moderation-terms"
+import { containsModerationTerm } from "./moderation-terms"
 
 const containsLink = (text: string) =>
   text.split(/[\s<>(){}[\]"'`*,;]+/).some(token => {
@@ -27,24 +24,6 @@ const containsLink = (text: string) =>
 export type PublicationDecision =
   | { isApproved: true }
   | { isApproved: false; heldReason: string }
-
-let moderationTerms: readonly string[] | undefined
-
-const containsModerationTerm = (text: string) => {
-  if (!moderationTerms) {
-    try {
-      moderationTerms = readModerationTerms()
-    } catch {
-      console.error(
-        "The moderation terms file could not be loaded. Term filtering is disabled."
-      )
-      moderationTerms = []
-    }
-  }
-
-  const normalized = normalizeModerationText(text)
-  return moderationTerms.some(term => normalized.includes(term))
-}
 
 const checkMarkdown = <T>(check: () => T): T | undefined => {
   try {

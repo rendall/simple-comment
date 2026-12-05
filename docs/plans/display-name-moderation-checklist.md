@@ -1,10 +1,10 @@
 # Display name moderation implementation checklist
 
-Status — Draft for review
+Status — Approved for implementation
 
 Source plan: [Approved #316 plan at `482fcb6`](https://github.com/rendall/simple-comment/blob/482fcb6102b75b9f929607884ad51424b15f50d5/docs/plans/display-name-moderation.md) · [Issue #316](https://github.com/rendall/simple-comment/issues/316)
 
-Implementation baseline — [`1cceaae`](https://github.com/rendall/simple-comment/commit/1cceaae). #293 merged in [#421](https://github.com/rendall/simple-comment/pull/421) and #274 in [#415](https://github.com/rendall/simple-comment/pull/415). New guests are created by `POST /gauth` in both cookie and token-only flows. Registered accounts are created by `POST /user`. Returning guests and other profile edits use `PUT /user/:id`. Keep #212's operation guards, #274's handle suggestion and validation, and #278's edit-length check.
+Implementation baseline — [`52a873f`](https://github.com/rendall/simple-comment/commit/52a873f). #293 merged in [#421](https://github.com/rendall/simple-comment/pull/421) and #274 in [#415](https://github.com/rendall/simple-comment/pull/415). New guests are created by `POST /gauth` in both cookie and token-only flows. Registered accounts are created by `POST /user`. Returning guests and other profile edits use `PUT /user/:id`. Keep #212's operation guards, #274's handle suggestion and validation, and #278's edit-length check.
 
 ## Scope Lock
 
@@ -14,7 +14,7 @@ Implementation baseline — [`1cceaae`](https://github.com/rendall/simple-commen
 
 ## Atomic Implementation Items
 
-- [ ] C01 `[backend]` Share the literal terms check from `src/lib/comment-publication.ts` through `src/lib/moderation-terms.ts` for account writes. Reuse NFC normalization, case-insensitive substring matching, and the generic runtime diagnostic. Leave comment decisions intact. Add `user` and `gauth` to the server-only terms packaging in `netlify.toml`, retaining the existing build validator and `comment` packaging.
+- [x] C01 `[backend]` Share the literal terms check from `src/lib/comment-publication.ts` through `src/lib/moderation-terms.ts` for account writes. Reuse NFC normalization, case-insensitive substring matching, and the generic runtime diagnostic. Leave comment decisions intact. Add `user` and `gauth` to the server-only terms packaging in `netlify.toml`, retaining the existing build validator and `comment` packaging.
   - Validation — Run `yarn test:backend moderation-terms comment-publication`. Verify harmless substring and normalization cases, absent and empty files, and unreadable or invalid runtime files. T03 covers the deployment artifacts and build validation.
   - Trace
     - “existing private term loader and case-insensitive, NFC-normalized literal substring matcher” (Decide what becomes public when the profile changes)
@@ -115,7 +115,7 @@ Implementation baseline — [`1cceaae`](https://github.com/rendall/simple-commen
     - “Run a disposable local browser smoke test” (Validation Strategy)
     - “Test viewer switching with a delayed private response.” (Validation Strategy)
 
-- [ ] T02 `[validation]` Record matched baseline and candidate read evidence. Compare ordinary topic and focused-comment query shape and request counts with the same fixture, and check startup requests against the baseline. Verify the review request is made only when an authorized moderator opens the panel.
+- [ ] T02 `[validation]` Record matched baseline and candidate read evidence. Compare ordinary topic and focused-comment query shape and request counts with the same fixture, and check startup requests against the baseline. Verify the review request is made only when an authorized moderator opens the panel. Run matched `yarn ci:build` asset reports on the baseline and candidate. Record initial raw, initial gzip, combined raw and combined gzip bytes plus remaining headroom against all four existing #417 limits. Bring any overage back for review.
   - Depends on C02 and C13.
   - Trace
     - “Compare matched ordinary discussion reads against the base using the same fixture and inspect the query shape and request counts.” (Validation Strategy)

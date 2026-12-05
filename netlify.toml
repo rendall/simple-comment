@@ -10,6 +10,12 @@
 [functions.comment]
   included_files = ["moderation-terms.txt"]
 
+[functions.user]
+  included_files = ["moderation-terms.txt"]
+
+[functions.gauth]
+  included_files = ["moderation-terms.txt"]
+
 [dev]
   framework = "#custom"
   command = "yarn run dev:frontend"
