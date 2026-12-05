@@ -351,7 +351,7 @@ VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
 
 Replace both occurrences of the example hostname with your actual hostname. The path pattern in `ALLOW_ORIGIN` lets new discussions be created on pages beneath that hostname when the browser sends the full page address.
 
-The Simple Comment build publishes the contents of `src/static/` as part of the website. For a simple static website, you can start by adding the test HTML page shown below to that directory in your fork, for example as `src/static/articles/comment-test.html`. Avoid overwriting the demonstration page or Simple Comment's generated widget files. Do not commit any private files or secrets.
+The Simple Comment build publishes the contents of `src/static/` as part of the website. For a simple static website, you can start by adding the test page described below to that directory in your fork, for example as `src/static/articles/comment-test.html`. Avoid overwriting the demonstration page or Simple Comment's generated widget files. Do not commit any private files or secrets.
 
 If your website uses a separate build process, you will need to combine its public output with Simple Comment's public files in the same Netlify deployment, while retaining the API functions. This is specific to your website's build and is not an automatic migration. Check that you can do this before choosing this arrangement.
 
@@ -359,13 +359,23 @@ If your website uses a separate build process, you will need to combine its publ
 
 Use exact origins, including the scheme and any non-default port, for trusted cross-origin requests. Do not use a blanket wildcard (`*`) to resolve access errors.
 
-The API URL must not end with a slash. It is included in the widget when Netlify builds it. This is why you need to deploy again before obtaining the widget files for your website.
+The API URL must not end with a slash. It is included in the widget when Netlify builds it. This is why you need to deploy again before embedding the widget.
 
 If your Netlify project is private, consult [Netlify's project visibility guide](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/): your visitors must be able to reach the comment service without signing in to Netlify. Keep the configured project hostname when making it public. If you change the hostname and use that address for your website or API, update the affected environment variables before redeploying.
 
-**Checkpoint:** Save the updated settings and trigger a new deploy. Confirm that your demonstration page still works. If you chose a subdomain, test the demonstration page at that new HTTPS address, not at the original Netlify address. Use the files from this new, successful deploy in the next step, not the files from your initial deployment.
+**Checkpoint:** Save the updated settings and trigger a new deploy. Confirm that your demonstration page still works. If you chose a subdomain, test the demonstration page at that new HTTPS address, not at the original Netlify address. Use this successful deploy for the next step.
 
 #### Embed the widget
+
+For the sibling HTTPS subdomains in step 4.1, load the widget directly from your own successful Simple Comment deployment. Copy these three lines into your page and replace `comments.example.com` in both URLs with your deployment's HTTPS hostname. Put the stylesheet in the page head and the container and module where the discussion should appear. Use the same hostname you verified in the previous checkpoint and append the paths shown below. [Troubleshooting CSP and asset loading](TROUBLESHOOTING.md#the-comment-section-is-missing-or-unstyled)
+
+```html
+<link rel="stylesheet" href="https://comments.example.com/css/simple-comment-style.css">
+<div id="simple-comment"></div>
+<script type="module" src="https://comments.example.com/js/simple-comment.js"></script>
+```
+
+With the absolute API URL and trusted origins from step 4.1 configured, continue to [Make a test page](#make-a-test-page).
 
 ##### Get the widget files
 
@@ -393,33 +403,7 @@ From the same build, publish the generated `js/` and `css/` directories, any gen
 
 ##### Make a test page
 
-Here is a complete example of a small HTML page. You can use it as a new test page, for example at `https://blog.example.com/articles/comment-test.html`, or adapt the three widget elements to an existing page. The example uses full URLs for the widget files you published on your website.
-
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My first discussion</title>
-    <link
-      rel="stylesheet"
-      href="https://blog.example.com/css/simple-comment-style.css"
-    />
-  </head>
-  <body>
-    <h1>My first discussion</h1>
-    <p>Let's try the new comment section.</p>
-    <div id="simple-comment"></div>
-    <script
-      type="module"
-      src="https://blog.example.com/js/simple-comment.js"
-    ></script>
-  </body>
-</html>
-```
-
-The stylesheet controls the appearance. The `div` is the place where the discussion appears. The script loads the widget as a JavaScript module. Replace both example URLs with the actual addresses of the files you published on your website, including any subfolder you used. If you chose step 4.2, use the address of your combined Netlify project and add your HTML page under `src/static/` as described above, then deploy again. These URLs are the addresses of the widget files, not the API address you configured in step 4.1 or 4.2. Loading modules directly from a different host also requires that host to allow such requests, so use the files from the installation steps above.
+Start on an unused nested page such as `https://blog.example.com/articles/comment-test.html`. Use the deployment-hosted snippet above. If you copied the files, substitute their published addresses, including any subfolder. If you chose combined hosting in step 4.2, substitute your combined project's address in both URLs. For a simple static site, save the test page under `src/static/articles/` and redeploy.
 
 By default, the widget derives a discussion identifier from the current page URL and uses the page title. Different articles normally have separate discussions. Changing page addresses or using different URL variants can change which discussion appears, so use consistent page addresses.
 

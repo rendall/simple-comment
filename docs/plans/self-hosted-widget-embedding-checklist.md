@@ -8,7 +8,7 @@ Source plan: [Approved #385 plan at 28a72b1](https://github.com/rendall/simple-c
 
 These items can proceed after checklist approval using the setting and guest behavior on the current baseline. Final release wording follows the configuration and API that ship.
 
-- [ ] C01 `[docs]` Make the approved three-line snippet the preferred sibling-subdomain route in `docs/INSTALLATION.md`. Show the adopter's two public asset URLs, absolute API URL, exact trusted origins and scoped topic referrer guidance. Preserve the combined-origin route and its relative API URL. T01 checks the draft and T02 checks the hosted result.
+- [x] C01 `[docs]` Make the approved three-line snippet the preferred sibling-subdomain route in `docs/INSTALLATION.md`. Show the adopter's two public asset URLs, absolute API URL, exact trusted origins and scoped topic referrer guidance. Preserve the combined-origin route and its relative API URL. T01 checks the draft and T02 checks the hosted result.
   - Trace:
     - “Make the deployment-hosted snippet the preferred path” (In Scope)
     - “The guide presents one copyable snippet using the adopter's own deployment” (Acceptance Criteria)
