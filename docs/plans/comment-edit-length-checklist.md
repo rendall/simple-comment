@@ -36,8 +36,9 @@ Apply the existing posting length limit to comment edits and cover the change in
   - Depends on C02 and T02.
   - Trace
     - “Run the MongoDB-backed boundary and moderation tests and the backend API tests. Verify the OpenAPI PUT response matches the runtime status and content type.” (Validation Strategy)
-- [ ] T05 `[validation]` Run `yarn run ci:local` and record its result before submitting the implementation PR.
+- [x] T05 `[validation]` Run `yarn run ci:local` and record its result before submitting the implementation PR.
   - Depends on T03 and T04.
+  - Evidence — Local CI passed on `667a040` with Node 22.22.0 and MongoDB 8.2.1. Lint, formatting, type checking, production builds, and all 1,391 tests passed.
   - Trace
     - “Run `yarn run ci:local` before submitting the implementation PR.” (Checklist approval)
 
