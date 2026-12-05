@@ -1,6 +1,6 @@
 # Display name moderation implementation checklist
 
-Status — Approved for implementation
+Status — Implemented and validated for review
 
 Source plan: [Approved #316 plan at `482fcb6`](https://github.com/rendall/simple-comment/blob/482fcb6102b75b9f929607884ad51424b15f50d5/docs/plans/display-name-moderation.md) · [Issue #316](https://github.com/rendall/simple-comment/issues/316)
 
@@ -139,8 +139,9 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “Verify packaged functions receive the harmless terms fixture and that the public build omits it.” (Validation Strategy)
     - “An invalid terms file fails build validation.” (Acceptance Criteria)
 
-- [ ] T04 `[validation]` Run `yarn run ci:local` on the final candidate and record the result, including the production asset budget gate. Record local browser evidence separately from CI parity.
+- [x] T04 `[validation]` Run `yarn run ci:local` on the final candidate and record the result, including the production asset budget gate. Record local browser evidence separately from CI parity.
   - Depends on C14 and T01 through T03.
+  - Evidence — `yarn ci:local` passed on `8f2ada5`. All 1,463 environment, backend, frontend unit, and frontend component tests passed. The ten asset-budget tests and all four production limits passed. The browser smoke is recorded under T01. Hosted verification remains in [#400](https://github.com/rendall/simple-comment/issues/400).
   - Trace
     - “Run the required `yarn run ci:local` separately from the browser checks.” (Validation Strategy)
 
