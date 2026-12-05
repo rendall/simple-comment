@@ -213,6 +213,55 @@ describe("Login auth-service delegation", () => {
     expect(mockCreateUser).not.toHaveBeenCalled()
   })
 
+  test("binds invalid signup and corrected retry to their own drafts", async () => {
+    const { authService } = renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+
+    for (const [label, value] of [
+      ["Display name", "Alice Example"],
+      ["User handle", "!"],
+      ["Email", "alice@example.com"],
+      ["Password", "secret"],
+      ["Confirm password", "secret"],
+    ]) {
+      await fireEvent.input(screen.getByLabelText(label, { exact: true }), {
+        target: { value },
+      })
+    }
+
+    authService.authRequest.set({
+      status: "pending",
+      reason: "comment-submit",
+      requestId: "invalid-draft",
+    })
+    await waitFor(() => {
+      expect(authService.reportLocalValidationError).toHaveBeenCalledWith(
+        expect.objectContaining({ requestId: "invalid-draft" })
+      )
+    })
+    expect(authService.signup).not.toHaveBeenCalled()
+
+    authService.authRequest.set({ status: "idle" })
+    await fireEvent.input(screen.getByLabelText("User handle"), {
+      target: { value: "alice-user" },
+    })
+    authService.authRequest.set({
+      status: "pending",
+      reason: "comment-submit",
+      requestId: "corrected-draft",
+    })
+    await waitFor(() => {
+      expect(authService.signup).toHaveBeenCalledWith({
+        userId: "alice-user",
+        password: "secret",
+        displayName: "Alice Example",
+        email: "alice@example.com",
+        requestId: "corrected-draft",
+      })
+    })
+    expect(authService.reportLocalValidationError).toHaveBeenCalledTimes(1)
+  })
+
   test("delegates new guest submissions to authService.loginGuest", async () => {
     const { authService } = renderLogin()
 
@@ -254,6 +303,7 @@ describe("Login auth-service delegation", () => {
       expect(authService.loginGuest).toHaveBeenCalledWith({
         displayName: "Guest Example",
         email: "guest@example.com",
+        requestId: "request-1",
       })
     })
     expect(authService.reportLocalValidationError).not.toHaveBeenCalled()

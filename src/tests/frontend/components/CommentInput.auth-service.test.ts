@@ -155,6 +155,22 @@ describe("CommentInput auth-service delegation", () => {
     })
   })
 
+  test("reports a busy draft and allows a deliberate retry", async () => {
+    const { authService } = renderCommentInput()
+    vi.mocked(authService.requestAuth).mockReturnValueOnce({
+      rejection: "busy",
+    })
+
+    await submitComment()
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Authentication is already in progress."
+    )
+    expect(mockPostComment).not.toHaveBeenCalled()
+    await submitComment()
+    expect(authService.requestAuth).toHaveBeenCalledTimes(2)
+  })
+
   test("does not process an abandoned auth request when switching reply forms", async () => {
     const authService = createAuthService()
     vi.mocked(verifySelf).mockRejectedValueOnce({ status: 401 })

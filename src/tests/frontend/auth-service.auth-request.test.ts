@@ -141,13 +141,157 @@ describe("auth-service auth requests", () => {
     jest.clearAllMocks()
   })
 
+  test("rejects a second draft without replacing the first", async () => {
+    const authService = await bootstrapLoggedOut()
+    const first = authService.requestAuth("comment-submit")
+
+    expect(authService.requestAuth("reply-submit")).toEqual({
+      rejection: "busy",
+    })
+    expect(get(authService.authRequest)).toEqual({
+      status: "pending",
+      reason: "comment-submit",
+      requestId: first.requestId,
+    })
+  })
+
+  test.each([
+    {
+      command: "login",
+      payload: signupPayload,
+      prepare: mockSuccessfulLogin,
+      user: verifiedUser,
+      requests: [1, 0, 0, 0, 0],
+    },
+    {
+      command: "signup",
+      payload: signupPayload,
+      prepare: mockSuccessfulSignup,
+      user: verifiedUser,
+      requests: [1, 1, 0, 0, 0],
+    },
+    {
+      command: "loginGuest",
+      payload: guestLoginPayload,
+      prepare: mockSuccessfulGuestLogin,
+      user: guestUser,
+      requests: [0, 0, 1, 1, 1],
+    },
+  ] as const)(
+    "detaches a draft during $command verification",
+    async ({ command, payload, prepare, user, requests }) => {
+      for (const verified of [true, false]) {
+        const service = await bootstrapLoggedOut()
+        const { requestId } = service.requestAuth("comment-submit")
+        if (!requestId) throw new Error("Expected an admitted draft")
+        prepare()
+        const verification = Promise.withResolvers<AdminSafeUser>()
+        const reachedVerification = Promise.withResolvers<void>()
+        mockVerifySelf.mockImplementationOnce(() => {
+          reachedVerification.resolve()
+          return verification.promise
+        })
+
+        const operation = service[command]({
+          ...signupPayload,
+          ...payload,
+          requestId,
+        })
+        await reachedVerification.promise
+        service.cancelAuthRequest(requestId)
+        expect(service.requestAuth("reply-submit")).toEqual({
+          rejection: "busy",
+        })
+        expect(await service.login({ ...signupPayload, requestId })).toBe(
+          "busy"
+        )
+
+        if (verified) verification.resolve(user)
+        else verification.reject(remoteErrorResponse)
+        await operation
+
+        expect(get(service.authOutcome)).toEqual({
+          status: "cancelled",
+          requestId,
+        })
+        expect(get(service.currentUser)).toEqual(verified ? user : undefined)
+        expect(get(service.sessionState)).toBe(verified ? "loggedIn" : "error")
+        expect(mockVerifySelf).toHaveBeenCalledTimes(1)
+        expect(
+          [
+            mockPostAuth,
+            mockCreateUser,
+            mockGetGuestToken,
+            mockVerifyUser,
+            mockCreateGuestUser,
+          ].map(mock => mock.mock.calls.length)
+        ).toEqual(requests)
+
+        if (!verified) {
+          const second = service.requestAuth("reply-submit")
+          expect(second.requestId).toBeDefined()
+          expect(second.requestId).not.toBe(requestId)
+          await service[command]({
+            ...signupPayload,
+            ...payload,
+            requestId: second.requestId,
+          })
+          expect(get(service.authOutcome)).toEqual({
+            status: "success",
+            requestId: second.requestId,
+            user,
+          })
+        }
+        service.destroy()
+      }
+    }
+  )
+
+  test("ignores stale callbacks while a different draft is pending", async () => {
+    const service = await bootstrapLoggedOut()
+    const first = service.requestAuth("comment-submit").requestId
+    if (!first) throw new Error("Expected an admitted draft")
+    service.cancelAuthRequest(first)
+    const second = service.requestAuth("reply-submit").requestId
+    if (!second) throw new Error("Expected an admitted draft")
+    mockSuccessfulLogin()
+
+    expect(await service.login({ ...signupPayload, requestId: first })).toBe(
+      "unavailable"
+    )
+    expect(await service.login(signupPayload)).toBe("busy")
+    service.cancelAuthRequest(first)
+    service.reportLocalValidationError({
+      message: "old error",
+      requestId: first,
+    })
+    expect(mockPostAuth).not.toHaveBeenCalled()
+    expect(get(service.authRequest)).toMatchObject({
+      status: "pending",
+      requestId: second,
+    })
+    expect(get(service.authOutcome)).toEqual({ status: "none" })
+
+    await service.login({ ...signupPayload, requestId: second })
+    service.clearAuthOutcome(first)
+    expect(get(service.authOutcome)).toEqual({
+      status: "success",
+      user: verifiedUser,
+      requestId: second,
+    })
+  })
+
   test("publishes matching success outcome for pending login request", async () => {
     const authService = await bootstrapLoggedOut()
     const { requestId } = authService.requestAuth("comment-submit")
 
     mockSuccessfulLogin()
 
-    await authService.login({ userId: "alice", password: "password123" })
+    await authService.login({
+      userId: "alice",
+      password: "password123",
+      requestId,
+    })
 
     expect(get(authService.authRequest)).toEqual({ status: "idle" })
     expect(get(authService.authOutcome)).toEqual({
@@ -163,7 +307,11 @@ describe("auth-service auth requests", () => {
 
     mockPostAuth.mockRejectedValue(remoteErrorResponse)
 
-    await authService.login({ userId: "alice", password: "wrong-password" })
+    await authService.login({
+      userId: "alice",
+      password: "wrong-password",
+      requestId,
+    })
 
     expect(get(authService.authRequest)).toEqual({ status: "idle" })
     expect(get(authService.authOutcome)).toEqual({
@@ -179,7 +327,7 @@ describe("auth-service auth requests", () => {
 
     mockSuccessfulSignup()
 
-    await authService.signup(signupPayload)
+    await authService.signup({ ...signupPayload, requestId })
 
     expect(get(authService.authRequest)).toEqual({ status: "idle" })
     expect(get(authService.authOutcome)).toEqual({
@@ -192,7 +340,10 @@ describe("auth-service auth requests", () => {
     const failedRequest = failedService.requestAuth("comment-submit")
     mockCreateUser.mockRejectedValue(remoteErrorResponse)
 
-    await failedService.signup(signupPayload)
+    await failedService.signup({
+      ...signupPayload,
+      requestId: failedRequest.requestId,
+    })
 
     expect(get(failedService.authRequest)).toEqual({ status: "idle" })
     expect(get(failedService.authOutcome)).toEqual({
@@ -208,7 +359,7 @@ describe("auth-service auth requests", () => {
 
     mockSuccessfulGuestLogin()
 
-    await authService.loginGuest(guestLoginPayload)
+    await authService.loginGuest({ ...guestLoginPayload, requestId })
 
     expect(get(authService.authRequest)).toEqual({ status: "idle" })
     expect(get(authService.authOutcome)).toEqual({
@@ -221,7 +372,10 @@ describe("auth-service auth requests", () => {
     const failedRequest = failedService.requestAuth("comment-submit")
     mockGetGuestToken.mockRejectedValue(remoteErrorResponse)
 
-    await failedService.loginGuest(guestLoginPayload)
+    await failedService.loginGuest({
+      ...guestLoginPayload,
+      requestId: failedRequest.requestId,
+    })
 
     expect(get(failedService.authRequest)).toEqual({ status: "idle" })
     expect(get(failedService.authOutcome)).toEqual({

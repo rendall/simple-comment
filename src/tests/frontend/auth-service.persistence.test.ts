@@ -234,6 +234,7 @@ describe("auth-service persistence integration", () => {
     mockVerifySelf.mockResolvedValue(verifiedUser)
 
     await authService.loginGuest({
+      requestId,
       displayName: guestUser.name,
       email: guestUser.email,
       storedGuest: guestUser,
