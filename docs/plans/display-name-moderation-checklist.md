@@ -109,8 +109,9 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Record a disposable local browser smoke run. Exercise registered signup with the #274 handle suggestion, #293 first guest signup and return, self-service replacement, review of a never-posted account, and manual hide in a nested discussion. Use an ordinary viewer to check public attribution and avatar text, and hold a private response across a viewer switch. Verify that held, manually hidden, and deleted comments keep their own publication decisions.
+- [x] T01 `[validation]` Record a disposable local browser smoke run. Exercise registered signup with the #274 handle suggestion, #293 first guest signup and return, self-service replacement, review of a never-posted account, and manual hide in a nested discussion. Use an ordinary viewer to check public attribution and avatar text, and hold a private response across a viewer switch. Verify that held, manually hidden, and deleted comments keep their own publication decisions.
   - Depends on C13.
+  - Evidence — Cypress 15.21.2 in headless Electron passed the disposable local Functions and MongoDB smoke. Registered signup used the suggested handle, first guest signup queued the fixture name, and recovery retained the same guest and candidate. The guest replaced the name and posted a nested reply. The owner reviewed a never-posted account and hid a published name. A delayed review response after logout did not restore the pending name, and signed-out attribution and avatar text used the neutral label while both comments stayed visible. The MongoDB regressions cover independent automatic, manual, and deletion states.
   - Trace
     - “Run a disposable local browser smoke test” (Validation Strategy)
     - “Test viewer switching with a delayed private response.” (Validation Strategy)
