@@ -47,7 +47,7 @@ The approved scope covers registered handle validation and signup feedback, the 
     - “Keep the two behaviors separate and run the combined component suite on the second merge.” (Coordination)
 
 - [x] T02 `[validation]` Compare matched production embed builds of the immediate base and candidate using the [production asset report](../PERFORMANCE.md#production-asset-report). Use the repository toolchain, each revision's lockfile, and identical production options and API URL. Record the revisions, startup JavaScript raw and gzip bytes, and the size delta. Inspect dependency changes and emitted assets for an added frontend dependency or unexpected module growth. Resolve material growth before submitting the implementation for review.
-  - Evidence — From `5e2db24` to `58b101c`, startup JavaScript went from 204,787 to 204,915 raw bytes (+128) and 67,607 to 67,723 gzip bytes (+116). Both production builds used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5, and the same relative API URL. Styles, deferred assets, and the 98 dependency sources in the startup JavaScript source map matched. Package manifests and the lockfile matched.
+  - Evidence — From rebased master `5bedb24` to the runtime at `107be2a`, startup JavaScript went from 205,898 to 206,024 raw bytes (+126) and 68,297 to 68,407 gzip bytes (+110). Both production builds used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5, and the same relative API URL. Styles, deferred assets, the 98 startup dependency sources, and the package manifest and lockfile matched.
   - Depends on C01, C02, and C03.
   - Trace
     - “Compare production frontend assets with the immediate base under the same toolchain and settings, using the existing asset measurement procedure.” (Validation Strategy)
