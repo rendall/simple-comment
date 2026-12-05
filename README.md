@@ -75,18 +75,7 @@ Simple Comment is approaching its first stable release. Until then, breaking cha
 
 If you are interested in adopting Simple Comment before 1.0, please get in touch. We'd be happy to help ameliorate any breaking changes.
 
-### Roadmap
-
-| Requirement                                                                                                   | Status                                   |
-| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| [#388](https://github.com/rendall/simple-comment/issues/388) — Reliable cross-site authentication and support | ☑ Implemented · hosted rehearsal pending |
-| [#299](https://github.com/rendall/simple-comment/issues/299) — Session integrity                              | ☑ Implemented                            |
-| [#213](https://github.com/rendall/simple-comment/issues/213) — Guest identity recovery and logout             | ☑ Implemented                            |
-| End-to-end installation rehearsal                                                                             | ☐ Outstanding                            |
-| Final security and release-readiness review                                                                   | ☐ Outstanding                            |
-| Comment moderation                                                                                            | ☑ Implemented                            |
-| Automatic holds for links and objectionable words                                                             | ☑ Implemented                            |
-| Comment notifications                                                                                         | ☑ Implemented                            |
+Want to help us reach 1.0? See our [roadmap to 1.0](docs/RELEASE_READINESS.md).
 
 ## Getting started
 
