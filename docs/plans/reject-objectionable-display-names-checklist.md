@@ -1,6 +1,6 @@
 # Display name rejection checklist
 
-Status — Approved for implementation at `608d94b` · Master base `52a873f`. The maintainer approved the plan at `8b21bd8`, including the trimming comparison and existing runtime terms-file failure behavior.
+Status — Implemented under checklist approval `608d94b` · Master base `52a873f`. The maintainer approved the plan at `8b21bd8`, including the trimming comparison and existing runtime terms-file failure behavior.
 
 Source plan: [Approved plan at `8b21bd8`](https://github.com/rendall/simple-comment/blob/8b21bd816cb4026495af30b97fe22299f3d54fec/docs/plans/reject-objectionable-display-names.md) · [Issue #423](https://github.com/rendall/simple-comment/issues/423)
 
@@ -120,8 +120,9 @@ After checklist approval, confirm the assigned branch contains the current `mast
     - “Report matched before-and-after asset sizes for the widget payload change and check the existing startup request count.” (Validation Strategy)
     - “The normal read paths and successful authentication request sequences require no extra reads or requests.” (Acceptance Criteria)
 
-- [ ] T06 `[validation]` Record the `yarn run ci:local` result and verify `quality-gate`, `build-gate`, `test-gate` and `test-netlify-functions` on the implementation PR. Link the backend, widget, package, browser and asset evidence in the PR. Link any hosted verification to the existing #400 rehearsal. [CI parity](../norms/ci-parity.md) · [Release rehearsal](https://github.com/rendall/simple-comment/issues/400)
+- [x] T06 `[validation]` Record the `yarn run ci:local` result and verify `quality-gate`, `build-gate`, `test-gate` and `test-netlify-functions` on the implementation PR. Link the backend, widget, package, browser and asset evidence in the PR. Link any hosted verification to the existing #400 rehearsal. [CI parity](../norms/ci-parity.md) · [Release rehearsal](https://github.com/rendall/simple-comment/issues/400)
   - Depends on C07 and T01 through T05.
+  - Evidence — `yarn run ci:local` passed on `e579873` with 1,477 application tests and ten asset-budget tests. The four required hosted gates passed on implementation PR revision `55ae5e7`. T01 through T05 record the backend, widget, offline packaging, browser and matched asset results. [Implementation CI](https://github.com/rendall/simple-comment/actions/runs/47567346742) · [Hosted release rehearsal](https://github.com/rendall/simple-comment/issues/400)
   - Trace
     - “Run `yarn run ci:local` and the required GitHub checks, including the production asset budgets.” (Validation Strategy)
     - “Reuse the existing release rehearsal for any hosted check.” (Validation Strategy)
