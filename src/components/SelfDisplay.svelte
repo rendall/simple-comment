@@ -22,6 +22,8 @@
   let savingName = false
   let proposedName = ""
   let nameError = ""
+  let reviewingNames = false
+  const loadNameReviewPanel = () => import("./NameReviewPanel.svelte")
   $: nameModeration = (currentUser as SelfProfile | undefined)?.nameModeration
 
   const changeViewer = (id: string | undefined) => {
@@ -29,6 +31,7 @@
     viewerId = id
     viewerRevision++
     editingName = false
+    reviewingNames = false
     savingName = false
     proposedName = ""
     nameError = ""
@@ -133,6 +136,20 @@
       </form>
     {:else}
       <button type="button" on:click={() => editingName = true}>Change display name</button>
+    {/if}
+    {#if currentUser.isModerator}
+      {#key currentUser.id}
+        <button type="button" aria-expanded={reviewingNames} on:click={() => reviewingNames = !reviewingNames}>Review display names</button>
+        {#if reviewingNames}
+          {#await loadNameReviewPanel()}
+            <p role="status">Loading name review…</p>
+          {:then { default: NameReviewPanel }}
+            <svelte:component this={NameReviewPanel} />
+          {:catch}
+            <p role="alert">Could not open name review.</p>
+          {/await}
+        {/if}
+      {/key}
     {/if}
   {/if}
 </div>

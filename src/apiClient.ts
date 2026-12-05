@@ -2,6 +2,8 @@ import { isResponseOk } from "./frontend-utilities"
 import type {
   AdminSafeUser,
   SelfProfile,
+  NameReview,
+  NameReviewAction,
   AuthToken,
   Comment,
   CommentId,
@@ -125,6 +127,26 @@ export const updateUser = ({
     method: "PUT",
     credentials: "include",
   }).then(res => resolveBody<AdminSafeUser>(res))
+
+export const getNameReviews = (id?: UserId) =>
+  fetch(
+    `${getSimpleCommentURL()}/user${id ? `/${encodeURIComponent(id)}` : ""}?nameReview=1`,
+    { credentials: "include" }
+  ).then(res => resolveBody<NameReview[]>(res))
+
+export const reviewName = (
+  id: UserId,
+  action: NameReviewAction,
+  revision: string
+) =>
+  fetch(
+    `${getSimpleCommentURL()}/user/${encodeURIComponent(id)}?nameReview=${action}`,
+    {
+      body: objToQuery({ revision }),
+      method: "PUT",
+      credentials: "include",
+    }
+  ).then(res => resolveBody(res))
 
 /** Revoke user authentication by expiring the auth token
  * @async

@@ -94,7 +94,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “Show the submitted name and a neutral review notice in the signed-in account view” (Give visitors and moderators a small review flow)
     - “A response from a previous viewer cannot restore private data.” (Acceptance Criteria)
 
-- [ ] C13 `[frontend]` Add the on-demand moderation panel to the existing signed-in account UI in `SelfDisplay.svelte`, with calls in `src/apiClient.ts` for list, lookup, approve, dismiss and manual hide. Use C08–C10 responses, refresh on conflicts, and discard private data when the viewer changes. Make the account lookup usable for hiding names even when no review is pending.
+- [x] C13 `[frontend]` Add the on-demand moderation panel to the existing signed-in account UI in `SelfDisplay.svelte`, with calls in `src/apiClient.ts` for list, lookup, approve, dismiss and manual hide. Use C08–C10 responses, refresh on conflicts, and discard private data when the viewer changes. Make the account lookup usable for hiding names even when no review is pending.
   - Depends on C10 and C12.
   - Validation — Use `SelfDisplay.auth-service.test.ts` or its review-panel component fixture to check authorized opening, no startup fetch, never-posted accounts, all actions, and delayed results after logout or switch. Run `yarn test:frontend:components`.
   - Trace
