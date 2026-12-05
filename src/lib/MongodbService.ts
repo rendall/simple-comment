@@ -1117,6 +1117,10 @@ export class MongodbService extends AbstractDbService {
       return error400NoUpdate
     }
 
+    if (text.length > policy.maxCommentLengthChars) {
+      return error413CommentTooLong
+    }
+
     const { isAdmin, isModerator } = getUserRole(authUser)
     const publication = getCommentPublication(text, isModerator)
     const keepManualHold = {

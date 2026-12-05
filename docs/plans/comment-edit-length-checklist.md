@@ -8,7 +8,7 @@ Apply the existing posting length limit to comment edits and cover the change in
 
 ## Implementation
 
-- [ ] C01 `[backend]` In `src/lib/MongodbService.ts`, reject changed text in `commentPUT` when `text.length > policy.maxCommentLengthChars` using `error413CommentTooLong`. Place the guard after authentication, comment lookup, author authorization, and unchanged-text handling, and before moderation or database writes. Validate with T01–T03.
+- [x] C01 `[backend]` In `src/lib/MongodbService.ts`, reject changed text in `commentPUT` when `text.length > policy.maxCommentLengthChars` using `error413CommentTooLong`. Place the guard after authentication, comment lookup, author authorization, and unchanged-text handling, and before moderation or database writes. Validate with T01–T03.
   - Trace
     - “Apply the existing UTF-16 length check after authentication, author authorization, and unchanged-text handling, and before moderation or database writes.” (In Scope)
     - “Reuse the existing configured comment-length limit and error response.” (Plan approval)
