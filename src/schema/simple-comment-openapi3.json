@@ -699,6 +699,17 @@
               }
             }
           },
+          "413": {
+            "description": "Replacement text exceeds the configured maximum comment length in UTF-16 code units. The same limit applies when creating a comment.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Comment too long"
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
