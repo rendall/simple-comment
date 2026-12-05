@@ -1,6 +1,6 @@
 # Display name rejection checklist
 
-Status — Draft for implementation approval. The maintainer approved the plan at `8b21bd8`, including the trimming comparison and existing runtime terms-file failure behavior.
+Status — Approved for implementation at `608d94b` · Master base `52a873f`. The maintainer approved the plan at `8b21bd8`, including the trimming comparison and existing runtime terms-file failure behavior.
 
 Source plan: [Approved plan at `8b21bd8`](https://github.com/rendall/simple-comment/blob/8b21bd816cb4026495af30b97fe22299f3d54fec/docs/plans/reject-objectionable-display-names.md) · [Issue #423](https://github.com/rendall/simple-comment/issues/423)
 
