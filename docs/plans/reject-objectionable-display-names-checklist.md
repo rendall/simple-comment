@@ -77,7 +77,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
     - “Exercise unchanged and padded saved names, an email-only edit, a rejected rename with another field, and an email-only write overlapping an accepted rename.” (Validation Strategy)
     - “Keep the comment-moderation, terms-load, origin and authorization regressions passing.” (Validation Strategy)
 
-- [ ] T02 `[validation]` Use the existing widget tests to verify that signup and guest sign-in display the neutral `400` through the current error state and can retry. Verify that a rejected guest rename preserves the saved ID and challenge and settles the failed draft without submitting. In a saved-name matching case, confirm recovery of the original guest without a profile write. Confirm an email-only edit sends one `PUT` with only the email. Record the request sequences for successful signup, guest sign-in and startup against the existing traces.
+- [x] T02 `[validation]` Use the existing widget tests to verify that signup and guest sign-in display the neutral `400` through the current error state and can retry. Verify that a rejected guest rename preserves the saved ID and challenge and settles the failed draft without submitting. In a saved-name matching case, confirm recovery of the original guest without a profile write. Confirm an email-only edit sends one `PUT` with only the email. Record the request sequences for successful signup, guest sign-in and startup against the existing traces.
   - Depends on C04.
   - Commands
     ```sh
@@ -90,6 +90,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
       src/tests/frontend/components/Login.auth-service.test.ts \
       src/tests/frontend/components/CommentInput.auth-service.test.ts
     ```
+  - Evidence — The four auth-service suites passed all 60 tests and the two component suites passed all 30 tests. The fetch traces show two startup calls, four regular signup calls, three fresh guest calls and four unchanged recovery calls, including a trim-equivalent saved name. An email edit adds one `PUT` carrying only the email. The rejected rename preserved the saved guest and finished the draft with the existing error outcome. Both forms displayed the neutral response and accepted a corrected retry.
   - Trace
     - “Reuse the existing widget and browser fixtures to show the neutral error, retry with a permitted name and protect a pending draft from submission on rejection.” (Validation Strategy)
     - “recovery without edits sends no profile write and an email-only write contains just the email” (Validation Strategy)
