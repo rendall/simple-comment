@@ -101,7 +101,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “Add a small moderator-only review list to the existing signed-in UI.” (Give visitors and moderators a small review flow)
     - “Only an authorized moderator opening the review list fetches it.” (Acceptance Criteria)
 
-- [ ] C14 `[docs]` Document the name review and manual hide workflow, legacy names, and private terms behavior in `docs/MODERATION.md`.
+- [x] C14 `[docs]` Document the name review and manual hide workflow, legacy names, and private terms behavior in `docs/MODERATION.md`.
   - Depends on C13.
   - Validation — Compare the instructions against T01 and run Prettier on the edited guide.
   - Trace
