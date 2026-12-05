@@ -82,6 +82,10 @@ test("isolates pending names, guards moderation revisions and keeps manual holds
     pendingName: { name: "PaperCrane One" },
   })
   expect(first).not.toHaveProperty("email")
+  expect(first).not.toHaveProperty("publicRevision")
+  expect(
+    (await service.moderateName(account, "hide", "", reviewer)).statusCode
+  ).toBe(409)
   expect(
     (await service.userPUT(account, { email: "other@example.test" }, account))
       .statusCode

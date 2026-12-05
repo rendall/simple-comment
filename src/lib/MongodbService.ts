@@ -118,17 +118,22 @@ type NamedAccount = User & {
   // The existing name field is the public value in all author projections.
   pendingName?: PendingName
   nameRevision?: string
+  nameIsPlaceholder?: true
   nameManuallyHeld?: boolean
 }
 type StoredAccount = NamedAccount | AccountReservation
 
 const initialName = (
   name: string
-): Pick<NamedAccount, "name" | "pendingName" | "nameRevision"> => {
+): Pick<
+  NamedAccount,
+  "name" | "pendingName" | "nameRevision" | "nameIsPlaceholder"
+> => {
   if (!containsModerationTerm(name)) return { name }
   const revision = randomUUID()
   return {
     name: NEUTRAL_PUBLIC_NAME,
+    nameIsPlaceholder: true,
     pendingName: { name, revision },
     nameRevision: revision,
   }
@@ -605,7 +610,7 @@ export class MongodbService extends AbstractDbService {
           id: account.id,
           name: account.name,
           ...(account.pendingName && { pendingName: account.pendingName }),
-          ...(!account.nameManuallyHeld && {
+          ...(!account.nameIsPlaceholder && {
             publicRevision: account.nameRevision ?? "",
           }),
         })),
@@ -629,7 +634,7 @@ export class MongodbService extends AbstractDbService {
 
     const pending = target.pendingName
     if (action === "hide") {
-      if (target.nameManuallyHeld || (target.nameRevision ?? "") !== revision)
+      if (target.nameIsPlaceholder || (target.nameRevision ?? "") !== revision)
         return nameChanged
     } else if (!pending || pending.revision !== revision) {
       return nameChanged
@@ -650,12 +655,16 @@ export class MongodbService extends AbstractDbService {
           ...(action === "approve" && pending && { name: pending.name }),
           ...(action === "hide" && {
             name: NEUTRAL_PUBLIC_NAME,
+            nameIsPlaceholder: true,
             nameManuallyHeld: true,
           }),
         },
         $unset: {
           ...(action !== "hide" && { pendingName: "" }),
-          ...(action === "approve" && { nameManuallyHeld: "" }),
+          ...(action === "approve" && {
+            nameManuallyHeld: "",
+            nameIsPlaceholder: "",
+          }),
         },
       }
     )
@@ -758,6 +767,7 @@ export class MongodbService extends AbstractDbService {
       name !== undefined &&
       name !== foundUser.pendingName?.name &&
       (name !== foundUser.name ||
+        foundUser.nameIsPlaceholder ||
         foundUser.pendingName ||
         foundUser.nameManuallyHeld)
     const set: Partial<NamedAccount> = profileFields
@@ -768,7 +778,8 @@ export class MongodbService extends AbstractDbService {
       set.nameRevision = revision
       if (
         foundUser.nameManuallyHeld ||
-        (name !== foundUser.name && containsModerationTerm(name))
+        ((foundUser.nameIsPlaceholder || name !== foundUser.name) &&
+          containsModerationTerm(name))
       ) {
         set.pendingName = { name, revision }
       } else {
@@ -784,7 +795,12 @@ export class MongodbService extends AbstractDbService {
         ...activeAccountFilter,
         ...(nameUpdate && currentNameRevision(foundUser)),
       },
-      { $set: set, ...(clearPending && { $unset: { pendingName: "" } }) },
+      {
+        $set: set,
+        ...(clearPending && {
+          $unset: { pendingName: "", nameIsPlaceholder: "" },
+        }),
+      },
       { returnDocument: "after" }
     )
 
