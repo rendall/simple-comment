@@ -7,6 +7,7 @@ import ts from "typescript"
 const embedEntries = ["js/simple-comment.js", "css/simple-comment-style.css"]
 const assetExtensions = new Set([".js", ".mjs", ".css"])
 const gzipLevel = 6
+const budgetZlibVersion = "1.3.1-470d3a2"
 
 const budgetLabels = {
   initialRawBytes: "Initial JS/CSS raw",
@@ -226,7 +227,24 @@ export const compareEmbedAssetBudgets = (
   }))
 }
 
+export const assertAssetBudgetRuntime = (
+  expectedNode: string,
+  versions: Pick<NodeJS.ProcessVersions, "node" | "zlib">
+) => {
+  if (versions.node !== expectedNode || versions.zlib !== budgetZlibVersion) {
+    throw new Error(
+      `Asset budget check requires Node ${expectedNode} with zlib ${budgetZlibVersion}. Detected Node ${versions.node} with zlib ${versions.zlib}. Use the Node release in .nvmrc and see docs/PERFORMANCE.md.`
+    )
+  }
+}
+
 const checkBudgets = (directory: string) => {
+  const expectedNode = readFileSync(
+    new URL("../.nvmrc", import.meta.url),
+    "utf8"
+  )
+  assertAssetBudgetRuntime(expectedNode.trim(), process.versions)
+
   const budgetFile = new URL("./embed-asset-budgets.json", import.meta.url)
   let limits: AssetBudgets
   try {

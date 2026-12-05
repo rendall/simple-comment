@@ -27,7 +27,7 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
     - “Put the four approved limits in `scripts/embed-asset-budgets.json` and read them from the reporter.” (In Scope)
     - “Equality passes.” (In Scope)
 
-- [ ] C02 `[tooling]` Validate the compressor profile in the reporter's budget-check mode. Read the expected Node version from `.nvmrc` and require that version and the baseline's bundled zlib `1.3.1-470d3a2`. For an incompatible runtime, exit nonzero with the expected and detected versions and point contributors to the documented toolchain.
+- [x] C02 `[tooling]` Validate the compressor profile in the reporter's budget-check mode. Read the expected Node version from `.nvmrc` and require that version and the baseline's bundled zlib `1.3.1-470d3a2`. For an incompatible runtime, exit nonzero with the expected and detected versions and point contributors to the documented toolchain.
   - Depends on C01.
   - Verification — T02 checks the runtime mismatch diagnostic. T04 verifies matching Node and zlib versions on the real paths.
   - Trace
