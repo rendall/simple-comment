@@ -31,6 +31,7 @@ import {
   deleteAuth,
   postAuth,
   updateUser,
+  getOneUser,
   verifySelf,
   verifyUser,
 } from "../apiClient"
@@ -42,7 +43,12 @@ import {
 } from "./auth-persistence"
 import { loginMachine } from "./login.xstate"
 import { error401BadCredentials, error404UserUnknown } from "./messages"
-import { isGuestId } from "./shared-utilities"
+import {
+  isGuestId,
+  isValidResult,
+  NEUTRAL_PUBLIC_NAME,
+  validateDisplayName,
+} from "./shared-utilities"
 import type {
   Email,
   ServerResponse,
@@ -131,6 +137,7 @@ export type { StoredGuestIdentity } from "./auth-persistence"
 export type GuestLoginPayload = {
   displayName: string
   email: Email
+  nameEdited?: boolean
   storedGuest?: StoredGuestIdentity
 }
 
@@ -164,6 +171,7 @@ export type AuthService = {
   loginGuest: (
     payload: GuestLoginPayload & AuthOperation
   ) => Promise<CommandRejection | void>
+  updateDisplayName: (name: string) => Promise<void>
   logout: () => Promise<CommandRejection | void>
   destroy: () => void
 }
@@ -469,7 +477,7 @@ export const createAuthService = (
         },
         requestId
       ),
-    loginGuest: ({ displayName, email, storedGuest, requestId }) =>
+    loginGuest: ({ displayName, email, nameEdited, storedGuest, requestId }) =>
       runOperation(
         { type: "GUEST", guest: { name: displayName, email } },
         async operation => {
@@ -520,16 +528,34 @@ export const createAuthService = (
 
           try {
             const storedId = await reuseStoredGuest()
+            if (!storedId) {
+              const nameCheck = validateDisplayName(displayName)
+              if (!isValidResult(nameCheck)) {
+                failSignIn(operation, nameCheck.reason)
+                return
+              }
+              if (nameEdited === false && displayName === NEUTRAL_PUBLIC_NAME) {
+                failSignIn(
+                  operation,
+                  "Enter a display name to create a new guest account."
+                )
+                return
+              }
+            }
             const guestId = storedId ?? (await createNewGuest())
 
             const { name: storedName, email: storedEmail } = guestIdentity ?? {}
 
-            const shouldUpdateStoredGuest =
-              storedId && (displayName !== storedName || email !== storedEmail)
+            const nameChanged = nameEdited ?? displayName !== storedName
+            const emailChanged = email !== storedEmail
 
-            if (shouldUpdateStoredGuest) {
+            if (storedId && (nameChanged || emailChanged)) {
               const updateResponse = await runStep(operation, () =>
-                updateUser({ id: storedId, name: displayName, email })
+                updateUser({
+                  id: storedId,
+                  ...(nameChanged && { name: displayName }),
+                  ...(emailChanged && { email }),
+                })
               )
 
               if (!updateResponse.ok) throw updateResponse
@@ -553,6 +579,34 @@ export const createAuthService = (
         },
         requestId
       ),
+    updateDisplayName: async name => {
+      const current = get(currentUserStore)
+      if (!current || destroyed || activeOperation)
+        throw new Error("The current profile is unavailable.")
+
+      const isCurrent = () =>
+        !destroyed && !activeOperation && get(currentUserStore) === current
+      const result = await updateUser({ id: current.id, name })
+      if (!isCurrent()) return
+      if (!result.ok) throw new Error("Could not save your display name.")
+
+      const profile = await getOneUser(current.id)
+      if (!isCurrent()) return
+      if (
+        !profile.ok ||
+        profile.body.id !== current.id ||
+        !("email" in profile.body)
+      )
+        throw new Error("Could not refresh your profile.")
+
+      currentUserStore.set(profile.body)
+      if (
+        !destroyed &&
+        !activeOperation &&
+        get(currentUserStore) === profile.body
+      )
+        persistence.saveStoredUser(profile.body)
+    },
     logout: () =>
       runOperation({ type: "LOGOUT" }, async operation => {
         try {

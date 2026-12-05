@@ -1419,7 +1419,7 @@ describe("Full API service test", () => {
 
         expect(res).toHaveProperty("statusCode", 204)
         expect(res).toHaveProperty("body")
-        expect(resbody.name).toBe(updatedUser.name)
+        expect(resbody.name).toBe(updatedUser.name.trim())
         expect(isAdminSafeUser(resbody)).toBe(true)
       })
   })
@@ -1437,7 +1437,7 @@ describe("Full API service test", () => {
         const resbody = res.body as Partial<User>
         expect(res).toHaveProperty("statusCode", 204)
         expect(res).toHaveProperty("body")
-        expect(resbody.name).toBe(updatedUser.name)
+        expect(resbody.name).toBe(updatedUser.name.trim())
         expect(isAdminSafeUser(resbody)).toBe(true)
       })
   })

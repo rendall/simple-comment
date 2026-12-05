@@ -110,6 +110,14 @@ The API marks comment and discussion reads as private and non-cacheable. On logo
 
 Successful creates and changed-text edits are the only comment events that send [notifications](NOTIFICATIONS.md), when enabled. Hiding, approving, and deleting do not send email.
 
+## Review public display names
+
+New or changed display names are trimmed and checked against the same private terms list. When a name needs review, readers see the previous public name or “Community member”. The account holder can see the proposal privately and use **Change display name** to submit a replacement. A name decision leaves comment visibility and author identity intact.
+
+In the signed-in widget, select **Review display names** to see pending submissions for lower-privilege accounts. Approve the specific name you reviewed to publish it, or dismiss it to discard that submission. Use the account handle lookup and **Hide public name** to hide a name that is already public. The neutral label stays in place under a manual hold until an authorized moderator approves a replacement. A changed submission needs fresh review.
+
+Existing names stay public on upgrade and can be hidden individually. If the private terms file cannot load at runtime, profile writes continue and manual holds stay in force. An invalid file still fails build validation.
+
 ## Verify a deployment
 
 Use an ordinary author account, a second ordinary account, and the owner account on the isolated deployment. Record observed results using harmless fixture text. Outstanding project release verification, including the hosted terms smoke test and documentation review, is tracked in [#400](https://github.com/rendall/simple-comment/issues/400).

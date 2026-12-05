@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
@@ -11,6 +12,9 @@ import type {
   UserId,
   Topic,
   AdminSafeUser,
+  SelfProfile,
+  NameReview,
+  NameReviewAction,
   DeletedComment,
   PublicSafeUser,
   UpdateUser,
@@ -90,11 +94,14 @@ import {
   isGuestId,
   isValidResult,
   joinValidations,
+  normalizeDisplayName,
+  NEUTRAL_PUBLIC_NAME,
   REGISTERED_HANDLE_RESERVED_ERROR,
   validateDisplayName,
   validateEmail,
 } from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
+import { containsModerationTerm } from "./moderation-term-match"
 import { getCommentPublication } from "./comment-publication"
 import { getBackendEnv } from "./env"
 import { expireSessionCookie } from "./session-cookie"
@@ -106,7 +113,40 @@ const {
 } = getBackendEnv()
 
 type AccountReservation = Pick<User, "_id" | "id"> & { dateDeleted: Date }
-type StoredAccount = User | AccountReservation
+type PendingName = { name: string; revision: string }
+type NamedAccount = User & {
+  // The existing name field is the public value in all author projections.
+  pendingName?: PendingName
+  nameRevision?: string
+  nameIsPlaceholder?: true
+  nameManuallyHeld?: boolean
+}
+type StoredAccount = NamedAccount | AccountReservation
+
+const initialName = (
+  name: string
+): Pick<
+  NamedAccount,
+  "name" | "pendingName" | "nameRevision" | "nameIsPlaceholder"
+> => {
+  if (!containsModerationTerm(name)) return { name }
+  const revision = randomUUID()
+  return {
+    name: NEUTRAL_PUBLIC_NAME,
+    nameIsPlaceholder: true,
+    pendingName: { name, revision },
+    nameRevision: revision,
+  }
+}
+
+const nameChanged = {
+  statusCode: 409,
+  body: "The display name changed. Review it again.",
+}
+
+const currentNameRevision = (account: NamedAccount) => ({
+  nameRevision: account.nameRevision ?? { $exists: false as const },
+})
 
 const activeAccountFilter = { dateDeleted: { $exists: false } }
 
@@ -273,7 +313,7 @@ export class MongodbService extends AbstractDbService {
 
     const user = await (
       await this.getAccounts()
-    ).findOne<WithId<User>>(
+    ).findOne<WithId<NamedAccount>>(
       { id, ...activeAccountFilter },
       { readPreference: "primary" }
     )
@@ -448,9 +488,9 @@ export class MongodbService extends AbstractDbService {
 
     const hash = await hashPassword(newUser.password)
     const { id, name, email, isVerified } = newUser
-    const user: User = {
+    const user: NamedAccount = {
       id,
-      name: name.trim(),
+      ...initialName(normalizeDisplayName(name)),
       email,
       hash,
       privilege: Privilege.User,
@@ -477,7 +517,7 @@ export class MongodbService extends AbstractDbService {
   userGET = async (
     targetUserId?: UserId,
     authUserId?: UserId
-  ): Promise<Success<PublicSafeUser | AdminSafeUser> | Error> => {
+  ): Promise<Success<PublicSafeUser | SelfProfile> | Error> => {
     if (targetUserId === undefined)
       return { ...error400BadRequest, body: "resource is undefined" }
 
@@ -500,8 +540,21 @@ export class MongodbService extends AbstractDbService {
         : await this.findActiveUser(targetUserId)
     if (!user) return error404UserUnknown
 
-    const isSelf = authUser?.id === targetUserId
-    const body = toSafeUser(user, isSelf || getUserRole(authUser).isAdmin)
+    if (authUser?.id === targetUserId) {
+      const body: SelfProfile = toAdminSafeUser(user)
+      if (user.pendingName || user.nameManuallyHeld) {
+        body.nameModeration = {
+          ...(user.pendingName && { pendingName: user.pendingName.name }),
+          ...(user.nameManuallyHeld && { manuallyHeld: true }),
+        }
+      }
+      return {
+        ...success200OK,
+        headers: { "Cache-Control": "private, no-store" },
+        body,
+      }
+    }
+    const body = toSafeUser(user, getUserRole(authUser).isAdmin)
     return { ...success200OK, body }
   }
 
@@ -524,6 +577,98 @@ export class MongodbService extends AbstractDbService {
       : users.map(toPublicSafeUser)
 
     return { ...success200OK, body: outUsers }
+  }
+
+  reviewNames = async (
+    authUserId?: UserId,
+    targetId?: UserId
+  ): Promise<Success<NameReview[]> | Error> => {
+    const actor = await this.findActiveUser(authUserId)
+    if (!actor) return error401UserNotAuthenticated
+    const { isModerator, privilege } = getUserRole(actor)
+    if (!isModerator) return error403UserNotAuthorized
+
+    const target = targetId ? await this.findActiveUser(targetId) : null
+    if (targetId && !target) return error404UserUnknown
+    if (target && privilege <= getUserRole(target).privilege)
+      return error403UserNotAuthorized
+
+    const candidates = target
+      ? [target]
+      : await (await this.getAccounts())
+          .find<NamedAccount>(
+            { ...activeAccountFilter, pendingName: { $exists: true } },
+            { readPreference: "primary" }
+          )
+          .toArray()
+
+    return {
+      ...success200OK,
+      body: candidates
+        .filter(account => privilege > getUserRole(account).privilege)
+        .map(account => ({
+          id: account.id,
+          name: account.name,
+          ...(account.pendingName && { pendingName: account.pendingName }),
+          ...(!account.nameIsPlaceholder && {
+            publicRevision: account.nameRevision ?? "",
+          }),
+        })),
+    }
+  }
+
+  moderateName = async (
+    targetId: UserId,
+    action: NameReviewAction,
+    revision: string,
+    authUserId?: UserId
+  ): Promise<Success | Error> => {
+    const actor = await this.findActiveUser(authUserId)
+    if (!actor) return error401UserNotAuthenticated
+    const { isModerator, privilege } = getUserRole(actor)
+    if (!isModerator) return error403UserNotAuthorized
+    const target = await this.findActiveUser(targetId)
+    if (!target) return error404UserUnknown
+    if (privilege <= getUserRole(target).privilege)
+      return error403UserNotAuthorized
+
+    const pending = target.pendingName
+    if (action === "hide") {
+      if (target.nameIsPlaceholder || (target.nameRevision ?? "") !== revision)
+        return nameChanged
+    } else if (!pending || pending.revision !== revision) {
+      return nameChanged
+    }
+
+    const result = await (
+      await this.getAccounts()
+    ).updateOne(
+      {
+        _id: target._id,
+        ...activeAccountFilter,
+        ...currentNameRevision(target),
+        privilege: target.privilege ?? { $exists: false },
+      },
+      {
+        $set: {
+          nameRevision: randomUUID(),
+          ...(action === "approve" && pending && { name: pending.name }),
+          ...(action === "hide" && {
+            name: NEUTRAL_PUBLIC_NAME,
+            nameIsPlaceholder: true,
+            nameManuallyHeld: true,
+          }),
+        },
+        $unset: {
+          ...(action !== "hide" && { pendingName: "" }),
+          ...(action === "approve" && {
+            nameManuallyHeld: "",
+            nameIsPlaceholder: "",
+          }),
+        },
+      }
+    )
+    return result.matchedCount ? success204UserUpdated : nameChanged
   }
 
   /**
@@ -601,11 +746,14 @@ export class MongodbService extends AbstractDbService {
     }
 
     const newProps = toUpdatedUser(user)
+    const changesName = newProps.name !== undefined
+    if (newProps.name !== undefined)
+      newProps.name = normalizeDisplayName(newProps.name)
     const updatedUser = { ...foundUser, ...newProps }
 
     const checkUser = isGuestId(targetId)
-      ? validateGuestUser(updatedUser, authUser.id, isAdmin)
-      : validateUser(updatedUser)
+      ? validateGuestUser(updatedUser, authUser.id, isAdmin, changesName)
+      : validateUser(updatedUser, changesName)
 
     if (!isValidResult(checkUser)) {
       return {
@@ -614,16 +762,56 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
+    const { name, ...profileFields } = newProps
+    const nameUpdate =
+      name !== undefined &&
+      name !== foundUser.pendingName?.name &&
+      (foundUser.nameIsPlaceholder || name !== foundUser.name)
+    const set: Partial<NamedAccount> = profileFields
+    let clearPending = false
+
+    if (nameUpdate) {
+      const revision = randomUUID()
+      set.nameRevision = revision
+      if (
+        foundUser.nameManuallyHeld ||
+        ((foundUser.nameIsPlaceholder || name !== foundUser.name) &&
+          containsModerationTerm(name))
+      ) {
+        set.pendingName = { name, revision }
+      } else {
+        set.name = name
+        clearPending = true
+      }
+    }
+
     const users = await this.getAccounts()
     const modifyResult = await users.findOneAndUpdate(
-      { _id: foundUser._id, ...activeAccountFilter },
-      { $set: updatedUser }
+      {
+        _id: foundUser._id,
+        ...activeAccountFilter,
+        ...(nameUpdate && currentNameRevision(foundUser)),
+      },
+      {
+        $set: set,
+        ...(clearPending && {
+          $unset: { pendingName: "", nameIsPlaceholder: "" },
+        }),
+      },
+      { returnDocument: "after" }
     )
 
     if (!modifyResult.ok) return error500UpdateError
-    if (!modifyResult.value) return error404UserUnknown
+    if (!modifyResult.value) {
+      return nameUpdate && (await this.findActiveUser(targetId))
+        ? nameChanged
+        : error404UserUnknown
+    }
 
-    return { ...success204UserUpdated, body: toAdminSafeUser(updatedUser) }
+    return {
+      ...success204UserUpdated,
+      body: toAdminSafeUser(modifyResult.value as NamedAccount),
+    }
   }
 
   /**
@@ -1306,7 +1494,7 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
-    const trimmedName = name.trim()
+    const trimmedName = normalizeDisplayName(name)
     const validation = joinValidations([
       validateDisplayName(trimmedName),
       validateEmail(email),
@@ -1321,7 +1509,7 @@ export class MongodbService extends AbstractDbService {
     try {
       const result = await users.insertOne({
         id,
-        name: trimmedName,
+        ...initialName(trimmedName),
         email,
         privilege: Privilege.User,
         challenge: generateGuestChallenge(),

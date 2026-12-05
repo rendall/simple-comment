@@ -1048,13 +1048,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/User"
-                  }
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DisplayNameReview"
+                      }
+                    }
+                  ]
                 }
               }
             }
+          },
+          "401": {
+            "description": "An active account is required for name review."
+          },
+          "403": {
+            "description": "The viewer cannot review display names."
           },
           "500": {
             "description": "Internal server error",
@@ -1079,7 +1095,17 @@
             "BearerAuth": []
           }
         ],
-        "description": "Lists public profile fields. An authenticated administrator receives additional fields."
+        "description": "Lists public profile fields. An authenticated administrator receives additional fields. With nameReview=1, an active moderator receives pending name reviews for strictly lower-privilege accounts only.",
+        "parameters": [
+          {
+            "name": "nameReview",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            }
+          }
+        ]
       },
       "post": {
         "summary": "Create a user",
@@ -1190,6 +1216,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "nameReview",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            }
           }
         ],
         "responses": {
@@ -1198,7 +1232,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/User"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SelfProfile"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DisplayNameReview"
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -1256,11 +1303,11 @@
             "BearerAuth": []
           }
         ],
-        "description": "Anonymous and guest access depend on the user profile read policy. The profile owner and administrators receive additional fields."
+        "description": "Anonymous and guest access depend on the user profile read policy. The profile owner and administrators receive additional fields. An authenticated self-profile can include private name moderation state. With nameReview=1, an authorized moderator receives a one-entry review list for the specified lower-privilege account."
       },
       "put": {
         "summary": "Edit a user",
-        "description": "Users can update permitted fields on their own profile. Editing another user requires administrator privileges strictly above the target's privilege. The configured owner's identity fields are managed through deployment configuration.",
+        "description": "Users can update permitted fields on their own profile. Editing another user requires administrator privileges strictly above the target's privilege. The configured owner's identity fields are managed through deployment configuration. For nameReview=approve, dismiss, or hide, send the reviewed revision instead of profile fields. This action requires an active moderator and a strictly lower-privilege target.",
         "parameters": [
           {
             "name": "userId",
@@ -1270,6 +1317,14 @@
             "explode": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "nameReview",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["approve", "dismiss", "hide"]
             }
           }
         ],
@@ -1317,6 +1372,9 @@
               }
             }
           },
+          "409": {
+            "description": "The reviewed name or submitted revision changed. Retrieve the current name before retrying."
+          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -1340,7 +1398,7 @@
           }
         ],
         "requestBody": {
-          "description": "Supply the user fields to update: name and email. Only administrators can set isVerified, and guest accounts cannot be verified through this operation. Requests containing privilege, isModerator, isAdmin, or isOwner are rejected with HTTP 403. Send ampersand-separated key=value pairs with percent-encoded values. Encode spaces as %20 and literal plus signs as %2B.",
+          "description": "Supply the user fields to update: name and email. Only administrators can set isVerified, and guest accounts cannot be verified through this operation. Requests containing privilege, isModerator, isAdmin, or isOwner are rejected with HTTP 403. Send ampersand-separated key=value pairs with percent-encoded values. Encode spaces as %20 and literal plus signs as %2B. For a name review action send revision=<reviewed revision>, or revision= for a legacy public name with an empty publicRevision.",
           "required": true,
           "content": {
             "text/plain": {
@@ -1906,6 +1964,57 @@
           "dateCreated": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "SelfProfile": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/User"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "nameModeration": {
+                "type": "object",
+                "properties": {
+                  "pendingName": {
+                    "type": "string"
+                  },
+                  "manuallyHeld": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "DisplayNameReview": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pendingName": {
+            "type": "object",
+            "required": ["name", "revision"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              }
+            }
+          },
+          "publicRevision": {
+            "type": "string",
+            "description": "Present when the currently published name is eligible to hide."
           }
         }
       }

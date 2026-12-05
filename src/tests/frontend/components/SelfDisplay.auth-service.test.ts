@@ -49,6 +49,7 @@ const createAuthServiceStub = (
   login: vi.fn().mockResolvedValue(undefined),
   signup: vi.fn().mockResolvedValue(undefined),
   loginGuest: vi.fn().mockResolvedValue(undefined),
+  updateDisplayName: vi.fn().mockResolvedValue(undefined),
   logout: vi.fn().mockResolvedValue(undefined),
   destroy: vi.fn(),
 })
@@ -88,6 +89,25 @@ describe("SelfDisplay auth-service delegation", () => {
     )
 
     expect(authService.logout).toHaveBeenCalledTimes(1)
+  })
+
+  test("shows the private notice and accepts a replacement through the auth service", async () => {
+    const currentUser = {
+      ...defaultUser,
+      nameModeration: { pendingName: "Pending candidate" },
+    }
+    const { authService } = renderSelfDisplay({ currentUser })
+    expect(screen.getByRole("status")).toHaveTextContent("Pending candidate")
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Change display name" })
+    )
+    await fireEvent.input(screen.getByLabelText("Proposed display name"), {
+      target: { value: "Replacement" },
+    })
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Save display name" })
+    )
+    expect(authService.updateDisplayName).toHaveBeenCalledWith("Replacement")
   })
 
   test("keeps the skeleton visible while auth runtime is processing", () => {

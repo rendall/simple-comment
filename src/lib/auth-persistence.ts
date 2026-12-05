@@ -1,4 +1,4 @@
-import type { Email, User, UserId } from "./simple-comment-types"
+import type { Email, SelfProfile, User, UserId } from "./simple-comment-types"
 import { isGuestId } from "./shared-utilities"
 
 const STORED_USER_KEY = "simple_comment_user"
@@ -78,7 +78,8 @@ export const loadStoredUser = (): User | undefined => {
 export const saveStoredUser = (user: User): void => {
   const storage = getStorage()
 
-  storage?.setItem(STORED_USER_KEY, JSON.stringify(user))
+  const { nameModeration: _privateReview, ...storedUser } = user as SelfProfile
+  storage?.setItem(STORED_USER_KEY, JSON.stringify(storedUser))
 }
 
 export const clearStoredUser = (): void => {

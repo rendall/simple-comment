@@ -1,6 +1,9 @@
 import { isResponseOk } from "./frontend-utilities"
 import type {
   AdminSafeUser,
+  SelfProfile,
+  NameReview,
+  NameReviewAction,
   AuthToken,
   Comment,
   CommentId,
@@ -59,7 +62,7 @@ export const verifyUser = () =>
 /* getSelf
  * Request information about the current user and display it */
 export const getSelf = (claim: TokenClaim) =>
-  getOneUser(claim.user).then(res => res.body as AdminSafeUser)
+  getOneUser(claim.user).then(res => res.body as SelfProfile)
 
 /** verifySelf
  * Verify token information and then retrieve self information using getSelf
@@ -90,7 +93,7 @@ export const getAllUsers = () =>
 export const getOneUser = (userId: UserId) =>
   fetch(`${getSimpleCommentURL()}/user/${userId}`, {
     credentials: "include",
-  }).then(res => resolveBody<AdminSafeUser | PublicSafeUser>(res))
+  }).then(res => resolveBody<SelfProfile | PublicSafeUser>(res))
 
 /** Create a user
  * @async
@@ -124,6 +127,26 @@ export const updateUser = ({
     method: "PUT",
     credentials: "include",
   }).then(res => resolveBody<AdminSafeUser>(res))
+
+export const getNameReviews = (id?: UserId) =>
+  fetch(
+    `${getSimpleCommentURL()}/user${id ? `/${encodeURIComponent(id)}` : ""}?nameReview=1`,
+    { credentials: "include" }
+  ).then(res => resolveBody<NameReview[]>(res))
+
+export const reviewName = (
+  id: UserId,
+  action: NameReviewAction,
+  revision: string
+) =>
+  fetch(
+    `${getSimpleCommentURL()}/user/${encodeURIComponent(id)}?nameReview=${action}`,
+    {
+      body: objToQuery({ revision }),
+      method: "PUT",
+      credentials: "include",
+    }
+  ).then(res => resolveBody(res))
 
 /** Revoke user authentication by expiring the auth token
  * @async
