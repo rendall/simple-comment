@@ -1,6 +1,6 @@
 # Discussion refresh race implementation checklist
 
-Status — Draft for review
+Status — Approved and completed for implementation review
 
 Source plan: [Approved plan at `0da31b5`](https://github.com/rendall/simple-comment/blob/0da31b52d47c9e21da2c5052a75bf2ee1a6cccd9/docs/plans/discussion-refresh-race.md) · [Issue #409](https://github.com/rendall/simple-comment/issues/409)
 
@@ -60,7 +60,8 @@ Source plan: [Approved plan at `0da31b5`](https://github.com/rendall/simple-comm
   - Trace
     - “Run the existing Cypress signup error-recovery spec against disposable local services as a browser smoke check. Record the result or a concrete environment blocker.” (Validation Strategy)
 
-- [ ] T05 `[validation]` Run `yarn run ci:local` and record the result separately from the Cypress smoke. Include the revision, component evidence, matched request counts, smoke result, and any validation limitation in the implementation PR. [CI parity](../norms/ci-parity.md)
+- [x] T05 `[validation]` Run `yarn run ci:local` and record the result separately from the Cypress smoke. Include the revision, component evidence, matched request counts, smoke result, and any validation limitation in the implementation PR. [CI parity](../norms/ci-parity.md)
+  - Evidence — Local CI parity passed on `2c63e04` with Node 22.22.0 and the installed MongoDB binary. Lint, format, type checking, both production builds, and all 1,389 tests passed, including 61 component tests. T04 records the separate Cypress result.
   - Depends on T03 and the recorded T04 disposition.
   - Trace
     - “Keep the required `yarn run ci:local` check separate.” (Validation Strategy)
@@ -80,4 +81,4 @@ Source plan: [Approved plan at `0da31b5`](https://github.com/rendall/simple-comm
 - **Extra beyond plan** — None. T01 bounds the approved supersession rule to one two-write sequence requested at plan approval.
 - **Atomicity fixes needed** — None. ID handling, read supersession, and the validation items have distinct commit boundaries.
 - **Validation mapping gaps** — None. The focused cases cover both response orders and repeated overlap. The component suite, browser smoke, and local CI cover the remaining validation.
-- **Pass/Fail: checklist achieves plan goals** — Pass. Ready for maintainer review.
+- **Pass/Fail: checklist achieves plan goals** — Pass. The maintainer approved the checklist at `b7b53af`, and all items have recorded evidence.
