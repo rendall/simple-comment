@@ -1,6 +1,6 @@
 # Authentication operation ownership checklist
 
-Status — Draft for checklist approval after coordinated review
+Status — Approved and completed for implementation review
 
 Source plan: [Approved scope and merge order at `c80d878`](https://github.com/rendall/simple-comment/blob/c80d878679254e0a9cae300200c7f0c1ae0cea6a/docs/plans/authentication-operation-ownership.md) · [Issue #212](https://github.com/rendall/simple-comment/issues/212)
 
@@ -62,7 +62,8 @@ After checklist approval, fetch `origin/master`, rebase the assigned #212 branch
     - “Check the actual cookie outcome independently of the visible form.” (Validation Strategy)
     - “Use the shared #388/#400 release rehearsal for hosted verification with matching widget and Functions builds.” (Coordination with #293)
 
-- [ ] T03 `[validation]` Run `yarn run ci:local` and attach the deterministic results, matched request counts, local browser smoke, reusable test paths and integration handoff to the #212 implementation PR. [CI parity](../norms/ci-parity.md)
+- [x] T03 `[validation]` Run `yarn run ci:local` and attach the deterministic results, matched request counts, local browser smoke, reusable test paths and integration handoff to the #212 implementation PR. [CI parity](../norms/ci-parity.md)
+  - Evidence — `yarn run ci:local` passed on `3340ea2` with Node 22.22.0, Yarn 1.22.22 and disposable MongoDB 8.2.1. The frozen install, lint, formatting, typecheck, production build and 1,411 tests passed. Cypress evidence is recorded separately under T02. Hosted verification remains in #388/#400.
   - Depends on T01 and T02.
   - Trace
     - “Run `yarn run ci:local` for implementation review and carry the combined #293 checks into release readiness.” (Validation Strategy)
@@ -87,4 +88,4 @@ After checklist approval, fetch `origin/master`, rebase the assigned #212 branch
 - **Extra beyond plan** — None. The #293 work remains a separate decision and implementation.
 - **Atomicity fixes needed** — None. Operation admission, draft attribution, and destruction have separate commit boundaries.
 - **Validation mapping gaps** — None. The checklist names the focused suites and records the merge-order handoff.
-- **Pass/Fail: checklist achieves plan goals** — Pass. Ready for checklist review.
+- **Pass/Fail: checklist achieves plan goals** — Pass. The completed evidence is ready for implementation review.
