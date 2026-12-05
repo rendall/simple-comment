@@ -693,11 +693,10 @@ export class MongodbService extends AbstractDbService {
     text: string,
     authUserId?: UserId
   ): Promise<Success<Comment> | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser) return error401UserNotAuthenticated
 
-    const policyCheck = isUserAllowedTo(authUserId, Action.postComment)
+    const policyCheck = isUserAllowedTo(authUser.id, Action.postComment)
 
     if (policyCheck !== true) {
       return { ...error403Forbidden, body: policyCheck }
@@ -705,12 +704,6 @@ export class MongodbService extends AbstractDbService {
 
     if (text.length > policy.maxCommentLengthChars) {
       return error413CommentTooLong
-    }
-
-    const authUser = await this.findActiveUser(authUserId)
-
-    if (authUser === null) {
-      return error404UserUnknown
     }
 
     const comments: Collection<Comment | DeletedComment | Discussion> = (
@@ -730,7 +723,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     const lastComment = (await comments.findOne(
-      { userId: authUserId, dateDeleted: { $exists: false } },
+      { userId: authUser.id, dateDeleted: { $exists: false } },
       { sort: { dateCreated: -1 } }
     )) as Comment
 
@@ -750,7 +743,7 @@ export class MongodbService extends AbstractDbService {
       text,
       dateCreated: new Date(),
       parentId,
-      userId: authUserId,
+      userId: authUser.id,
       ...getCommentPublication(text, getUserRole(authUser).isModerator),
     } as Comment
 
@@ -808,10 +801,6 @@ export class MongodbService extends AbstractDbService {
       return error404CommentNotFound
     }
 
-    if (!authUserId && !policy.canPublicReadDiscussion) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
     if (!authUser && !policy.canPublicReadDiscussion) {
@@ -819,7 +808,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     if (
-      isGuestId(authUserId) &&
+      isGuestId(authUser?.id) &&
       !policy.canPublicReadDiscussion &&
       !policy.canGuestReadDiscussion
     ) {
@@ -1016,17 +1005,8 @@ export class MongodbService extends AbstractDbService {
     text: string,
     authUserId?: UserId
   ): Promise<Success<Comment> | Error> => {
-    const users = await this.getAccounts()
-    const authUser = authUserId
-      ? await users
-          .find<User>({ id: authUserId, ...activeAccountFilter })
-          .limit(1)
-          .next()
-      : null
-
-    if (!authUser) {
-      return error401UserNotAuthenticated
-    }
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser) return error401UserNotAuthenticated
 
     const comments: Collection<Comment | Discussion> = (
       await this.getDb()
@@ -1234,15 +1214,8 @@ export class MongodbService extends AbstractDbService {
     authUserId?: UserId,
     deletedReason?: string
   ): Promise<Success | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error404UserUnknown
-    }
+    if (!authUser) return error401UserNotAuthenticated
 
     const comments: Collection<Comment | Discussion> = (
       await this.getDb()
@@ -1373,14 +1346,10 @@ export class MongodbService extends AbstractDbService {
     newTopic: NewTopic,
     authUserId?: UserId
   ): Promise<Success<Topic> | Error> => {
-    if (!policy.canFirstVisitCreateTopic && !authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
-    if (authUserId && !authUser && !policy.canFirstVisitCreateTopic) {
-      return error404UserUnknown
+    if (!authUser && !policy.canFirstVisitCreateTopic) {
+      return error401UserNotAuthenticated
     }
 
     const { isAdmin } = getUserRole(authUser)
@@ -1388,7 +1357,7 @@ export class MongodbService extends AbstractDbService {
       return error403UserNotAuthorized
     }
 
-    if (!authUserId || !isAdmin) {
+    if (!isAdmin) {
       // User is anonymous, public can create topics, and referrer restrictions are true
       // Let's validate the topic. We do that by comparing the proposed topicId with the `referer` header
       // They should be the same. If not, reject it
@@ -1468,14 +1437,10 @@ export class MongodbService extends AbstractDbService {
     targetId: TopicId,
     authUserId?: UserId
   ): Promise<Success<Discussion> | Error> => {
-    if (!authUserId && !policy.canPublicReadDiscussion) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
     if (!authUser && !policy.canPublicReadDiscussion) {
-      return error404UserUnknown
+      return error401UserNotAuthenticated
     }
 
     const { isAdmin, isModerator } = getUserRole(authUser)
@@ -1663,14 +1628,10 @@ export class MongodbService extends AbstractDbService {
   topicListGET = async (
     authUserId?: UserId
   ): Promise<Success<Topic[]> | Error> => {
-    if (!authUserId && !policy.canPublicReadDiscussion) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
 
-    if (authUserId && !authUser && !policy.canPublicReadDiscussion) {
-      return error404UserUnknown
+    if (!authUser && !policy.canPublicReadDiscussion) {
+      return error401UserNotAuthenticated
     }
 
     const db = await this.getDb()
@@ -1697,15 +1658,8 @@ export class MongodbService extends AbstractDbService {
     topic: Pick<Topic, "title" | "isLocked">,
     authUserId?: UserId
   ): Promise<Success<Topic> | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error404UserUnknown
-    }
+    if (!authUser) return error401UserNotAuthenticated
 
     const targetId = topicId
     const comments: Collection<Comment | Topic> = (
@@ -1758,15 +1712,8 @@ export class MongodbService extends AbstractDbService {
     topicId: TopicId,
     authUserId?: UserId
   ): Promise<Success | Error> => {
-    if (!authUserId) {
-      return error401UserNotAuthenticated
-    }
-
     const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser) {
-      return error404UserUnknown
-    }
+    if (!authUser) return error401UserNotAuthenticated
 
     const discussions: Collection<Comment | Topic> = (
       await this.getDb()

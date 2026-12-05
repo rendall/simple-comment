@@ -66,7 +66,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “Reuse the actor record for role, ownership and visibility decisions.” (In Scope / Account authorization)
     - “A missing account or a committed deletion gives `401` on the next protected request” (Acceptance Criteria)
 
-- [ ] C09 `[backend]` Apply the same active-account result to discussion and comment authorization in `MongodbService`. Reuse `findActiveUser()` in `commentPUT()`. Align the missing-actor outcomes in `commentPOST()`, `commentDELETE()` and `topicPOST()`, `topicGET()`, `topicListGET()`, `topicPUT()` and `topicDELETE()` with `401` where authentication is required. Keep public discussion visibility and first-visit creation under their existing rules, including the referrer check. Preserve the existing active-actor checks in `commentGET()`, `commentHOLD()` and `commentAPPROVE()` and the merged edit-length rule. Validate with T01 and T05.
+- [x] C09 `[backend]` Apply the same active-account result to discussion and comment authorization in `MongodbService`. Reuse `findActiveUser()` in `commentPUT()`. Align the missing-actor outcomes in `commentPOST()`, `commentDELETE()` and `topicPOST()`, `topicGET()`, `topicListGET()`, `topicPUT()` and `topicDELETE()` with `401` where authentication is required. Keep public discussion visibility and first-visit creation under their existing rules, including the referrer check. Preserve the existing active-actor checks in `commentGET()`, `commentHOLD()` and `commentAPPROVE()` and the merged edit-length rule. Validate with T01 and T05.
   - Depends on C02.
   - Trace
     - “public operations apply the same policy and visibility as for an anonymous visitor” (In Scope / Account authorization)

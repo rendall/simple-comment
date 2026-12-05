@@ -719,6 +719,7 @@ describe("Account privilege persistence and administration", () => {
       })
       const result = await service.topicGET(topic.id, regular.id)
       expect(result).toMatchObject({ statusCode: 200 })
+      expect(result).toEqual(await service.topicGET(topic.id))
       const replies = (result.body as Discussion).replies
       expect(replies).toMatchObject([
         { id: published.id, text: published.text },
@@ -734,6 +735,47 @@ describe("Account privilege persistence and administration", () => {
       expect(
         await service.commentPUT(published.id, "An edit", regular.id)
       ).toBe(error401UserNotAuthenticated)
+      expect(await service.commentDELETE(published.id, regular.id)).toBe(
+        error401UserNotAuthenticated
+      )
+      expect(
+        await service.commentPOST(topic.id, "A new comment", regular.id)
+      ).toBe(error401UserNotAuthenticated)
+
+      const publicRead = jest.replaceProperty(
+        policy,
+        "canPublicReadDiscussion",
+        false
+      )
+      const publicCreate = jest.replaceProperty(
+        policy,
+        "canFirstVisitCreateTopic",
+        false
+      )
+      try {
+        expect(await service.topicGET(topic.id, regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+        expect(await service.topicListGET(regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+        expect(await service.topicPOST(topic, regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+        expect(
+          await service.topicPUT(
+            topic.id,
+            { title: "Changed", isLocked: true },
+            regular.id
+          )
+        ).toBe(error401UserNotAuthenticated)
+        expect(await service.topicDELETE(topic.id, regular.id)).toBe(
+          error401UserNotAuthenticated
+        )
+      } finally {
+        publicRead.restore()
+        publicCreate.restore()
+      }
     })
 
     test("keeps only the original ID and deletion time and prevents reuse", async () => {
