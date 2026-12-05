@@ -25,6 +25,7 @@
   setContext(discussionViewer, getViewerRevision)
   let visibleViewer = viewerRevision
   let latestLoad = 0
+  let discussionReadPending = false
   onDestroy(() => latestLoad++)
   const emptyTopicMessages = [
     "Looks like this topic is waiting for its first thoughts. Be the pioneer and start the conversation!",
@@ -52,20 +53,22 @@
     const viewer = getViewerRevision()
     const load = ++latestLoad
     const isCurrent = () => load === latestLoad && viewer === getViewerRevision()
-    await getOneDiscussion(discussionId)
-      .then(response => {
-        if (!isCurrent()) return
-        if (isResponseOk(response)) {
-          const topic = response.body as Discussion
-          updateDiscussionDisplay(topic, topic.replies)
-          send({ type: "SUCCESS" })
-        } else {
-          send({ type: "ERROR", error: response })
-        }
-      })
-      .catch(error => {
-        if (isCurrent()) send({ type: "ERROR", error })
-      })
+    discussionReadPending = true
+    try {
+      const response = await getOneDiscussion(discussionId)
+      if (!isCurrent()) return
+      if (isResponseOk(response)) {
+        const topic = response.body as Discussion
+        updateDiscussionDisplay(topic, topic.replies)
+        send({ type: "SUCCESS" })
+      } else {
+        send({ type: "ERROR", error: response })
+      }
+    } catch (error) {
+      if (isCurrent()) send({ type: "ERROR", error })
+    } finally {
+      if (load === latestLoad) discussionReadPending = false
+    }
   }
 
   const updateDiscussionDisplay = (
@@ -163,12 +166,13 @@
       .catch(error => send({ type: "ERROR", error }))
   }
 
-  // Update the single source of truth without roundtrip to the server
   const onCommentPosted = commentPostedEvent => {
     const { comment } = commentPostedEvent.detail
-    if (repliesFlatArray.some(reply => reply.id === comment.id)) return
-    repliesFlatArray = [{ ...comment, isNew: true }, ...repliesFlatArray]
-    updateDiscussionDisplay(discussion, repliesFlatArray)
+    if (!repliesFlatArray.some(reply => reply.id === comment.id)) {
+      repliesFlatArray = [{ ...comment, isNew: true }, ...repliesFlatArray]
+      updateDiscussionDisplay(discussion, repliesFlatArray)
+    }
+    if (discussionReadPending) refreshDiscussion()
   }
 
   const onCommentUpdated = commentUpdatedEvent => {
@@ -179,6 +183,7 @@
         : reply
     )
     updateDiscussionDisplay(discussion, repliesFlatArray)
+    if (discussionReadPending) refreshDiscussion()
   }
 
   const onReply = event => {

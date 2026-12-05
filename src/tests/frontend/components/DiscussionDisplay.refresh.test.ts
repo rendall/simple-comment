@@ -1,8 +1,14 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte"
 import { tick } from "svelte"
 import { writable, type Writable } from "svelte/store"
 import { beforeEach, expect, test, vi } from "vitest"
-import { getOneDiscussion, postComment } from "../../../apiClient"
+import { getOneDiscussion, postComment, putComment } from "../../../apiClient"
 import SimpleComment from "../../../components/SimpleComment.svelte"
 import * as auth from "../../../lib/auth-service"
 import type {
@@ -16,6 +22,7 @@ vi.mock("../../../apiClient", async importOriginal => ({
   ...(await importOriginal<typeof import("../../../apiClient")>()),
   getOneDiscussion: vi.fn(),
   postComment: vi.fn(),
+  putComment: vi.fn(),
 }))
 
 vi.mock("../../../frontend-utilities", async importOriginal => ({
@@ -24,7 +31,7 @@ vi.mock("../../../frontend-utilities", async importOriginal => ({
 }))
 
 const discussionId = "refresh-topic"
-const dateCreated = new Date("2026-01-01T00:00:00Z")
+const dateCreated = new Date()
 const author: User = { id: "author", name: "Comment author" }
 const original = {
   id: "existing-comment",
@@ -38,8 +45,9 @@ const posted = {
   ...original,
   id: "new-comment",
   text: "Saved new comment",
-  dateCreated: new Date("2026-01-01T00:01:00Z"),
+  dateCreated: new Date(dateCreated.valueOf() + 1000),
 }
+const edited = { ...original, text: "Saved comment edit" }
 
 const success = <T>(body: T, status = 200): ServerResponse<T> => ({
   ok: true,
@@ -87,6 +95,18 @@ const startSignInRefresh = async (viewer: Writable<User | undefined>) => {
   return read
 }
 
+const respond = async <T>(
+  request: PromiseWithResolvers<ServerResponse<T>>,
+  response: ServerResponse<T>
+) => {
+  request.resolve(response)
+  await request.promise
+  await tick()
+}
+
+const loadingIndicator = (container: HTMLElement) =>
+  container.querySelector(".simple-comment-discussion > .skeleton-comment")
+
 const submitPost = async () => {
   const write = Promise.withResolvers<ServerResponse<Comment>>()
   vi.mocked(postComment).mockReturnValueOnce(write.promise)
@@ -97,6 +117,35 @@ const submitPost = async () => {
   expect(postComment).toHaveBeenCalledWith(discussionId, posted.text)
   return write
 }
+
+const submitEdit = async () => {
+  const write = Promise.withResolvers<ServerResponse<Comment>>()
+  vi.mocked(putComment).mockReturnValueOnce(write.promise)
+  const row = within(screen.getByText(original.text).closest("article")!)
+  await fireEvent.click(row.getByRole("button", { name: /more options/ }))
+  await fireEvent.click(row.getByRole("button", { name: "Edit" }))
+  await fireEvent.input(screen.getByPlaceholderText("Your edit"), {
+    target: { value: edited.text },
+  })
+  await fireEvent.click(screen.getByRole("button", { name: "Update comment" }))
+  expect(putComment).toHaveBeenCalledWith(original.id, edited.text)
+  return write
+}
+
+const successfulWrites = [
+  {
+    method: "POST",
+    submit: submitPost,
+    response: success(posted, 201),
+    replies: [original, posted],
+  },
+  {
+    method: "PUT",
+    submit: submitEdit,
+    response: success(edited),
+    replies: [edited],
+  },
+]
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -117,11 +166,31 @@ test("keeps one row when a read already contains the acknowledged POST", async (
   read.resolve(discussion(original, posted))
   await screen.findByText(posted.text)
 
-  write.resolve(success(posted, 201))
-  await write.promise
-  await tick()
+  await respond(write, success(posted, 201))
 
   expect(screen.getAllByText(posted.text)).toHaveLength(1)
   expect(screen.getByPlaceholderText("Your comment")).toHaveValue("")
   expect(getOneDiscussion).toHaveBeenCalledTimes(2)
 })
+
+test.each(successfulWrites)(
+  "$method stays visible after an older discussion read resolves",
+  async ({ submit, response, replies }) => {
+    const { viewer, widget } = await showDiscussion()
+    const olderRead = await startSignInRefresh(viewer)
+    const replacement = holdDiscussionRead()
+    await respond(await submit(), response)
+    const savedText = response.body.text
+    expect(await screen.findByText(savedText)).toBeInTheDocument()
+
+    await respond(olderRead, discussion(original))
+    expect(screen.getByText(savedText)).toBeInTheDocument()
+    expect(getOneDiscussion).toHaveBeenCalledTimes(3)
+    expect(loadingIndicator(widget.container)).toBeInTheDocument()
+
+    await respond(replacement, discussion(...replies))
+    expect(screen.getByText(savedText)).toBeInTheDocument()
+    expect(loadingIndicator(widget.container)).not.toBeInTheDocument()
+    expect(getOneDiscussion).toHaveBeenCalledTimes(3)
+  }
+)
