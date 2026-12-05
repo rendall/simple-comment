@@ -1105,7 +1105,7 @@
         "summary": "Create a user",
         "description": "Anonymous registration is available when public user creation is enabled. Guest registration is subject to the guest creation policy.",
         "requestBody": {
-          "description": "Supply id, name, and email. Regular accounts require a password of at least seven characters, with no leading or trailing whitespace. Common passwords are rejected. Guest registration uses the guest ID and may omit the password. Only administrators can supply isVerified. Requests containing privilege, isModerator, isAdmin, or isOwner are rejected with HTTP 403. Send ampersand-separated key=value pairs with percent-encoded values. Encode spaces as %20 and literal plus signs as %2B.",
+          "description": "Supply id, name, and email. For regular accounts, id is the user handle and must contain 5–36 characters using only lowercase ASCII letters (a–z), digits (0–9), hyphens, and underscores. Invalid handle syntax returns HTTP 400. The generated guest ID format (for example, guest-aa123-abc12) is reserved for guest registration. Using it as a regular account handle returns HTTP 403. Regular accounts require a password of at least seven characters, with no leading or trailing whitespace. Common passwords are rejected. Guest registration uses the guest ID and may omit the password. Only administrators can supply isVerified. Requests containing privilege, isModerator, isAdmin, or isOwner are rejected with HTTP 403. Send ampersand-separated key=value pairs with percent-encoded values. Encode spaces as %20 and literal plus signs as %2B.",
           "required": true,
           "content": {
             "text/plain": {

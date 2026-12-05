@@ -32,7 +32,7 @@ The approved scope covers registered handle validation and signup feedback, the 
     - “Preserve manually entered handles as typed.” (In Scope)
     - “The form blocks invalid submissions and sends a valid handle unchanged, including a manually typed underscore.” (Acceptance Criteria)
 
-- [ ] C04 `[docs]` Document the registered-handle rules and reserved guest format in the `POST /user` request description in `src/schema/simple-comment-openapi3.json`.
+- [x] C04 `[docs]` Document the registered-handle rules and reserved guest format in the `POST /user` request description in `src/schema/simple-comment-openapi3.json`.
   - Depends on C01.
   - Validation — Parse the OpenAPI JSON and compare the description with the shared validator and backend status tests. Preserve the guest documentation applicable to the merged API.
   - Trace
