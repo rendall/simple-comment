@@ -224,3 +224,145 @@ test("creates an active guest when a trimmed name needs review", async () => {
   expect(self.challenge).toBeTruthy()
   expect(self.nameModeration?.pendingName).toBe("PaperCrane Guest")
 })
+
+test("keeps a legacy guest name during recovery and email-only updates", async () => {
+  const guestId = "guest-lg123-abc12"
+  const legacyName = "  A  "
+  const challenge = "legacy-guest-challenge"
+  await (await service.getDb()).collection("users").insertOne({
+    id: guestId,
+    name: legacyName,
+    email,
+    challenge,
+    privilege: Privilege.User,
+  })
+
+  const session = await service.authPOST(guestId, challenge)
+  expect(session.statusCode).toBe(200)
+  expect((await service.verifyGET(session.body)).body).toMatchObject({
+    user: guestId,
+  })
+
+  const otherEmail = "legacy-updated@example.test"
+  expect(
+    (await service.userPUT(guestId, { email: otherEmail }, guestId)).statusCode
+  ).toBe(204)
+  expect((await service.userGET(guestId, guestId)).body).toMatchObject({
+    id: guestId,
+    name: legacyName,
+    email: otherEmail,
+    challenge,
+  })
+  expect(
+    (await service.userPUT(guestId, { name: "  B  " }, guestId)).statusCode
+  ).toBe(400)
+  expect(
+    (await service.gauthPOST({ name: legacyName, email })).statusCode
+  ).toBe(400)
+})
+
+test("excludes pending names from complete discussion and comment response bodies", async () => {
+  const author = "private-name-author"
+  const topic = "private-name-topic"
+  const privateName = "PaperCrane Private Candidate"
+  const publicName = "Published Author"
+  const db = await service.getDb()
+  await db.collection<User>("users").insertOne({
+    id: author,
+    email,
+    name: publicName,
+    hash: "fixture-password-hash",
+  })
+  await db
+    .collection("comments")
+    .insertOne({ id: topic, title: "Test topic", dateCreated: new Date() })
+  expect(
+    (await service.userPUT(author, { name: privateName }, author)).statusCode
+  ).toBe(204)
+  expect((await service.userGET(author, author)).body).toHaveProperty(
+    "nameModeration.pendingName",
+    privateName
+  )
+
+  const expectPublicResponse = (
+    response: { statusCode: number; body: unknown },
+    statusCode: number
+  ) => {
+    expect(response.statusCode).toBe(statusCode)
+    const serialized = JSON.stringify(response.body)
+    expect(serialized).toContain(publicName)
+    expect(serialized).not.toContain(privateName)
+    expect(serialized).not.toMatch(
+      /"(pendingName|nameModeration|nameRevision|nameManuallyHeld|nameIsPlaceholder)":/
+    )
+  }
+
+  const root = await service.commentPOST(topic, "Published parent", author)
+  expectPublicResponse(root, 201)
+  if (typeof root.body === "string") throw new Error(root.body)
+  const reply = await service.commentPOST(
+    root.body.id,
+    "Published reply",
+    author
+  )
+  expectPublicResponse(reply, 201)
+  if (typeof reply.body === "string") throw new Error(reply.body)
+  expectPublicResponse(
+    await service.commentPUT(reply.body.id, "Edited reply", author),
+    200
+  )
+
+  const publicAuthor = expect.objectContaining({ id: author, name: publicName })
+  const rootComment = expect.objectContaining({
+    id: root.body.id,
+    user: publicAuthor,
+  })
+  const nestedReply = expect.objectContaining({
+    id: reply.body.id,
+    user: publicAuthor,
+  })
+  for (const viewer of [undefined, author, reviewer]) {
+    const discussion = await service.topicGET(topic, viewer)
+    expectPublicResponse(discussion, 200)
+    expect(discussion.body).toMatchObject({
+      replies: expect.arrayContaining([rootComment, nestedReply]),
+    })
+
+    const focused = await service.commentGET(root.body.id, viewer)
+    expectPublicResponse(focused, 200)
+    expect(focused.body).toMatchObject({
+      user: publicAuthor,
+      replies: expect.arrayContaining([nestedReply]),
+    })
+  }
+})
+
+test.each([
+  ["self", reviewer, reviewer],
+  ["an equal-privilege account", reviewer, "equal-reviewer"],
+  ["a higher-privilege account", "lower-reviewer", reviewer],
+])("rejects all moderation writes against %s", async (_case, actor, target) => {
+  const users = (await service.getDb()).collection("users")
+  const revision = "reviewed-revision"
+  await users.updateOne(
+    { id: target },
+    {
+      $set: {
+        pendingName: { name: "PaperCrane Privileged", revision },
+        nameRevision: revision,
+      },
+    }
+  )
+  const before = await users.findOne({ id: target })
+  expect(before).toMatchObject({
+    nameRevision: revision,
+    pendingName: { revision },
+  })
+
+  for (const action of ["approve", "dismiss", "hide"] as const) {
+    expect(
+      (await service.moderateName(target, action, revision, actor)).statusCode
+    ).toBe(403)
+  }
+  expect(await users.findOne({ id: target })).toEqual(before)
+})
