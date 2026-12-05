@@ -84,7 +84,7 @@ export const handler = async (event: NetlifyRequest) => {
           return service.userPOST(getNewUserInfo(event.body), authUserId)
         else return new Promise<Error>(resolve => resolve(error400BadRequest))
       case "PUT":
-        if (review === "approve" || review === "dismiss") {
+        if (review === "approve" || review === "dismiss" || review === "hide") {
           const revision = new URLSearchParams(event.body ?? "").get("revision")
           return targetId && revision !== null
             ? service.moderateName(targetId, review, revision, authUserId)

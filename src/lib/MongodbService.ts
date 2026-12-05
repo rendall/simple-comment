@@ -615,7 +615,7 @@ export class MongodbService extends AbstractDbService {
 
   moderateName = async (
     targetId: UserId,
-    action: Exclude<NameReviewAction, "hide">,
+    action: NameReviewAction,
     revision: string,
     authUserId?: UserId
   ): Promise<Success | Error> => {
@@ -629,7 +629,12 @@ export class MongodbService extends AbstractDbService {
       return error403UserNotAuthorized
 
     const pending = target.pendingName
-    if (!pending || pending.revision !== revision) return nameChanged
+    if (action === "hide") {
+      if (target.nameManuallyHeld || (target.nameRevision ?? "") !== revision)
+        return nameChanged
+    } else if (!pending || pending.revision !== revision) {
+      return nameChanged
+    }
 
     const result = await (
       await this.getAccounts()
@@ -643,10 +648,14 @@ export class MongodbService extends AbstractDbService {
       {
         $set: {
           nameRevision: randomUUID(),
-          ...(action === "approve" && { name: pending.name }),
+          ...(action === "approve" && pending && { name: pending.name }),
+          ...(action === "hide" && {
+            name: neutralPublicName,
+            nameManuallyHeld: true,
+          }),
         },
         $unset: {
-          pendingName: "",
+          ...(action !== "hide" && { pendingName: "" }),
           ...(action === "approve" && { nameManuallyHeld: "" }),
         },
       }

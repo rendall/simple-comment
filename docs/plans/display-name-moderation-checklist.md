@@ -74,7 +74,7 @@ Implementation baseline — [`52a873f`](https://github.com/rendall/simple-commen
     - “Approve publishes the reviewed submission. Dismiss removes that submission and keeps the existing public name or neutral label.” (Give visitors and moderators a small review flow)
     - “Use a submission revision when approving or dismissing so a concurrent edit, even one that changes back to the same spelling, cannot inherit an old decision.” (Give visitors and moderators a small review flow)
 
-- [ ] C10 `[api]` Hide an already public name through a guarded action in `src/functions/user.ts` and `src/lib/MongodbService.ts`. Compare the reviewed public version on an active, strictly lower-privilege target atomically. Apply the manual hold and public fallback while keeping any pending submission. Describe the action in `src/schema/simple-comment-openapi3.json`.
+- [x] C10 `[api]` Hide an already public name through a guarded action in `src/functions/user.ts` and `src/lib/MongodbService.ts`. Compare the reviewed public version on an active, strictly lower-privilege target atomically. Apply the manual hold and public fallback while keeping any pending submission. Describe the action in `src/schema/simple-comment-openapi3.json`.
   - Depends on C09.
   - Validation — In the backend suite, verify stale, unauthorized and deleted targets are rejected. Verify successful hide, a replacement while held, and dismissal until explicit approval. Check that stored comment publication data is unchanged.
   - Trace
