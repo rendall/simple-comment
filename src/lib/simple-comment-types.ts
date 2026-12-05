@@ -169,7 +169,7 @@ export type ActionType = (typeof Action)[keyof typeof Action]
 export type Policy = {
   isGuestAccountAllowed: boolean // if true, a visitor can post anonymously using a guest account. if false, only authenticated users can comment.
   canFirstVisitCreateTopic: boolean // if a discussion does not exist for a page, shall it be created when visited for the first time, or does admin create all topics?
-  canGuestCreateUser: boolean // can a user with guest credentials create (their own) user profile? if 'canPublicCreateUser' is set to 'true' this setting is ignored
+  canGuestCreateUser: boolean // enable new guest signup with isGuestAccountAllowed, and regular signup by active guests when canPublicCreateUser is false
   canGuestReadDiscussion: boolean // can a user with guest credentials browse and read discussions? if 'canPublicReadDiscussion' is set to 'true' this setting is ignored
   canGuestReadUser: boolean // can a user with guest credentials view user profiles? if 'canPublicReadUser' is true, this setting is ignored
   canPublicCreateUser: boolean // can a user with no credentials create (their own) user profile?

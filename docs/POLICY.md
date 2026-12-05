@@ -27,7 +27,7 @@ Rebuild and deploy the changed release, then use its matching widget assets on y
 {
   isGuestAccountAllowed : boolean, // if true, a visitor can post anonymously using a guest account. if false, only authenticated users can comment.
   canFirstVisitCreateTopic : boolean, // if a discussion does not exist for a page, shall it be created when visited for the first time, or does admin create all topics?
-  canGuestCreateUser : boolean, // can a user with guest credentials create (their own) user profile? if 'canPublicCreateUser' is set to 'true' this setting is ignored
+  canGuestCreateUser : boolean, // enable new guest signup along with isGuestAccountAllowed, and allow active guests to register regular accounts when canPublicCreateUser is false
   canGuestReadDiscussion : boolean, // can a user with guest credentials browse and read discussions? if 'canPublicReadDiscussion' is set to 'true' this setting is ignored
   canGuestReadUser : boolean, // can a user with guest credentials view user profiles? if 'canPublicReadUser' is true, this setting is ignored
   canPublicCreateUser : boolean, // can a user with no credentials create (their own) user profile?
@@ -37,3 +37,5 @@ Rebuild and deploy the changed release, then use its matching widget assets on y
   maxCommentLengthChars : number, // Attempting to post a comment longer than this number of characters will be rejected by the API
 }
 ```
+
+New guest signup requires both `isGuestAccountAllowed` and `canGuestCreateUser`. `canPublicCreateUser` governs anonymous registration of regular accounts.

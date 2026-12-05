@@ -4,13 +4,13 @@ Guest participation lets visitors comment using a guest identity and manage thei
 
 ## First guest sign-in
 
-When policy allows new guest accounts, the widget sends `POST /gauth` from a trusted origin. The API sets the deployment’s active [HttpOnly session cookie](API.md#session-cookies). The widget uses `GET /verify` to read the guest ID from the token claims, then calls `POST /user` to create the guest account.
+When policy allows new guest accounts, the widget sends the display name and email to `POST /gauth` from a trusted origin. The API creates the guest account, sets the active [HttpOnly session cookie](API.md#session-cookies), and returns the created ID. The widget checks that ID in `GET /verify` and in the guest's own profile before saving the verified identity for recovery.
 
-A tool can use `POST /gauth?token=true` to receive a guest JWT without setting a cookie. Send that JWT as an HTTP Bearer token to verify it and create the guest account. [Guest API contract](API.md#gauth)
+A tool can send the same profile to `POST /gauth?token=true` to create the guest account and receive a guest JWT. Send it as an HTTP Bearer token on subsequent requests. [Guest API contract](API.md#gauth)
 
 ## Returning guests and sign-out
 
-If the session cookie is missing or expired, startup verification returns `401` and the widget shows the visitor as signed out. A usable guest ID and challenge stay in the existing browser record. Recovery starts the next time the visitor chooses to continue as a guest.
+If the session cookie is missing or expired, or its account is gone, startup verification returns `401` and the widget shows the visitor as signed out. A usable guest ID and challenge stay in the existing browser record. Recovery starts the next time the visitor chooses to continue as a guest.
 
 The widget sends the saved credentials to `POST /auth`, then checks that the session and profile identify the saved guest. Once verified, the visitor can manage comments they previously posted under that identity.
 

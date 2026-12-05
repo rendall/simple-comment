@@ -72,7 +72,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “public operations apply the same policy and visibility as for an anonymous visitor” (In Scope / Account authorization)
     - “Protected operations reuse their existing actor read.” (Acceptance Criteria)
 
-- [ ] C10 `[docs]` Document the session and guest API in `src/schema/simple-comment-openapi3.json`, `docs/API.md`, `docs/GUEST_AUTHENTICATION_FLOW.md` and `docs/POLICY.md` wherever the contract changes. Include both `/gauth` response modes, status conventions for verification and protected routes, explicit logout and ordinary registration. Document the two existing flags required for new guest issuance, including the `Policy` field guidance in `src/lib/simple-comment-types.ts`. Preserve the merged edit-length response and existing registered-handle rules. Validate with T02 and T06.
+- [x] C10 `[docs]` Document the session and guest API in `src/schema/simple-comment-openapi3.json`, `docs/API.md`, `docs/GUEST_AUTHENTICATION_FLOW.md` and `docs/POLICY.md` wherever the contract changes. Include both `/gauth` response modes, status conventions for verification and protected routes, explicit logout and ordinary registration. Document the two existing flags required for new guest issuance, including the `Policy` field guidance in `src/lib/simple-comment-types.ts`. Preserve the merged edit-length response and existing registered-handle rules. Validate with T02 and T06.
   - Depends on C03 through C09.
   - Trace
     - “Adjust the widget's guest sign-in, the OpenAPI 3 contract and the affected API, policy and maintenance guides together.” (In Scope / Account creation and session issuance)
