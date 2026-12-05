@@ -1,6 +1,6 @@
 # Production widget asset budgets
 
-Proposed for maintainer review. [Issue #417](https://github.com/rendall/simple-comment/issues/417) · [1.0 release readiness #400](https://github.com/rendall/simple-comment/issues/400) · [Asset measurement #260](https://github.com/rendall/simple-comment/issues/260)
+Plan and four limits approved for checklist authoring on December 5, 2026. [PR #420](https://github.com/rendall/simple-comment/pull/420) · [Issue #417](https://github.com/rendall/simple-comment/issues/417) · [1.0 release readiness #400](https://github.com/rendall/simple-comment/issues/400) · [Asset measurement #260](https://github.com/rendall/simple-comment/issues/260)
 
 ## Goal
 
@@ -33,11 +33,11 @@ yarn --silent run perf:assets dist
 
 Two invocations against the same fresh output returned byte-for-byte identical reports. The earlier reference used the same API URL and compression profile. Since that reference, startup grew by 3,415 raw and 1,358 gzip bytes, with the growth in initial JavaScript. Deferred totals match the historical reference. The repeat verifies reporter consistency for this build. A hosted build comparison is part of implementation validation. [Historical production asset reference](../PERFORMANCE.md#production-asset-reference)
 
-### Recommended initial limits
+### Approved initial limits
 
-All figures are bytes. These limits are proposals for approval.
+All figures are bytes. The table records the initial approval decision. The version-controlled budget file will supply the limits used by the check.
 
-| Metric                   | Historical reference | Fresh master | Proposed limit | Headroom over master |
+| Metric                   | Historical reference | Fresh master | Approved limit | Headroom over master |
 | ------------------------ | -------------------: | -----------: | -------------: | -------------------: |
 | Initial JS/CSS raw       |              217,049 |      220,464 |        228,000 |        7,536 (3.42%) |
 | Initial JS/CSS gzip      |               69,467 |       70,825 |         74,000 |        3,175 (4.48%) |
@@ -53,7 +53,7 @@ The combined limits allow only 2,302 more raw bytes and 837 more gzip bytes of g
 - Add an explicit `--check-budget` mode to the existing asset reporter. Use its measured totals in-process and its existing regular embed profile with no extra preloads. Keep the report-only JSON interface available for comparisons. The check reports all four measured values and limits in integer bytes, highlights any overage, and gives the measured file paths or the relevant measurement error. Equality passes. Any exceeded limit, invalid budget definition or failed measurement exits nonzero. [Asset reporter](../../scripts/measure-embed-assets.ts)
 - Put the four approved limits in `scripts/embed-asset-budgets.json` and read them from the reporter. Link to that file from `PERFORMANCE.md` and record the fresh baseline, measurement inputs, decision and rationale there while retaining the historical reference. Record any later budget change or scoped exception with explicit maintainer approval, matched evidence, rationale, and applicable conditions. Carry an approved exception through a reviewed change to the authoritative definition when needed for CI. [Performance records](../PERFORMANCE.md#performance-records)
 - Use one shared package command, `yarn run ci:build`, for the build portion of `ci:local` and the GitHub `build-gate`. Run the existing production build once and check its freshly emitted `dist` immediately. Preserve the frozen install flags, gate order and aggregate required check. Select the exact Node version from `.nvmrc` in the hosted build gate and require the matching runtime for local parity. Use Yarn 1.22.22 and the checked-in lockfile. Report the zlib version and use Node builds with the documented bundled zlib. Treat an incompatible measurement toolchain as a setup error. Set `CI=true`, `NODE_ENV=production`, `TZ=UTC` and the fixed relative API URL in the shared build command so developer or runner defaults cannot change those inputs. [Build scripts](../../package.json) · [GitHub workflow](../../.github/workflows/netlify-api-test.yml) · [Local parity](../../scripts/ci-local.sh)
-- Coordinate with #400 on the final API URL setting name. The current master input is `VITE_SIMPLE_COMMENT_API_URL`. If #400 lands first, use its agreed spelling. If #417 lands first, #400 updates the shared command with the rename and verifies the same URL is compiled into the widget. Keep the value `/.netlify/functions` on both paths and compare output under the same toolchain when changing the input. [Configuration cleanup #400](https://github.com/rendall/simple-comment/issues/400)
+- Use `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared build command for #417. The later configuration cleanup in #419 updates `yarn run ci:build` with the approved setting name, keeps the fixed relative value for budget measurements, and verifies the same URL is compiled into the widget under matched build inputs. [Configuration cleanup #419](https://github.com/rendall/simple-comment/issues/419)
 
 ## Out of Scope
 
@@ -75,4 +75,4 @@ The combined limits allow only 2,302 more raw bytes and 837 more gzip bytes of g
 
 ## Review Decision
 
-Review the four proposed limits, the shared build profile and the validation strategy together. Recheck master before implementation validation and bring material baseline changes back for review. Record explicit approval of the plan and budgets before drafting the executable checklist. Implementation requires approval of that checklist. [Planning conventions](../norms/plan.md)
+The maintainer approved the four limits, shared build profile and validation strategy in the task conversation on December 5, 2026. Recheck master before implementation validation and bring material baseline changes back for review. Continue the work in PR #420 after explicit approval of the executable checklist. [Checklist](widget-asset-budgets-checklist.md) · [Planning conventions](../norms/plan.md)
