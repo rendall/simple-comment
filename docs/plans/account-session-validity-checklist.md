@@ -26,7 +26,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “Centralize the check in the existing active-account lookup, using the `users.id` index and primary reads.” (In Scope / Account authorization)
     - “An active result must match the signed ID and exclude deleted-account reservations.” (In Scope / Account authorization)
 
-- [ ] C03 `[backend]` Move owner initialization and the existing best-effort role backfill from `MongodbService.userGET()` to `authPOST()`. Check the current configured password first. Preserve the owner defaults and effective role, and keep ID and stored-email sign-in for an existing owner. Reuse the ID-specific duplicate-key check on the insert and accept a concurrent active owner after re-reading it. Preserve a reservation and propagate unrelated initialization failures. Issue the token after a successful creation or resolution of the active owner. Validate with T02 and T04.
+- [x] C03 `[backend]` Move owner initialization and the existing best-effort role backfill from `MongodbService.userGET()` to `authPOST()`. Check the current configured password first. Preserve the owner defaults and effective role, and keep ID and stored-email sign-in for an existing owner. Reuse the ID-specific duplicate-key check on the insert and accept a concurrent active owner after re-reading it. Preserve a reservation and propagate unrelated initialization failures. Issue the token after a successful creation or resolution of the active owner. Validate with T02 and T04.
   - Depends on C02.
   - Trace
     - “checks the configured password before creating a missing owner” (In Scope / Account creation and session issuance)

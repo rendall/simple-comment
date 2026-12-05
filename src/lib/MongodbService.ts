@@ -98,7 +98,6 @@ const {
   jwtSecret,
   moderatorContactEmail: simpleCommentModeratorEmail,
   moderatorId: simpleCommentModeratorId,
-  moderatorPassword: simpleCommentModeratorPassword,
 } = getBackendEnv()
 
 type AccountReservation = Pick<User, "_id" | "id"> & { dateDeleted: Date }
@@ -267,7 +266,9 @@ export class MongodbService extends AbstractDbService {
   private findActiveUser = async (id?: UserId) => {
     if (typeof id !== "string" || id.length === 0) return null
 
-    const user = await (await this.getAccounts()).findOne<WithId<User>>(
+    const user = await (
+      await this.getAccounts()
+    ).findOne<WithId<User>>(
       { id, ...activeAccountFilter },
       { readPreference: "primary" }
     )
@@ -285,59 +286,80 @@ export class MongodbService extends AbstractDbService {
     this._notificationService = notificationService
   }
 
-  /**
-   * Accept a user name and password, return authentication token
-   *
-   * returns AuthToken
-   **/
-  authPOST = (identification: string | Email, password: string) =>
-    new Promise<Success<AuthToken> | Error>((resolve, reject) =>
-      this.getAccounts()
-        .then(users =>
-          users.findOne(
-            isEmail(identification)
-              ? { email: identification }
-              : { id: identification }
-          )
+  private initializeOwner = async (
+    users: Collection<StoredAccount>,
+    password: string,
+    account?: User
+  ) => {
+    let owner = account
+    if (!owner) {
+      const newOwner: User = {
+        id: simpleCommentModeratorId,
+        name: "Simple Comment Moderator",
+        privilege: Privilege.Admin,
+        hash: await hashPassword(password),
+        email: simpleCommentModeratorEmail,
+      }
+      try {
+        const inserted = await users.insertOne(newOwner)
+        if (!inserted.acknowledged) throw error500UpdateError
+        return
+      } catch (error) {
+        if (!isDuplicateUserIdError(error)) throw error
+        const stored = await users.findOne(
+          { id: simpleCommentModeratorId },
+          { readPreference: "primary" }
         )
-        .then(async user => {
-          if (isAccountReservation(user)) {
-            reject(error404UserUnknown)
-            return
-          }
+        if (isAccountReservation(stored)) throw error404UserUnknown
+        if (!isUser(stored) || stored.id !== simpleCommentModeratorId)
+          throw error
+        owner = stored
+      }
+    }
 
-          const account = isUser(user) ? user : undefined
-          if ((account?.id ?? identification) === simpleCommentModeratorId) {
-            if (password !== getBackendEnv().moderatorPassword) {
-              reject(error401BadCredentials)
-              return
-            }
+    if (!("privilege" in owner)) {
+      await users
+        .updateOne(
+          {
+            _id: owner._id,
+            ...activeAccountFilter,
+            privilege: { $exists: false },
+          },
+          { $set: { privilege: Privilege.Admin } }
+        )
+        .catch(() => console.error("Owner privilege initialization failed"))
+    }
+  }
 
-            const authToken = getAuthToken(simpleCommentModeratorId)
-            resolve({ ...success200OK, body: authToken })
-          } else if (!account) {
-            reject(error404UserUnknown)
-          } else if (isGuestId(identification)) {
-            // Guest authentication relies only on a challenge
-            if (password === account.challenge) {
-              const authToken = getAuthToken(account.id)
-              resolve({ ...success200OK, body: authToken })
-            } else reject(error401BadCredentials)
-          } else {
-            if (!account.hash) {
-              reject(error401BadCredentials)
-              return
-            }
-            const isSame = await comparePassword(password, account.hash)
-            if (!isSame) reject(error401BadCredentials)
-            else {
-              const authToken = getAuthToken(account.id)
-              resolve({ ...success200OK, body: authToken })
-            }
-          }
-        })
-        .catch(reject)
+  /** Accept credentials and return an authentication token for the account. */
+  authPOST = async (
+    identification: string | Email,
+    password: string
+  ): Promise<Success<AuthToken>> => {
+    const users = await this.getAccounts()
+    const user = await users.findOne(
+      isEmail(identification)
+        ? { email: identification }
+        : { id: identification },
+      { readPreference: "primary" }
     )
+    if (isAccountReservation(user)) throw error404UserUnknown
+
+    const account = isUser(user) ? user : undefined
+    if ((account?.id ?? identification) === simpleCommentModeratorId) {
+      if (password !== getBackendEnv().moderatorPassword)
+        throw error401BadCredentials
+      await this.initializeOwner(users, password, account)
+      return { ...success200OK, body: getAuthToken(simpleCommentModeratorId) }
+    }
+
+    if (!account) throw error404UserUnknown
+    const validCredentials = isGuestId(identification)
+      ? password === account.challenge
+      : account.hash && (await comparePassword(password, account.hash))
+    if (!validCredentials) throw error401BadCredentials
+    return { ...success200OK, body: getAuthToken(account.id) }
+  }
 
   /**
    * User created
@@ -484,55 +506,8 @@ export class MongodbService extends AbstractDbService {
     }
 
     const users = await this.getAccounts()
-    let user = await users.findOne({ id: targetUserId })
-
-    if (!user) {
-      const isModerator =
-        authUserId === targetUserId && authUserId === simpleCommentModeratorId
-
-      if (!isModerator) {
-        return error404UserUnknown
-      }
-
-      // The Big Moderator is authenticated but has no user object in the database
-      // We shall create it now
-      const hash = await hashPassword(simpleCommentModeratorPassword)
-
-      const adminUser: User = {
-        id: targetUserId,
-        name: "Simple Comment Moderator",
-        privilege: Privilege.Admin,
-        hash,
-        email: simpleCommentModeratorEmail,
-      }
-      try {
-        await users.insertOne(adminUser)
-        return { ...success200OK, body: toAdminSafeUser(adminUser) }
-      } catch (error) {
-        if (!isDuplicateUserIdError(error)) throw error
-        user = await users.findOne({ id: targetUserId })
-        if (!user) throw error
-      }
-    }
-
-    if (isAccountReservation(user)) return error404UserUnknown
-
-    if (
-      targetUserId === simpleCommentModeratorId &&
-      authUserId === targetUserId &&
-      !("privilege" in user)
-    ) {
-      await users
-        .updateOne(
-          {
-            id: targetUserId,
-            ...activeAccountFilter,
-            privilege: { $exists: false },
-          },
-          { $set: { privilege: Privilege.Admin } }
-        )
-        .catch(() => console.error("Owner privilege initialization failed"))
-    }
+    const user = await users.findOne({ id: targetUserId })
+    if (!user || isAccountReservation(user)) return error404UserUnknown
 
     const storedAuthUser = authUserId
       ? await users.findOne({ id: authUserId })

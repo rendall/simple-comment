@@ -73,7 +73,8 @@ const MONGO_DB = global.__MONGO_DB_NAME__
 
 describe("User ID uniqueness", () => {
   const service = new MongodbService(MONGO_URI, `${MONGO_DB}-unique-user-ids`)
-  const ownerId = getBackendEnv().moderatorId
+  const { moderatorId: ownerId, moderatorPassword: ownerPassword } =
+    getBackendEnv()
   const registration = {
     id: "concurrent-signup",
     name: "Test Account",
@@ -170,22 +171,22 @@ describe("User ID uniqueness", () => {
     expect(await users.countDocuments()).toBe(0)
   })
 
-  test("returns the same stored owner when both initializations reach the insert", async () => {
+  test("issues sessions for one stored owner when both sign-ins reach the insert", async () => {
     const inserts = waitForBothInserts()
 
     const [first, second] = await Promise.all([
-      service.userGET(ownerId, ownerId),
-      service.userGET(ownerId, ownerId),
+      service.authPOST(ownerId, ownerPassword),
+      service.authPOST(ownerId, ownerPassword),
     ])
 
     const accounts = await users.find<User>({ id: ownerId }).toArray()
     expect(inserts).toHaveBeenCalledTimes(2)
     expect(accounts).toHaveLength(1)
-    expect(first).toMatchObject({
-      statusCode: 200,
-      body: toAdminSafeUser(accounts[0]),
-    })
-    expect(second).toEqual(first)
+    expect(accounts[0].privilege).toBe(Privilege.Admin)
+    for (const result of [first, second]) {
+      expect(result.statusCode).toBe(200)
+      expect(decodeAuthToken(result.body).user).toBe(ownerId)
+    }
   })
 
   const arrangeWinningRecord = (
@@ -211,10 +212,9 @@ describe("User ID uniqueness", () => {
     }
     arrangeWinningRecord(winner)
 
-    expect(await service.userGET(ownerId, ownerId)).toMatchObject({
-      statusCode: 200,
-      body: toAdminSafeUser(winner),
-    })
+    const result = await service.authPOST(ownerId, ownerPassword)
+    expect(result.statusCode).toBe(200)
+    expect(decodeAuthToken(result.body).user).toBe(ownerId)
     expect(
       await users.find({ id: ownerId }, { projection: { _id: 0 } }).toArray()
     ).toEqual([winner])
@@ -224,7 +224,9 @@ describe("User ID uniqueness", () => {
     const reservation = { id: ownerId, dateDeleted: new Date("2026-01-01") }
     arrangeWinningRecord(reservation)
 
-    expect(await service.userGET(ownerId, ownerId)).toBe(error404UserUnknown)
+    await expect(service.authPOST(ownerId, ownerPassword)).rejects.toBe(
+      error404UserUnknown
+    )
     expect(
       await users.find({ id: ownerId }, { projection: { _id: 0 } }).toArray()
     ).toEqual([reservation])
@@ -246,7 +248,9 @@ describe("User ID uniqueness", () => {
         .spyOn(Collection.prototype, "insertOne")
         .mockRejectedValueOnce(failure)
 
-      await expect(service.userGET(ownerId, ownerId)).rejects.toBe(failure)
+      await expect(service.authPOST(ownerId, ownerPassword)).rejects.toBe(
+        failure
+      )
       expect(reads).toHaveBeenCalledTimes(lookups)
       expect(await users.countDocuments()).toBe(0)
     }
@@ -302,15 +306,18 @@ describe("Account privilege persistence and administration", () => {
     await expect(service.authPOST(ownerId, rotatedPassword)).rejects.toBe(
       error401BadCredentials
     )
+    expect(await service.userGET(ownerId, ownerId)).toBe(error404UserUnknown)
+    expect(await users.findOne({ id: ownerId })).toBeNull()
     await expectOwnerToken(ownerId, originalOwnerPassword)
+
+    const storedOwner = await users.findOne({ id: ownerId })
+    if (!storedOwner?.hash)
+      throw new Error("Expected a bootstrapped owner hash")
     expect(await service.userGET(ownerId, ownerId)).toMatchObject({
       statusCode: 200,
       body: { id: ownerId, isOwner: true },
     })
 
-    const storedOwner = await users.findOne({ id: ownerId })
-    if (!storedOwner?.hash)
-      throw new Error("Expected a bootstrapped owner hash")
     await expect(
       comparePassword(originalOwnerPassword, storedOwner.hash)
     ).resolves.toBe(true)
@@ -334,6 +341,7 @@ describe("Account privilege persistence and administration", () => {
 
   test("persists role 0 for regular registration and role 2 for owner bootstrap", async () => {
     const users = db.collection<User>("users")
+    await service.authPOST(ownerId, originalOwnerPassword)
     expect(await service.userGET(ownerId, ownerId)).toMatchObject({
       statusCode: 200,
       body: { privilege: Privilege.Owner, isOwner: true },
@@ -366,7 +374,7 @@ describe("Account privilege persistence and administration", () => {
     })
     expect(await users.findOne({ id: ownerId })).not.toHaveProperty("privilege")
 
-    await service.userGET(ownerId, ownerId)
+    await service.authPOST(ownerId, originalOwnerPassword)
     expect(await users.findOne({ id: ownerId })).toMatchObject({
       privilege: Privilege.Admin,
     })
@@ -375,6 +383,7 @@ describe("Account privilege persistence and administration", () => {
       { id: ownerId },
       { $set: { privilege: Privilege.User } }
     )
+    await service.authPOST(ownerId, originalOwnerPassword)
     expect(await service.userGET(ownerId, ownerId)).toMatchObject({
       body: { privilege: Privilege.Owner, isOwner: true },
     })
