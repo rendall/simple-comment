@@ -1,6 +1,6 @@
 # Active account session validity checklist
 
-Status — Draft for maintainer approval · Implementation base `5bedb24`
+Status — Approved for implementation at `af7a2b5` · Implementation base `5bedb24`
 
 Source plan: [Reconciled plan at `0518a3e`](https://github.com/rendall/simple-comment/blob/0518a3e15cddf3098c5e1c3d60b670256a5c3459/docs/plans/account-session-validity.md) · [Approved design at `c8ede38`](https://github.com/rendall/simple-comment/blob/c8ede38fcf3fa80f95f9949395589d89740bc4e1/docs/plans/account-session-validity.md) · [Issue #293](https://github.com/rendall/simple-comment/issues/293)
 
