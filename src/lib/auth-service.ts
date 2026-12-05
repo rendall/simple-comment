@@ -26,10 +26,9 @@ import { get, writable } from "svelte/store"
 import { interpret } from "xstate"
 import type { EventFrom, StateValueFrom } from "xstate"
 import {
-  createGuestUser,
+  createGuestSession,
   createUser,
   deleteAuth,
-  getGuestToken,
   postAuth,
   updateUser,
   verifySelf,
@@ -43,6 +42,7 @@ import {
 } from "./auth-persistence"
 import { loginMachine } from "./login.xstate"
 import { error401BadCredentials, error404UserUnknown } from "./messages"
+import { isGuestId } from "./shared-utilities"
 import type {
   Email,
   ServerResponse,
@@ -230,8 +230,14 @@ export const createAuthService = (
     return result
   }
 
-  const verifyCurrentUser = (operation: AuthOperation) =>
-    runStep(operation, () => verifySelf(() => requireCurrent(operation)))
+  const verifyCurrentUser = (operation: AuthOperation, expectedId?: UserId) =>
+    runStep(operation, () =>
+      verifySelf(claim => {
+        requireCurrent(operation)
+        if (expectedId !== undefined && claim.user !== expectedId)
+          throw new Error("Guest session did not match the expected identity")
+      })
+    )
 
   const send = (
     operation: AuthOperation,
@@ -472,28 +478,19 @@ export const createAuthService = (
           const guestIdentity =
             storedGuest ?? persistence.loadStoredGuestIdentity()
 
-          const createNewGuest = async (): Promise<void> => {
-            const guestTokenResponse = await runStep(operation, getGuestToken)
-
-            if (!guestTokenResponse.ok) throw guestTokenResponse
-
-            const tokenClaimResponse = await runStep(operation, verifyUser)
-
-            if (!tokenClaimResponse.ok) throw tokenClaimResponse
-
-            const createGuestResponse = await runStep(operation, () =>
-              createGuestUser({
-                id: tokenClaimResponse.body.user,
-                name: displayName,
-                email,
-              })
+          const createNewGuest = async () => {
+            const response = await runStep(operation, () =>
+              createGuestSession({ name: displayName, email })
             )
-
-            if (!createGuestResponse.ok) throw createGuestResponse
+            if (!response.ok) throw response
+            const id = response.body?.id
+            if (typeof id !== "string" || !isGuestId(id))
+              throw new Error("Guest signup did not return a guest ID")
+            return id
           }
 
-          const reuseStoredGuest = async (): Promise<boolean> => {
-            if (!hasReusableGuestCredentials(guestIdentity)) return false
+          const reuseStoredGuest = async () => {
+            if (!hasReusableGuestCredentials(guestIdentity)) return undefined
 
             const { id, challenge } = guestIdentity
 
@@ -510,7 +507,7 @@ export const createAuthService = (
                 (response?.status === error404UserUnknown.statusCode &&
                   response.body === error404UserUnknown.body)
               )
-                return false
+                return undefined
               throw error
             }
 
@@ -518,28 +515,21 @@ export const createAuthService = (
             if (!verifyResponse.ok) throw verifyResponse
             if (verifyResponse.body?.user !== id)
               throw new Error("Guest session did not match the saved identity")
-            return true
+            return id
           }
 
           try {
-            const reusedStoredGuest = await reuseStoredGuest()
+            const storedId = await reuseStoredGuest()
+            const guestId = storedId ?? (await createNewGuest())
 
-            if (!reusedStoredGuest) await createNewGuest()
-
-            const {
-              id,
-              name: storedName,
-              email: storedEmail,
-            } = guestIdentity ?? {}
+            const { name: storedName, email: storedEmail } = guestIdentity ?? {}
 
             const shouldUpdateStoredGuest =
-              reusedStoredGuest &&
-              id &&
-              (displayName !== storedName || email !== storedEmail)
+              storedId && (displayName !== storedName || email !== storedEmail)
 
             if (shouldUpdateStoredGuest) {
               const updateResponse = await runStep(operation, () =>
-                updateUser({ id, name: displayName, email })
+                updateUser({ id: storedId, name: displayName, email })
               )
 
               if (!updateResponse.ok) throw updateResponse
@@ -547,9 +537,14 @@ export const createAuthService = (
 
             send(operation, "SUCCESS")
 
-            const verifiedUser = await verifyCurrentUser(operation)
-            if (reusedStoredGuest && verifiedUser?.id !== id)
-              throw new Error("Guest profile did not match the saved identity")
+            const verifiedUser = await verifyCurrentUser(operation, guestId)
+            if (
+              verifiedUser?.id !== guestId ||
+              !hasReusableGuestCredentials(verifiedUser)
+            )
+              throw new Error(
+                "Guest profile did not match the expected identity"
+              )
 
             completeSignIn(operation, verifiedUser)
           } catch (error) {

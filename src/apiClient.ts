@@ -5,6 +5,7 @@ import type {
   Comment,
   CommentId,
   Discussion,
+  GuestProfile,
   NewUser,
   PublicSafeUser,
   ServerResponse,
@@ -37,14 +38,13 @@ const getSimpleCommentURL = () => {
   else return SIMPLE_COMMENT_API_URL
 }
 
-/** Fetch a guest token for guest posts, if allowed
- * @returns {ServerResponse<AuthToken>}
- */
-export const getGuestToken = () =>
+/** Register a guest and start its cookie session. */
+export const createGuestSession = (profile: GuestProfile) =>
   fetch(`${getSimpleCommentURL()}/gauth`, {
+    body: objToQuery(profile),
     method: "POST",
     credentials: "include",
-  }).then(res => resolveBody<AuthToken>(res))
+  }).then(res => resolveBody<{ id: UserId }>(res))
 
 /** Verify claim in local HTTPCookie, if it exists
  * @async
@@ -64,10 +64,11 @@ export const getSelf = (claim: TokenClaim) =>
 /** verifySelf
  * Verify token information and then retrieve self information using getSelf
  */
-export const verifySelf = (beforeProfileRequest: () => void) =>
-  verifyUser().then(res => {
-    beforeProfileRequest()
-    return getSelf(res.body as TokenClaim)
+export const verifySelf = (beforeProfileRequest: (claim: TokenClaim) => void) =>
+  verifyUser().then(response => {
+    if (!response.ok) throw response
+    beforeProfileRequest(response.body)
+    return getSelf(response.body)
   })
 
 /** Fetch all user info
@@ -123,18 +124,6 @@ export const updateUser = ({
     method: "PUT",
     credentials: "include",
   }).then(res => resolveBody<AdminSafeUser>(res))
-
-/** Create a guest user
- * @async
- * @function
- * @param {obj} userInfo
- * @returns {ServerResponse<User>}
- */
-export const createGuestUser = (userInfo: {
-  id: string
-  name: string
-  email: string
-}) => createUser({ ...userInfo, password: "" })
 
 /** Revoke user authentication by expiring the auth token
  * @async

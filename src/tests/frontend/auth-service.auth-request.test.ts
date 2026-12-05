@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals"
 import { get } from "svelte/store"
 import {
-  createGuestUser,
   createUser,
-  getGuestToken,
+  createGuestSession,
   postAuth,
   verifySelf,
   verifyUser,
@@ -13,21 +12,18 @@ import type {
   AdminSafeUser,
   AuthToken,
   ServerResponse,
-  TokenClaim,
 } from "../../lib/simple-comment-types"
 
 jest.mock("../../apiClient", () => ({
-  createGuestUser: jest.fn(),
   createUser: jest.fn(),
-  getGuestToken: jest.fn(),
+  createGuestSession: jest.fn(),
   postAuth: jest.fn(),
   verifySelf: jest.fn(),
   verifyUser: jest.fn(),
 }))
 
-const mockCreateGuestUser = jest.mocked(createGuestUser)
 const mockCreateUser = jest.mocked(createUser)
-const mockGetGuestToken = jest.mocked(getGuestToken)
+const mockCreateGuestSession = jest.mocked(createGuestSession)
 const mockPostAuth = jest.mocked(postAuth)
 const mockVerifySelf = jest.mocked(verifySelf)
 const mockVerifyUser = jest.mocked(verifyUser)
@@ -64,25 +60,11 @@ const validSignupResponse: ServerResponse<AdminSafeUser> = {
   body: verifiedUser,
 }
 
-const validGuestTokenResponse: ServerResponse<AuthToken> = {
+const validGuestSessionResponse: ServerResponse<{ id: string }> = {
   status: 200,
   ok: true,
   statusText: "OK",
-  body: "guest-token",
-}
-
-const validTokenClaimResponse: ServerResponse<TokenClaim> = {
-  status: 200,
-  ok: true,
-  statusText: "OK",
-  body: { user: guestUser.id, exp: 9999999999 },
-}
-
-const validGuestCreateResponse: ServerResponse<AdminSafeUser> = {
-  status: 201,
-  ok: true,
-  statusText: "Created",
-  body: guestUser,
+  body: { id: guestUser.id },
 }
 
 const remoteErrorResponse: ServerResponse<string> = {
@@ -130,9 +112,7 @@ const mockSuccessfulSignup = () => {
 }
 
 const mockSuccessfulGuestLogin = () => {
-  mockGetGuestToken.mockResolvedValue(validGuestTokenResponse)
-  mockVerifyUser.mockResolvedValue(validTokenClaimResponse)
-  mockCreateGuestUser.mockResolvedValue(validGuestCreateResponse)
+  mockCreateGuestSession.mockResolvedValue(validGuestSessionResponse)
   mockVerifySelf.mockResolvedValue(guestUser)
 }
 
@@ -161,21 +141,21 @@ describe("auth-service auth requests", () => {
       payload: signupPayload,
       prepare: mockSuccessfulLogin,
       user: verifiedUser,
-      requests: [1, 0, 0, 0, 0],
+      requests: [1, 0, 0, 0],
     },
     {
       command: "signup",
       payload: signupPayload,
       prepare: mockSuccessfulSignup,
       user: verifiedUser,
-      requests: [1, 1, 0, 0, 0],
+      requests: [1, 1, 0, 0],
     },
     {
       command: "loginGuest",
       payload: guestLoginPayload,
       prepare: mockSuccessfulGuestLogin,
       user: guestUser,
-      requests: [0, 0, 1, 1, 1],
+      requests: [0, 0, 1, 0],
     },
   ] as const)(
     "detaches a draft during $command verification",
@@ -221,9 +201,8 @@ describe("auth-service auth requests", () => {
           [
             mockPostAuth,
             mockCreateUser,
-            mockGetGuestToken,
+            mockCreateGuestSession,
             mockVerifyUser,
-            mockCreateGuestUser,
           ].map(mock => mock.mock.calls.length)
         ).toEqual(requests)
 
@@ -370,7 +349,7 @@ describe("auth-service auth requests", () => {
 
     const failedService = await bootstrapLoggedOut()
     const failedRequest = failedService.requestAuth("comment-submit")
-    mockGetGuestToken.mockRejectedValue(remoteErrorResponse)
+    mockCreateGuestSession.mockRejectedValue(remoteErrorResponse)
 
     await failedService.loginGuest({
       ...guestLoginPayload,

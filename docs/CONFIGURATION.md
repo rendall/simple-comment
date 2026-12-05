@@ -70,7 +70,7 @@ Use the resulting 64 hexadecimal characters as your private `JWT_SECRET`. Do not
 
 #### Owner sign-in and password changes
 
-Use the configured owner handle and password to sign in on your own demonstration page. The first authenticated profile request creates the owner account if it does not exist. You do not need to register that username separately. Keep the handle unchanged across routine updates.
+Use the configured owner handle and password to sign in on your own demonstration page. The first successful `POST /auth` creates the owner account if the ID is unused, then issues its session. Verification and profile reads use the stored active account. You do not need to register that username separately. Keep the handle unchanged across routine updates.
 
 To change the owner password, replace `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and redeploy. New owner sign-ins use the current setting, including sign-ins by the stored account email. Changing the password does not rewrite the saved password hash or invalidate login tokens already issued.
 

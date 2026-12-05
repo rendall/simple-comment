@@ -1,14 +1,18 @@
 import type { Context } from "aws-lambda"
+import type { Db } from "mongodb"
 import type { NetlifyRequest } from "../../lib/backend-utilities"
 import { sign } from "jsonwebtoken"
 import { getAuthToken, getExpirationTime } from "../../lib/crypt"
 import {
   error401BadCredentials,
+  error403Forbidden,
   error500InternalServerError,
 } from "../../lib/messages"
 import type {
   AuthToken,
   Error,
+  GuestProfile,
+  GuestSession,
   Headers,
   Success,
   TokenClaim,
@@ -22,6 +26,10 @@ const activeCookie = `simple_comment_token=${getAuthToken("existing-member")}`
 const staleCookie = "simple_comment_token=logged-out"
 const basic = `Basic ${Buffer.from("member:fixture-password").toString("base64")}`
 const bearer = `Bearer ${getAuthToken("bearer-user")}`
+const guestProfile = { name: "Guest Example", email: "guest@example.test" }
+const guestBody = "name=Guest%20Example&email=guest%40example.test"
+const guestId = "guest-ab123-abc12"
+const guestToken = getAuthToken(guestId)
 
 const routes = [
   ["auth", "POST", "authPOST", 200],
@@ -29,17 +37,21 @@ const routes = [
   ["auth", "DELETE", "authDELETE", 202],
 ] as const
 
-const setup = (
-  partitioned = false,
-  allowOrigin = embedOrigin,
-  guestsAllowed = true
-) => {
+const setup = (partitioned = false, allowOrigin = embedOrigin) => {
+  const findAccount = jest.fn(async ({ id }: { id: string }) =>
+    id === "member" || id === "bearer-user" ? { id } : null
+  )
   const service = {
     authPOST: jest.fn(async (_user: string, _password: string) => ({
       statusCode: 200,
       body: newMemberToken,
     })),
-    gauthPOST: jest.fn<Promise<Success>, []>(),
+    gauthPOST: jest.fn<Promise<Success<GuestSession> | Error>, [GuestProfile]>(
+      async () => ({
+        statusCode: 200,
+        body: { id: guestId, token: guestToken },
+      })
+    ),
     authDELETE: jest.fn<Promise<Success>, [rawUrl?: string]>(),
     verifyGET: jest.fn<
       Promise<Success<TokenClaim> | Error>,
@@ -61,18 +73,13 @@ const setup = (
 
   try {
     jest.isolateModules(() => {
-      jest.doMock("../../policy.json", () => ({
-        ...jest.requireActual("../../policy.json"),
-        isGuestAccountAllowed: guestsAllowed,
-      }))
       const { MongodbService } = jest.requireActual<
         typeof import("../../lib/MongodbService")
       >("../../lib/MongodbService")
-      const cookieService = new MongodbService(
-        "mongodb://127.0.0.1:27017",
-        "fixture"
-      )
-      service.gauthPOST.mockImplementation(cookieService.gauthPOST)
+      const cookieService = new MongodbService("unused", "fixture")
+      jest.spyOn(cookieService, "getDb").mockResolvedValue({
+        collection: () => ({ findOne: findAccount }),
+      } as unknown as Db)
       service.authDELETE.mockImplementation(cookieService.authDELETE)
       service.verifyGET.mockImplementation(cookieService.verifyGET)
 
@@ -86,7 +93,6 @@ const setup = (
       }
     })
   } finally {
-    jest.dontMock("../../policy.json")
     jest.dontMock("../../lib/MongodbService")
     process.env = originalEnv
   }
@@ -104,6 +110,7 @@ const setup = (
         httpMethod: method,
         rawUrl: `${apiOrigin}${path}`,
         headers,
+        body: route === "gauth" && method === "POST" ? guestBody : null,
         ...extra,
       } as NetlifyRequest,
       {} as Context,
@@ -117,7 +124,7 @@ const setup = (
       expect(operation).not.toHaveBeenCalled()
     )
   }
-  return { request, service, expectNoServiceCalls }
+  return { request, service, findAccount, expectNoServiceCalls }
 }
 
 describe.each(routes)(
@@ -197,7 +204,16 @@ describe.each(routes)(
           : "SameSite=Strict; Secure; HttpOnly"
       )
       if (method === "POST") {
-        expect(response.body).toBe("OK")
+        if (route === "gauth") {
+          expect(response.body).toBe(JSON.stringify({ id: guestId }))
+          expect(response.headers?.["Content-Type"]).toBe("application/json")
+          expect(response.headers?.["Set-Cookie"]).toContain(
+            `${name}=${guestToken};`
+          )
+          expect(service.gauthPOST).toHaveBeenCalledWith(guestProfile)
+        } else {
+          expect(response.body).toBe("OK")
+        }
         expect(response.headers?.["Cache-Control"]).toBe("no-store")
         expect(response.headers?.["Set-Cookie"]).toContain("Max-Age=31536000")
       } else {
@@ -362,9 +378,8 @@ test.each([{}, { Origin: apiOrigin }])(
     expect(response.headers?.["Content-Type"]).toBe("text/plain")
     expect(response.headers?.["Cache-Control"]).toBe("no-store")
     expect(response.headers).not.toHaveProperty("Set-Cookie")
-    expect(response.body).toBe(
-      (await service.gauthPOST.mock.results[0].value).body
-    )
+    expect(response.body).toBe(guestToken)
+    expect(service.gauthPOST).toHaveBeenCalledWith(guestProfile)
   }
 )
 
@@ -390,7 +405,8 @@ test.each([
 test.each([false, true])(
   "preserves disabled guest policy with token-only=%s",
   async tokenOnly => {
-    const { request, service } = setup(false, embedOrigin, false)
+    const { request, service } = setup()
+    service.gauthPOST.mockResolvedValueOnce(error403Forbidden)
     const response = await request(
       "gauth",
       "POST",
@@ -401,9 +417,29 @@ test.each([false, true])(
     )
 
     expect(response.statusCode).toBe(403)
-    expect(response.body).toContain("isGuestAccountAllowed:false")
+    expect(response.body).toBe(error403Forbidden.body)
     expect(response.headers).not.toHaveProperty("Set-Cookie")
     expect(service.gauthPOST).toHaveBeenCalledTimes(1)
+  }
+)
+
+test.each([
+  null,
+  "name=Guest%20Example",
+  "name=%XX&email=guest%40example.test",
+])(
+  "rejects a missing or malformed guest profile before the service (%p)",
+  async body => {
+    const { request, expectNoServiceCalls } = setup()
+    const response = await request(
+      "gauth",
+      "POST",
+      { Origin: apiOrigin },
+      { body }
+    )
+    expect(response.statusCode).toBe(400)
+    expect(response.headers).not.toHaveProperty("Set-Cookie")
+    expectNoServiceCalls()
   }
 )
 
@@ -430,6 +466,7 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
         Authorization: bearer,
       })
       expect(response.statusCode).toBe(200)
+      expect(response.headers?.["Cache-Control"]).toBe("no-store")
       expect(service.verifyGET).toHaveBeenLastCalledWith(newMemberToken)
     }
     expect((await request("verify", "GET", { Cookie: other })).statusCode).toBe(
@@ -469,7 +506,7 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
   })
 
   it("treats unusable cookies as signed out and keeps Bearer errors", async () => {
-    const { request } = setup(mode)
+    const { request, findAccount } = setup(mode)
     for (const Cookie of [
       `${active}=`,
       `${active}=malformed`,
@@ -490,14 +527,35 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
       (await request("verify", "GET", { Authorization: `Bearer ${expired}` }))
         .statusCode
     ).toBe(403)
+    expect(findAccount).not.toHaveBeenCalled()
   })
 
-  it("preserves operational errors for active cookie requests", async () => {
-    const { request, service } = setup(mode)
-    service.verifyGET.mockResolvedValueOnce(error500InternalServerError)
+  it("rejects an inactive subject without falling back to another credential", async () => {
+    const { request, findAccount } = setup(mode)
+    const token = getAuthToken("inactive-member")
+    const response = await request("verify", "GET", {
+      Cookie: `${active}=${token}`,
+      Authorization: bearer,
+    })
+    expect(response.statusCode).toBe(401)
+    expect(response.headers?.["Cache-Control"]).toBe("no-store")
+    expect(findAccount).toHaveBeenCalledTimes(1)
+    expect(findAccount).toHaveBeenCalledWith(
+      { id: "inactive-member", dateDeleted: { $exists: false } },
+      { readPreference: "primary" }
+    )
+    expect(
+      (await request("verify", "GET", { Authorization: `Bearer ${token}` }))
+        .statusCode
+    ).toBe(401)
+  })
+
+  it("preserves lookup failures as service errors", async () => {
+    const { request, findAccount } = setup(mode)
+    findAccount.mockRejectedValueOnce(new Error("Database unavailable"))
     const response = await request("verify", "GET", {
       Cookie: `${active}=${newMemberToken}`,
     })
-    expect(response.statusCode).toBe(500)
+    expect(response).toMatchObject(error500InternalServerError)
   })
 })

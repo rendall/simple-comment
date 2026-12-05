@@ -1,9 +1,8 @@
-/** gauth stands for guest auth, a separate endpoint for
- * a 'temporary auth' to authenticate new visitors */
+/** Create a guest account and issue its session. */
 import type { NetlifyRequest } from "../lib/backend-utilities"
 import { MongodbService } from "../lib/MongodbService"
-import type { Success, Error } from "../lib/simple-comment-types"
 import {
+  error400BadRequest,
   error500InternalServerError,
   error403UntrustedSessionOrigin,
   error404CommentNotFound,
@@ -14,6 +13,8 @@ import {
   getAllowOriginHeaders,
   getAllowedOrigins,
   getRequestProvenance,
+  isError,
+  parseQuery,
   toApiError,
   addHeaders,
   toDefinedHeaders,
@@ -53,9 +54,7 @@ export const handler = async (event: NetlifyRequest) => {
       headers
     )
 
-  const handleMethod = (
-    method: NetlifyRequest["httpMethod"]
-  ): Promise<Success | Error> => {
+  const handleMethod = (method: NetlifyRequest["httpMethod"]) => {
     switch (method) {
       case "POST":
         return handleGauth(event)
@@ -87,17 +86,30 @@ const handleGauth = async (event: NetlifyRequest) => {
     return error403UntrustedSessionOrigin
   }
 
-  const gauthResponse = await service.gauthPOST()
-  if (gauthResponse.statusCode !== success200OK.statusCode) return gauthResponse
+  let fields: ReturnType<typeof parseQuery>
+  try {
+    fields = parseQuery(event.body ?? "")
+  } catch (error) {
+    if (error instanceof URIError) return error400BadRequest
+    throw error
+  }
+  const { name, email } = fields
+  if (typeof name !== "string" || typeof email !== "string")
+    return error400BadRequest
 
+  const response = await service.gauthPOST({ name, email })
+  if (isError(response)) return response
+
+  const { id, token } = response.body
   const headers = { "Cache-Control": "no-store" }
-  if (tokenOnly) return { ...gauthResponse, headers }
+  if (tokenOnly) return { ...response, body: token, headers }
 
   return {
     ...success200OK,
+    body: { id },
     headers: {
       ...headers,
-      "Set-Cookie": issueSessionCookie(gauthResponse.body, event.rawUrl),
+      "Set-Cookie": issueSessionCookie(token, event.rawUrl),
     },
   }
 }

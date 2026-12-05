@@ -8,9 +8,8 @@ import {
 } from "@jest/globals"
 import { get } from "svelte/store"
 import {
-  createGuestUser,
   createUser,
-  getGuestToken,
+  createGuestSession,
   postAuth,
   verifySelf,
   verifyUser,
@@ -23,17 +22,15 @@ import type {
 } from "../../lib/simple-comment-types"
 
 jest.mock("../../apiClient", () => ({
-  createGuestUser: jest.fn(),
   createUser: jest.fn(),
-  getGuestToken: jest.fn(),
+  createGuestSession: jest.fn(),
   postAuth: jest.fn(),
   verifySelf: jest.fn(),
   verifyUser: jest.fn(),
 }))
 
-const mockCreateGuestUser = jest.mocked(createGuestUser)
 const mockCreateUser = jest.mocked(createUser)
-const mockGetGuestToken = jest.mocked(getGuestToken)
+const mockCreateGuestSession = jest.mocked(createGuestSession)
 const mockPostAuth = jest.mocked(postAuth)
 const mockVerifySelf = jest.mocked(verifySelf)
 const mockVerifyUser = jest.mocked(verifyUser)
@@ -48,7 +45,7 @@ const registeredUser: AdminSafeUser = {
 }
 const guestUser: AdminSafeUser = {
   ...registeredUser,
-  id: "00000000-0000-4000-8000-000000000001",
+  id: "guest-ab123-abc12",
   name: "Guest Example",
   email: "guest@example.com",
   challenge: "guest-challenge",
@@ -98,7 +95,7 @@ const retryCases = [
     command: "loginGuest",
     run: (service: AuthService, requestId?: string) =>
       service.loginGuest({ ...guestPayload, requestId }),
-    firstRequest: mockGetGuestToken,
+    firstRequest: mockCreateGuestSession,
     user: guestUser,
   },
 ] as const
@@ -163,23 +160,17 @@ describe("auth-service retries after a remote error", () => {
       statusText: "Created",
       body: registeredUser,
     })
-    mockGetGuestToken.mockResolvedValue({
+    mockCreateGuestSession.mockResolvedValue({
       ok: true,
       status: 200,
       statusText: "OK",
-      body: "guest-token",
+      body: { id: guestUser.id },
     })
     mockVerifyUser.mockResolvedValue({
       ok: true,
       status: 200,
       statusText: "OK",
       body: { user: guestUser.id, exp: 9999999999 },
-    })
-    mockCreateGuestUser.mockResolvedValue({
-      ok: true,
-      status: 201,
-      statusText: "Created",
-      body: guestUser,
     })
     jest.clearAllMocks()
   })
