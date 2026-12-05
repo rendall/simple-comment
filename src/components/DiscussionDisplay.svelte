@@ -166,6 +166,7 @@
   // Update the single source of truth without roundtrip to the server
   const onCommentPosted = commentPostedEvent => {
     const { comment } = commentPostedEvent.detail
+    if (repliesFlatArray.some(reply => reply.id === comment.id)) return
     repliesFlatArray = [{ ...comment, isNew: true }, ...repliesFlatArray]
     updateDiscussionDisplay(discussion, repliesFlatArray)
   }

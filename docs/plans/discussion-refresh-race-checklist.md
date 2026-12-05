@@ -12,7 +12,8 @@ Source plan: [Approved plan at `0da31b5`](https://github.com/rendall/simple-comm
 
 ## Atomic Implementation Items
 
-- [ ] C01 `[frontend]` Insert an acknowledged POST in `onCommentPosted()` in `src/components/DiscussionDisplay.svelte` only when its server-returned ID is absent. Preserve the existing rendering and sort for new entries. Add a fail-first case in `src/tests/frontend/components/DiscussionDisplay.refresh.test.ts` in which a GET displays the new ID before the POST acknowledgement. Verify that the acknowledgement leaves one rendered row and the test completes without a duplicate-key error.
+- [x] C01 `[frontend]` Insert an acknowledged POST in `onCommentPosted()` in `src/components/DiscussionDisplay.svelte` only when its server-returned ID is absent. Preserve the existing rendering and sort for new entries. Add a fail-first case in `src/tests/frontend/components/DiscussionDisplay.refresh.test.ts` in which a GET displays the new ID before the POST acknowledgement. Verify that the acknowledgement leaves one rendered row and the test completes without a duplicate-key error.
+  - Evidence — The base component suite passed 50 tests. The new case then failed on the base with Svelte's `each_key_duplicate`. After the ID check, the component suite passed all 51 tests. The acknowledgement left one row and made no extra GET.
   - Validation — Run the focused case before and after the change. T03 covers the component suite.
   - Trace
     - “Insert a posted comment by its stable ID only when the ID is absent.” (In Scope)
