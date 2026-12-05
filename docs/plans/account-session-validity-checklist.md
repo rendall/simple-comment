@@ -16,7 +16,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
 
 ## Atomic Implementation Items
 
-- [ ] C01 `[backend]` Narrow `isTokenClaim()` in `src/lib/backend-utilities.ts` to a nonempty string user ID and a valid numeric expiration. Use that check in the existing signed-token parsing paths for resource requests and `/verify`. Preserve cookie selection and the existing handling of malformed and expired credentials. Validate with T01.
+- [x] C01 `[backend]` Narrow `isTokenClaim()` in `src/lib/backend-utilities.ts` to a nonempty string user ID and a valid numeric expiration. Use that check in the existing signed-token parsing paths for resource requests and `/verify`. Preserve cookie selection and the existing handling of malformed and expired credentials. Validate with T01.
   - Trace
     - “validate the token signature, expiry and nonempty string user ID” (In Scope / Account authorization)
     - “retain existing handling of malformed and expired credentials” (In Scope / Account authorization)

@@ -423,8 +423,15 @@ const parseAuthHeader = (
 export const getUserIdPassword = (eventHeaders: Headers) =>
   parseAuthHeader(decodeAuthHeader(getAuthHeaderValue(eventHeaders) as string))
 
-export const isTokenClaim = <T>(claim: T | TokenClaim): claim is TokenClaim =>
-  (claim as TokenClaim).user !== undefined
+export const isTokenClaim = (claim: unknown): claim is TokenClaim =>
+  typeof claim === "object" &&
+  claim !== null &&
+  "user" in claim &&
+  typeof claim.user === "string" &&
+  claim.user.length > 0 &&
+  "exp" in claim &&
+  typeof claim.exp === "number" &&
+  Number.isFinite(claim.exp)
 
 export const getTokenClaim = (
   event: CookieRequest,

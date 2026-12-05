@@ -7,6 +7,7 @@ import {
   hasTokenCookie,
   isApiError,
   isAllowedReferer,
+  isTokenClaim,
   parseQuery,
   toApiError,
   toErrorBody,
@@ -362,6 +363,23 @@ describe("Session cookie selection", () => {
     const headers = { Cookie: `${name}=one`, cookie: `${name}=two` }
     expect(getCookieToken({ headers })).toBeNull()
     expect(hasTokenCookie({ headers })).toBe(true)
+  })
+})
+
+describe("Session claim shape", () => {
+  it("accepts a user ID and a numeric expiration", () => {
+    expect(isTokenClaim({ user: "member", exp: 9999999999 })).toBe(true)
+  })
+
+  test.each([
+    null,
+    { user: "", exp: 9999999999 },
+    { user: ["member"], exp: 9999999999 },
+    { user: "member" },
+    { user: "member", exp: "9999999999" },
+    { user: "member", exp: Infinity },
+  ])("rejects an invalid claim %p", claim => {
+    expect(isTokenClaim(claim)).toBe(false)
   })
 })
 
