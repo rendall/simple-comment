@@ -50,6 +50,28 @@ describe("Ensures API specs match controller service", () => {
     }
   } = JSON.parse(apiSpecText)
 
+  test.each([
+    ["/user", "post"],
+    ["/gauth", "post"],
+    ["/user/{userId}", "put"],
+  ] as const)(
+    "documents the display-name rejection for %s %s",
+    (path, method) => {
+      expect(apiSpecJSON.paths[path][method]).toMatchObject({
+        responses: {
+          400: {
+            content: {
+              "text/plain": {
+                schema: { type: "string" },
+                example: "Please choose another display name.",
+              },
+            },
+          },
+        },
+      })
+    }
+  )
+
   test("documents guest creation and active-account verification", () => {
     expect(apiSpecJSON.paths["/gauth"].post).toMatchObject({
       requestBody: { required: true, content: { "text/plain": {} } },

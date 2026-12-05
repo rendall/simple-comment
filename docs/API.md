@@ -20,6 +20,8 @@ The `/topic` endpoint handles CRUD for these root comments. `GET /topic` lists t
 
 Use `POST /user` to register a regular account. Anonymous registration follows the site policy. Use [`POST /gauth`](#gauth) to create a guest account. Profile reads expose private fields only to an active account with the applicable access.
 
+A display name that matches the site's private moderation terms returns `400` with the plain-text message `Please choose another display name.` This applies to signup and to a rename submitted through `PUT /user/{userId}`. A rejected rename preserves the existing profile. [Private moderation terms](MODERATION.md#configure-the-private-terms-list)
+
 ## `/auth`
 
 `POST /auth` uses HTTP Basic authentication. Registered users supply their user ID or email and password. Returning guests supply their saved guest ID and challenge. The first successful sign-in with the configured owner credentials creates the owner account before issuing the session. A successful response returns `200 OK` and sets the active session cookie.
@@ -37,6 +39,8 @@ Each installation selects one host-only `HttpOnly` cookie with `Path=/`. The def
 `POST /gauth` creates a guest account and starts its session. Send `name` and `email` as percent-encoded form fields in a `text/plain` body, for example `name=Guest%20Example&email=guest%40example.com`. The server allocates the guest ID. A successful trusted request returns `200` with the account `id` in a JSON body and sets the active HttpOnly session cookie.
 
 Both `isGuestAccountAllowed` and `canGuestCreateUser` must allow new guest accounts. A missing or invalid guest profile gives `400`, a policy or provenance rejection gives `403`, and an ID conflict gives `409`. `GET` and `HEAD` return `405 Method Not Allowed`.
+
+A name that matches the site's private terms returns `400` with `Please choose another display name.` An accepted name is required for account creation and session issuance in either response mode.
 
 Supply a nonempty `token` query value, as in `POST /gauth?token=true`, to receive the new guest JWT as plain text with no session cookie. A tool can omit provenance headers in this mode. When supplied, those headers must satisfy the trusted-origin check. Send the JWT as an HTTP Bearer token on subsequent API requests. [Guest authentication flow](GUEST_AUTHENTICATION_FLOW.md)
 

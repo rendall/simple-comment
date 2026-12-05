@@ -45,7 +45,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
   - Trace
     - “Include `moderation-terms.txt` in the `user` and `gauth` Functions alongside `comment`.” (In Scope / Package and document the existing private list)
 
-- [ ] C06 `[docs]` Document the existing `400` response with the neutral name message in `src/schema/simple-comment-openapi3.json` and `docs/API.md` for `POST /user`, `POST /gauth` and `PUT /user/{userId}`. Keep both successful guest response modes and the current signup and update contracts. Validate with T01.
+- [x] C06 `[docs]` Document the existing `400` response with the neutral name message in `src/schema/simple-comment-openapi3.json` and `docs/API.md` for `POST /user`, `POST /gauth` and `PUT /user/{userId}`. Keep both successful guest response modes and the current signup and update contracts. Validate with T01.
   - Depends on C01 through C03.
   - Trace
     - “Document the existing `400` shape and neutral message for the three operations in OpenAPI 3 and the API guide.” (In Scope / Package and document the existing private list)
