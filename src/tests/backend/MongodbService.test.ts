@@ -69,6 +69,11 @@ import {
   randomString,
 } from "../mockData"
 
+jest.mock("../../lib/moderation-terms", () => ({
+  ...jest.requireActual("../../lib/moderation-terms"),
+  readModerationTerms: () => ["willow beacon", "café zephyr"],
+}))
+
 declare const global: { __MONGO_URI__: string; __MONGO_DB_NAME__: string }
 const MONGO_URI = global.__MONGO_URI__
 const MONGO_DB = global.__MONGO_DB_NAME__
@@ -192,6 +197,17 @@ describe("User ID uniqueness", () => {
     })
     expect(await users.countDocuments()).toBe(0)
   })
+
+  test.each(["Ari Willow Beaconhurst", " CAFE\u0301 ZEPHYRSON "])(
+    "rejects a matching guest display name before creating the account",
+    async name => {
+      const response = await service.gauthPOST({ ...registration, name })
+
+      expect(response.statusCode).toBe(400)
+      expect(response.body).toBe("Please choose another display name.")
+      expect(await users.countDocuments()).toBe(0)
+    }
+  )
 
   test("propagates a guest insert failure for an unrelated constraint", async () => {
     const failure = new MongoServerError({

@@ -30,7 +30,7 @@ export type PublicationDecision =
 
 let moderationTerms: readonly string[] | undefined
 
-const containsModerationTerm = (text: string) => {
+export const containsModerationTerm = (text: string) => {
   if (!moderationTerms) {
     try {
       moderationTerms = readModerationTerms()

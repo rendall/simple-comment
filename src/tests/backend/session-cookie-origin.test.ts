@@ -423,6 +423,27 @@ test.each([false, true])(
   }
 )
 
+test.each([false, true])(
+  "returns a plain display-name rejection without credentials with token-only=%s",
+  async tokenOnly => {
+    const { request, service } = setup()
+    const message = "Please choose another display name."
+    service.gauthPOST.mockResolvedValueOnce({ statusCode: 400, body: message })
+
+    const response = await request(
+      "gauth",
+      "POST",
+      { Origin: apiOrigin },
+      { queryStringParameters: { token: tokenOnly ? "true" : "" } }
+    )
+
+    expect(response.statusCode).toBe(400)
+    expect(response.body).toBe(message)
+    expect(response.headers?.["Content-Type"]).toBe("text/plain")
+    expect(response.headers).not.toHaveProperty("Set-Cookie")
+  }
+)
+
 test.each([
   null,
   "name=Guest%20Example",

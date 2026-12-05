@@ -57,6 +57,7 @@ import {
 import policy from "../policy.json"
 import {
   error400BadRequest,
+  error400DisplayNameRejected,
   error400NoUpdate,
   error400PasswordMissing,
   error401BadCredentials,
@@ -95,7 +96,10 @@ import {
   validateEmail,
 } from "./shared-utilities"
 import { AbstractNotificationService } from "./AbstractNotificationService"
-import { getCommentPublication } from "./comment-publication"
+import {
+  containsModerationTerm,
+  getCommentPublication,
+} from "./comment-publication"
 import { getBackendEnv } from "./env"
 import { expireSessionCookie } from "./session-cookie"
 
@@ -1313,6 +1317,7 @@ export class MongodbService extends AbstractDbService {
     ])
     if (!isValidResult(validation))
       return { ...error400BadRequest, body: validation.reason }
+    if (containsModerationTerm(trimmedName)) return error400DisplayNameRejected
 
     const id = generateGuestId()
     if (id === simpleCommentModeratorId) return error409UserExists

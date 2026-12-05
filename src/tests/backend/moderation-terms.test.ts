@@ -41,9 +41,11 @@ describe("Private moderation terms", () => {
         jest.spyOn(terms, "readModerationTerms").mockImplementation(() => {
           throw new Error("private fixture details")
         })
-        const { getCommentPublication } = jest.requireActual<
-          typeof import("../../lib/comment-publication")
-        >("../../lib/comment-publication")
+        const { containsModerationTerm, getCommentPublication } =
+          jest.requireActual<typeof import("../../lib/comment-publication")>(
+            "../../lib/comment-publication"
+          )
+        expect(containsModerationTerm("Paper Crane Guest")).toBe(false)
         expect(getCommentPublication("Plain comment", false)).toEqual({
           isApproved: true,
         })

@@ -16,7 +16,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
 
 ## Atomic Implementation Items
 
-- [ ] C01 `[backend]` Reject a matching first-time guest name in `MongodbService.gauthPOST()`. Export `containsModerationTerm()` from `src/lib/comment-publication.ts` with its existing cache, literal matching and generic file-load diagnostic. Call it with the already validated `trimmedName` in `src/lib/MongodbService.ts`, before ID allocation, account insert or session issuance. Define the shared `400` response with body `Please choose another display name.` in `src/lib/messages.ts`. Keep the existing session behavior for allowed names in both response modes. Validate with T01 and T03.
+- [x] C01 `[backend]` Reject a matching first-time guest name in `MongodbService.gauthPOST()`. Export `containsModerationTerm()` from `src/lib/comment-publication.ts` with its existing cache, literal matching and generic file-load diagnostic. Call it with the already validated `trimmedName` in `src/lib/MongodbService.ts`, before ID allocation, account insert or session issuance. Define the shared `400` response with body `Please choose another display name.` in `src/lib/messages.ts`. Keep the existing session behavior for allowed names in both response modes. Validate with T01 and T03.
   - Trace
     - “Expose the existing `containsModerationTerm()` check for reuse by the account service” (In Scope / Check names before writing accounts)
     - “before inserting an account or issuing credentials in either guest response mode” (In Scope / Check names before writing accounts)

@@ -4,6 +4,11 @@ export const error400BadRequest: Error = {
   body: "Bad Request",
 }
 
+export const error400DisplayNameRejected: Error = {
+  statusCode: 400,
+  body: "Please choose another display name.",
+}
+
 export const error400NoUpdate: Error = {
   statusCode: 400,
   body: "Comment text is same",
