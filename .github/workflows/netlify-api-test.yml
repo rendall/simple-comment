@@ -42,18 +42,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use the asset budget Node version
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
 
       - name: Install
         run: |
-          npm install yarn@^1 --no-package-lock -g
+          npm install yarn@1.22.22 --no-package-lock -g
           yarn --frozen-lockfile --production=false
 
       - name: Build
-        run: yarn run build
+        run: yarn run ci:build
 
   test-gate:
     runs-on: ubuntu-latest

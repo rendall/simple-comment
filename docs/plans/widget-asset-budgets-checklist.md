@@ -49,7 +49,7 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
     - “Run the existing production build once and check its freshly emitted `dist` immediately.” (In Scope)
     - “Use `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared build command for #417.” (In Scope)
 
-- [ ] C05 `[ci]` Replace the existing build call with `yarn run ci:build` in both `scripts/ci-local.sh` and the `build-gate` job in `.github/workflows/netlify-api-test.yml` in the same commit. In that hosted job, select Node from `.nvmrc` and install Yarn 1.22.22. Require Yarn 1.22.22 in local parity with a clear setup diagnostic. Keep the existing frozen install flags, gate order and aggregate `test-netlify-functions` check.
+- [x] C05 `[ci]` Replace the existing build call with `yarn run ci:build` in both `scripts/ci-local.sh` and the `build-gate` job in `.github/workflows/netlify-api-test.yml` in the same commit. In that hosted job, select Node from `.nvmrc` and install Yarn 1.22.22. Require Yarn 1.22.22 in local parity with a clear setup diagnostic. Keep the existing frozen install flags, gate order and aggregate `test-netlify-functions` check.
   - Depends on C04.
   - Verification — T03 confirms failures propagate to both required entry points. T04 compares measurements on both and checks the install and build invocations in their logs.
   - Trace
