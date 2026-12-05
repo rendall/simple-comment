@@ -42,7 +42,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “Use the existing `verifySelf()` callback before the profile request to check current operation ownership and the verified claim's ID.” (Coordination / Authentication operation ownership and guest recovery)
     - “Check the returned profile's ID and usable guest credentials before `completeSignIn()` publishes or persists it.” (Coordination / Authentication operation ownership and guest recovery)
 
-- [ ] C05 `[backend]` Require an active account in `MongodbService.verifyGET()` after the signed claim passes validation. Return `401` for a missing or reserved subject, and keep database failures outside the token-error path so the handler returns `5xx`. In `src/functions/verify.ts`, make verification responses non-cacheable and retain existing cookie and Bearer dispatch and status mapping. Validate with T01 and T05.
+- [x] C05 `[backend]` Require an active account in `MongodbService.verifyGET()` after the signed claim passes validation. Return `401` for a missing or reserved subject, and keep database failures outside the token-error path so the handler returns `5xx`. In `src/functions/verify.ts`, make verification responses non-cacheable and retain existing cookie and Bearer dispatch and status mapping. Validate with T01 and T05.
   - Depends on C01 through C04.
   - Trace
     - “Return `401` from `/verify` and protected operations for a missing or reserved account.” (In Scope / Account authorization)

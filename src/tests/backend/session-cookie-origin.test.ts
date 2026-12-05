@@ -1,4 +1,5 @@
 import type { Context } from "aws-lambda"
+import type { Db } from "mongodb"
 import type { NetlifyRequest } from "../../lib/backend-utilities"
 import { sign } from "jsonwebtoken"
 import { getAuthToken, getExpirationTime } from "../../lib/crypt"
@@ -37,6 +38,9 @@ const routes = [
 ] as const
 
 const setup = (partitioned = false, allowOrigin = embedOrigin) => {
+  const findAccount = jest.fn(async ({ id }: { id: string }) =>
+    id === "member" || id === "bearer-user" ? { id } : null
+  )
   const service = {
     authPOST: jest.fn(async (_user: string, _password: string) => ({
       statusCode: 200,
@@ -72,10 +76,10 @@ const setup = (partitioned = false, allowOrigin = embedOrigin) => {
       const { MongodbService } = jest.requireActual<
         typeof import("../../lib/MongodbService")
       >("../../lib/MongodbService")
-      const cookieService = new MongodbService(
-        "mongodb://127.0.0.1:27017",
-        "fixture"
-      )
+      const cookieService = new MongodbService("unused", "fixture")
+      jest.spyOn(cookieService, "getDb").mockResolvedValue({
+        collection: () => ({ findOne: findAccount }),
+      } as unknown as Db)
       service.authDELETE.mockImplementation(cookieService.authDELETE)
       service.verifyGET.mockImplementation(cookieService.verifyGET)
 
@@ -120,7 +124,7 @@ const setup = (partitioned = false, allowOrigin = embedOrigin) => {
       expect(operation).not.toHaveBeenCalled()
     )
   }
-  return { request, service, expectNoServiceCalls }
+  return { request, service, findAccount, expectNoServiceCalls }
 }
 
 describe.each(routes)(
@@ -462,6 +466,7 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
         Authorization: bearer,
       })
       expect(response.statusCode).toBe(200)
+      expect(response.headers?.["Cache-Control"]).toBe("no-store")
       expect(service.verifyGET).toHaveBeenLastCalledWith(newMemberToken)
     }
     expect((await request("verify", "GET", { Cookie: other })).statusCode).toBe(
@@ -501,7 +506,7 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
   })
 
   it("treats unusable cookies as signed out and keeps Bearer errors", async () => {
-    const { request } = setup(mode)
+    const { request, findAccount } = setup(mode)
     for (const Cookie of [
       `${active}=`,
       `${active}=malformed`,
@@ -522,14 +527,35 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
       (await request("verify", "GET", { Authorization: `Bearer ${expired}` }))
         .statusCode
     ).toBe(403)
+    expect(findAccount).not.toHaveBeenCalled()
   })
 
-  it("preserves operational errors for active cookie requests", async () => {
-    const { request, service } = setup(mode)
-    service.verifyGET.mockResolvedValueOnce(error500InternalServerError)
+  it("rejects an inactive subject without falling back to another credential", async () => {
+    const { request, findAccount } = setup(mode)
+    const token = getAuthToken("inactive-member")
+    const response = await request("verify", "GET", {
+      Cookie: `${active}=${token}`,
+      Authorization: bearer,
+    })
+    expect(response.statusCode).toBe(401)
+    expect(response.headers?.["Cache-Control"]).toBe("no-store")
+    expect(findAccount).toHaveBeenCalledTimes(1)
+    expect(findAccount).toHaveBeenCalledWith(
+      { id: "inactive-member", dateDeleted: { $exists: false } },
+      { readPreference: "primary" }
+    )
+    expect(
+      (await request("verify", "GET", { Authorization: `Bearer ${token}` }))
+        .statusCode
+    ).toBe(401)
+  })
+
+  it("preserves lookup failures as service errors", async () => {
+    const { request, findAccount } = setup(mode)
+    findAccount.mockRejectedValueOnce(new Error("Database unavailable"))
     const response = await request("verify", "GET", {
       Cookie: `${active}=${newMemberToken}`,
     })
-    expect(response.statusCode).toBe(500)
+    expect(response).toMatchObject(error500InternalServerError)
   })
 })

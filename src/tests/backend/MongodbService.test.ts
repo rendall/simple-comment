@@ -39,6 +39,7 @@ import {
 } from "../../../src/lib/messages"
 import {
   comparePassword,
+  getAuthToken,
   getExpirationTime,
   hashPassword,
 } from "../../../src/lib/crypt"
@@ -541,6 +542,26 @@ describe("Account privilege persistence and administration", () => {
   })
 
   describe("Reserved deleted account IDs", () => {
+    test("verifies only the active account identified by the session", async () => {
+      await db.collection("users").insertMany([regular, owner])
+      const activeToken = getAuthToken(regular.id)
+      const missingToken = getAuthToken("unknown-account")
+      expect(await service.verifyGET(activeToken)).toMatchObject({
+        statusCode: 200,
+        body: { user: regular.id },
+      })
+      expect(await service.verifyGET(missingToken)).toBe(
+        error401UserNotAuthenticated
+      )
+
+      expect(await service.userDELETE(regular.id, ownerId)).toBe(
+        success202UserDeleted
+      )
+      expect(await service.verifyGET(activeToken)).toBe(
+        error401UserNotAuthenticated
+      )
+    })
+
     const dateDeleted = new Date("2026-01-01T12:00:00Z")
     const signup = (id: string) => ({
       id,

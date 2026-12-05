@@ -1877,11 +1877,10 @@ export class MongodbService extends AbstractDbService {
   verifyGET = async (
     token?: AuthToken | null
   ): Promise<Success<TokenClaim> | Error> => {
+    if (!isDefined(token)) return error400BadRequest
+    let claim: unknown
     try {
-      if (!isDefined(token)) return error400BadRequest
-      const claim = jwt.verify(token, jwtSecret, { ignoreExpiration: false })
-      if (!isTokenClaim(claim)) return error400BadRequest
-      else return { ...success200OK, body: claim }
+      claim = jwt.verify(token, jwtSecret)
     } catch (error) {
       console.error(error)
       if (error instanceof jwt.TokenExpiredError) {
@@ -1892,6 +1891,11 @@ export class MongodbService extends AbstractDbService {
       }
       return error400BadRequest
     }
+
+    if (!isTokenClaim(claim)) return error400BadRequest
+    if (!(await this.findActiveUser(claim.user)))
+      return error401UserNotAuthenticated
+    return { ...success200OK, body: claim }
   }
 
   close = async () => {
