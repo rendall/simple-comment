@@ -182,6 +182,45 @@ describe("auth-service retries after a remote error", () => {
     authService.destroy()
   })
 
+  test("admits only one command through final verification", async () => {
+    const verification = Promise.withResolvers<AdminSafeUser>()
+    const verifying = Promise.withResolvers<void>()
+    mockVerifySelf.mockImplementationOnce(() => {
+      verifying.resolve()
+      return verification.promise
+    })
+
+    const login = authService.login(signupPayload)
+    await verifying.promise
+    await authService.signup(signupPayload)
+    expect(mockCreateUser).not.toHaveBeenCalled()
+    expect(mockPostAuth).toHaveBeenCalledTimes(1)
+    expect(get(authService.sessionState)).toBe("verifying")
+
+    verification.resolve(registeredUser)
+    await login
+    await authService.signup(signupPayload)
+    expect(mockCreateUser).not.toHaveBeenCalled()
+    expect(get(authService.currentUser)).toEqual(registeredUser)
+    expect(persistence.saveStoredUser).toHaveBeenCalledTimes(1)
+  })
+
+  test("keeps ownership while publishing the terminal session state", async () => {
+    mockVerifySelf.mockResolvedValue(registeredUser)
+    let competingLogin: ReturnType<AuthService["login"]> | undefined
+    const unsubscribe = authService.sessionState.subscribe(state => {
+      if (state === "loggedIn")
+        competingLogin = authService.login(signupPayload)
+    })
+
+    await authService.login(signupPayload)
+    unsubscribe()
+    expect(competingLogin).toBeDefined()
+    await expect(competingLogin).resolves.toBe("busy")
+    expect(mockPostAuth).toHaveBeenCalledTimes(1)
+    expect(persistence.saveStoredUser).toHaveBeenCalledTimes(1)
+  })
+
   describe.each(retryCases)("$command", retryCase => {
     test("stays verifying until the retry's user verification succeeds", async () => {
       const { requestId } = await startFailedAttempt(retryCase)

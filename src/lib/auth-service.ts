@@ -24,7 +24,7 @@
 import type { Readable } from "svelte/store"
 import { get, writable } from "svelte/store"
 import { interpret } from "xstate"
-import type { StateValueFrom } from "xstate"
+import type { EventFrom, StateValueFrom } from "xstate"
 import {
   createGuestUser,
   createUser,
@@ -52,6 +52,12 @@ import type {
 } from "./simple-comment-types"
 
 type LoginMachineState = StateValueFrom<typeof loginMachine>
+type SessionCommand = Extract<
+  EventFrom<typeof loginMachine>,
+  { type: "LOGIN" | "SIGNUP" | "GUEST" | "LOGOUT" }
+>
+type CommandRejection = "busy" | "unavailable"
+type AuthOperation = object
 
 export type AuthSessionState = LoginMachineState
 
@@ -135,15 +141,15 @@ export type AuthService = {
   authRequest: Readable<AuthRequestState>
   authOutcome: Readable<AuthOutcomeState>
   authRuntimeSnapshot: Readable<AuthRuntimeSnapshot>
-  init: () => Promise<void>
+  init: () => Promise<CommandRejection | void>
   requestAuth: (reason: AuthRequestReason) => { requestId: string }
   clearAuthOutcome: (requestId?: string) => void
   cancelAuthRequest: (requestId?: string) => void
   reportLocalValidationError: (input: ReportLocalValidationErrorInput) => void
-  login: (payload: LoginPayload) => Promise<void>
-  signup: (payload: SignupPayload) => Promise<void>
-  loginGuest: (payload: GuestLoginPayload) => Promise<void>
-  logout: () => Promise<void>
+  login: (payload: LoginPayload) => Promise<CommandRejection | void>
+  signup: (payload: SignupPayload) => Promise<CommandRejection | void>
+  loginGuest: (payload: GuestLoginPayload) => Promise<CommandRejection | void>
+  logout: () => Promise<CommandRejection | void>
   destroy: () => void
 }
 
@@ -158,6 +164,8 @@ export const createAuthService = (
   const { initialUser, persistence = authPersistence } = options
 
   let requestSequence = 0
+  let activeOperation: AuthOperation | undefined
+  let started = false
   const authRuntime = interpret(loginMachine)
   const initialLoginState = loginMachine.initialState.value
 
@@ -190,7 +198,28 @@ export const createAuthService = (
     })
   })
 
-  authRuntime.start()
+  authRuntime.start(initialUser ? "loggedIn" : undefined)
+
+  const runOperation = async (
+    command: SessionCommand | undefined,
+    run: (operation: AuthOperation) => Promise<void>
+  ): Promise<CommandRejection | void> => {
+    if (activeOperation) return "busy"
+    if (
+      command ? !authRuntime.state.nextEvents.includes(command.type) : started
+    )
+      return "unavailable"
+
+    const operation: AuthOperation = {}
+    activeOperation = operation
+    started = true
+    try {
+      if (command) authRuntime.send(command)
+      await run(operation)
+    } finally {
+      if (activeOperation === operation) activeOperation = undefined
+    }
+  }
 
   const getPendingRequest = (): PendingAuthRequest | undefined => {
     const activeRequest = get(authRequestStore)
@@ -300,234 +329,243 @@ export const createAuthService = (
     authRuntimeSnapshot: {
       subscribe: authRuntimeSnapshotStore.subscribe,
     },
-    init: async () => {
-      if (initialUser !== undefined) {
-        currentUserStore.set(initialUser)
-        persistence.saveStoredUser(initialUser)
-        authRuntime.send("SUCCESS")
-        return
-      }
+    init: () =>
+      runOperation(undefined, async () => {
+        if (initialUser !== undefined) {
+          currentUserStore.set(initialUser)
+          persistence.saveStoredUser(initialUser)
+          return
+        }
 
-      currentUserStore.set(undefined)
-
-      try {
-        const verifiedUser = await verifySelf()
-
-        currentUserStore.set(verifiedUser)
-        persistence.saveStoredUser(verifiedUser)
-        authRuntime.send("SUCCESS")
-      } catch (error) {
         currentUserStore.set(undefined)
 
-        const { status } = (error ?? {}) as { status?: number }
+        try {
+          const verifiedUser = await verifySelf()
 
-        if (status === 401) {
-          if (
-            !hasReusableGuestCredentials(persistence.loadStoredGuestIdentity())
-          )
-            persistence.clearStoredUser()
-          authRuntime.send("FIRST_VISIT")
-        } else
-          authRuntime.send({
-            type: "ERROR",
-            error: error as ServerResponse | string,
-          })
-      }
-    },
+          currentUserStore.set(verifiedUser)
+          persistence.saveStoredUser(verifiedUser)
+          authRuntime.send("SUCCESS")
+        } catch (error) {
+          currentUserStore.set(undefined)
+
+          const { status } = (error ?? {}) as { status?: number }
+
+          if (status === 401) {
+            if (
+              !hasReusableGuestCredentials(
+                persistence.loadStoredGuestIdentity()
+              )
+            )
+              persistence.clearStoredUser()
+            authRuntime.send("FIRST_VISIT")
+          } else
+            authRuntime.send({
+              type: "ERROR",
+              error: error as ServerResponse | string,
+            })
+        }
+      }),
     requestAuth,
     clearAuthOutcome,
     cancelAuthRequest,
     reportLocalValidationError,
-    login: async ({ userId, password }) => {
-      currentUserStore.set(undefined)
-      authRuntime.send("LOGIN")
-
-      try {
-        const authResponse = await postAuth(userId, password)
-
-        if (!authResponse.ok) {
-          authRuntime.send({ type: "ERROR", error: authResponse })
-          completePendingAuthRemoteError(authResponse)
-          return
-        }
-
-        authRuntime.send("SUCCESS")
-
-        const verifiedUser = await verifySelf()
-
-        currentUserStore.set(verifiedUser)
-        persistence.saveStoredUser(verifiedUser)
-        authRuntime.send("SUCCESS")
-        completePendingAuthSuccess(verifiedUser)
-      } catch (error) {
+    login: ({ userId, password }) =>
+      runOperation({ type: "LOGIN" }, async () => {
         currentUserStore.set(undefined)
-        authRuntime.send({
-          type: "ERROR",
-          error: error as ServerResponse | string,
-        })
-        completePendingAuthRemoteError(error as ServerResponse | string)
-      }
-    },
-    signup: async ({ userId, password, displayName, email }) => {
-      currentUserStore.set(undefined)
-      authRuntime.send("SIGNUP")
-
-      try {
-        const signupResponse = await createUser({
-          id: userId,
-          name: displayName,
-          email,
-          password,
-        })
-
-        if (!signupResponse.ok) {
-          authRuntime.send({ type: "ERROR", error: signupResponse })
-          completePendingAuthRemoteError(signupResponse)
-          return
-        }
-
-        // TODO: SUCCESS means different things here; consider clearer event names.
-        // Account creation succeeded; advance from signingUp to loggingIn.
-        authRuntime.send("SUCCESS")
-        const authResponse = await postAuth(userId, password)
-
-        if (!authResponse.ok) {
-          authRuntime.send({ type: "ERROR", error: authResponse })
-          completePendingAuthRemoteError(authResponse)
-          return
-        }
-
-        // Authentication succeeded; advance from loggingIn to verifying.
-        authRuntime.send("SUCCESS")
-
-        const verifiedUser = await verifySelf()
-
-        currentUserStore.set(verifiedUser)
-        persistence.saveStoredUser(verifiedUser)
-        // User verification succeeded; advance from verifying to loggedIn.
-        authRuntime.send("SUCCESS")
-        completePendingAuthSuccess(verifiedUser)
-      } catch (error) {
-        currentUserStore.set(undefined)
-        authRuntime.send({
-          type: "ERROR",
-          error: error as ServerResponse | string,
-        })
-        completePendingAuthRemoteError(error as ServerResponse | string)
-      }
-    },
-    loginGuest: async ({ displayName, email, storedGuest }) => {
-      currentUserStore.set(undefined)
-      authRuntime.send({ type: "GUEST", guest: { name: displayName, email } })
-      const guestIdentity = storedGuest ?? persistence.loadStoredGuestIdentity()
-
-      const createNewGuest = async (): Promise<void> => {
-        const guestTokenResponse = await getGuestToken()
-
-        if (!guestTokenResponse.ok) throw guestTokenResponse
-
-        const tokenClaimResponse = await verifyUser()
-
-        if (!tokenClaimResponse.ok) throw tokenClaimResponse
-
-        const createGuestResponse = await createGuestUser({
-          id: tokenClaimResponse.body.user,
-          name: displayName,
-          email,
-        })
-
-        if (!createGuestResponse.ok) throw createGuestResponse
-      }
-
-      const reuseStoredGuest = async (): Promise<boolean> => {
-        if (!hasReusableGuestCredentials(guestIdentity)) return false
-
-        const { id, challenge } = guestIdentity
 
         try {
-          const authResponse = await postAuth(id, challenge)
-          if (!authResponse.ok) throw authResponse
+          const authResponse = await postAuth(userId, password)
+
+          if (!authResponse.ok) {
+            authRuntime.send({ type: "ERROR", error: authResponse })
+            completePendingAuthRemoteError(authResponse)
+            return
+          }
+
+          authRuntime.send("SUCCESS")
+
+          const verifiedUser = await verifySelf()
+
+          currentUserStore.set(verifiedUser)
+          persistence.saveStoredUser(verifiedUser)
+          authRuntime.send("SUCCESS")
+          completePendingAuthSuccess(verifiedUser)
         } catch (error) {
-          const response = error as Partial<ServerResponseError> | null
-          if (
-            (response?.status === error401BadCredentials.statusCode &&
-              response.body === error401BadCredentials.body) ||
-            (response?.status === error404UserUnknown.statusCode &&
-              response.body === error404UserUnknown.body)
-          )
-            return false
-          throw error
+          currentUserStore.set(undefined)
+          authRuntime.send({
+            type: "ERROR",
+            error: error as ServerResponse | string,
+          })
+          completePendingAuthRemoteError(error as ServerResponse | string)
         }
+      }),
+    signup: ({ userId, password, displayName, email }) =>
+      runOperation({ type: "SIGNUP" }, async () => {
+        currentUserStore.set(undefined)
 
-        const verifyResponse = await verifyUser()
-        if (!verifyResponse.ok) throw verifyResponse
-        if (verifyResponse.body?.user !== id)
-          throw new Error("Guest session did not match the saved identity")
-        return true
-      }
-
-      try {
-        const reusedStoredGuest = await reuseStoredGuest()
-
-        if (!reusedStoredGuest) await createNewGuest()
-
-        const { id, name: storedName, email: storedEmail } = guestIdentity ?? {}
-
-        const shouldUpdateStoredGuest =
-          reusedStoredGuest &&
-          id &&
-          (displayName !== storedName || email !== storedEmail)
-
-        if (shouldUpdateStoredGuest) {
-          const updateResponse = await updateUser({
-            id,
+        try {
+          const signupResponse = await createUser({
+            id: userId,
             name: displayName,
             email,
+            password,
           })
 
-          if (!updateResponse.ok) throw updateResponse
+          if (!signupResponse.ok) {
+            authRuntime.send({ type: "ERROR", error: signupResponse })
+            completePendingAuthRemoteError(signupResponse)
+            return
+          }
+
+          // TODO: SUCCESS means different things here; consider clearer event names.
+          // Account creation succeeded; advance from signingUp to loggingIn.
+          authRuntime.send("SUCCESS")
+          const authResponse = await postAuth(userId, password)
+
+          if (!authResponse.ok) {
+            authRuntime.send({ type: "ERROR", error: authResponse })
+            completePendingAuthRemoteError(authResponse)
+            return
+          }
+
+          // Authentication succeeded; advance from loggingIn to verifying.
+          authRuntime.send("SUCCESS")
+
+          const verifiedUser = await verifySelf()
+
+          currentUserStore.set(verifiedUser)
+          persistence.saveStoredUser(verifiedUser)
+          // User verification succeeded; advance from verifying to loggedIn.
+          authRuntime.send("SUCCESS")
+          completePendingAuthSuccess(verifiedUser)
+        } catch (error) {
+          currentUserStore.set(undefined)
+          authRuntime.send({
+            type: "ERROR",
+            error: error as ServerResponse | string,
+          })
+          completePendingAuthRemoteError(error as ServerResponse | string)
         }
+      }),
+    loginGuest: ({ displayName, email, storedGuest }) =>
+      runOperation(
+        { type: "GUEST", guest: { name: displayName, email } },
+        async () => {
+          currentUserStore.set(undefined)
+          const guestIdentity =
+            storedGuest ?? persistence.loadStoredGuestIdentity()
 
-        authRuntime.send("SUCCESS")
+          const createNewGuest = async (): Promise<void> => {
+            const guestTokenResponse = await getGuestToken()
 
-        const verifiedUser = await verifySelf()
-        if (reusedStoredGuest && verifiedUser?.id !== id)
-          throw new Error("Guest profile did not match the saved identity")
+            if (!guestTokenResponse.ok) throw guestTokenResponse
 
-        currentUserStore.set(verifiedUser)
-        persistence.saveStoredUser(verifiedUser)
-        authRuntime.send("SUCCESS")
-        completePendingAuthSuccess(verifiedUser)
-      } catch (error) {
-        currentUserStore.set(undefined)
-        authRuntime.send({
-          type: "ERROR",
-          error: error as ServerResponse | string,
-        })
-        completePendingAuthRemoteError(error as ServerResponse | string)
-      }
-    },
-    logout: async () => {
-      authRuntime.send("LOGOUT")
+            const tokenClaimResponse = await verifyUser()
 
-      try {
-        const logoutResponse = await deleteAuth()
+            if (!tokenClaimResponse.ok) throw tokenClaimResponse
 
-        if (!logoutResponse.ok) {
-          authRuntime.send({ type: "ERROR", error: logoutResponse })
-          return
+            const createGuestResponse = await createGuestUser({
+              id: tokenClaimResponse.body.user,
+              name: displayName,
+              email,
+            })
+
+            if (!createGuestResponse.ok) throw createGuestResponse
+          }
+
+          const reuseStoredGuest = async (): Promise<boolean> => {
+            if (!hasReusableGuestCredentials(guestIdentity)) return false
+
+            const { id, challenge } = guestIdentity
+
+            try {
+              const authResponse = await postAuth(id, challenge)
+              if (!authResponse.ok) throw authResponse
+            } catch (error) {
+              const response = error as Partial<ServerResponseError> | null
+              if (
+                (response?.status === error401BadCredentials.statusCode &&
+                  response.body === error401BadCredentials.body) ||
+                (response?.status === error404UserUnknown.statusCode &&
+                  response.body === error404UserUnknown.body)
+              )
+                return false
+              throw error
+            }
+
+            const verifyResponse = await verifyUser()
+            if (!verifyResponse.ok) throw verifyResponse
+            if (verifyResponse.body?.user !== id)
+              throw new Error("Guest session did not match the saved identity")
+            return true
+          }
+
+          try {
+            const reusedStoredGuest = await reuseStoredGuest()
+
+            if (!reusedStoredGuest) await createNewGuest()
+
+            const {
+              id,
+              name: storedName,
+              email: storedEmail,
+            } = guestIdentity ?? {}
+
+            const shouldUpdateStoredGuest =
+              reusedStoredGuest &&
+              id &&
+              (displayName !== storedName || email !== storedEmail)
+
+            if (shouldUpdateStoredGuest) {
+              const updateResponse = await updateUser({
+                id,
+                name: displayName,
+                email,
+              })
+
+              if (!updateResponse.ok) throw updateResponse
+            }
+
+            authRuntime.send("SUCCESS")
+
+            const verifiedUser = await verifySelf()
+            if (reusedStoredGuest && verifiedUser?.id !== id)
+              throw new Error("Guest profile did not match the saved identity")
+
+            currentUserStore.set(verifiedUser)
+            persistence.saveStoredUser(verifiedUser)
+            authRuntime.send("SUCCESS")
+            completePendingAuthSuccess(verifiedUser)
+          } catch (error) {
+            currentUserStore.set(undefined)
+            authRuntime.send({
+              type: "ERROR",
+              error: error as ServerResponse | string,
+            })
+            completePendingAuthRemoteError(error as ServerResponse | string)
+          }
         }
+      ),
+    logout: () =>
+      runOperation({ type: "LOGOUT" }, async () => {
+        try {
+          const logoutResponse = await deleteAuth()
 
-        currentUserStore.set(undefined)
-        persistence.clearStoredUser()
-        authRuntime.send("SUCCESS")
-      } catch (error) {
-        authRuntime.send({
-          type: "ERROR",
-          error: error as ServerResponse | string,
-        })
-      }
-    },
+          if (!logoutResponse.ok) {
+            authRuntime.send({ type: "ERROR", error: logoutResponse })
+            return
+          }
+
+          currentUserStore.set(undefined)
+          persistence.clearStoredUser()
+          authRuntime.send("SUCCESS")
+        } catch (error) {
+          authRuntime.send({
+            type: "ERROR",
+            error: error as ServerResponse | string,
+          })
+        }
+      }),
     destroy: () => {
       authRuntime.stop()
     },

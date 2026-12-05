@@ -188,16 +188,17 @@ describe("auth-service auth requests", () => {
       requestId,
     })
 
-    authService.requestAuth("comment-submit")
+    const failedService = await bootstrapLoggedOut()
+    const failedRequest = failedService.requestAuth("comment-submit")
     mockCreateUser.mockRejectedValue(remoteErrorResponse)
 
-    await authService.signup(signupPayload)
+    await failedService.signup(signupPayload)
 
-    expect(get(authService.authRequest)).toEqual({ status: "idle" })
-    expect(get(authService.authOutcome)).toEqual({
+    expect(get(failedService.authRequest)).toEqual({ status: "idle" })
+    expect(get(failedService.authOutcome)).toEqual({
       status: "remoteError",
       error: remoteErrorResponse,
-      requestId: "auth-request-2",
+      requestId: failedRequest.requestId,
     })
   })
 
@@ -216,16 +217,17 @@ describe("auth-service auth requests", () => {
       requestId,
     })
 
-    authService.requestAuth("comment-submit")
+    const failedService = await bootstrapLoggedOut()
+    const failedRequest = failedService.requestAuth("comment-submit")
     mockGetGuestToken.mockRejectedValue(remoteErrorResponse)
 
-    await authService.loginGuest(guestLoginPayload)
+    await failedService.loginGuest(guestLoginPayload)
 
-    expect(get(authService.authRequest)).toEqual({ status: "idle" })
-    expect(get(authService.authOutcome)).toEqual({
+    expect(get(failedService.authRequest)).toEqual({ status: "idle" })
+    expect(get(failedService.authOutcome)).toEqual({
       status: "remoteError",
       error: remoteErrorResponse,
-      requestId: "auth-request-2",
+      requestId: failedRequest.requestId,
     })
   })
 
