@@ -64,10 +64,11 @@ export const getSelf = (claim: TokenClaim) =>
 /** verifySelf
  * Verify token information and then retrieve self information using getSelf
  */
-export const verifySelf = () =>
-  verifyUser()
-    .then(res => res.body as TokenClaim)
-    .then(getSelf)
+export const verifySelf = (beforeProfileRequest: () => void) =>
+  verifyUser().then(res => {
+    beforeProfileRequest()
+    return getSelf(res.body as TokenClaim)
+  })
 
 /** Fetch all user info
  * @async

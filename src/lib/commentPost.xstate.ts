@@ -61,6 +61,7 @@ export const commentPostMachine = createMachine<
       },
       loggingIn: {
         on: {
+          RESET: "idle",
           ERROR: { target: "error", actions: "assignErrorMessage" },
           SUCCESS: "loggedIn",
         },

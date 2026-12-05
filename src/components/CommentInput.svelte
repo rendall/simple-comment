@@ -1,6 +1,7 @@
 <script lang="ts">
   import Login from "./Login.svelte"
   import SkeletonCommentInput from "./low-level/SkeletonCommentInput.svelte"
+  import { authRejectionMessage } from "../lib/auth-service"
   import type {
     Comment,
     CommentId,
@@ -25,6 +26,7 @@
   export let placeholder = "Your comment"
 
   let commentText = ""
+  let authStatus = ""
   let buttonCopy: string
   let textareaRef: Element
   let textAreaWidth = "100%"
@@ -40,6 +42,7 @@
 
   const onSubmit = e => {
     e.preventDefault()
+    authStatus = ""
     send({ type: "SUBMIT" })
   }
 
@@ -62,7 +65,12 @@
   const loggingInStateHandler = () => {
     if (pendingAuthRequestId) return
 
-    const { requestId } = authService.requestAuth("comment-submit")
+    const { requestId, rejection } = authService.requestAuth("comment-submit")
+    if (rejection) {
+      authStatus = authRejectionMessage(rejection)
+      send("RESET")
+      return
+    }
 
     pendingAuthRequestId = requestId
     handleAuthOutcome(get(authService.authOutcome))
@@ -235,6 +243,7 @@
     {placeholder}
     dir="auto"></textarea>
   <Login {authService} {currentUser} bind:selectedTab={loginTabSelect} />
+  {#if authStatus}<p role="status">{authStatus}</p>{/if}
   {#if !currentUser || (commentText && commentText.length)}
     <div class="button-row">
       {#if onCancel !== null}
