@@ -374,7 +374,8 @@ export class MongodbService extends AbstractDbService {
     newUser: CreateUserPayload,
     authUserId?: UserId
   ): Promise<Success<AdminSafeUser> | Error> => {
-    if (!authUserId && !policy.canPublicCreateUser) {
+    const authUser = await this.findActiveUser(authUserId)
+    if (!authUser && !policy.canPublicCreateUser) {
       return {
         ...error401UserNotAuthenticated,
         body: "Policy violation: no authentication and canPublicCreateUser is false",
@@ -383,7 +384,7 @@ export class MongodbService extends AbstractDbService {
 
     if (
       !policy.canPublicCreateUser &&
-      isGuestId(authUserId) &&
+      isGuestId(authUser?.id) &&
       !policy.canGuestCreateUser
     ) {
       return {
@@ -421,22 +422,10 @@ export class MongodbService extends AbstractDbService {
     }
 
     const users = await this.getAccounts()
-    const authUser = authUserId ? await users.findOne({ id: authUserId }) : null
 
     const userExists = {
       ...error409UserExists,
       body: `UserId '${newUser.id}' exists`,
-    }
-    const authUserUnknown = {
-      ...error404UserUnknown,
-      body: "Authenticating user is unknown",
-    }
-    if (isAccountReservation(authUser)) {
-      return newUser.id === authUserId ? userExists : authUserUnknown
-    }
-    const isValidGuest = isGuestId(authUserId) && policy.canGuestCreateUser
-    if (!isValidGuest && authUserId && !authUser) {
-      return authUserUnknown
     }
 
     const hasAdminOnlyProps = adminOnlyModifiableUserProperties.some(

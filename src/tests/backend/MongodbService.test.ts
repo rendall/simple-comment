@@ -656,13 +656,38 @@ describe("Account privilege persistence and administration", () => {
       } finally {
         generateId.mockRestore()
       }
-      expect(await service.userPOST(signup(regular.id), guestId)).toMatchObject(
-        { statusCode: 404 }
-      )
       await expect(
         service.authPOST(ownerId, getBackendEnv().moderatorPassword)
       ).rejects.toBe(error404UserUnknown)
       expect(await service.userGET(ownerId, ownerId)).toBe(error404UserUnknown)
+    })
+
+    test("applies anonymous registration rules to an inactive actor", async () => {
+      const { id } = moderator
+      await db.collection("users").insertOne({ id, dateDeleted })
+      const publicSignup = jest.replaceProperty(
+        policy,
+        "canPublicCreateUser",
+        false
+      )
+      try {
+        expect(await service.userPOST(signup(regular.id), id)).toMatchObject({
+          statusCode: 401,
+        })
+        publicSignup.replaceValue(true)
+        expect(
+          await service.userPOST(
+            { ...signup(regular.id), isVerified: true },
+            id
+          )
+        ).toMatchObject({ statusCode: 403 })
+        expect(await service.userPOST(signup(regular.id), id)).toMatchObject({
+          statusCode: 201,
+          body: { id: regular.id, privilege: Privilege.User },
+        })
+      } finally {
+        publicSignup.restore()
+      }
     })
 
     test("removes the reservation from comment authors and denies author access", async () => {

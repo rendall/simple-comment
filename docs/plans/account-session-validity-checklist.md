@@ -54,7 +54,7 @@ Use the rebased branch with PR #416 and the merged #278 edit-length check. Compl
     - “Profile GETs become read-only and use the same active-account rules as other reads.” (In Scope / Account creation and session issuance)
     - “A self-profile read uses one account record for both actor and target.” (In Scope / Account authorization)
 
-- [ ] C07 `[backend]` Apply the active actor to ordinary registration policy in `MongodbService.userPOST()`. Apply anonymous signup rules for an inactive actor, and use an active actor's existing permissions for guest and administrator allowances. Keep registered-handle validation and duplicate-ID responses on this path. Validate with T01 and T02.
+- [x] C07 `[backend]` Apply the active actor to ordinary registration policy in `MongodbService.userPOST()`. Apply anonymous signup rules for an inactive actor, and use an active actor's existing permissions for guest and administrator allowances. Keep registered-handle validation and duplicate-ID responses on this path. Validate with T01 and T02.
   - Depends on C02 and C04.
   - Trace
     - “`POST /user` handles ordinary registration.” (In Scope / Account creation and session issuance)
