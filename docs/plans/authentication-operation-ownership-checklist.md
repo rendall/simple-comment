@@ -1,0 +1,75 @@
+# Authentication operation ownership checklist
+
+Status — Draft for checklist review
+
+Source plan: [Approved scope with cancellation decision at `f04af36`](https://github.com/rendall/simple-comment/blob/f04af36f4e7e18554b146e19daa36d001cce1775/docs/plans/authentication-operation-ownership.md) · [Issue #212](https://github.com/rendall/simple-comment/issues/212)
+
+## Scope Lock
+
+- Keep one active authentication operation in the widget. With the existing XState lifecycle, admit only allowed commands and settle only the admitted operation. Keep its identity and any attached draft ID in frontend memory. [In scope](authentication-operation-ownership.md#in-scope)
+- Draft cancellation detaches the comment or reply. An admitted sign-in remains responsible for its normal session result. Service destruction invalidates the operation and stops further managed work. [Cancellation decision](authentication-operation-ownership.md#draft-cancellation-and-service-destruction)
+- Keep the API, cookie and provenance rules, ordinary request counts, and guest credential handling. The separately reviewed #293 work owns changes to guest and owner initialization. [Plan boundaries](authentication-operation-ownership.md#out-of-scope) · [#293 handoff](https://github.com/rendall/simple-comment/issues/293#issuecomment-7437912598)
+
+## Atomic Implementation Items
+
+- [ ] C01 `[frontend]` Serialize operation admission and settlement in `createAuthService()` in `src/lib/auth-service.ts`. Cover `init()`, `login()`, `signup()`, `loginGuest()` and `logout()` through one service-owned boundary. Admit a valid startup or machine command and acquire ownership before publishing stores or dispatching an API call. Reject commands in an ineligible state and competing operations through a result to their caller. Keep ownership during final verification and until terminal state, user and persistence updates finish, including when a store subscriber calls back synchronously. Release the slot on settlement. Use `src/lib/login.xstate.ts` for the existing lifecycle and preserve explicit retries, supplied-user startup and failed logout behavior. Keep the existing API steps and guest recovery rules.
+  - Validation — Add focused cases in `src/tests/frontend/auth-service.test.ts` or `auth-service.retry.test.ts` before changing the service. Hold startup or final verification and verify that a competing command sends no API call or store/persistence change. Check one explicitly ineligible command, a valid retry after failure, and the normal success and failure paths already covered by the per-operation suites. T01 checks the matched request sequence and guest persistence.
+  - Trace
+    - “Use one admission and completion boundary in `auth-service.ts` for startup verification, login, signup, guest sign-in and logout.” (In Scope)
+    - “Check the current machine state and claim the operation before any observable store or network effect.” (In Scope)
+    - “Preserve supplied-user startup, explicit retries, and logout availability and failure behavior.” (In Scope)
+
+- [ ] C02 `[frontend]` Bind each draft outcome to its originating request. Update draft registration, cancellation and completion in `src/lib/auth-service.ts`, the submission and cleanup handlers in `src/components/Login.svelte`, and request handling in `src/components/CommentInput.svelte` where needed. Pass the captured request ID when the draft initiates authentication. Admit it only while that same request is pending. A manual sign-in carries no draft ID. Reject a second draft with a caller-specific busy result while the first draft or its authentication is active. Cancel only the matching draft and let admitted authentication finish through C01. Scope local validation and form cleanup to their captured ID. Consume or detach a request once so later callbacks cannot take it over or post its text.
+  - Depends on C01.
+  - Validation — Add deterministic cases in `src/tests/frontend/auth-service.auth-request.test.ts`. Cancel the draft with final verification pending in login, signup and guest sign-in. Cover success and failure, ordinary session settlement, a busy second submission, and a fresh action after settlement. Check a stale ID before admission and manual sign-in without a draft outcome. Use `src/tests/frontend/components/CommentInput.auth-service.test.ts` and `Login.auth-service.test.ts` to cover the draft that can post, the busy caller, and cleanup, reusing existing cases where they provide the evidence. T02 checks the browser effect.
+  - Trace
+    - “Give each admitted operation a unique identity and an optional immutable comment-auth request ID.” (In Scope)
+    - “Refuse a command carrying a stale request ID before any effect.” (In Scope)
+    - “The cancelled draft receives no later success or remote-error outcome and never proceeds to posting.” (Draft Cancellation and Service Destruction)
+
+- [ ] C03 `[frontend]` Invalidate the admitted operation in `destroy()` in `src/lib/auth-service.ts` before stopping its interpreter. Use C01's shared boundary for checks before later managed steps and before publishing either success or failure. Keep the existing teardown call from `src/components/SimpleComment.svelte`. An already issued request may finish, and its result is discarded by the destroyed service.
+  - Depends on C01 and C02.
+  - Validation — Use controlled promises in `src/tests/frontend/auth-service.test.ts` and, where useful, the existing init, logout and persistence suites. Check that destroying during an intermediate signup or guest step prevents the next call. Cover a late success and failure and exercise startup, final verification and logout through the common guard. Assert no later request, store publication, or persistence write. Use one case per shared boundary where the behavior is identical.
+  - Trace
+    - “Destroying the auth service invalidates the operation before stopping the interpreter.” (In Scope)
+    - “A destroyed service cannot start a later step or publish user, persistence, lifecycle success or failure, or a request outcome.” (In Scope)
+
+## Atomic Validation Items
+
+- [ ] T01 `[validation]` Run the existing auth and persistence unit suites and the relevant component suites. Match the baseline and candidate API traces for startup, login, signup, fresh and returning guest sign-in, and logout. Confirm ordinary call counts, zero added requests on draft cancellation, and zero requests for rejected commands. Verify that startup `401`, transient failures, and identity mismatches keep the reusable guest record and that definitive saved-credential rejection retains the existing fallback. Verify account switching and explicit logout with the current cookie contract. Record exact revisions and fail-first and passing results.
+  - Depends on C01 through C03. Record the baseline from the implementation base on `master` before applying changes.
+  - Trace
+    - “Compare ordinary request sequences before and after the change.” (Validation Strategy)
+    - “Verify that a draft cancellation adds zero requests and that a rejected command sends none.” (Validation Strategy)
+    - “A verified replacement may replace it and successful explicit logout clears it.” (In Scope)
+
+- [ ] T02 `[validation]` Run focused disposable browser smoke with the real widget and API. Check login, signup, guest recovery and logout. Dismiss a reply or comment during sign-in, then verify the browser's session and confirm that the dismissed draft stays unposted. Verify that a later deliberate action can use the established session. Record the browser, cookie mode, revision and results without cookies or credentials. Keep this evidence separate from CI parity. [Cypress guide](../CYPRESS.md)
+  - Depends on T01.
+  - Trace
+    - “Use disposable browser smoke for ordinary sign-in, signup, guest recovery, logout and the agreed cancellation behavior.” (Validation Strategy)
+    - “Check the actual cookie outcome independently of the visible form.” (Validation Strategy)
+
+- [ ] T03 `[validation]` Run `yarn run ci:local` and attach the deterministic results, matched request counts, browser smoke and integration disposition to the #212 implementation PR. [CI parity](../norms/ci-parity.md)
+  - Depends on T01 and T02.
+  - Trace
+    - “Run `yarn run ci:local` for implementation review and carry the combined #293 checks into release readiness.” (Validation Strategy)
+
+## #293 Merge Handoff
+
+Prefer #212 first. If #212 is first, link the #212 revision and evidence in #293 for its combined checks. If approved #293 changes land first, base #212 on that merged contract and run the combined checks in the #212 PR before merge. The second implementation records evidence for inactive-session and temporary-failure startup, first guest and owner sign-in, returning guest recovery, and a cancelled draft with successful session settlement. When #293 changes guest bootstrap, verify that the final claim and profile match the ID returned by `POST /gauth`. This review requirement follows the merge order. The first implementation can open its PR against the current contract. [Approved sequencing](authentication-operation-ownership.md#coordination-with-293) · [Account session proposal](https://github.com/rendall/simple-comment/blob/945afd4d1cf5569a52290faa9be822f6dd6dc208/docs/plans/account-session-validity.md)
+
+## Behavior Slices
+
+| Goal | Items | Type |
+| --- | --- | --- |
+| Authenticate through one admitted operation. | C01 | behavior |
+| Deliver each draft's outcome once and stop destroyed services from acting. | C02, C03 | behavior |
+| Verify request counts, existing auth behavior and implementation readiness. | T01, T02, T03 | mechanical |
+
+## Conformance QC
+
+- **Missing from plan** — None. Each acceptance criterion has deterministic or browser evidence.
+- **Extra beyond plan** — None. The #293 work remains a separate decision and implementation.
+- **Atomicity fixes needed** — None. Operation admission, draft attribution, and destruction have separate commit boundaries.
+- **Validation mapping gaps** — None. The checklist names the focused suites and records the merge-order handoff.
+- **Pass/Fail: checklist achieves plan goals** — Pass. Ready for checklist review.
