@@ -102,12 +102,13 @@ After checklist approval, confirm the assigned branch contains the current `mast
     - “Verify that the packaged `comment`, `user` and `gauth` Functions apply it and that the file and fixture term are absent from public `dist` assets.” (Validation Strategy)
     - “An invalid file supplied to the build fails validation.” (In Scope / Package and document the existing private list)
 
-- [ ] T04 `[validation]` Extend `cypress/e2e/generic/auth-draft-dismissal.cy.js` with a rejection and retry case on matching local widget and Functions builds with the harmless terms fixture and disposable MongoDB. Submit a guest draft with a matching display name, observe the existing error, and verify that the draft stays unposted. Choose a permitted name and verify a deliberate retry succeeds. Run the existing recovery and dismissal scenario alongside it. Record the browser, cookie mode and build revision. [Cypress guide](../CYPRESS.md)
+- [x] T04 `[validation]` Extend `cypress/e2e/generic/auth-draft-dismissal.cy.js` with a rejection and retry case on matching local widget and Functions builds with the harmless terms fixture and disposable MongoDB. Submit a guest draft with a matching display name, observe the existing error, and verify that the draft stays unposted. Choose a permitted name and verify a deliberate retry succeeds. Run the existing recovery and dismissal scenario alongside it. Record the browser, cookie mode and build revision. [Cypress guide](../CYPRESS.md)
   - Depends on T02 and T03.
   - Command
     ```sh
     yarn run test:cypress --spec cypress/e2e/generic/auth-draft-dismissal.cy.js --browser chromium --headless
     ```
+  - Evidence — Headless Chromium 156.0.8078.79 and Cypress 15.21.2 passed both cases with zero skips on matching builds from runtime revision `471e4c8`, the default Strict cookie and disposable MongoDB. Ran with `--env displayNameTerm=orchid-ember-423`. The neutral error left the draft on screen with no post or cookie, a permitted retry posted, and the original guest recovery and dismissal case still passed.
   - Trace
     - “A permitted replacement name can be submitted through the same form or API.” (Acceptance Criteria)
     - “Reuse the existing widget and browser fixtures” (Validation Strategy)
