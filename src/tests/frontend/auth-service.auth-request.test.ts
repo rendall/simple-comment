@@ -42,7 +42,7 @@ const verifiedUser: AdminSafeUser = {
 }
 
 const guestUser: AdminSafeUser = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: "guest-ab123-abc12",
   name: "Guest Example",
   email: "guest@example.com",
   isAdmin: false,

@@ -69,6 +69,13 @@ const explicitGuest: StoredGuestIdentity = {
   email: "explicit@example.com",
 }
 
+const signupPayload = {
+  userId: verifiedUser.id,
+  password: "password123",
+  displayName: verifiedUser.name,
+  email: verifiedUser.email,
+}
+
 const validAuthResponse: ServerResponse<AuthToken> = {
   status: 200,
   ok: true,
@@ -145,6 +152,99 @@ const bootstrapLoggedOut = async (
 describe("auth-service persistence integration", () => {
   beforeEach(() => {
     jest.clearAllMocks()
+  })
+
+  test("stops a destroyed signup before its next request", async () => {
+    const persistence = createPersistence()
+    const authService = createAuthService({ persistence })
+    mockVerifySelf.mockRejectedValueOnce({ status: 401 })
+    await authService.init()
+    const response = Promise.withResolvers<ServerResponse<AdminSafeUser>>()
+    mockCreateUser.mockReturnValueOnce(response.promise)
+    mockPostAuth.mockResolvedValueOnce(validAuthResponse)
+    mockVerifySelf.mockResolvedValueOnce(verifiedUser)
+
+    const { requestId } = authService.requestAuth("comment-submit")
+    const signup = authService.signup({ ...signupPayload, requestId })
+    expect(mockCreateUser).toHaveBeenCalledTimes(1)
+    authService.destroy()
+    response.resolve(validSignupResponse)
+    await signup
+
+    expect(mockPostAuth).not.toHaveBeenCalled()
+    expect(mockVerifySelf).toHaveBeenCalledTimes(1)
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(get(authService.authOutcome)).toEqual({ status: "none" })
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+    expect(await authService.login(signupPayload)).toBe("unavailable")
+    expect(authService.requestAuth("reply-submit")).toEqual({
+      rejection: "unavailable",
+    })
+  })
+
+  test("ignores verification success after destroying a sign-in", async () => {
+    const persistence = createPersistence()
+    const authService = createAuthService({ persistence })
+    mockVerifySelf.mockRejectedValueOnce({ status: 401 })
+    await authService.init()
+    const response = Promise.withResolvers<AdminSafeUser>()
+    const reached = Promise.withResolvers<void>()
+    mockPostAuth.mockResolvedValueOnce(validAuthResponse)
+    mockVerifySelf.mockImplementationOnce(() => {
+      reached.resolve()
+      return response.promise
+    })
+
+    const { requestId } = authService.requestAuth("comment-submit")
+    const login = authService.login({ ...signupPayload, requestId })
+    await reached.promise
+    authService.destroy()
+    response.resolve(verifiedUser)
+    await login
+
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(get(authService.sessionState)).toBe("verifying")
+    expect(get(authService.authOutcome)).toEqual({ status: "none" })
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+  })
+
+  test("ignores startup 401 after destroying the auth service", async () => {
+    const persistence = createPersistence()
+    const authService = createAuthService({ persistence })
+    const response = Promise.withResolvers<AdminSafeUser>()
+    mockVerifySelf.mockReturnValueOnce(response.promise)
+
+    const startup = authService.init()
+    expect(mockVerifySelf).toHaveBeenCalledTimes(1)
+    authService.destroy()
+    response.reject({ status: 401 })
+    await startup
+
+    expect(get(authService.sessionState)).toBe("verifying")
+    expect(get(authService.currentUser)).toBeUndefined()
+    expect(persistence.clearStoredUser).not.toHaveBeenCalled()
+    expect(persistence.saveStoredUser).not.toHaveBeenCalled()
+  })
+
+  test("ignores logout success after destroying the auth service", async () => {
+    const persistence = createPersistence({ storedGuest: persistedGuest })
+    const authService = createAuthService({
+      persistence,
+      initialUser: guestUser,
+    })
+    await authService.init()
+    const response = Promise.withResolvers<ServerResponse<string>>()
+    mockDeleteAuth.mockReturnValueOnce(response.promise)
+
+    const logout = authService.logout()
+    expect(mockDeleteAuth).toHaveBeenCalledTimes(1)
+    authService.destroy()
+    response.resolve(validLogoutResponse)
+    await logout
+
+    expect(get(authService.sessionState)).toBe("loggingOut")
+    expect(get(authService.currentUser)).toEqual(guestUser)
+    expect(persistence.clearStoredUser).not.toHaveBeenCalled()
   })
 
   test("saves verified users after successful init", async () => {
