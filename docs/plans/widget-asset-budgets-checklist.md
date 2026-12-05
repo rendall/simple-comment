@@ -1,6 +1,6 @@
 # Production widget asset budgets checklist
 
-Status — Approved for implementation in PR #420 on December 5, 2026
+Status — Implementation and validation complete in PR #420
 
 Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](https://github.com/rendall/simple-comment/pull/420) · [Issue #417](https://github.com/rendall/simple-comment/issues/417)
 
@@ -81,7 +81,8 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
     - “Capture the matching overage and nonzero results, including the hosted required aggregate check.” (Validation Strategy)
     - “Restore the approved cap and capture passing runs for the merge candidate.” (Validation Strategy)
 
-- [ ] T04 `[validation]` Verify the final PR #420 candidate with the restored approved limits. Run the full `yarn run ci:local` and confirm the hosted workflow passes both the build gate and the required aggregate check. Compare all four exact totals, measured paths, Node and zlib versions, and the fixed build inputs across runs. Verify that each path invokes one production build. Record the tested revision, local result and hosted run link in PR #420 for the #400 release review. Investigate any difference before treating the gate as verified.
+- [x] T04 `[validation]` Verify the final PR #420 candidate with the restored approved limits. Run the full `yarn run ci:local` and confirm the hosted workflow passes both the build gate and the required aggregate check. Compare all four exact totals, measured paths, Node and zlib versions, and the fixed build inputs across runs. Verify that each path invokes one production build. Record the tested revision, local result and hosted run link in PR #420 for the #400 release review. Investigate any difference before treating the gate as verified.
+  - Evidence — At `8fd004d` on master `ab977e0`, full local CI passed with 1,444 tests including the ten asset fixtures. GitHub's build gate and required aggregate check also passed. Both ran one production build with the same inputs and reported Node 22.22.0, zlib `1.3.1-470d3a2`, identical asset paths, and initial raw/gzip totals of 220,464/70,825 and combined raw/gzip totals of 322,162/112,988 bytes. [Hosted build pass](https://github.com/rendall/simple-comment/actions/runs/47544538153/job/145750467532) · [Required aggregate pass](https://github.com/rendall/simple-comment/actions/runs/47544538153/job/145751461900)
   - Depends on C06 and T03.
   - Trace
     - “Run the full `yarn run ci:local` path and the GitHub required validation on the same candidate and effective build inputs.” (Validation Strategy)
