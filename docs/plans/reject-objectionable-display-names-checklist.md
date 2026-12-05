@@ -40,7 +40,7 @@ After checklist approval, confirm the assigned branch contains the current `mast
     - “send just the fields the visitor changed using the existing partial update call” (In Scope / Reuse existing errors and guest recovery)
     - “Keep the current authentication operation, verification, saved guest credentials and draft handling.” (In Scope / Reuse existing errors and guest recovery)
 
-- [ ] C05 `[build]` Add the existing `moderation-terms.txt` include to the `user` and `gauth` Function entries in `netlify.toml`. Reuse the private file fetch, build validator and existing `comment` include. Validate with T03.
+- [x] C05 `[build]` Add the existing `moderation-terms.txt` include to the `user` and `gauth` Function entries in `netlify.toml`. Reuse the private file fetch, build validator and existing `comment` include. Validate with T03.
   - Depends on C01 through C03.
   - Trace
     - “Include `moderation-terms.txt` in the `user` and `gauth` Functions alongside `comment`.” (In Scope / Package and document the existing private list)
