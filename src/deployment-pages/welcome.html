@@ -152,6 +152,11 @@
         resize: vertical;
       }
 
+      #generate-recovery-key {
+        width: auto;
+        margin-inline-end: 0.3rem;
+      }
+
       button {
         font: inherit;
         border: 1px solid var(--action);
@@ -162,7 +167,12 @@
         cursor: pointer;
       }
 
-      button:hover {
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      button:not(:disabled):hover {
         background: #23466b;
       }
 
@@ -177,6 +187,33 @@
 
       #copy-status:empty {
         margin: 0;
+      }
+
+      .field-error {
+        color: #962b29;
+      }
+
+      #form-readiness:empty {
+        margin: 0;
+      }
+
+      .progress ol {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0;
+        gap: 0.35rem;
+        list-style: none;
+        font-size: 0.9rem;
+      }
+
+      .progress li {
+        border-top: 3px solid var(--border);
+        padding-top: 0.25rem;
+      }
+
+      .progress li[aria-current="step"] {
+        border-color: var(--action);
+        font-weight: 600;
       }
 
       a {
@@ -221,7 +258,17 @@
       <h1>Welcome to <span>Simple Comment</span>!</h1>
     </header>
     <main>
-      <p>
+      <nav class="progress" aria-label="Setup progress">
+        <p id="setup-page-number">Setup page 1 of 2</p>
+        <ol>
+          <li>Deploy <small>Complete</small></li>
+          <li aria-current="step">
+            Configure Simple Comment <small>Current step</small>
+          </li>
+          <li>Connect your database <small>Upcoming</small></li>
+        </ol>
+      </nav>
+      <p id="welcome-intro">
         <strong
           >Congratulations! You’ve deployed your own copy of Simple
           Comment.</strong
@@ -251,6 +298,7 @@
               >
               <input
                 id="owner-id"
+                data-setting="SIMPLE_COMMENT_MODERATOR_ID"
                 type="text"
                 value="site-owner"
                 required
@@ -272,6 +320,7 @@
               >
               <input
                 id="owner-password"
+                data-setting="SIMPLE_COMMENT_MODERATOR_PASSWORD"
                 type="password"
                 required
                 autocomplete="new-password"
@@ -290,6 +339,7 @@
               >
               <input
                 id="contact-email"
+                data-setting="SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL"
                 type="email"
                 required
                 maxlength="254"
@@ -304,27 +354,24 @@
             </div>
 
             <div class="field">
-              <label for="database-name"
-                >Database name <code>DATABASE_NAME</code></label
-              >
-              <input
-                id="database-name"
-                type="text"
-                required
-                autocapitalize="none"
-                spellcheck="false"
-                aria-describedby="database-name-help"
-              />
-              <small id="database-name-help"
-                >Enter the name you chose during database setup.</small
-              >
-            </div>
-
-            <div class="field">
               <strong>Sign-in key</strong> <code>JWT_SECRET</code>
-              <small
+              <small id="new-install-key"
                 >Generated in your browser when you prepare the settings.</small
               >
+              <div id="recovery-key-option" hidden>
+                <label>
+                  <input
+                    id="generate-recovery-key"
+                    type="checkbox"
+                    aria-describedby="recovery-key-help"
+                  />
+                  Include a new sign-in key
+                </label>
+                <small id="recovery-key-help"
+                  >Choose this only if you need a new key. Replacing an existing
+                  key signs everyone out.</small
+                >
+              </div>
             </div>
 
             <div class="field">
@@ -333,6 +380,7 @@
               >
               <input
                 id="site-address"
+                data-setting="ALLOW_ORIGIN"
                 type="url"
                 required
                 spellcheck="false"
@@ -351,6 +399,7 @@
               >
               <input
                 id="api-path"
+                data-setting="VITE_SIMPLE_COMMENT_API_URL"
                 type="text"
                 value="/.netlify/functions"
                 required
@@ -363,7 +412,8 @@
               >
             </div>
 
-            <button type="submit">Copy settings for Netlify</button>
+            <p id="form-readiness" role="status"></p>
+            <button type="submit" disabled>Copy settings</button>
           </fieldset>
           <p id="copy-status" role="status"></p>
           <div id="copy-fallback" hidden>
@@ -389,12 +439,9 @@
             >. Follow the scope instructions below if your plan lets you choose
             scopes.
           </li>
-          <li>
-            <strong>Add the database connection string.</strong> In Netlify,
-            create <code>DB_CONNECTION_STRING</code> and paste the connection
-            string from Atlas into its value field.
+          <li id="setup-next">
+            After you redeploy, return here to connect your database.
           </li>
-          <li>Redeploy. Come back here to write your first comment.</li>
         </ol>
       </section>
       <p class="guides">
@@ -409,161 +456,6 @@
         >
       </p>
     </main>
-    <script type="module">
-      const form = document.getElementById("settings")
-      const ownerId = document.getElementById("owner-id")
-      const ownerPassword = document.getElementById("owner-password")
-      const contactEmail = document.getElementById("contact-email")
-      const databaseName = document.getElementById("database-name")
-      const siteAddress = document.getElementById("site-address")
-      const apiPath = document.getElementById("api-path")
-      const status = document.getElementById("copy-status")
-      const fallback = document.getElementById("copy-fallback")
-      const prepared = document.getElementById("prepared-settings")
-      let signingKey
-
-      if (location.protocol === "https:" || location.protocol === "http:") {
-        siteAddress.value = location.origin
-      }
-
-      const parseUrl = value => {
-        try {
-          return new URL(value)
-        } catch {
-          return null
-        }
-      }
-
-      const isHttpAddress = url =>
-        url &&
-        (url.protocol === "https:" || url.protocol === "http:") &&
-        !url.username &&
-        !url.password
-
-      // Use dotenv's literal forms so importing settings keeps the original value.
-      const dotenvValue = value => {
-        if (
-          value === value.trim() &&
-          !value.includes("#") &&
-          !/^['"\x60]/.test(value)
-        )
-          return value
-        if (value.endsWith("\\")) return null
-        if (!value.includes("'")) return "'" + value + "'"
-        if (!value.includes('"') && !/\\[nr]/.test(value))
-          return '"' + value + '"'
-        return null
-      }
-
-      const clearResult = () => {
-        status.textContent = ""
-        fallback.hidden = true
-        prepared.value = ""
-      }
-
-      form.addEventListener("input", event => {
-        if (event.target instanceof HTMLInputElement)
-          event.target.setCustomValidity("")
-        clearResult()
-      })
-
-      form.addEventListener("submit", async event => {
-        event.preventDefault()
-        clearResult()
-
-        if (/^guest-[a-z]{2}\d{3}-[a-z0-9]{5}$/.test(ownerId.value)) {
-          ownerId.setCustomValidity(
-            "This username format is reserved for guest accounts."
-          )
-        }
-
-        if (
-          !/^[\x20-\x7e]+$/.test(ownerPassword.value) ||
-          !ownerPassword.value.trim()
-        ) {
-          ownerPassword.setCustomValidity(
-            "Use printable ASCII characters for the password so you can sign in to the demo."
-          )
-        }
-
-        if (
-          /[\s./\\$"\0]/.test(databaseName.value) ||
-          new TextEncoder().encode(databaseName.value).length > 63
-        ) {
-          databaseName.setCustomValidity(
-            "Use your Atlas database name, up to 63 bytes, without spaces, slashes, dots, dollar signs or double quotes."
-          )
-        }
-
-        const site = parseUrl(siteAddress.value)
-        if (!isHttpAddress(site) || site.origin !== siteAddress.value) {
-          siteAddress.setCustomValidity(
-            "Enter the project’s HTTP or HTTPS origin without a path or trailing slash."
-          )
-        }
-
-        const path = apiPath.value
-        const relative = path.startsWith("/") && !path.startsWith("//")
-        const validApiAddress =
-          relative ||
-          (/^https?:\/\//.test(path) && isHttpAddress(parseUrl(path)))
-        if (!validApiAddress || /[\s\\?#]/.test(path) || path.endsWith("/")) {
-          apiPath.setCustomValidity(
-            "Use a path beginning with / or a full HTTP or HTTPS address, without a trailing slash, query or fragment."
-          )
-        }
-        if (!form.reportValidity()) return
-
-        try {
-          signingKey ??= Array.from(
-            crypto.getRandomValues(new Uint8Array(32)),
-            byte => byte.toString(16).padStart(2, "0")
-          ).join("")
-        } catch {
-          status.textContent =
-            "This browser couldn’t generate a sign-in key. Follow the installation guide to prepare your settings."
-          return
-        }
-
-        const settings = {
-          SIMPLE_COMMENT_MODERATOR_ID: ownerId.value,
-          SIMPLE_COMMENT_MODERATOR_PASSWORD: ownerPassword.value,
-          SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL: contactEmail.value,
-          DATABASE_NAME: databaseName.value,
-          JWT_SECRET: signingKey,
-          ALLOW_ORIGIN: siteAddress.value,
-          VITE_SIMPLE_COMMENT_API_URL: path,
-        }
-        const lines = []
-        const separateKeys = []
-        for (const [key, value] of Object.entries(settings)) {
-          const formatted = dotenvValue(value)
-          if (formatted === null) separateKeys.push(key)
-          else lines.push(key + "=" + formatted)
-        }
-        const text = lines.join("\n")
-        const separateNote = separateKeys.length
-          ? " Add " +
-            separateKeys.join(", ") +
-            " separately in Netlify using the original value and the individual name and value fields."
-          : ""
-
-        try {
-          await navigator.clipboard.writeText(text)
-          status.textContent =
-            "Settings copied. Paste them into Netlify." + separateNote
-        } catch {
-          prepared.value = text
-          fallback.hidden = false
-          status.textContent =
-            "Copy the prepared settings below, then paste them into Netlify." +
-            separateNote
-          prepared.focus()
-          prepared.select()
-        }
-      })
-
-      document.getElementById("settings-fields").disabled = false
-    </script>
+    <!-- setup-form -->
   </body>
 </html>
