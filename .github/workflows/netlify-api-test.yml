@@ -12,17 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use the Node version from .nvmrc
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
 
       - name: Install
         # CI/local parity governance: any required PR-gate CI step/env change in this
         # workflow MUST be reflected in scripts/ci-local.sh / yarn run ci:local.
         # Source of truth: docs/norms/ci-parity.md
         run: |
-          npm install yarn@^1 --no-package-lock -g
+          npm install yarn@1.22.22 --no-package-lock -g
           yarn --frozen-lockfile --production=false
 
       - name: Lint
@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use the asset budget Node version
+      - name: Use the Node version from .nvmrc
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -65,14 +65,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Node.js 22.x
+      - name: Use the Node version from .nvmrc
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
 
       - name: Install
         run: |
-          npm install yarn@^1 --no-package-lock -g
+          npm install yarn@1.22.22 --no-package-lock -g
           yarn --frozen-lockfile --production=false
 
       - name: Test environment, Netlify functions, and frontend
