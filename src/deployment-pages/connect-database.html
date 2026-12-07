@@ -1,0 +1,70 @@
+<section class="setup" aria-labelledby="configure">
+  <h2 id="configure">Connect your database</h2>
+  <p>Prepare the two settings Simple Comment needs to store its data.</p>
+  <form id="settings" data-setup="database" autocomplete="off">
+    <fieldset id="settings-fields" aria-labelledby="configure" disabled>
+      <div class="field">
+        <label for="database-name"
+          >Database name <code>DATABASE_NAME</code></label
+        >
+        <input
+          id="database-name"
+          data-setting="DATABASE_NAME"
+          value="simple-comment-db"
+          required
+          spellcheck="false"
+          aria-describedby="database-name-help"
+        />
+        <small id="database-name-help"
+          >Use the same database name you chose during Atlas setup. Simple
+          Comment will store its data there.</small
+        >
+      </div>
+      <div class="field">
+        <label for="database-uri"
+          >Connection string <code>DB_CONNECTION_STRING</code></label
+        >
+        <input
+          id="database-uri"
+          data-setting="DB_CONNECTION_STRING"
+          type="password"
+          required
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="database-uri-help"
+        />
+        <small id="database-uri-help"
+          >In Atlas, open <strong>Connect → Drivers</strong> and replace any
+          remaining credential placeholders.</small
+        >
+      </div>
+      <p id="form-readiness" role="status"></p>
+      <button type="submit" disabled>Copy database settings</button>
+    </fieldset>
+    <p id="copy-status" role="status"></p>
+    <div id="copy-fallback" hidden>
+      <label for="prepared-settings">Prepared settings</label>
+      <textarea
+        id="prepared-settings"
+        readonly
+        autocomplete="off"
+        spellcheck="false"
+      ></textarea>
+    </div>
+  </form>
+  <p>
+    <a
+      href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#get-your-connection-string"
+      >Get your connection string</a
+    >
+    ·
+    <a
+      href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#simple-comment-database-setup"
+      >Set up the database and indexes</a
+    >
+  </p>
+  <p>
+    These checks confirm the format. After you redeploy, sign in and post a
+    comment to verify the connection.
+  </p>
+</section>
