@@ -30,7 +30,7 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
     - “Run `yarn test:environment`, `node scripts/fetch-moderation-terms.mjs`, and `yarn build` in that order. Stop on the first failure and propagate it to Netlify.” (In Scope / Select the build by setting presence)
     - “clear the checkout’s generated `.netlify/functions` archives when present” (In Scope / Publish a static first-deploy page)
 
-- [ ] C03 `[build]` Set `[build].command` in `netlify.toml` to `node scripts/build-netlify.mjs`. Retain the publish and Functions paths, private terms packaging and Netlify Dev settings. Validate with T02 and T05.
+- [x] C03 `[build]` Set `[build].command` in `netlify.toml` to `node scripts/build-netlify.mjs`. Retain the publish and Functions paths, private terms packaging and Netlify Dev settings. Validate with T02 and T05.
   - Depends on C02.
   - Trace
     - “Set `[build].command` in `netlify.toml` to `node scripts/build-netlify.mjs`.” (In Scope / Select the build by setting presence)
