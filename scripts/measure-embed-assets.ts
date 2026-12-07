@@ -7,7 +7,7 @@ import ts from "typescript"
 const embedEntries = ["js/simple-comment.js", "css/simple-comment-style.css"]
 const assetExtensions = new Set([".js", ".mjs", ".css"])
 const gzipLevel = 6
-const budgetZlibVersion = "1.3.1-470d3a2"
+const budgetZlibVersion = "1.3.2.1-motley-9f9f52c"
 
 const budgetLabels = {
   initialRawBytes: "Initial JS/CSS raw",
