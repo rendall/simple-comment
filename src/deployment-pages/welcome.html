@@ -192,6 +192,25 @@
         margin: 0;
       }
 
+      .progress ol {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0;
+        gap: 0.35rem;
+        list-style: none;
+        font-size: 0.9rem;
+      }
+
+      .progress li {
+        border-top: 3px solid var(--border);
+        padding-top: 0.25rem;
+      }
+
+      .progress li[aria-current="step"] {
+        border-color: var(--action);
+        font-weight: 600;
+      }
+
       a {
         color: var(--action);
         font-weight: 600;
@@ -234,6 +253,16 @@
       <h1>Welcome to <span>Simple Comment</span>!</h1>
     </header>
     <main>
+      <nav class="progress" aria-label="Setup progress">
+        <p id="setup-page-number">Setup page 1 of 2</p>
+        <ol>
+          <li>Deploy <small>Complete</small></li>
+          <li aria-current="step">
+            Configure Simple Comment <small>Current step</small>
+          </li>
+          <li>Connect your database <small>Upcoming</small></li>
+        </ol>
+      </nav>
       <p id="welcome-intro">
         <strong
           >Congratulations! You’ve deployed your own copy of Simple
