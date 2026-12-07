@@ -152,6 +152,11 @@
         resize: vertical;
       }
 
+      #generate-recovery-key {
+        width: auto;
+        margin-inline-end: 0.3rem;
+      }
+
       button {
         font: inherit;
         border: 1px solid var(--action);
@@ -350,9 +355,23 @@
 
             <div class="field">
               <strong>Sign-in key</strong> <code>JWT_SECRET</code>
-              <small
+              <small id="new-install-key"
                 >Generated in your browser when you prepare the settings.</small
               >
+              <div id="recovery-key-option" hidden>
+                <label>
+                  <input
+                    id="generate-recovery-key"
+                    type="checkbox"
+                    aria-describedby="recovery-key-help"
+                  />
+                  Include a new sign-in key
+                </label>
+                <small id="recovery-key-help"
+                  >Choose this only if you need a new key. Replacing an existing
+                  key signs everyone out.</small
+                >
+              </div>
             </div>
 
             <div class="field">

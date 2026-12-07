@@ -21,6 +21,7 @@ const showSetupScreen = (stage: "configure" | "database") => {
       "After you redeploy, return here to try the Simple Comment demo."
     page.title = "Connect your database · Simple Comment"
   } else {
+    page.querySelector<HTMLFormElement>("#settings")!.dataset.setup = "recovery"
     page.getElementById("welcome-intro")!.textContent =
       "Some core settings are missing or invalid. Review the settings in Netlify. If you already saved a sign-in key, keep that value."
   }

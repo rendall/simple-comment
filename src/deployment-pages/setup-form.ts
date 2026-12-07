@@ -23,7 +23,11 @@ const databaseUriError = (value: string) => {
   }
 
   const authority = match[2]
-  const hosts = authority.slice(authority.lastIndexOf("@") + 1).split(",")
+  const separator = authority.indexOf("@")
+  if (separator !== authority.lastIndexOf("@")) {
+    return "Percent-encode @ in MongoDB credentials as %40."
+  }
+  const hosts = authority.slice(separator + 1).split(",")
   const hostPattern = /^(?:\[[0-9a-f:.]+\]|[a-z0-9._%~-]+)(?::\d+)?$/i
   if (
     /[\s\\#]|%(?![0-9a-f]{2})/i.test(value) ||
@@ -98,8 +102,17 @@ export const bindSetupForm = (document: Document) => {
     form.querySelectorAll<HTMLInputElement>("input[data-setting]")
   )
   const database = form.dataset.setup === "database"
+  const recovery = form.dataset.setup === "recovery"
+  const generateRecoveryKey = form.querySelector<HTMLInputElement>(
+    "#generate-recovery-key"
+  )
   const browser = document.defaultView!
   let signingKey: string | undefined
+
+  if (recovery) {
+    document.getElementById("new-install-key")!.hidden = true
+    document.getElementById("recovery-key-option")!.hidden = false
+  }
 
   const siteAddress = document.querySelector<HTMLInputElement>("#site-address")
   if (
@@ -148,12 +161,17 @@ export const bindSetupForm = (document: Document) => {
     return ready
   }
 
+  const clearCopyResult = () => {
+    status.textContent = ""
+    fallback.hidden = true
+    prepared.value = ""
+  }
+  generateRecoveryKey?.addEventListener("change", clearCopyResult)
+
   for (const input of inputs) {
     input.addEventListener("input", () => {
       touched.add(input)
-      status.textContent = ""
-      fallback.hidden = true
-      prepared.value = ""
+      clearCopyResult()
       validate()
     })
     input.addEventListener("blur", () => {
@@ -166,7 +184,9 @@ export const bindSetupForm = (document: Document) => {
     event.preventDefault()
     if (!validate()) return
     const settings = inputs.map(input => [input.dataset.setting!, input.value])
-    if (!database) {
+    const includeSigningKey =
+      !database && (!recovery || generateRecoveryKey?.checked)
+    if (includeSigningKey) {
       try {
         signingKey ??= Array.from(
           browser.crypto.getRandomValues(new Uint8Array(32)),
@@ -198,6 +218,7 @@ export const bindSetupForm = (document: Document) => {
       status.textContent =
         "Settings copied. Paste them into Netlify." + separateNote
     } catch {
+      if (includeSigningKey && recovery && !generateRecoveryKey?.checked) return
       prepared.value = text
       fallback.hidden = false
       status.textContent =
