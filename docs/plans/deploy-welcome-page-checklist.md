@@ -36,7 +36,7 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
     - “Set `[build].command` in `netlify.toml` to `node scripts/build-netlify.mjs`.” (In Scope / Select the build by setting presence)
     - “Use the same publish and Functions paths in both modes.” (In Scope / Publish a static first-deploy page)
 
-- [ ] C04 `[docs]` Update the **Create a project** checkpoint in `docs/INSTALLATION.md`. Replace the first-import failure note with instructions to open the welcome page, continue to the settings step, and redeploy after setup. Retain the separate check for a working configured installation. Read the updated checkpoint and follow its next-step reference as part of this item.
+- [x] C04 `[docs]` Update the **Create a project** checkpoint in `docs/INSTALLATION.md`. Replace the first-import failure note with instructions to open the welcome page, continue to the settings step, and redeploy after setup. Retain the separate check for a working configured installation. Read the updated checkpoint and follow its next-step reference as part of this item.
   - Trace
     - “Replace the first-import failure note with a brief welcome-page checkpoint and retain the configured deployment checkpoint.” (In Scope / Publish a static first-deploy page)
 
