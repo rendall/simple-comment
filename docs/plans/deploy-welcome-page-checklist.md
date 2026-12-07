@@ -1,12 +1,12 @@
-# Unconfigured Netlify deployment checklist
+# Netlify welcome deployment checklist
 
 Status — Draft for implementation approval. [Issue #425](https://github.com/rendall/simple-comment/issues/425)
 
-Source plan: [Revised plan at `e06b616`](https://github.com/rendall/simple-comment/blob/e06b61697ff98d169ce142e3c2f8dbf9a6af89e9/docs/plans/deploy-welcome-page.md)
+Source plan: [Revised plan at `72507b1`](https://github.com/rendall/simple-comment/blob/72507b16170b70c44ec1ac51238820924927d752/docs/plans/deploy-welcome-page.md)
 
 ## Scope Lock
 
-- Publish the welcome page only when the current build receives zero recognized Simple Comment settings. A single recognized name selects the existing application checks and build. Settings scoped only to Functions or another deploy context are invisible to this decision. Keep the existing secret scopes. [Build selection](deploy-welcome-page.md#select-the-build-by-setting-presence)
+- Publish the welcome page when the current build receives zero core installation settings. A single core key selects the existing application checks and build, including an empty value or `false`. Email notification settings and private moderation terms settings alone leave the welcome page active. Settings scoped only to Functions or another deploy context are invisible to this decision. Keep the existing secret scopes. [Build selection](deploy-welcome-page.md#select-the-build-by-setting-presence)
 - Publish `src/deployment-pages/welcome.html` as `dist/index.html` in welcome mode. Clear generated application outputs and preserve the private terms input. Keep the configured demo, widget and Functions on the current build path. [Welcome output](deploy-welcome-page.md#publish-a-static-first-deploy-page)
 - Leave a page for incomplete configuration, setup forms, broader diagnostics and configuration policy changes to separate work. Reconcile the supported API URL names with #419 at integration. [Scope boundaries](deploy-welcome-page.md#out-of-scope) · [API URL cleanup #419](https://github.com/rendall/simple-comment/issues/419)
 
@@ -22,11 +22,11 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
     - “State that comments are unavailable until setup is complete.” (In Scope / Publish a static first-deploy page)
     - “link to **Prepare your settings** and the **On Netlify** scope instructions” (In Scope / Publish a static first-deploy page)
 
-- [ ] C02 `[build]` Implement `scripts/build-netlify.mjs` as the deployment launcher. Select the configured branch by exact key presence in the build process environment, using the inventory in the plan and the supported API URL names on the target revision. Run `yarn test:environment`, `node scripts/fetch-moderation-terms.mjs`, then `yarn build`. Preserve the existing failure reporting and stop on the first failure. With zero recognized keys, replace the generated `dist` directory with the page from C01, leave `functions` empty, and clear any generated `.netlify/functions` archives. Preserve the root `moderation-terms.txt` input and the rest of the checkout’s Netlify state. Report cleanup and copy errors as build failures. Validate with T01, T02 and T03.
+- [ ] C02 `[build]` Implement `scripts/build-netlify.mjs` as the deployment launcher. Select the configured branch by exact core key presence in the build process environment. Use the core inventory in the plan and the supported API URL names on the target revision. Run `yarn test:environment`, `node scripts/fetch-moderation-terms.mjs`, then `yarn build`. Pass through the environment to retain notification validation and private terms fetching and packaging. Preserve the existing failure reporting and stop on the first failure. With zero core keys visible to the build, replace the generated `dist` directory with the page from C01, leave `functions` empty, and clear any generated `.netlify/functions` archives. Preserve the root `moderation-terms.txt` input and the rest of the checkout’s Netlify state. Report cleanup and copy errors as build failures. Validate with T01, T02 and T03.
   - Depends on C01.
   - Trace
-    - “Select welcome mode only when zero recognized Simple Comment settings are visible in the build process environment for the current deploy context.” (In Scope / Select the build by setting presence)
-    - “A single recognized setting selects the configured build, including an optional setting, an empty value, or `false`.” (In Scope / Select the build by setting presence)
+    - “Select welcome mode when zero core installation settings are visible in the build process environment for the current deploy context.” (In Scope / Select the build by setting presence)
+    - “A single core key selects the configured build, including an empty value or `false`.” (In Scope / Select the build by setting presence)
     - “Run `yarn test:environment`, `node scripts/fetch-moderation-terms.mjs`, and `yarn build` in that order. Stop on the first failure and propagate it to Netlify.” (In Scope / Select the build by setting presence)
     - “clear the checkout’s generated `.netlify/functions` archives when present” (In Scope / Publish a static first-deploy page)
 
@@ -40,11 +40,12 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
   - Trace
     - “Replace the first-import failure note with a brief welcome-page checkpoint and retain the configured deployment checkpoint.” (In Scope / Publish a static first-deploy page)
 
-- [ ] C05 `[test]` Add `scripts/build-netlify.test.mjs` using Node’s test runner, temporary checkouts and controlled child commands. Cover a clean build environment and one containing only unrelated Netlify and Node variables. Check each currently supported API URL name, a single optional name, an empty recognized value and a recognized name set to `false`. Assert that welcome mode runs no configured commands, removes seeded public and Function outputs, and leaves the private input alone. Assert the configured command order and the child failure exit, including that later commands are skipped. Validate with T01.
+- [ ] C05 `[test]` Add `scripts/build-netlify.test.mjs` using Node’s test runner, temporary checkouts and controlled child commands. Cover a clean build environment and one containing only unrelated Netlify and Node variables. Verify that each email-only environment for Resend, SendGrid and the legacy notification key produces the welcome page. Keep `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` out of those fixtures because it is a core key. Verify the welcome page with private moderation terms settings alone, including `SIMPLE_COMMENT_FETCH_MODERATION_TERMS=true` and a synthetic token. Assert that each of these welcome cases runs no configured commands. Check each currently supported API URL name, an empty `SIMPLE_COMMENT_MODERATOR_ID`, and `PARTITIONED_COOKIES=false` as configured cases. Assert that welcome mode removes seeded public and Function outputs and leaves the private input alone. Assert the configured command order and the child failure exit, including that later commands are skipped. Validate with T01.
   - Depends on C02.
   - Trace
     - “Exercise the real entry point in temporary directories using controlled environments and the existing Node test runner.” (Validation Strategy)
-    - “Cover no recognized names, unrelated Netlify and Node variables, an empty recognized value, a recognized value of `false`, the API URL names supported by the target revision, and a single optional setting.” (Validation Strategy)
+    - “Test email notification settings alone and private moderation terms settings alone as separate welcome cases. Assert that neither case runs configured build commands.” (Validation Strategy)
+    - “Exercise an empty owner ID, `PARTITIONED_COOKIES=false`, and each supported API URL name as configured cases.” (Validation Strategy)
     - “Confirm the configured command order and stop-on-failure behavior without relying on hosted services.” (Validation Strategy)
 
 - [ ] C06 `[ci]` Add `scripts/build-netlify.test.mjs` to the existing `node --test` invocation in `package.json`’s `ci:build`. Validate that local CI and GitHub’s build gate both run it through their shared entry point with T05 and T06.
@@ -54,13 +55,13 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Run `node --test scripts/build-netlify.test.mjs`. Record the passing result for mode selection, output cleanup, private input preservation, command order and failure propagation.
+- [ ] T01 `[validation]` Run `node --test scripts/build-netlify.test.mjs`. Record the passing result for mode selection, including the email-only and moderation-only welcome cases with zero configured commands. Record output cleanup, private input preservation, command order and failure propagation.
   - Depends on C05.
   - Trace
     - “The welcome run should replace the public tree with only the page, clear the generated Function outputs and leave the private input untouched.” (Validation Strategy)
     - “Confirm the configured command order and stop-on-failure behavior without relying on hosted services.” (Validation Strategy)
 
-- [ ] T02 `[validation]` Run `yarn netlify build --offline` three times in one disposable, unlinked checkout in configured → welcome → configured order. For both configured runs use the same synthetic settings and a harmless root `moderation-terms.txt` fixture with the Blob fetch inactive. For the middle run remove all recognized settings from the build environment and keep the checkout and its generated outputs in place. Inspect `dist`, `functions` and Netlify’s packaged Functions after each run. The two configured runs must produce the normal demo, widget and Functions, with the fixture only in the intended `comment`, `gauth` and `user` archives. In the middle run require only the welcome `index.html` in `dist`, zero compiled or packaged Functions, and the same SHA-256 for the root terms input. Record the inventories and input hash.
+- [ ] T02 `[validation]` Run `yarn netlify build --offline` three times in one disposable, unlinked checkout in configured → welcome → configured order. For both configured runs use the same synthetic settings and a harmless root `moderation-terms.txt` fixture with the Blob fetch inactive. For the middle run remove all core settings from the build environment and keep the checkout and its generated outputs in place. Inspect `dist`, `functions` and Netlify’s packaged Functions after each run. The two configured runs must produce the normal demo, widget and Functions, with the fixture only in the intended `comment`, `gauth` and `user` archives. In the middle run require only the welcome `index.html` in `dist`, zero compiled or packaged Functions, and the same SHA-256 for the root terms input. Record the inventories and input hash.
   - Depends on C03.
   - Trace
     - “Run configured → welcome → configured with `yarn netlify build --offline` in one disposable, unlinked checkout.” (Validation Strategy)
@@ -69,7 +70,7 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
 - [ ] T03 `[validation]` Run the real launcher in the disposable checkout with `NETLIFY=true` and `SIMPLE_COMMENT_MODERATOR_ID` present but empty. Require a nonzero exit from the existing owner-ID validation before the private fetch or the application build. Record the validation error and which steps ran.
   - Depends on C02.
   - Trace
-    - “Separately, run a representative partial configuration through the real validation.” (Validation Strategy)
+    - “Separately, run the launcher with an empty `SIMPLE_COMMENT_MODERATOR_ID` through the real owner-ID validation.” (Validation Strategy)
     - “Require a nonzero exit from the existing check before terms retrieval or compilation.” (Validation Strategy)
 
 - [ ] T04 `[performance]` Build the recorded `master` base and the candidate with the configured Netlify command and identical Node and Yarn versions, frozen lockfile, build flags, synthetic inputs and API URL. Reuse the final configured output from T02 when its inputs match. From each `dist` capture a SHA-256 manifest keyed by relative path, including widget entries, shared and deferred JavaScript, CSS and emitted source maps. For example, on Linux run `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum` from `dist` and save the manifest outside `dist`. Compare the manifests with `diff -u` and require identical widget paths and hashes. Record the two revisions, matched inputs and result. Investigate every missing, added or changed file and report the cause of any difference before declaring widget parity.
@@ -90,7 +91,7 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
   - Trace
     - “Run the shared local CI command and all required hosted checks.” (Validation Strategy)
 
-- [ ] T07 `[hosted]` Verify a fresh fork import in the operator’s shared #400 rehearsal. Leave the repository build settings at their defaults and start with no recognized settings in the build context. On the welcome deploy’s URL, confirm the root reports successful deployment, explains that comments are unavailable until setup, and includes both guide links. Check that the deploy lists zero Functions and a credential-free `GET /.netlify/functions/verify` returns HTTP `404`. Record the deployed revision, URL and results in #400. After adding the documented settings at their existing scopes, redeploy and confirm the normal demo returns. If the rehearsal is pending at PR review, record the open verification in #400 and leave T07 unchecked.
+- [ ] T07 `[hosted]` Verify a fresh fork import in the operator’s shared #400 rehearsal. Leave the repository build settings at their defaults and start with no core installation settings in the build context. On the welcome deploy’s URL, confirm the root reports successful deployment, explains that comments are unavailable until setup, and includes both guide links. Check that the deploy lists zero Functions and a credential-free `GET /.netlify/functions/verify` returns HTTP `404`. Record the deployed revision, URL and results in #400. After adding the documented settings at their existing scopes, redeploy and confirm the normal demo returns. If the rehearsal is pending at PR review, record the open verification in #400 and leave T07 unchecked.
   - Depends on T02.
   - Trace
     - “zero Functions listed for that welcome deployment, and HTTP `404` from `GET /.netlify/functions/verify` on the same deployment” (Validation Strategy)
