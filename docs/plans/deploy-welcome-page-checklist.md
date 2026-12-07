@@ -55,11 +55,12 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
 
 ## Atomic Validation Items
 
-- [ ] T01 `[validation]` Run `node --test scripts/build-netlify.test.mjs`. Record the passing result for mode selection, including the email-only and moderation-only welcome cases with zero configured commands. Record output cleanup, private input preservation, command order and failure propagation.
+- [x] T01 `[validation]` Run `node --test scripts/build-netlify.test.mjs`. Record the passing result for mode selection, including the email-only and moderation-only welcome cases with zero configured commands. Record output cleanup, private input preservation, command order and failure propagation.
   - Depends on C05.
   - Trace
     - “The welcome run should replace the public tree with only the page, clear the generated Function outputs and leave the private input untouched.” (Validation Strategy)
     - “Confirm the configured command order and stop-on-failure behavior without relying on hosted services.” (Validation Strategy)
+  - Evidence — All 13 launcher tests passed on Node 24.23.0. Resend-only, SendGrid-only, legacy-key-only and moderation-only fixtures each emitted only the welcome page and ran zero configured commands. Both API URL keys, the empty owner key and `PARTITIONED_COOKIES=false` ran the configured sequence. Each child failure stopped the sequence and returned its exit code.
 
 - [ ] T02 `[validation]` Run `yarn netlify build --offline` three times in one disposable, unlinked checkout in configured → welcome → configured order. For both configured runs use the same synthetic settings and a harmless root `moderation-terms.txt` fixture with the Blob fetch inactive. For the middle run remove all core settings from the build environment and keep the checkout and its generated outputs in place. Inspect `dist`, `functions` and Netlify’s packaged Functions after each run. The two configured runs must produce the normal demo, widget and Functions, with the fixture only in the intended `comment`, `gauth` and `user` archives. In the middle run require only the welcome `index.html` in `dist`, zero compiled or packaged Functions, and the same SHA-256 for the root terms input. Record the inventories and input hash.
   - Depends on C03.
