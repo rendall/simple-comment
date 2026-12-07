@@ -84,11 +84,12 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
     - “Investigate any missing, added or changed file before reporting identical output.” (Validation Strategy)
   - Evidence — The configured builds at `e22ade8015f6338b6223ee0a01969a63152d16df` and `17166d6c6ac2fc7173c07f0217bb0b73eefff30f` used Node 24.23.0, Yarn 1.22.22, identical lockfile, `NETLIFY=true CI=true TZ=UTC NODE_ENV=production`, the same synthetic owner and terms fixture, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. All 42 relative paths and SHA-256 digests matched, including JavaScript, CSS, deferred chunks and source maps. Both sorted manifests have SHA-256 `3d7ab12927f74a14731e0a38881fe7f2bf150ca047890b45d5c357c487e0be48`.
 
-- [ ] T05 `[validation]` Run `yarn run ci:local` before opening the PR. Record its result, including that the build-entry tests ran and the four existing asset budgets passed.
+- [x] T05 `[validation]` Run `yarn run ci:local` before opening the PR. Record its result, including that the build-entry tests ran and the four existing asset budgets passed.
   - Depends on C06.
   - Trace
     - “The focused tests, `yarn run ci:local` and required GitHub checks pass.” (Acceptance Criteria)
     - “Keep the four existing asset budgets in force.” (Acceptance Criteria)
+  - Evidence — On `17166d6`, `yarn run ci:local` passed under Node 24.23.0 with 1,477 application tests and 23 build-gate tests, including all 13 launcher regressions. All four budgets passed. Initial assets measured 220,661 raw and 70,890 gzip bytes. Combined assets measured 322,359 raw and 113,053 gzip bytes.
 
 - [ ] T06 `[validation]` Verify all required GitHub checks on the final PR revision. Record the checked SHA and workflow run in the PR evidence. If an evidence commit moves the head, verify the checks on the replacement revision.
   - Depends on T05.
