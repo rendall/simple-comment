@@ -91,10 +91,11 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
     - “Keep the four existing asset budgets in force.” (Acceptance Criteria)
   - Evidence — On `17166d6`, `yarn run ci:local` passed under Node 24.23.0 with 1,477 application tests and 23 build-gate tests, including all 13 launcher regressions. All four budgets passed. Initial assets measured 220,661 raw and 70,890 gzip bytes. Combined assets measured 322,359 raw and 113,053 gzip bytes.
 
-- [ ] T06 `[validation]` Verify all required GitHub checks on the final PR revision. Record the checked SHA and workflow run in the PR evidence. If an evidence commit moves the head, verify the checks on the replacement revision.
+- [x] T06 `[validation]` Verify all required GitHub checks on the final PR revision. Record the checked SHA and workflow run in the PR evidence. If an evidence commit moves the head, verify the checks on the replacement revision.
   - Depends on T05.
   - Trace
     - “Run the shared local CI command and all required hosted checks.” (Validation Strategy)
+  - Evidence — The quality, build, test and legacy Netlify Functions gates passed on PR #428 at `9e2e0c2fe330905f720f0794c290fe51704ed748`. The PR records the final head check after this evidence commit. [GitHub Actions run 47826806797](https://github.com/rendall/simple-comment/actions/runs/47826806797)
 
 - [ ] T07 `[hosted]` Verify a fresh fork import in the operator’s shared #400 rehearsal. Leave the repository build settings at their defaults and start with no core installation settings in the build context. On the welcome deploy’s URL, confirm the root reports successful deployment, explains that comments are unavailable until setup, and includes both guide links. Check that the deploy lists zero Functions and a credential-free `GET /.netlify/functions/verify` returns HTTP `404`. Record the deployed revision, URL and results in #400. After adding the documented settings at their existing scopes, redeploy and confirm the normal demo returns. If the rehearsal is pending at PR review, record the open verification in #400 and leave T07 unchecked.
   - Depends on T02.
