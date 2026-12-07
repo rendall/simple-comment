@@ -8,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -43,10 +44,20 @@ const createFixture = t => {
     join(root, "scripts/build-netlify.mjs")
   )
   copyFileSync(welcome, join(root, "src/deployment-pages/welcome.html"))
-  copyFileSync(
-    new URL("../src/lib/setup-readiness.ts", import.meta.url),
-    join(root, "src/lib/setup-readiness.ts")
+  symlinkSync(
+    new URL("../node_modules", import.meta.url),
+    join(root, "node_modules"),
+    "dir"
   )
+  for (const file of [
+    "lib/setup-readiness.ts",
+    "deployment-pages/setup-form.ts",
+  ]) {
+    copyFileSync(
+      new URL("../src/" + file, import.meta.url),
+      join(root, "src", file)
+    )
+  }
   writeFileSync(join(root, "dist/js/simple-comment.js"), "old widget")
   writeFileSync(join(root, "functions/verify.cjs"), "old function")
   writeFileSync(join(root, ".netlify/functions/verify.zip"), "old archive")
@@ -116,9 +127,12 @@ for (const [scenario, settings] of Object.entries(welcomeCases)) {
     const result = run(root, settings)
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(readdirSync(join(root, "dist")), ["index.html"])
-    assert.deepEqual(
-      readFileSync(join(root, "dist/index.html")),
-      readFileSync(welcome)
+    const page = readFileSync(join(root, "dist/index.html"), "utf8")
+    assert.match(page, /Welcome to <span>Simple Comment/)
+    assert.match(page, /bindSetupForm\(document\)/)
+    assert.doesNotMatch(
+      page,
+      /id="database-name"|id="database-uri"|<!-- setup-form -->/
     )
     assert.deepEqual(readdirSync(join(root, "functions")), [])
     assert.equal(existsSync(join(root, ".netlify/functions")), false)

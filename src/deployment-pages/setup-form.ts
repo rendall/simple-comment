@@ -1,0 +1,213 @@
+const parseUrl = (value: string) => {
+  try {
+    return new URL(value)
+  } catch {
+    return null
+  }
+}
+
+const httpAddress = (url: URL | null) =>
+  url &&
+  (url.protocol === "https:" || url.protocol === "http:") &&
+  !url.username &&
+  !url.password
+
+const databaseUriError = (value: string) => {
+  const match = /^(mongodb(?:\+srv)?):\/\/([^/?#]+)/.exec(value)
+  if (!match) return "Enter a mongodb:// or mongodb+srv:// URI with a host."
+  if (
+    /[<>]/.test(value) ||
+    /%3c(?:db[_-])?(?:user(?:name)?|password|host)%3e/i.test(value)
+  ) {
+    return "Replace the credential or host placeholders from Atlas."
+  }
+
+  const authority = match[2]
+  const hosts = authority.slice(authority.lastIndexOf("@") + 1).split(",")
+  const hostPattern = /^(?:\[[0-9a-f:.]+\]|[a-z0-9._%~-]+)(?::\d+)?$/i
+  if (
+    /[\s\\#]|%(?![0-9a-f]{2})/i.test(value) ||
+    !hosts.every(host => hostPattern.test(host))
+  ) {
+    return "Check the MongoDB host and percent-encode special characters in credentials."
+  }
+  if (
+    match[1] === "mongodb+srv" &&
+    (hosts.length !== 1 || hosts[0].includes(":"))
+  ) {
+    return "Use one Atlas SRV hostname without a port."
+  }
+  return ""
+}
+
+const fieldErrors: Record<string, (value: string) => string> = {
+  "owner-id": value =>
+    /^guest-[a-z]{2}\d{3}-[a-z0-9]{5}$/.test(value)
+      ? "This username format is reserved for guest accounts."
+      : "",
+  "owner-password": value =>
+    /^[\x20-\x7e]+$/.test(value) && value.trim()
+      ? ""
+      : "Use printable ASCII characters for the password so you can sign in to the demo.",
+  "site-address": value => {
+    const site = parseUrl(value)
+    return site && httpAddress(site) && site.origin === value
+      ? ""
+      : "Enter the project’s HTTP or HTTPS origin without a path or trailing slash."
+  },
+  "api-path": value => {
+    const relative = value.startsWith("/") && !value.startsWith("//")
+    const validApiAddress =
+      relative || (/^https?:\/\//.test(value) && httpAddress(parseUrl(value)))
+    return validApiAddress && !/[\s\\?#]/.test(value) && !value.endsWith("/")
+      ? ""
+      : "Use a path beginning with / or a full HTTP or HTTPS address, without a trailing slash, query or fragment."
+  },
+  "database-name": value =>
+    /[\s./\\$"\0]/.test(value) || new TextEncoder().encode(value).length > 63
+      ? "Use your Atlas database name, up to 63 bytes, without spaces, slashes, dots, dollar signs or double quotes."
+      : "",
+  "database-uri": databaseUriError,
+}
+
+// Use literal dotenv quoting to preserve the original values on import.
+const dotenvValue = (value: string) => {
+  if (
+    value === value.trim() &&
+    !value.includes("#") &&
+    !/^['"\x60]/.test(value)
+  )
+    return value
+  if (value.endsWith("\\")) return null
+  if (!value.includes("'")) return "'" + value + "'"
+  if (!value.includes('"') && !/\\[nr]/.test(value)) return '"' + value + '"'
+  return null
+}
+
+export const bindSetupForm = (document: Document) => {
+  const form = document.querySelector<HTMLFormElement>("#settings")!
+  const fields =
+    document.querySelector<HTMLFieldSetElement>("#settings-fields")!
+  const copy = form.querySelector<HTMLButtonElement>("button[type=submit]")!
+  const readiness = document.getElementById("form-readiness")!
+  const status = document.getElementById("copy-status")!
+  const fallback = document.getElementById("copy-fallback")!
+  const prepared =
+    document.querySelector<HTMLTextAreaElement>("#prepared-settings")!
+  const inputs = Array.from(
+    form.querySelectorAll<HTMLInputElement>("input[data-setting]")
+  )
+  const database = form.dataset.setup === "database"
+  const browser = document.defaultView!
+  let signingKey: string | undefined
+
+  const siteAddress = document.querySelector<HTMLInputElement>("#site-address")
+  if (
+    siteAddress &&
+    (browser.location.protocol === "https:" ||
+      browser.location.protocol === "http:")
+  ) {
+    siteAddress.value = browser.location.origin
+  }
+
+  const errors = inputs.map(input => {
+    const error = document.createElement("small")
+    error.id = input.id + "-error"
+    error.className = "field-error"
+    error.hidden = true
+    input.setAttribute(
+      "aria-describedby",
+      [input.getAttribute("aria-describedby"), error.id]
+        .filter(Boolean)
+        .join(" ")
+    )
+    input.parentElement!.append(error)
+    return error
+  })
+  const touched = new Set<HTMLInputElement>()
+
+  const validate = () => {
+    inputs.forEach((input, index) => {
+      const validation = fieldErrors[input.id]
+      const message = input.value && validation ? validation(input.value) : ""
+      const importError =
+        database && input.value && dotenvValue(input.value) === null
+          ? "This value cannot be copied safely. Enter it separately in Netlify’s name and value fields."
+          : ""
+      input.setCustomValidity(message || importError)
+      const error = errors[index]
+      const invalid = touched.has(input) && !input.validity.valid
+      error.hidden = !invalid
+      error.textContent = invalid ? input.validationMessage : ""
+      if (invalid) input.setAttribute("aria-invalid", "true")
+      else input.removeAttribute("aria-invalid")
+    })
+    const ready = form.checkValidity()
+    copy.disabled = !ready
+    readiness.textContent = ready ? "Looks good — ready to copy" : ""
+    return ready
+  }
+
+  for (const input of inputs) {
+    input.addEventListener("input", () => {
+      touched.add(input)
+      status.textContent = ""
+      fallback.hidden = true
+      prepared.value = ""
+      validate()
+    })
+    input.addEventListener("blur", () => {
+      touched.add(input)
+      validate()
+    })
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault()
+    if (!validate()) return
+    const settings = inputs.map(input => [input.dataset.setting!, input.value])
+    if (!database) {
+      try {
+        signingKey ??= Array.from(
+          browser.crypto.getRandomValues(new Uint8Array(32)),
+          byte => byte.toString(16).padStart(2, "0")
+        ).join("")
+      } catch {
+        status.textContent =
+          "This browser couldn’t generate a sign-in key. Follow the installation guide to prepare your settings."
+        return
+      }
+      settings.push(["JWT_SECRET", signingKey])
+    }
+    const lines: string[] = []
+    const separateKeys: string[] = []
+    for (const [key, value] of settings) {
+      const formatted = dotenvValue(value)
+      if (formatted === null) separateKeys.push(key)
+      else lines.push(key + "=" + formatted)
+    }
+    const text = lines.join("\n")
+    const separateNote = separateKeys.length
+      ? " Add " +
+        separateKeys.join(", ") +
+        " separately in Netlify’s name and value fields."
+      : ""
+
+    try {
+      await browser.navigator.clipboard.writeText(text)
+      status.textContent =
+        "Settings copied. Paste them into Netlify." + separateNote
+    } catch {
+      prepared.value = text
+      fallback.hidden = false
+      status.textContent =
+        "Copy the prepared settings below, then paste them into Netlify." +
+        separateNote
+      prepared.focus()
+      prepared.select()
+    }
+  })
+
+  fields.disabled = false
+  validate()
+}

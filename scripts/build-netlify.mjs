@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process"
-import { copyFileSync, lstatSync, mkdirSync, rmSync } from "node:fs"
+import {
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { hasCoreBuildSettings } from "../src/lib/setup-readiness.ts"
@@ -47,9 +53,29 @@ if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
     mkdirSync(directory)
   }
   rmSync(join(netlifyState, "functions"), { recursive: true, force: true })
-  copyFileSync(
+  const template = readFileSync(
     join(root, "src/deployment-pages/welcome.html"),
-    join(root, "dist/index.html")
+    "utf8"
+  )
+  const { default: ts } = await import("typescript")
+  const form = ts.transpileModule(
+    readFileSync(join(root, "src/deployment-pages/setup-form.ts"), "utf8"),
+    {
+      compilerOptions: {
+        target: ts.ScriptTarget.ESNext,
+        module: ts.ModuleKind.ESNext,
+      },
+    }
+  ).outputText
+  writeFileSync(
+    join(root, "dist/index.html"),
+    template.replace(
+      "<!-- setup-form -->",
+      () => `<script type="module">
+${form}
+bindSetupForm(document)
+</script>`
+    )
   )
   console.info("Published the Simple Comment welcome page.")
 }
