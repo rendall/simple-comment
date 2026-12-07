@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-07",
+  "environment": {
+    "os": "Debian 13.6",
+    "architecture": "x86_64",
+    "yarn": "1.22.22",
+    "vite": "6.4.5"
+  },
+  "dependencyInstall": "yarn install --frozen-lockfile --production=false",
+  "lockfileSha256": "0e63a63eb311a31fe8d6e638f86cd7dca0a393353925df5ef8bd04711b89bbff",
+  "node24Distribution": {
+    "archive": "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz",
+    "sha256": "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369"
+  },
+  "build": {
+    "command": "yarn run ci:build",
+    "viteMode": "production",
+    "environment": {
+      "CI": "true",
+      "NODE_ENV": "production",
+      "TZ": "UTC",
+      "VITE_SIMPLE_COMMENT_API_URL": "/.netlify/functions"
+    }
+  },
+  "measurement": {
+    "command": "yarn --silent run perf:assets <build-directory>",
+    "extraPreloads": [],
+    "repeatOnUnchangedCandidate": {
+      "firstReportSha256": "255d66d70c2ad409aa4008d656be545a79e507a14b0b16e074d7832ec172b0cb",
+      "secondReportSha256": "255d66d70c2ad409aa4008d656be545a79e507a14b0b16e074d7832ec172b0cb"
+    },
+    "matchingBaseAndCandidateAssetSha256": {
+      "css/simple-comment-style.css": "9943c118c646416d4c6fa19534a3ec664d08e26b1c24df7e4fa6cc9184095166",
+      "js/simple-comment.js": "4c41515ede5f27268f6f9671e393178c514a2397e8884931a0c15461948e7cd0",
+      "assets/comment-markdown-gAKRlW5h.js": "89fc05ca3ff0b144f1d32571ab15cd857c3aede91a5523ec9208bdef190822e2"
+    }
+  },
+  "baseNode22": {
+    "revision": "a069985c0fcb56863daa49cf2814d6b5a2b891cf",
+    "buildNode": "v22.22.0",
+    "report": {
+      "compression": {
+        "level": 6,
+        "node": "v22.22.0",
+        "zlib": "1.3.1-470d3a2"
+      },
+      "initial": {
+        "rawBytes": 220661,
+        "gzipBytes": 70890,
+        "files": [
+          {
+            "path": "css/simple-comment-style.css",
+            "rawBytes": 14440,
+            "gzipBytes": 2418
+          },
+          {
+            "path": "js/simple-comment.js",
+            "rawBytes": 206221,
+            "gzipBytes": 68472
+          }
+        ]
+      },
+      "deferred": {
+        "rawBytes": 101698,
+        "gzipBytes": 42163,
+        "files": [
+          {
+            "path": "assets/comment-markdown-gAKRlW5h.js",
+            "rawBytes": 101698,
+            "gzipBytes": 42163
+          }
+        ]
+      }
+    }
+  },
+  "frozenBaseNode24": {
+    "revision": "a069985c0fcb56863daa49cf2814d6b5a2b891cf",
+    "buildNode": "v22.22.0",
+    "report": {
+      "compression": {
+        "level": 6,
+        "node": "v24.23.0",
+        "zlib": "1.3.2.1-motley-9f9f52c"
+      },
+      "initial": {
+        "rawBytes": 220661,
+        "gzipBytes": 70890,
+        "files": [
+          {
+            "path": "css/simple-comment-style.css",
+            "rawBytes": 14440,
+            "gzipBytes": 2418
+          },
+          {
+            "path": "js/simple-comment.js",
+            "rawBytes": 206221,
+            "gzipBytes": 68472
+          }
+        ]
+      },
+      "deferred": {
+        "rawBytes": 101698,
+        "gzipBytes": 42163,
+        "files": [
+          {
+            "path": "assets/comment-markdown-gAKRlW5h.js",
+            "rawBytes": 101698,
+            "gzipBytes": 42163
+          }
+        ]
+      }
+    }
+  },
+  "candidateNode24": {
+    "revision": "889d2bcc0bf3513992235b6b0a590cdc5e4a6fe7",
+    "buildNode": "v24.23.0",
+    "report": {
+      "compression": {
+        "level": 6,
+        "node": "v24.23.0",
+        "zlib": "1.3.2.1-motley-9f9f52c"
+      },
+      "initial": {
+        "rawBytes": 220661,
+        "gzipBytes": 70890,
+        "files": [
+          {
+            "path": "css/simple-comment-style.css",
+            "rawBytes": 14440,
+            "gzipBytes": 2418
+          },
+          {
+            "path": "js/simple-comment.js",
+            "rawBytes": 206221,
+            "gzipBytes": 68472
+          }
+        ]
+      },
+      "deferred": {
+        "rawBytes": 101698,
+        "gzipBytes": 42163,
+        "files": [
+          {
+            "path": "assets/comment-markdown-gAKRlW5h.js",
+            "rawBytes": 101698,
+            "gzipBytes": 42163
+          }
+        ]
+      }
+    }
+  }
+}
