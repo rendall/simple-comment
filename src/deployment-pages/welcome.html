@@ -426,9 +426,9 @@
         siteAddress.value = location.origin
       }
 
-      const parseUrl = (value, base) => {
+      const parseUrl = value => {
         try {
-          return new URL(value, base)
+          return new URL(value)
         } catch {
           return null
         }
@@ -504,13 +504,10 @@
 
         const path = apiPath.value
         const relative = path.startsWith("/") && !path.startsWith("//")
-        const apiUrl = parseUrl(path, relative ? siteAddress.value : undefined)
-        if (
-          !isHttpAddress(apiUrl) ||
-          /[\s\\?#]/.test(path) ||
-          path.endsWith("/") ||
-          (!relative && !/^https?:\/\//.test(path))
-        ) {
+        const validApiAddress =
+          relative ||
+          (/^https?:\/\//.test(path) && isHttpAddress(parseUrl(path)))
+        if (!validApiAddress || /[\s\\?#]/.test(path) || path.endsWith("/")) {
           apiPath.setCustomValidity(
             "Use a path beginning with / or a full HTTP or HTTPS address, without a trailing slash, query or fragment."
           )
