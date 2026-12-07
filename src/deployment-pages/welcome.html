@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome to Simple Comment</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+        line-height: 1.6;
+      }
+
+      main {
+        max-width: 38rem;
+        margin: clamp(2rem, 8vh, 6rem) auto;
+        padding: 0 1rem;
+      }
+
+      h1 {
+        font-size: clamp(1.75rem, 5vw, 2.5rem);
+        line-height: 1.15;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Welcome to Simple Comment!</h1>
+      <p>
+        Your first deployment succeeded. Comments are unavailable until setup is
+        complete.
+      </p>
+
+      <h2>Configure your installation</h2>
+      <p>
+        An environment variable is a named setting the service reads. In your
+        Netlify project, open
+        <strong>Project configuration → Environment variables</strong> to add
+        your settings.
+      </p>
+      <p>
+        Follow the
+        <a
+          href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md#prepare-your-settings"
+          >installation guide</a
+        >
+        and its
+        <a
+          href="https://github.com/rendall/simple-comment/blob/master/docs/CONFIGURATION.md#on-netlify"
+          >Netlify scope instructions</a
+        >. Redeploy once you’ve finished setup.
+      </p>
+    </main>
+  </body>
+</html>

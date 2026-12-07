@@ -226,7 +226,7 @@ In the import process:
 - Use the repository's build command, the `dist` publish directory and the `functions` directory from [`netlify.toml`](../netlify.toml). Use the exact Node.js release from [`.nvmrc`](../.nvmrc) for the build.
 - Choose or note the project's Netlify hostname, for example `your-comment-project.netlify.app`. Replace this illustrative name with your actual project name throughout the guide.
 
-Netlify may start a deployment during project creation, before you have supplied the settings below. Don't worry if this first build fails because a required setting is missing. You will configure the project and deploy again. Keep the project private while preparing it if Netlify offers that option; your database must be initialized and your settings complete before opening the service to visitors.
+**Checkpoint:** If Netlify starts a deployment before you add the core installation settings, open the project’s HTTPS address when the deploy succeeds. You should see the Simple Comment welcome page. Continue to **Prepare your settings** below, then redeploy to enable comments. Keep the project private while preparing it if Netlify offers that option.
 
 ##### Check Node settings before deploying
 

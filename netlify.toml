@@ -1,5 +1,5 @@
 [build]
-  command = "yarn test:environment && node scripts/fetch-moderation-terms.mjs && yarn build"
+  command = "node scripts/build-netlify.mjs"
   functions = "functions"
   publish = "dist"
 
