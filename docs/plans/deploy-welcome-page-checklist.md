@@ -69,11 +69,12 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
     - “Check that the configured package includes the fixture only in its intended Functions and that the welcome run leaves the private input byte-for-byte intact.” (Validation Strategy)
   - Evidence — One unlinked checkout completed configured → welcome → configured with `yarn netlify build --offline`. Public files and Function archives counted 42/6 → 1/0 → 42/6. Welcome `dist/index.html` matched the source, the compiled Functions directory was empty, and the private root terms digest stayed `111f60d3849b43186c8abdca35dcb3d3f2e8dc1bcc8ac8f931cbfd86bbaaeef3`. Both configured builds packaged the fixture only in `comment`, `gauth` and `user`.
 
-- [ ] T03 `[validation]` Run the real launcher in the disposable checkout with `NETLIFY=true` and `SIMPLE_COMMENT_MODERATOR_ID` present but empty. Require a nonzero exit from the existing owner-ID validation before the private fetch or the application build. Record the validation error and which steps ran.
+- [x] T03 `[validation]` Run the real launcher in the disposable checkout with `NETLIFY=true` and `SIMPLE_COMMENT_MODERATOR_ID` present but empty. Require a nonzero exit from the existing owner-ID validation before the private fetch or the application build. Record the validation error and which steps ran.
   - Depends on C02.
   - Trace
     - “Separately, run the launcher with an empty `SIMPLE_COMMENT_MODERATOR_ID` through the real owner-ID validation.” (Validation Strategy)
     - “Require a nonzero exit from the existing check before terms retrieval or compilation.” (Validation Strategy)
+  - Evidence — The real launcher with `NETLIFY=true` and an empty `SIMPLE_COMMENT_MODERATOR_ID` exited 1 in the existing owner-ID suite. It did not publish the welcome page, enter the terms fetch or start compilation.
 
 - [ ] T04 `[performance]` Build the recorded `master` base and the candidate with the configured Netlify command and identical Node and Yarn versions, frozen lockfile, build flags, synthetic inputs and API URL. Reuse the final configured output from T02 when its inputs match. From each `dist` capture a SHA-256 manifest keyed by relative path, including widget entries, shared and deferred JavaScript, CSS and emitted source maps. For example, on Linux run `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum` from `dist` and save the manifest outside `dist`. Compare the manifests with `diff -u` and require identical widget paths and hashes. Record the two revisions, matched inputs and result. Investigate every missing, added or changed file and report the cause of any difference before declaring widget parity.
   - Depends on T02.
