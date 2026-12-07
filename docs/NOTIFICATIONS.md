@@ -70,9 +70,7 @@ Fix any reported errors, then restart the backend to load the new settings. This
 
 Your local `.env` file does not configure your deployed Netlify Functions.
 
-Use Node.js 22 for deployment, matching this project's `.nvmrc` and CI. The Resend SDK requires Node.js 20 or newer. If you previously set `NODE_VERSION` in Netlify, update it to match `.nvmrc` (`22.22.0`).
-
-Netlify normally selects the Functions runtime from the build's Node.js version. If your site has an old `AWS_LAMBDA_JS_RUNTIME` override, remove it or set it to `nodejs22.x` through Netlify's environment-variable settings before redeploying. That runtime override belongs in Netlify's UI, CLI, or API, not in `netlify.toml`. See [Netlify's runtime configuration guide](https://docs.netlify.com/build/functions/configuration/#node-js-version-for-runtime).
+Use the exact Node.js 24 release in `.nvmrc` for deployment builds. Check any existing Netlify `NODE_VERSION` or `AWS_LAMBDA_JS_RUNTIME` overrides before redeploying. The Functions override, when needed, is `nodejs24.x`. [Netlify Node settings and verification](INSTALLATION.md#check-node-settings-before-deploying)
 
 In your Netlify project's environment-variable settings, add the variable names and values. If your plan offers scope selection, make all notification settings, including the moderator recipient addresses, available to both **Builds** and **Functions** for the intended deploy context, with the same values in both scopes. Otherwise use the default scope. Use separate credentials and test recipients for any preview deployment rather than sharing production secrets. See [configuration scopes](CONFIGURATION.md#on-netlify).
 
