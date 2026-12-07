@@ -48,7 +48,7 @@ After checklist approval, start from current `master` on `deploy-welcome-page` a
     - “Exercise an empty owner ID, `PARTITIONED_COOKIES=false`, and each supported API URL name as configured cases.” (Validation Strategy)
     - “Confirm the configured command order and stop-on-failure behavior without relying on hosted services.” (Validation Strategy)
 
-- [ ] C06 `[ci]` Add `scripts/build-netlify.test.mjs` to the existing `node --test` invocation in `package.json`’s `ci:build`. Validate that local CI and GitHub’s build gate both run it through their shared entry point with T05 and T06.
+- [x] C06 `[ci]` Add `scripts/build-netlify.test.mjs` to the existing `node --test` invocation in `package.json`’s `ci:build`. Validate that local CI and GitHub’s build gate both run it through their shared entry point with T05 and T06.
   - Depends on C05.
   - Trace
     - “Use the existing Node test runner for `scripts/build-netlify.test.mjs` in `ci:build`, shared by local CI and GitHub’s `build-gate`.” (In Scope / Publish a static first-deploy page)
