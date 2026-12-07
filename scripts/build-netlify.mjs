@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process"
 import { copyFileSync, lstatSync, mkdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { hasCoreBuildSettings } from "../src/lib/setup-readiness.ts"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 
@@ -26,8 +27,12 @@ const run = (command, args) => {
 }
 
 if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
-  run("yarn", ["test:environment"])
-  run(process.execPath, ["scripts/fetch-moderation-terms.mjs"])
+  const buildReady = hasCoreBuildSettings(process.env)
+  process.env.SC_SETUP_BUILD_READY = String(buildReady)
+  if (buildReady) {
+    run("yarn", ["test:environment"])
+    run(process.execPath, ["scripts/fetch-moderation-terms.mjs"])
+  }
   run("yarn", ["build"])
 } else {
   const netlifyState = join(root, ".netlify")
