@@ -1,0 +1,154 @@
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { delimiter, dirname, join } from "node:path"
+import { test } from "node:test"
+
+const welcome = new URL("../src/deployment-pages/welcome.html", import.meta.url)
+const terms = "synthetic private terms fixture\n"
+const configuredSteps = ["test:environment", "fetch-moderation-terms", "build"]
+
+const createFixture = t => {
+  const root = mkdtempSync(join(tmpdir(), "simple-comment-netlify-"))
+  t.after(() => rmSync(root, { force: true, recursive: true }))
+
+  for (const dir of [
+    "bin",
+    "scripts",
+    "src/deployment-pages",
+    "dist/js",
+    "functions",
+    ".netlify/functions",
+  ]) {
+    mkdirSync(join(root, dir), { recursive: true })
+  }
+
+  copyFileSync(
+    new URL("./build-netlify.mjs", import.meta.url),
+    join(root, "scripts/build-netlify.mjs")
+  )
+  copyFileSync(welcome, join(root, "src/deployment-pages/welcome.html"))
+  writeFileSync(join(root, "dist/js/simple-comment.js"), "old widget")
+  writeFileSync(join(root, "functions/verify.cjs"), "old function")
+  writeFileSync(join(root, ".netlify/functions/verify.zip"), "old archive")
+  writeFileSync(join(root, ".netlify/state.json"), "{}")
+  writeFileSync(join(root, "moderation-terms.txt"), terms)
+
+  const record =
+    'import { appendFileSync } from "node:fs"\n' +
+    'const step = process.argv[2] ?? "fetch-moderation-terms"\n' +
+    'appendFileSync("commands.log", step + "\\n")\n' +
+    "if (process.env.SC425_FAIL_STEP === step) process.exit(23)\n"
+  writeFileSync(join(root, "bin/yarn"), "#!/usr/bin/env node\n" + record, {
+    mode: 0o755,
+  })
+  writeFileSync(join(root, "scripts/fetch-moderation-terms.mjs"), record)
+  return root
+}
+
+const run = (root, settings) => {
+  const result = spawnSync(process.execPath, ["scripts/build-netlify.mjs"], {
+    cwd: root,
+    encoding: "utf8",
+    env: {
+      PATH: [
+        join(root, "bin"),
+        dirname(process.execPath),
+        process.env.PATH,
+      ].join(delimiter),
+      ...settings,
+    },
+  })
+  assert.ifError(result.error)
+  assert.equal(result.signal, null)
+  return result
+}
+
+const welcomeCases = {
+  "a clean build environment": {},
+  "only platform and build metadata": {
+    NETLIFY: "true",
+    SITE_ID: "fixture-site",
+    NODE_ENV: "production",
+    CI: "true",
+    SIMPLE_COMMENT_UNRELATED: "fixture",
+  },
+  "only Resend settings": {
+    RESEND_API_KEY: "fixture-key",
+    RESEND_FROM: "sender@example.com",
+    RESEND_DEBUG: "true",
+  },
+  "only SendGrid settings": {
+    SENDGRID_API_KEY: "fixture-key",
+    SENDGRID_VERIFIED_SENDER: "sender@example.com",
+  },
+  "only the legacy notification key": {
+    NOTIFICATION_SERVICE_API_KEY: "fixture-key",
+  },
+  "only private moderation settings": {
+    SIMPLE_COMMENT_FETCH_MODERATION_TERMS: "true",
+    SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN: "fixture-token",
+  },
+}
+
+for (const [scenario, settings] of Object.entries(welcomeCases)) {
+  test("publishes only the welcome page with " + scenario, t => {
+    const root = createFixture(t)
+    const result = run(root, settings)
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(readdirSync(join(root, "dist")), ["index.html"])
+    assert.deepEqual(
+      readFileSync(join(root, "dist/index.html")),
+      readFileSync(welcome)
+    )
+    assert.deepEqual(readdirSync(join(root, "functions")), [])
+    assert.equal(existsSync(join(root, ".netlify/functions")), false)
+    assert.equal(readFileSync(join(root, ".netlify/state.json"), "utf8"), "{}")
+    assert.equal(
+      readFileSync(join(root, "moderation-terms.txt"), "utf8"),
+      terms
+    )
+    assert.equal(existsSync(join(root, "commands.log")), false)
+  })
+}
+
+const readSteps = root =>
+  readFileSync(join(root, "commands.log"), "utf8").trimEnd().split("\n")
+
+for (const [name, value] of Object.entries({
+  VITE_SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+  SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+  SIMPLE_COMMENT_MODERATOR_ID: "",
+  PARTITIONED_COOKIES: "false",
+})) {
+  test("runs configured commands in order when " + name + " is present", t => {
+    const root = createFixture(t)
+    const result = run(root, { [name]: value })
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(readSteps(root), configuredSteps)
+    assert.equal(existsSync(join(root, "dist/index.html")), false)
+  })
+}
+
+for (const [index, step] of configuredSteps.entries()) {
+  test("propagates failure from " + step, t => {
+    const root = createFixture(t)
+    const result = run(root, {
+      SIMPLE_COMMENT_MODERATOR_ID: "site-owner",
+      SC425_FAIL_STEP: step,
+    })
+    assert.equal(result.status, 23, result.stderr)
+    assert.deepEqual(readSteps(root), configuredSteps.slice(0, index + 1))
+    assert.equal(existsSync(join(root, "dist/index.html")), false)
+  })
+}
