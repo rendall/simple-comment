@@ -103,8 +103,8 @@ Next, you will make a local copy of your fork (a _clone_) to prepare the databas
 You need three tools to make the local copy and run the database setup:
 
 - [Git](https://git-scm.com/downloads/), which downloads and tracks the repository.
-- [Node.js](https://nodejs.org/en/download/), which runs the setup program. Use the version recorded in [`.nvmrc`](../.nvmrc) in your fork, currently 22.22.0. Select that version in the download archive or use a Node version manager.
-- [Yarn Classic (1.x)](https://classic.yarnpkg.com/en/docs/install), which installs the project's dependencies and runs its commands. Node includes the package manager npm, which you can use to install Yarn if needed.
+- [Node.js 24](https://nodejs.org/en/download/), which runs the setup program. Use the exact release recorded in [`.nvmrc`](../.nvmrc) in your fork. Select that release in the download archive or use a Node version manager.
+- [Yarn Classic 1.22.22](https://classic.yarnpkg.com/en/docs/install), which installs the project's dependencies and runs its commands. Node includes npm, which can install Yarn.
 
 Open a terminal (an application for running text commands) after installing Git and Node. Run each line below separately to check that the tools are available:
 
@@ -117,10 +117,10 @@ npm --version
 If you do not have Yarn Classic, install it using:
 
 ```sh
-npm install --global yarn@1
+npm install --global yarn@1.22.22
 ```
 
-Run `yarn --version` and check that the version starts with `1.`. If a command isn't found, or the version is wrong, resolve that before continuing. The commands in this guide are intended for a macOS, Linux or Windows Subsystem for Linux (WSL) terminal. A native Windows installation has not been verified.
+Run `yarn --version` and check that it reports `1.22.22`. Compare `node --version` with `.nvmrc`. The commands in this guide are intended for a macOS, Linux or Windows Subsystem for Linux (WSL) terminal. A native Windows installation has not been verified.
 
 Now [clone your fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo#cloning-your-forked-repository). For example, copy the HTTPS repository address from the **Code** menu on your fork and run the following in a folder where you want to keep Simple Comment, replacing `YOUR-USERNAME` with your GitHub username. Run one line at a time, stopping if there is an error:
 
@@ -223,10 +223,16 @@ In the import process:
 
 - Choose GitHub and authorize access to your own fork of Simple Comment. Select your fork, not the original repository.
 - Select your fork's intended production branch (normally `master` for an unchanged fork).
-- Use the build settings supplied in [`netlify.toml`](../netlify.toml): the publish directory is `dist` and the functions directory is `functions`. The repository supplies the build command, Node version and other build settings. Do not use manual drag-and-drop deployment, which does not establish this Git-connected build.
+- Use the repository's build command, the `dist` publish directory and the `functions` directory from [`netlify.toml`](../netlify.toml). Use the exact Node.js release from [`.nvmrc`](../.nvmrc) for the build.
 - Choose or note the project's Netlify hostname, for example `your-comment-project.netlify.app`. Replace this illustrative name with your actual project name throughout the guide.
 
 Netlify may start a deployment during project creation, before you have supplied the settings below. Don't worry if this first build fails because a required setting is missing. You will configure the project and deploy again. Keep the project private while preparing it if Netlify offers that option; your database must be initialized and your settings complete before opening the service to visitors.
+
+##### Check Node settings before deploying
+
+On an existing Netlify site, check `NODE_VERSION` in the intended deploy context. Remove an old override to use `.nvmrc`, or set it to the same exact release. Check `AWS_LAMBDA_JS_RUNTIME` for Functions. Remove an old override to use Netlify's runtime selection, or set it to `nodejs24.x` in Netlify's environment-variable settings through its UI, CLI, or API. Netlify manages the patch release of the Functions runtime. [Netlify runtime configuration](https://docs.netlify.com/build/functions/configuration/#node-js-version-for-runtime)
+
+After setting up the project or updating an override, deploy from Git. Check the build log for the pinned patch and verify the actual Node 24 Functions runtime in Netlify for that deploy. Test the matching widget and Functions against the intended database with sign-in, session verification, a discussion read and write, and logout.
 
 #### Prepare your settings
 

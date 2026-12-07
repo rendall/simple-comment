@@ -53,9 +53,9 @@ The build ran in production mode with `VITE_SIMPLE_COMMENT_API_URL=/.netlify/fun
 
 `yarn run ci:local` and GitHub's required build gate call `yarn run ci:build`. It runs the existing production build once and checks the JavaScript and CSS emitted in `dist`. With the dependencies installed, run `yarn run ci:build` for the same build and check, or run `yarn --silent run perf:assets dist --check-budget` to check an existing build made under the same inputs.
 
-The four limits cover the regular embed's initial and combined initial-plus-deferred asset totals, in raw and gzip bytes, with no extra host preloads. Use the exact Node release in `.nvmrc`, its bundled zlib `1.3.1-470d3a2`, Yarn 1.22.22 and the frozen lockfile. The shared build sets `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The check prints all four measurements and limits, the asset paths, and the compression profile. Equality passes. An overage or a failed measurement exits nonzero. [Authoritative budget definition](../scripts/embed-asset-budgets.json) · [Required GitHub build gate](../.github/workflows/netlify-api-test.yml)
+The four limits cover the regular embed's initial and combined initial-plus-deferred asset totals, in raw and gzip bytes, with no extra host preloads. Use the official distribution of the exact Node release in `.nvmrc`, Yarn 1.22.22 and the frozen lockfile. The check requires the bundled zlib version recorded in the reporter. The shared build sets `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The check prints all four measurements and limits, the asset paths, and the compression profile. Equality passes. An overage or a failed measurement exits nonzero. [Authoritative budget definition](../scripts/embed-asset-budgets.json) · [Reporter](../scripts/measure-embed-assets.ts) · [Required GitHub build gate](../.github/workflows/netlify-api-test.yml)
 
-The approval baseline was measured on December 5, 2026 at master `ab977e0de1a9a33f0cb916f7f361ac577be6678c` with that profile on Debian 13.6 x86-64, Node 22.22.0 and Vite 6.4.5. Two reports from the same fresh build matched exactly. [Baseline inventory and rationale](plans/widget-asset-budgets.md#fresh-master-measurement)
+The approval baseline was measured on December 5, 2026 at master `ab977e0de1a9a33f0cb916f7f361ac577be6678c` on Debian 13.6 x86-64 with Node 22.22.0, zlib `1.3.1-470d3a2` and Vite 6.4.5. The build used the fixed inputs above, and two reports from the same fresh build matched exactly. [Baseline inventory and rationale](plans/widget-asset-budgets.md#fresh-master-measurement)
 
 | Asset group | Raw bytes | Gzip bytes |
 | --- | ---: | ---: |
@@ -64,6 +64,18 @@ The approval baseline was measured on December 5, 2026 at master `ab977e0de1a9a3
 | Combined initial and deferred JS/CSS | 322,162 | 112,988 |
 
 The approved startup limits leave room for a little more than twice the growth observed since the historical reference. The combined limits also constrain growth in deferred code and styles. When a check fails, use the listed asset paths and a matched base report to identify what grew. For performance-sensitive PRs, provide proportionate matched before-and-after evidence even when the check passes. A change to a limit or a scoped exception requires explicit maintainer approval and a documented rationale, evidence and any conditions. Apply approved changes through the authoritative budget definition and record the decision in the relevant issue or PR. [Initial approval record](https://github.com/rendall/simple-comment/pull/420#issuecomment-7441390809) · [Performance policy](PERFORMANCE_POLICY.md)
+
+## Node 24 production asset reference
+
+The December 7, 2026 comparison used Debian 13.6 x86-64, Yarn 1.22.22, Vite 6.4.5 and the same frozen lockfile. Both builds used `yarn run ci:build` with `CI=true`, `NODE_ENV=production`, `TZ=UTC`, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The reporter used per-file gzip at level 6 and no extra host preloads. [Measurement inputs, file inventory, hashes and original reports](performance-assets-node24.json)
+
+| Build and compressor | Initial raw | Initial gzip | Combined raw | Combined gzip |
+| --- | ---: | ---: | ---: | ---: |
+| Master `a069985c`, Node 22.22.0 and zlib `1.3.1-470d3a2` | 220,661 | 70,890 | 322,359 | 113,053 |
+| Same frozen master assets, measured with Node 24.23.0 and zlib `1.3.2.1-motley-9f9f52c` | 220,661 | 70,890 | 322,359 | 113,053 |
+| Candidate `889d2bcc`, built and measured with Node 24.23.0 and zlib `1.3.2.1-motley-9f9f52c` | 220,661 | 70,890 | 322,359 | 113,053 |
+
+The new compressor produced the same byte counts on the frozen assets. The three measured JavaScript and CSS files from the Node 24 production build matched the frozen files byte for byte, and a repeated report against the same candidate build matched exactly. All four metrics pass the existing limits. These findings apply to the measured asset graph. [Node 24 migration #426](https://github.com/rendall/simple-comment/issues/426)
 
 ## Browser diagnostics
 

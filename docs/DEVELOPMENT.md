@@ -15,12 +15,12 @@ Assumes a unix-like environment, like Ubuntu.
 
 ### Installation
 
-Use Node.js 22, as selected by `.nvmrc` and CI. The Resend SDK requires Node.js 20 or newer.
+Use the exact Node.js 24 release in [`.nvmrc`](../.nvmrc) and Yarn Classic 1.22.22. The required GitHub jobs use the same versions.
 
 1. Install [nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
 1. `nvm install`
-1. `npm install -g yarn`
-1. `yarn install`
+1. `npm install --global yarn@1.22.22`
+1. `yarn install --frozen-lockfile --production=false`
 1. `yarn run build`
 1. Install and run [MongoDB Community Edition](https://www.mongodb.com/docs/manual/administration/install-community/)
    - This is for local application runtime/development workflows such as `yarn run start`.
@@ -41,7 +41,7 @@ After changing local notification settings, run this check before starting or re
 3. `yarn run test`
 4. `yarn run ci:local`
    - Canonical parity reference for contributors: this command mirrors the required PR-gate validation path in `.github/workflows/netlify-api-test.yml`.
-   - Intentionally not mirrored by this command: CodeQL/security-analysis workflows and CI runner/bootstrap steps (`actions/checkout`, `actions/setup-node`, global `npm install yarn@^1 -g`).
+   - CI bootstraps the same tool versions using `actions/setup-node` and `npm install --global yarn@1.22.22`. CodeQL runs as a separate workflow.
 5. `yarn run test:cypress`
 
 ### Validation matrix
@@ -52,7 +52,7 @@ After changing local notification settings, run this check before starting or re
   - `yarn run test:cypress`
 - **Intentionally excluded from parity path:**
   - CodeQL/security-analysis workflows.
-  - CI runner/bootstrap setup steps (for example `actions/checkout`, `actions/setup-node`, and global `npm install yarn@^1 -g`).
+  - CI runner/bootstrap setup steps, including checkout, Node setup, and global Yarn installation.
 
 ### Usage
 
