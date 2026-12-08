@@ -4,7 +4,6 @@ import sveltePreprocess from "svelte-preprocess"
 
 export default defineConfig(async ({ mode }) => {
   const isProduction = mode === "production"
-  const stagedSetup = process.env.SC_SETUP_BUILD_READY !== undefined
   const { svelte } = await import("@sveltejs/vite-plugin-svelte")
   const env = loadEnv(mode, process.cwd(), "")
   const backendTarget = "http://localhost:9999"
@@ -33,32 +32,8 @@ export default defineConfig(async ({ mode }) => {
     },
     define: {
       "process.env.SIMPLE_COMMENT_API_URL": frontendApiUrlDefine,
-      "process.env.SITE_NAME":
-        JSON.stringify(process.env.SITE_NAME) ?? "undefined",
-      "process.env.SC_SETUP_BUILD_READY":
-        JSON.stringify(process.env.SC_SETUP_BUILD_READY) ?? "undefined",
     },
     plugins: [
-      {
-        name: "simple-comment-onboarding-entry",
-        transformIndexHtml: {
-          order: "pre",
-          handler: (html, context) =>
-            stagedSetup &&
-            context.filename === path.resolve(viteRoot, "index.html")
-              ? html
-                  .replace('src="/index.ts"', 'src="/onboarding.ts"')
-                  .replace(
-                    '<script type="module" src="/demo-layout.ts"></script>',
-                    ""
-                  )
-                  .replace(
-                    '<section class="showcase-demo">',
-                    '<section class="showcase-demo" hidden>'
-                  )
-              : html,
-        },
-      },
       svelte({
         emitCss: false,
         preprocess: [
@@ -83,11 +58,6 @@ export default defineConfig(async ({ mode }) => {
       rollupOptions: {
         input: {
           index: path.resolve(viteRoot, "index.html"),
-          ...(stagedSetup && {
-            demo: path.resolve(viteRoot, "index.ts"),
-            "demo-layout": path.resolve(viteRoot, "demo-layout.ts"),
-            "setup-screen": path.resolve(viteRoot, "setup-screen.ts"),
-          }),
           icebreakers: path.resolve(viteRoot, "icebreakers/index.html"),
           "simple-comment": path.resolve(__dirname, "src/simple-comment.ts"),
           "simple-comment-icebreakers": path.resolve(

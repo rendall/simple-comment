@@ -4,31 +4,16 @@ const webpack = require("webpack")
 
 const mode = process.env.NODE_ENV ?? "production"
 
-const buildReady = process.env.SC_SETUP_BUILD_READY
-const guardPath = JSON.stringify(
-  path.resolve(__dirname, "src/lib/setup-function-guard.ts")
-)
-
-const entry = Object.fromEntries(
-  fs
-    .readdirSync("./src/functions")
-    .filter(filename => filename.endsWith(".ts"))
-    .map(filename => {
-      const name = filename.slice(0, -3)
-      const implementation = "./src/functions/" + filename
-      if (buildReady === undefined || name === "setup-status") {
-        return [name, implementation]
-      }
-
-      // Keep the existing handler in the same bundle and evaluate it only when ready.
-      const handlerPath = JSON.stringify(
-        path.resolve(__dirname, implementation)
-      )
-      const source = `import { guardSetup } from ${guardPath}
-export const handler = guardSetup(() => import(/* webpackMode: "eager" */ ${handlerPath}))`
-      return [name, "data:text/javascript," + encodeURIComponent(source)]
-    })
-)
+const entry = fs
+  .readdirSync("./src/functions")
+  .filter(filename => filename.endsWith(".ts"))
+  .reduce(
+    (entry, filename) => ({
+      ...entry,
+      [filename.replace(/\.ts$/, "")]: `./src/functions/${filename}`,
+    }),
+    {}
+  )
 
 const config = {
   mode,
@@ -64,9 +49,6 @@ const config = {
     colors: true,
   },
   plugins: [
-    new webpack.DefinePlugin({
-      "process.env.SC_SETUP_BUILD_READY": JSON.stringify(buildReady),
-    }),
     new webpack.IgnorePlugin({
       checkResource(resource, context) {
         const ignores = [

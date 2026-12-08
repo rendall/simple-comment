@@ -205,8 +205,6 @@ The first command creates missing required indexes and verifies them. It is safe
 
 **Checkpoint:** Look for the word `compatible` next to all three entries in the result of the check: `comments.parentId`, `comments.id` and `users.id`. Both commands must finish successfully before you deploy. In particular, do not make the account service public until the unique `users.id` index is verified.
 
-If you came from **Connect your database**, once the check succeeds, return to that same setup page with your database name and completed runtime connection string. Follow the page’s instructions to import the two settings into Netlify, redeploy, and try your demo.
-
 If the check reports `missing`, `conflict` or `unknown`, stop here. If an index build is still in progress or its outcome is unknown, check again before retrying. If setup reports a conflict, review the named definition before applying again. Do not delete records or indexes to get past an error.
 
 If the command cannot connect, check the selected cluster and database, connection string, password encoding, database permissions and Atlas network access. Successful local setup does not establish that Netlify can reach the same database.

@@ -8,7 +8,6 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -16,10 +15,6 @@ import { delimiter, dirname, join } from "node:path"
 import { test } from "node:test"
 
 const welcome = new URL("../src/deployment-pages/welcome.html", import.meta.url)
-const buildSettings = {
-  SIMPLE_COMMENT_MODERATOR_ID: "site-owner",
-  VITE_SIMPLE_COMMENT_API_URL: "/.netlify/functions",
-}
 const terms = "synthetic private terms fixture\n"
 const configuredSteps = ["test:environment", "fetch-moderation-terms", "build"]
 
@@ -31,7 +26,6 @@ const createFixture = t => {
     "bin",
     "scripts",
     "src/deployment-pages",
-    "src/lib",
     "dist/js",
     "functions",
     ".netlify/functions",
@@ -44,20 +38,6 @@ const createFixture = t => {
     join(root, "scripts/build-netlify.mjs")
   )
   copyFileSync(welcome, join(root, "src/deployment-pages/welcome.html"))
-  symlinkSync(
-    new URL("../node_modules", import.meta.url),
-    join(root, "node_modules"),
-    "dir"
-  )
-  for (const file of [
-    "lib/setup-readiness.ts",
-    "deployment-pages/setup-form.ts",
-  ]) {
-    copyFileSync(
-      new URL("../src/" + file, import.meta.url),
-      join(root, "src", file)
-    )
-  }
   writeFileSync(join(root, "dist/js/simple-comment.js"), "old widget")
   writeFileSync(join(root, "functions/verify.cjs"), "old function")
   writeFileSync(join(root, ".netlify/functions/verify.zip"), "old archive")
@@ -127,12 +107,9 @@ for (const [scenario, settings] of Object.entries(welcomeCases)) {
     const result = run(root, settings)
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(readdirSync(join(root, "dist")), ["index.html"])
-    const page = readFileSync(join(root, "dist/index.html"), "utf8")
-    assert.match(page, /Welcome to <span>Simple Comment/)
-    assert.match(page, /bindSetupForm\(document\)/)
-    assert.doesNotMatch(
-      page,
-      /id="database-name"|id="database-uri"|<!-- setup-form -->/
+    assert.deepEqual(
+      readFileSync(join(root, "dist/index.html")),
+      readFileSync(welcome)
     )
     assert.deepEqual(readdirSync(join(root, "functions")), [])
     assert.equal(existsSync(join(root, ".netlify/functions")), false)
@@ -148,28 +125,18 @@ for (const [scenario, settings] of Object.entries(welcomeCases)) {
 const readSteps = root =>
   readFileSync(join(root, "commands.log"), "utf8").trimEnd().split("\n")
 
-for (const name of ["VITE_SIMPLE_COMMENT_API_URL", "SIMPLE_COMMENT_API_URL"]) {
-  test("runs configured commands in order with " + name, t => {
+for (const [name, value] of Object.entries({
+  VITE_SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+  SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+  SIMPLE_COMMENT_MODERATOR_ID: "",
+  PARTITIONED_COOKIES: "false",
+})) {
+  test("runs configured commands in order when " + name + " is present", t => {
     const root = createFixture(t)
-    const result = run(root, {
-      SIMPLE_COMMENT_MODERATOR_ID: "site-owner",
-      [name]: "/.netlify/functions",
-    })
+    const result = run(root, { [name]: value })
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(readSteps(root), configuredSteps)
-  })
-}
-
-for (const settings of [
-  { PARTITIONED_COOKIES: "false" },
-  { ...buildSettings, SIMPLE_COMMENT_MODERATOR_ID: "" },
-  { ...buildSettings, VITE_SIMPLE_COMMENT_API_URL: "" },
-]) {
-  test("builds the setup flow when core build settings are incomplete", t => {
-    const root = createFixture(t)
-    const result = run(root, settings)
-    assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(readSteps(root), ["build"])
+    assert.equal(existsSync(join(root, "dist/index.html")), false)
   })
 }
 
@@ -177,7 +144,7 @@ for (const [index, step] of configuredSteps.entries()) {
   test("propagates failure from " + step, t => {
     const root = createFixture(t)
     const result = run(root, {
-      ...buildSettings,
+      SIMPLE_COMMENT_MODERATOR_ID: "site-owner",
       SC425_FAIL_STEP: step,
     })
     assert.equal(result.status, 23, result.stderr)
