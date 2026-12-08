@@ -62,8 +62,10 @@ Keep the completed string private. You will use it as `DB_CONNECTION_STRING` in 
 
 ## Simple Comment database setup
 
-Return to the [database setup instructions](INSTALLATION.md#database-setup) to enter these settings, run the setup command and verify the required indexes. For an existing installation with data, follow the [upgrade procedure](MAINTENANCE.md#upgrading-an-existing-installation) instead.
+If you started on **Connect your database**, follow [Prepare your computer](INSTALLATION.md#prepare-your-computer) to install the tools and make a local copy of your fork if needed. Then follow the [database setup instructions](INSTALLATION.md#database-setup) to enter your settings, run the setup command on your computer, and verify the required indexes. For an existing installation with data, follow the [upgrade procedure](MAINTENANCE.md#upgrading-an-existing-installation) instead.
 
-If the setup command cannot connect, check the selected project, database user, IP access list and connection string. See [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/). Do not proceed to deployment until database setup succeeds. The later Netlify demonstration-page checkpoint separately verifies hosted connectivity.
+If the setup command cannot connect, check the selected project, database user, IP access list and connection string. See [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/). Wait for the index check to succeed before adding your database settings to Netlify.
+
+**Checkpoint:** The database setup check reports all three required indexes as `compatible`. If you came from **Connect your database**, return to that same setup page with your database name and completed runtime connection string. The demo will let you verify that Netlify can connect after you redeploy.
 
 If something in this guide is confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues) without including private credentials.
