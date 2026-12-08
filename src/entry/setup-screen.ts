@@ -9,7 +9,10 @@ const showSetupScreen = (stage: "configure" | "database") => {
   const page = parser.parseFromString(welcome, "text/html")
   if (stage === "database") {
     const database = parser.parseFromString(databaseForm, "text/html")
-    page.querySelector(".setup")!.replaceWith(database.body.firstElementChild!)
+    page.querySelector(".setup")!.replaceWith(database.querySelector(".setup")!)
+    page
+      .getElementById("netlify-setup")!
+      .replaceWith(database.getElementById("netlify-setup")!)
     page.getElementById("welcome-intro")!.remove()
     page.getElementById("setup-page-number")!.textContent = "Setup page 2 of 2"
     const steps = page.querySelectorAll(".progress li")
@@ -17,8 +20,6 @@ const showSetupScreen = (stage: "configure" | "database") => {
     steps[1].querySelector("small")!.textContent = "Complete"
     steps[2].setAttribute("aria-current", "step")
     steps[2].querySelector("small")!.textContent = "Current step"
-    page.getElementById("setup-next")!.textContent =
-      "After you redeploy, return here to try the Simple Comment demo."
     page.title = "Connect your database · Simple Comment"
   } else {
     page.querySelector<HTMLFormElement>("#settings")!.dataset.setup = "recovery"

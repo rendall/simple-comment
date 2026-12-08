@@ -102,6 +102,9 @@ export const bindSetupForm = (document: Document) => {
     form.querySelectorAll<HTMLInputElement>("input[data-setting]")
   )
   const database = form.dataset.setup === "database"
+  const readyMessage = database
+    ? "Ready to copy. You’ll test the connection after you redeploy."
+    : "Looks good — ready to copy"
   const recovery = form.dataset.setup === "recovery"
   const generateRecoveryKey = form.querySelector<HTMLInputElement>(
     "#generate-recovery-key"
@@ -157,7 +160,7 @@ export const bindSetupForm = (document: Document) => {
     })
     const ready = form.checkValidity()
     copy.disabled = !ready
-    readiness.textContent = ready ? "Looks good — ready to copy" : ""
+    readiness.textContent = ready ? readyMessage : ""
     return ready
   }
 

@@ -206,14 +206,19 @@
         font-size: 0.9rem;
       }
 
-      .progress li {
-        border-top: 3px solid var(--border);
-        padding-top: 0.25rem;
+      .progress li > span {
+        display: block;
+        border-bottom: 3px solid var(--border);
+        padding-bottom: 0.25rem;
       }
 
-      .progress li[aria-current="step"] {
+      .progress li[aria-current="step"] > span {
         border-color: var(--action);
         font-weight: 600;
+      }
+
+      .progress small {
+        margin-top: 0.25rem;
       }
 
       a {
@@ -261,11 +266,11 @@
       <nav class="progress" aria-label="Setup progress">
         <p id="setup-page-number">Setup page 1 of 2</p>
         <ol>
-          <li>Deploy <small>Complete</small></li>
+          <li><span>Deploy</span><small>Complete</small></li>
           <li aria-current="step">
-            Configure Simple Comment <small>Current step</small>
+            <span>Configure</span><small>Current step</small>
           </li>
-          <li>Connect your database <small>Upcoming</small></li>
+          <li><span>Connect</span><small>Upcoming</small></li>
         </ol>
       </nav>
       <p id="welcome-intro">
@@ -428,7 +433,7 @@
         </form>
       </section>
 
-      <section aria-labelledby="finish-setup">
+      <section id="netlify-setup" aria-labelledby="finish-setup">
         <h2 id="finish-setup">Finish setup in Netlify</h2>
         <ol>
           <li>
@@ -439,9 +444,7 @@
             >. Follow the scope instructions below if your plan lets you choose
             scopes.
           </li>
-          <li id="setup-next">
-            After you redeploy, return here to connect your database.
-          </li>
+          <li>After you redeploy, return here to connect your database.</li>
         </ol>
       </section>
       <p class="guides">
