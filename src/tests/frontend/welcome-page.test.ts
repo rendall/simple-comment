@@ -151,7 +151,7 @@ test("prepares exactly the two database settings without changing an encoded URI
       uri.dispatchEvent(new window.Event("input", { bubbles: true }))
       expect(submit.disabled).toBe(false)
       expect(document.getElementById("form-readiness")!.textContent).toBe(
-        "Looks good — ready to copy"
+        "Ready to copy. You’ll test the connection after you redeploy."
       )
       submit.click()
       await Promise.resolve()
@@ -159,6 +159,11 @@ test("prepares exactly the two database settings without changing an encoded URI
         "DATABASE_NAME=simple-comment-db\nDB_CONNECTION_STRING=" + value
       )
     }
+    name.value = "invalid.name"
+    name.dispatchEvent(new window.Event("input", { bubbles: true }))
+    expect(name.validity.customError).toBe(true)
+    expect(submit.disabled).toBe(true)
+    expect(document.getElementById("form-readiness")!.textContent).toBe("")
     expect(window.localStorage.length + window.sessionStorage.length).toBe(0)
   } finally {
     window.close()

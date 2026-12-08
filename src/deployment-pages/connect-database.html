@@ -1,12 +1,19 @@
 <section class="setup" aria-labelledby="configure">
   <h2 id="configure">Connect your database</h2>
-  <p>Prepare the two settings Simple Comment needs to store its data.</p>
+  <p>
+    <strong>Need a database?</strong>
+    <a
+      href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#create-your-project-and-cluster"
+      >Set up MongoDB Atlas</a
+    >
+    for your comments and user accounts. The guide includes a setup command
+    you’ll run on your computer. Then return here with your database name and
+    connection string.
+  </p>
   <form id="settings" data-setup="database" autocomplete="off">
     <fieldset id="settings-fields" aria-labelledby="configure" disabled>
       <div class="field">
-        <label for="database-name"
-          >Database name <code>DATABASE_NAME</code></label
-        >
+        <label for="database-name">Database name</label>
         <input
           id="database-name"
           data-setting="DATABASE_NAME"
@@ -15,15 +22,17 @@
           spellcheck="false"
           aria-describedby="database-name-help"
         />
-        <small id="database-name-help"
-          >Use the same database name you chose during Atlas setup. Simple
-          Comment will store its data there.</small
-        >
+        <small id="database-name-help">
+          This tells Simple Comment which database stores your comments and user
+          accounts. Use the same name you used when
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#simple-comment-database-setup"
+            >setting up the indexes</a
+          >.
+        </small>
       </div>
       <div class="field">
-        <label for="database-uri"
-          >Connection string <code>DB_CONNECTION_STRING</code></label
-        >
+        <label for="database-uri">Connection string</label>
         <input
           id="database-uri"
           data-setting="DB_CONNECTION_STRING"
@@ -33,10 +42,14 @@
           spellcheck="false"
           aria-describedby="database-uri-help"
         />
-        <small id="database-uri-help"
-          >In Atlas, open <strong>Connect → Drivers</strong> and replace any
-          remaining credential placeholders.</small
-        >
+        <small id="database-uri-help">
+          This tells Simple Comment where to find MongoDB and how to sign in.
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#get-your-connection-string"
+            >Get your connection string</a
+          >
+          in Atlas and fill in any remaining credential placeholders.
+        </small>
       </div>
       <p id="form-readiness" role="status"></p>
       <button type="submit" disabled>Copy database settings</button>
@@ -52,19 +65,36 @@
       ></textarea>
     </div>
   </form>
+</section>
+<section id="netlify-setup" aria-labelledby="finish-setup">
+  <h2 id="finish-setup">Finish setup in Netlify</h2>
+  <ol>
+    <li>
+      Choose <strong>Copy database settings</strong> to copy
+      <code>DATABASE_NAME</code> and <code>DB_CONNECTION_STRING</code> with
+      their values.
+    </li>
+    <li>
+      In Netlify, go to
+      <strong
+        >Project configuration → Environment variables → Add a variable → Import
+        from a .env file</strong
+      >. Choose <strong>Production</strong> as the deploy context. If your plan
+      offers scopes, choose <strong>Functions</strong>. Paste the copied
+      settings and select <strong>Import variables</strong>.
+    </li>
+    <li>
+      Go to <strong>Deploys → Trigger deploy → Deploy project</strong>. Wait for
+      the new deploy to publish, then refresh this same URL to open your demo.
+    </li>
+  </ol>
   <p>
-    <a
-      href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#get-your-connection-string"
-      >Get your connection string</a
-    >
-    ·
-    <a
-      href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#simple-comment-database-setup"
-      >Set up the database and indexes</a
-    >
+    If this form still appears, check that you selected the right Netlify
+    project, that both variables were imported for <strong>Production</strong>,
+    and that the new deploy was published.
   </p>
   <p>
-    These checks confirm the format. After you redeploy, sign in and post a
-    comment to verify the connection.
+    On your demo, sign in as the owner and post a test comment. Refresh the page
+    and check that the comment is still there.
   </p>
 </section>
