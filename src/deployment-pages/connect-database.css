@@ -1,0 +1,212 @@
+.database-page {
+  color: #223b52;
+  background: #f5f8fc;
+  font:
+    1rem / 1.5 system-ui,
+    sans-serif;
+}
+
+.database-page header {
+  gap: 0.6rem;
+  max-width: 38rem;
+  margin: 0.85rem auto 1rem;
+}
+
+.database-page header svg {
+  width: 1.65rem;
+}
+
+.setup-brand {
+  margin: 0;
+  color: var(--action);
+  font:
+    500 1.05rem "Simple Comment",
+    sans-serif;
+}
+
+.database-page .progress ol {
+  font-size: 0.8rem;
+  margin: 0 0 0.95rem;
+}
+
+.database-page .progress small {
+  font-size: 0.73rem;
+}
+
+.database-setup.setup {
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+
+.database-setup h1 {
+  color: #13273c;
+  font-weight: 720;
+  font-size: clamp(1.55rem, 7vw, 2rem);
+  letter-spacing: -0.035em;
+  margin-bottom: 0.35rem;
+}
+
+.database-setup h1 + p {
+  font-size: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.atlas-help {
+  background: #e7f0fc;
+  border-left: 3px solid #5291d9;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.85rem;
+}
+
+.database-setup fieldset,
+.settings-preview {
+  background: white;
+  border: 1px solid #d5e0ec;
+  border-radius: 0.65rem;
+}
+
+.database-setup fieldset {
+  padding: 0.7rem 0.8rem;
+}
+
+.database-setup .field {
+  margin-bottom: 0.7rem;
+}
+
+.database-setup .field:last-child {
+  margin-bottom: 0;
+}
+
+.database-setup label {
+  font-size: 0.9rem;
+}
+
+.database-setup input {
+  min-height: 2.65rem;
+  font-size: 1rem;
+}
+
+.database-setup small,
+.database-page .guides {
+  font-size: 0.8rem;
+}
+
+.database-setup input[aria-invalid="true"] {
+  border-color: #962b29;
+}
+
+.database-handoff,
+.database-finish {
+  margin-top: 1.2rem;
+}
+
+.database-handoff h2,
+.database-finish h2 {
+  font-size: 1.2rem;
+  color: #13273c;
+  margin-bottom: 0.55rem;
+}
+
+.preview-header,
+.database-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+}
+
+.preview-header {
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.preview-header #form-readiness {
+  color: #196047;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.settings-preview {
+  overflow: hidden;
+}
+
+.settings-preview pre {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  background: #eef4fa;
+  font-size: 0.83rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.database-actions {
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.database-actions > * {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.55rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-align: center;
+  align-content: center;
+}
+
+.database-actions a {
+  border: 1px solid #a3bddb;
+  border-radius: 0.5rem;
+  background: white;
+  text-decoration: none;
+}
+
+.database-handoff #copy-status:not(:empty) {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.import-instructions,
+.database-finish p {
+  font-size: 0.85rem;
+  margin-bottom: 0.55rem;
+}
+
+.import-instructions {
+  margin-top: 0.55rem;
+}
+
+.database-finish {
+  border-top: 1px solid #d5e0ec;
+  padding-top: 0.8rem;
+}
+
+.demo-result {
+  color: #174a39;
+  background: #e6f4ed;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.database-finish summary {
+  width: fit-content;
+  color: var(--action);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.database-finish details p {
+  margin-top: 0.35rem;
+}
+
+.database-page .guides {
+  margin-top: 0.9rem;
+}

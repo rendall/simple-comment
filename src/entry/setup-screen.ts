@@ -2,6 +2,7 @@
 
 import welcome from "../deployment-pages/welcome.html?raw"
 import databaseForm from "../deployment-pages/connect-database.html?raw"
+import databaseStyles from "../deployment-pages/connect-database.css?raw"
 import { bindSetupForm } from "../deployment-pages/setup-form"
 
 const showSetupScreen = (stage: "configure" | "database") => {
@@ -14,7 +15,12 @@ const showSetupScreen = (stage: "configure" | "database") => {
       .getElementById("netlify-setup")!
       .replaceWith(database.getElementById("netlify-setup")!)
     page.getElementById("welcome-intro")!.remove()
-    page.getElementById("setup-page-number")!.textContent = "Setup page 2 of 2"
+    page.getElementById("setup-page-number")!.remove()
+    const heading = page.querySelector("header h1")!
+    const brand = page.createElement("p")
+    brand.className = "setup-brand"
+    brand.append(heading.querySelector("span")!)
+    heading.replaceWith(brand)
     const steps = page.querySelectorAll(".progress li")
     steps[1].removeAttribute("aria-current")
     steps[1].querySelector("small")!.textContent = "Complete"
@@ -32,12 +38,15 @@ const showSetupScreen = (stage: "configure" | "database") => {
   )) {
     style.remove()
   }
-  document.head.append(document.importNode(page.querySelector("style")!, true))
+  const style = document.importNode(page.querySelector("style")!, true)
+  if (stage === "database") style.textContent += databaseStyles
+  document.head.append(style)
   document.title = page.title
+  document.body.classList.toggle("database-page", stage === "database")
   document.body.replaceChildren(
     ...Array.from(page.body.children, child => document.importNode(child, true))
   )
-  bindSetupForm(document)
+  bindSetupForm(document, process.env.SITE_NAME)
 }
 
 const stage = document.body.dataset.setupStage

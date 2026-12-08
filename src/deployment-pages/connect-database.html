@@ -1,17 +1,19 @@
-<section class="setup" aria-labelledby="configure">
-  <h2 id="configure">Connect your database</h2>
-  <p>
+<section class="setup database-setup" aria-labelledby="configure">
+  <h1 id="configure">Connect your database</h1>
+  <p>Enter your database details here, then copy the settings into Netlify.</p>
+
+  <p class="atlas-help">
     <strong>Need a database?</strong>
     <a
       href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#create-your-project-and-cluster"
-      >Set up MongoDB Atlas</a
-    >
-    for your comments and user accounts. The guide includes a setup command
-    you’ll run on your computer. Then return here with your database name and
-    connection string.
+      target="_blank"
+      rel="noopener"
+      >Set up a database in MongoDB Atlas</a
+    >, then come back here with your database name and connection string.
   </p>
-  <form id="settings" data-setup="database" autocomplete="off">
-    <fieldset id="settings-fields" aria-labelledby="configure" disabled>
+
+  <form id="settings" data-setup="database" autocomplete="off" novalidate>
+    <fieldset id="settings-fields" aria-label="Database details" disabled>
       <div class="field">
         <label for="database-name">Database name</label>
         <input
@@ -23,12 +25,7 @@
           aria-describedby="database-name-help"
         />
         <small id="database-name-help">
-          This tells Simple Comment which database stores your comments and user
-          accounts. Use the same name you used when
-          <a
-            href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#simple-comment-database-setup"
-            >setting up the indexes</a
-          >.
+          Keep this name unless you used a different one in the Atlas guide.
         </small>
       </div>
       <div class="field">
@@ -43,58 +40,84 @@
           aria-describedby="database-uri-help"
         />
         <small id="database-uri-help">
-          This tells Simple Comment where to find MongoDB and how to sign in.
+          Paste the completed
           <a
             href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#get-your-connection-string"
-            >Get your connection string</a
-          >
-          in Atlas and fill in any remaining credential placeholders.
+            target="_blank"
+            rel="noopener"
+            >connection string from Atlas</a
+          >.
         </small>
       </div>
-      <p id="form-readiness" role="status"></p>
-      <button type="submit" disabled>Copy database settings</button>
     </fieldset>
-    <p id="copy-status" role="status"></p>
-    <div id="copy-fallback" hidden>
-      <label for="prepared-settings">Prepared settings</label>
-      <textarea
-        id="prepared-settings"
-        readonly
-        autocomplete="off"
-        spellcheck="false"
-      ></textarea>
-    </div>
+
+    <section class="database-handoff" aria-labelledby="copy-settings">
+      <h2 id="copy-settings">Copy your settings to Netlify</h2>
+      <div class="settings-preview">
+        <div class="preview-header">
+          <strong>Paste these settings into Netlify</strong>
+          <span id="form-readiness" role="status"></span>
+        </div>
+        <pre><code>DATABASE_NAME=<span id="preview-database-name">…</span>
+DB_CONNECTION_STRING=<span id="preview-database-uri">…</span></code></pre>
+      </div>
+      <div class="database-actions">
+        <button type="submit" disabled>Copy database settings</button>
+        <a
+          id="open-netlify-settings"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+          >Open Netlify settings</a
+        >
+      </div>
+      <p id="copy-status" role="status"></p>
+      <div id="copy-fallback" hidden>
+        <label for="prepared-settings">Prepared settings</label>
+        <textarea
+          id="prepared-settings"
+          readonly
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+      </div>
+      <p class="import-instructions">
+        <span id="netlify-manual-path">
+          In your Netlify project, open
+          <strong>Project configuration → Environment variables</strong>. Then
+        </span>
+        <span id="netlify-direct-path" hidden>In Netlify,</span>
+        select <strong>Add a variable → Import from a .env file</strong>. Paste
+        the two lines and select <strong>Production</strong>. If your plan
+        offers scopes, select <strong>Functions</strong>. Then select
+        <strong>Import variables</strong>.
+      </p>
+    </section>
   </form>
 </section>
-<section id="netlify-setup" aria-labelledby="finish-setup">
-  <h2 id="finish-setup">Finish setup in Netlify</h2>
-  <ol>
-    <li>
-      Choose <strong>Copy database settings</strong> to copy
-      <code>DATABASE_NAME</code> and <code>DB_CONNECTION_STRING</code> with
-      their values.
-    </li>
-    <li>
-      In Netlify, go to
-      <strong
-        >Project configuration → Environment variables → Add a variable → Import
-        from a .env file</strong
-      >. Choose <strong>Production</strong> as the deploy context. If your plan
-      offers scopes, choose <strong>Functions</strong>. Paste the copied
-      settings and select <strong>Import variables</strong>.
-    </li>
-    <li>
-      Go to <strong>Deploys → Trigger deploy → Deploy project</strong>. Wait for
-      the new deploy to publish, then refresh this same URL to open your demo.
-    </li>
-  </ol>
+<section
+  id="netlify-setup"
+  class="database-finish"
+  aria-labelledby="finish-setup"
+>
+  <h2 id="finish-setup">Redeploy and return here</h2>
   <p>
-    If this form still appears, check that you selected the right Netlify
-    project, that both variables were imported for <strong>Production</strong>,
-    and that the new deploy was published.
+    In Netlify, go to
+    <strong>Deploys → Trigger deploy → Deploy project</strong>.
+  </p>
+  <p class="demo-result">
+    When the new deploy finishes publishing, come back and refresh this page.
+    <strong>You should see your Simple Comment demo.</strong>
   </p>
   <p>
-    On your demo, sign in as the owner and post a test comment. Refresh the page
-    and check that the comment is still there.
+    Sign in as the owner, post a test comment, and reload to check that it was
+    saved.
   </p>
+  <details>
+    <summary>Still seeing this setup page?</summary>
+    <p>
+      Check that you imported both settings for <strong>Production</strong>
+      in the right Netlify project and that the new deploy finished publishing.
+    </p>
+  </details>
 </section>
