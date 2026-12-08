@@ -1,14 +1,7 @@
 import { spawnSync } from "node:child_process"
-import {
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs"
+import { copyFileSync, lstatSync, mkdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { hasCoreBuildSettings } from "../src/lib/setup-readiness.ts"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 
@@ -33,12 +26,8 @@ const run = (command, args) => {
 }
 
 if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
-  const buildReady = hasCoreBuildSettings(process.env)
-  process.env.SC_SETUP_BUILD_READY = String(buildReady)
-  if (buildReady) {
-    run("yarn", ["test:environment"])
-    run(process.execPath, ["scripts/fetch-moderation-terms.mjs"])
-  }
+  run("yarn", ["test:environment"])
+  run(process.execPath, ["scripts/fetch-moderation-terms.mjs"])
   run("yarn", ["build"])
 } else {
   const netlifyState = join(root, ".netlify")
@@ -53,29 +42,9 @@ if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
     mkdirSync(directory)
   }
   rmSync(join(netlifyState, "functions"), { recursive: true, force: true })
-  const template = readFileSync(
+  copyFileSync(
     join(root, "src/deployment-pages/welcome.html"),
-    "utf8"
-  )
-  const { default: ts } = await import("typescript")
-  const form = ts.transpileModule(
-    readFileSync(join(root, "src/deployment-pages/setup-form.ts"), "utf8"),
-    {
-      compilerOptions: {
-        target: ts.ScriptTarget.ESNext,
-        module: ts.ModuleKind.ESNext,
-      },
-    }
-  ).outputText
-  writeFileSync(
-    join(root, "dist/index.html"),
-    template.replace(
-      "<!-- setup-form -->",
-      () => `<script type="module">
-${form}
-bindSetupForm(document)
-</script>`
-    )
+    join(root, "dist/index.html")
   )
   console.info("Published the Simple Comment welcome page.")
 }
