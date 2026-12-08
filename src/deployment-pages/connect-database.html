@@ -1,24 +1,14 @@
 <section class="setup" aria-labelledby="configure">
   <h2 id="configure">Connect your database</h2>
-  <p>Simple Comment stores comments and user accounts in your database.</p>
-  <h3>Need a database?</h3>
   <p>
+    <strong>Need a database?</strong>
     <a
       href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#create-your-project-and-cluster"
       >Set up MongoDB Atlas</a
     >
-    to create a cluster and database user and arrange network access. The guide
-    shows how to run a
-    <a
-      href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#simple-comment-database-setup"
-      >setup command on your computer</a
-    >
-    to create and verify the required indexes. Then return to this page with
-    your database name and runtime connection string.
-  </p>
-  <p>
-    <strong>Already set up?</strong>
-    <a href="#database-name">Go to the database form.</a>
+    for your comments and user accounts. The guide includes a setup command
+    you’ll run on your computer. Then return here with your database name and
+    connection string.
   </p>
   <form id="settings" data-setup="database" autocomplete="off">
     <fieldset id="settings-fields" aria-labelledby="configure" disabled>
@@ -34,7 +24,11 @@
         />
         <small id="database-name-help">
           This tells Simple Comment which database stores your comments and user
-          accounts. Use the same name you used when setting up the indexes.
+          accounts. Use the same name you used when
+          <a
+            href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#simple-comment-database-setup"
+            >setting up the indexes</a
+          >.
         </small>
       </div>
       <div class="field">
@@ -85,8 +79,9 @@
       <strong
         >Project configuration → Environment variables → Add a variable → Import
         from a .env file</strong
-      >. Paste the copied settings and select <strong>Import variables</strong>.
-      Follow the scope instructions below if your plan lets you choose scopes.
+      >. Choose <strong>Production</strong> as the deploy context. If your plan
+      offers scopes, choose <strong>Functions</strong>. Paste the copied
+      settings and select <strong>Import variables</strong>.
     </li>
     <li>
       Go to <strong>Deploys → Trigger deploy → Deploy project</strong>. Wait for
@@ -95,7 +90,7 @@
   </ol>
   <p>
     If this form still appears, check that you selected the right Netlify
-    project, that both variables were imported for the intended deploy context,
+    project, that both variables were imported for <strong>Production</strong>,
     and that the new deploy was published.
   </p>
   <p>
