@@ -33,6 +33,8 @@ export default defineConfig(async ({ mode }) => {
     },
     define: {
       "process.env.SIMPLE_COMMENT_API_URL": frontendApiUrlDefine,
+      "process.env.SITE_NAME":
+        JSON.stringify(process.env.SITE_NAME) ?? "undefined",
       "process.env.SC_SETUP_BUILD_READY":
         JSON.stringify(process.env.SC_SETUP_BUILD_READY) ?? "undefined",
     },

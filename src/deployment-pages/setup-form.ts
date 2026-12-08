@@ -14,7 +14,10 @@ const httpAddress = (url: URL | null) =>
 
 const databaseUriError = (value: string) => {
   const match = /^(mongodb(?:\+srv)?):\/\/([^/?#]+)/.exec(value)
-  if (!match) return "Enter a mongodb:// or mongodb+srv:// URI with a host."
+  if (!match) return "Paste the complete connection string from Atlas."
+  if (/(?:<|%3c)(?:db[_-])?password(?:>|%3e)/i.test(value)) {
+    return "Replace the password placeholder with your Atlas database user’s password."
+  }
   if (
     /[<>]/.test(value) ||
     /%3c(?:db[_-])?(?:user(?:name)?|password|host)%3e/i.test(value)
@@ -74,6 +77,11 @@ const fieldErrors: Record<string, (value: string) => string> = {
   "database-uri": databaseUriError,
 }
 
+const requiredDatabaseValues: Record<string, string> = {
+  "database-name": "Enter the database name you used in the Atlas guide.",
+  "database-uri": "Paste your connection string from Atlas.",
+}
+
 // Use literal dotenv quoting to preserve the original values on import.
 const dotenvValue = (value: string) => {
   if (
@@ -88,7 +96,26 @@ const dotenvValue = (value: string) => {
   return null
 }
 
-export const bindSetupForm = (document: Document) => {
+const bindNetlifyLink = (document: Document, siteName?: string) => {
+  const hostSite = /^([a-z0-9-]+)\.netlify\.app$/.exec(
+    document.location.hostname
+  )?.[1]
+  // A double hyphen can mark a deploy preview or branch deploy.
+  const slug = siteName || (hostSite?.includes("--") ? "" : hostSite)
+  if (!slug || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(slug))
+    return false
+
+  const link = document.querySelector<HTMLAnchorElement>(
+    "#open-netlify-settings"
+  )!
+  link.href = "https://app.netlify.com/projects/" + slug + "/configuration/env"
+  link.hidden = false
+  document.getElementById("netlify-manual-path")!.hidden = true
+  document.getElementById("netlify-direct-path")!.hidden = false
+  return true
+}
+
+export const bindSetupForm = (document: Document, siteName?: string) => {
   const form = document.querySelector<HTMLFormElement>("#settings")!
   const fields =
     document.querySelector<HTMLFieldSetElement>("#settings-fields")!
@@ -102,9 +129,10 @@ export const bindSetupForm = (document: Document) => {
     form.querySelectorAll<HTMLInputElement>("input[data-setting]")
   )
   const database = form.dataset.setup === "database"
-  const readyMessage = database
-    ? "Ready to copy. You’ll test the connection after you redeploy."
-    : "Looks good — ready to copy"
+  const readyMessage = database ? "Ready to copy" : "Looks good — ready to copy"
+  const hasNetlifyLink = database && bindNetlifyLink(document, siteName)
+  const previewName = document.getElementById("preview-database-name")
+  const previewUri = document.getElementById("preview-database-uri")
   const recovery = form.dataset.setup === "recovery"
   const generateRecoveryKey = form.querySelector<HTMLInputElement>(
     "#generate-recovery-key"
@@ -145,7 +173,9 @@ export const bindSetupForm = (document: Document) => {
   const validate = () => {
     inputs.forEach((input, index) => {
       const validation = fieldErrors[input.id]
-      const message = input.value && validation ? validation(input.value) : ""
+      const message = input.value
+        ? (validation?.(input.value) ?? "")
+        : (requiredDatabaseValues[input.id] ?? "")
       const importError =
         database && input.value && dotenvValue(input.value) === null
           ? "This value cannot be copied safely. Enter it separately in Netlify’s name and value fields."
@@ -159,12 +189,27 @@ export const bindSetupForm = (document: Document) => {
       else input.removeAttribute("aria-invalid")
     })
     const ready = form.checkValidity()
-    copy.disabled = !ready
-    readiness.textContent = ready ? readyMessage : ""
+    copy.disabled = !database && !ready
+    const readinessMessage = ready ? readyMessage : ""
+    if (readiness.textContent !== readinessMessage) {
+      readiness.textContent = readinessMessage
+    }
+    if (previewName && previewUri) {
+      const [name, uri] = inputs
+      previewName.textContent = name.validity.valid
+        ? (dotenvValue(name.value) ?? "…")
+        : "…"
+      // Treat the entire string as private, including its connection options.
+      previewUri.textContent = uri.validity.valid
+        ? uri.value.slice(0, uri.value.indexOf("://") + 3) + "••••••••"
+        : "…"
+    }
     return ready
   }
 
+  let copyAttempt = 0
   const clearCopyResult = () => {
+    copyAttempt += 1
     status.textContent = ""
     fallback.hidden = true
     prepared.value = ""
@@ -172,8 +217,9 @@ export const bindSetupForm = (document: Document) => {
   generateRecoveryKey?.addEventListener("change", clearCopyResult)
 
   for (const input of inputs) {
+    if (database) input.addEventListener("paste", () => touched.add(input))
     input.addEventListener("input", () => {
-      touched.add(input)
+      if (!database) touched.add(input)
       clearCopyResult()
       validate()
     })
@@ -185,7 +231,16 @@ export const bindSetupForm = (document: Document) => {
 
   form.addEventListener("submit", async event => {
     event.preventDefault()
-    if (!validate()) return
+    if (database) inputs.forEach(input => touched.add(input))
+    if (!validate()) {
+      if (database) {
+        const firstInvalid = inputs.find(input => !input.validity.valid)!
+        const label = firstInvalid.labels?.[0]?.textContent?.toLowerCase()
+        status.textContent = "Check your " + label + " to copy the settings."
+        firstInvalid.focus()
+      }
+      return
+    }
     const settings = inputs.map(input => [input.dataset.setting!, input.value])
     const includeSigningKey =
       !database && (!recovery || generateRecoveryKey?.checked)
@@ -216,11 +271,17 @@ export const bindSetupForm = (document: Document) => {
         " separately in Netlify’s name and value fields."
       : ""
 
+    if (database) clearCopyResult()
+    const attempt = copyAttempt
     try {
       await browser.navigator.clipboard.writeText(text)
+      if (database && attempt !== copyAttempt) return
       status.textContent =
-        "Settings copied. Paste them into Netlify." + separateNote
+        (hasNetlifyLink
+          ? "Copied. Open Netlify settings and paste the two lines."
+          : "Settings copied. Paste them into Netlify.") + separateNote
     } catch {
+      if (database && attempt !== copyAttempt) return
       if (includeSigningKey && recovery && !generateRecoveryKey?.checked) return
       prepared.value = text
       fallback.hidden = false
