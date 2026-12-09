@@ -96,11 +96,11 @@ The implementation starts on current `master` with rollback #439 as the baseline
 
 ## Behavior Slices
 
-- Goal: Launch the database setup only from a configured production build.
-  - Items: C01, C02, C05, T01.
-  - Type: `behavior`.
 - Goal: Check the database connection safely before index work.
   - Items: C03, C04, T02.
+  - Type: `behavior`.
+- Goal: Launch the database setup only from a configured production build.
+  - Items: C01, C02, C05, T01.
   - Type: `behavior`.
 - Goal: Prove production build behavior and last-good deploy availability.
   - Items: T03, T04, T05.
