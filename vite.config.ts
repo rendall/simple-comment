@@ -16,8 +16,7 @@ export default defineConfig(async ({ mode }) => {
   )
   const buildCssHref = "/css/simple-comment-style.css"
   const styleHrefPlaceholder = "__SIMPLE_COMMENT_STYLE_HREF__"
-  const frontendApiUrl =
-    env.VITE_SIMPLE_COMMENT_API_URL ?? env.SIMPLE_COMMENT_API_URL
+  const frontendApiUrl = env.SIMPLE_COMMENT_API_URL
   const frontendApiUrlDefine =
     frontendApiUrl === undefined ? "undefined" : JSON.stringify(frontendApiUrl)
   const toFsPath = (targetPath: string) =>

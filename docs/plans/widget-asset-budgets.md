@@ -21,7 +21,7 @@ The measured revision was `ab977e0de1a9a33f0cb916f7f361ac577be6678c` on December
 
 ```sh
 CI=true CYPRESS_INSTALL_BINARY=0 yarn install --frozen-lockfile --production=false
-CI=true TZ=UTC NODE_ENV=production VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build
+CI=true TZ=UTC NODE_ENV=production SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build
 yarn --silent run perf:assets dist
 ```
 
@@ -53,7 +53,7 @@ The combined limits allow only 2,302 more raw bytes and 837 more gzip bytes of g
 - Add an explicit `--check-budget` mode to the existing asset reporter. Use its measured totals in-process and its existing regular embed profile with no extra preloads. Keep the report-only JSON interface available for comparisons. The check reports all four measured values and limits in integer bytes, highlights any overage, and gives the measured file paths or the relevant measurement error. Equality passes. Any exceeded limit, invalid budget definition or failed measurement exits nonzero. [Asset reporter](../../scripts/measure-embed-assets.ts)
 - Put the four approved limits in `scripts/embed-asset-budgets.json` and read them from the reporter. Link to that file from `PERFORMANCE.md` and record the fresh baseline, measurement inputs, decision and rationale there while retaining the historical reference. Record any later budget change or scoped exception with explicit maintainer approval, matched evidence, rationale, and applicable conditions. Carry an approved exception through a reviewed change to the authoritative definition when needed for CI. [Performance records](../PERFORMANCE.md#performance-records)
 - Use one shared package command, `yarn run ci:build`, for the build portion of `ci:local` and the GitHub `build-gate`. Run the existing production build once and check its freshly emitted `dist` immediately. Preserve the frozen install flags, gate order and aggregate required check. Select the exact Node version from `.nvmrc` in the hosted build gate and require the matching runtime for local parity. Use Yarn 1.22.22 and the checked-in lockfile. Report the zlib version and use Node builds with the documented bundled zlib. Treat an incompatible measurement toolchain as a setup error. Set `CI=true`, `NODE_ENV=production`, `TZ=UTC` and the fixed relative API URL in the shared build command so developer or runner defaults cannot change those inputs. [Build scripts](../../package.json) · [GitHub workflow](../../.github/workflows/netlify-api-test.yml) · [Local parity](../../scripts/ci-local.sh)
-- Use `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared build command for #417. The later configuration cleanup in #419 updates `yarn run ci:build` with the approved setting name, keeps the fixed relative value for budget measurements, and verifies the same URL is compiled into the widget under matched build inputs. [Configuration cleanup #419](https://github.com/rendall/simple-comment/issues/419)
+- Use `SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared build command for #417. The later configuration cleanup in #419 updates `yarn run ci:build` with the approved setting name, keeps the fixed relative value for budget measurements, and verifies the same URL is compiled into the widget under matched build inputs. [Configuration cleanup #419](https://github.com/rendall/simple-comment/issues/419)
 
 ## Out of Scope
 

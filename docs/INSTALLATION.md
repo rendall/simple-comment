@@ -250,7 +250,7 @@ SIMPLE_COMMENT_MODERATOR_ID=site-owner
 SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
 SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=YOUR_EMAIL_ADDRESS
 ALLOW_ORIGIN=https://your-comment-project.netlify.app
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 Fill in the template using the instructions below. Leave optional email-provider settings out for now.
@@ -271,7 +271,7 @@ Copy the value printed by the command into the `JWT_SECRET` setting. Keep it pri
 
 - Every `YOUR_...` placeholder has been replaced with a real value.
 - The database name matches the database you prepared in step 2.
-- `ALLOW_ORIGIN` contains your own Netlify address, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`.
+- `ALLOW_ORIGIN` contains your own Netlify address, and `SIMPLE_COMMENT_API_URL=/.netlify/functions`.
 - Your password and signing key are set, and optional email-provider settings are left out.
 
 Once these are in place, you have everything you need to configure your Netlify project.
@@ -286,7 +286,7 @@ Check the values before confirming the import. If a password contains special ch
 
 Use these settings for your **Production** deployment (your live service). Avoid sharing production credentials with preview deployments. On the Free plan, use the default scope. If your plan lets you choose scopes, follow the [scope guidance in the configuration reference](CONFIGURATION.md#on-netlify) and import settings in groups with matching scopes, or enter them individually.
 
-Mark sensitive values as secrets where Netlify offers that option. Never put them in a variable whose name starts with `VITE_`, in `netlify.toml`, in your GitHub repository, or in your public website files.
+Mark sensitive values as secrets where Netlify offers that option. Never put them in a variable whose name starts with ``, in `netlify.toml`, in your GitHub repository, or in your public website files.
 
 **Checkpoint:** In Netlify, you should now see all the settings from the template, with your own values. Check that no placeholders remain, that the database is the one you prepared, and that your Netlify address is correct.
 
@@ -335,7 +335,7 @@ Set the trusted origins and API URL in Netlify:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,https://comments.example.com
-VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
 ```
 
 Replace the example addresses with your own website and comment service addresses.
@@ -352,7 +352,7 @@ Use these settings in that project:
 
 ```dotenv
 ALLOW_ORIGIN=https://your-comment-project.netlify.app,your-comment-project.netlify.app/**
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 Replace both occurrences of the example hostname with your actual hostname. The path pattern in `ALLOW_ORIGIN` lets new discussions be created on pages beneath that hostname when the browser sends the full page address.
@@ -382,7 +382,7 @@ For a separate website, use the public widget files from the same version of you
 To build the files locally, open your local project folder and make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the public API URL from your updated Netlify settings to your local `.env` file:
 
 ```dotenv
-VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
 ```
 
 Replace the example with your actual API URL. Check that your terminal does not override this value. Then run:

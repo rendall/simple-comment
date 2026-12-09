@@ -7,7 +7,7 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
 ## Scope Lock
 
 - Enforce exactly the four byte limits in the plan's [approval record](widget-asset-budgets.md#approved-initial-limits) against the regular production embed. Keep the existing JavaScript and CSS graph, deduplication and per-file level-6 gzip settings.
-- Reuse a single production build in each required path. Use `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared command. The later setting rename belongs to [#419](https://github.com/rendall/simple-comment/issues/419).
+- Reuse a single production build in each required path. Use `SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared command. The later setting rename belongs to [#419](https://github.com/rendall/simple-comment/issues/419).
 - Keep runtime optimization, application and deployment changes, and browser timing gates out of this PR. Keep PR #420 open for the implementation after checklist approval.
 
 ## Before Implementation
@@ -42,12 +42,12 @@ Source plan: [Approved asset budget plan](widget-asset-budgets.md) · [PR #420](
     - “Grow a deferred chunk with initial totals still passing and require a combined-budget failure.” (Validation Strategy)
     - “Keep these tests runnable through the existing validation setup.” (Validation Strategy)
 
-- [x] C04 `[build]` Define `ci:build` in `package.json`. Use the existing `cross-env` dependency to scope `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` to the existing `yarn run build` invocation. On success, immediately run `yarn --silent run perf:assets dist --check-budget` and propagate its exit status. Run the fixture suite from C03 after the asset check succeeds.
+- [x] C04 `[build]` Define `ci:build` in `package.json`. Use the existing `cross-env` dependency to scope `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `SIMPLE_COMMENT_API_URL=/.netlify/functions` to the existing `yarn run build` invocation. On success, immediately run `yarn --silent run perf:assets dist --check-budget` and propagate its exit status. Run the fixture suite from C03 after the asset check succeeds.
   - Depends on C03.
   - Verification — T03 and T04 exercise `ci:build` through both parity entry points. Confirm each invokes the production build once.
   - Trace
     - “Run the existing production build once and check its freshly emitted `dist` immediately.” (In Scope)
-    - “Use `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared build command for #417.” (In Scope)
+    - “Use `SIMPLE_COMMENT_API_URL=/.netlify/functions` in the shared build command for #417.” (In Scope)
 
 - [x] C05 `[ci]` Replace the existing build call with `yarn run ci:build` in both `scripts/ci-local.sh` and the `build-gate` job in `.github/workflows/netlify-api-test.yml` in the same commit. In that hosted job, select Node from `.nvmrc` and install Yarn 1.22.22. Require Yarn 1.22.22 in local parity with a clear setup diagnostic. Keep the existing frozen install flags, gate order and aggregate `test-netlify-functions` check.
   - Depends on C04.

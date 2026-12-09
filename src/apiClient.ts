@@ -26,14 +26,14 @@ export const toSlug = (x: string) => {
   const slug = x.toLowerCase().replace(/[^a-z0-9]+/g, "-")
   return cleanSlug(slug)
 }
-// Set VITE_SIMPLE_COMMENT_API_URL (or SIMPLE_COMMENT_API_URL legacy fallback)
+// Set SIMPLE_COMMENT_API_URL
 // in local environment config, following example.env.
 const SIMPLE_COMMENT_API_URL = process.env.SIMPLE_COMMENT_API_URL
 
 const getSimpleCommentURL = () => {
   if (SIMPLE_COMMENT_API_URL === undefined)
     throw new Error(
-      "Simple comment URL is not set (VITE_SIMPLE_COMMENT_API_URL/SIMPLE_COMMENT_API_URL)"
+      "Simple comment URL is not set (SIMPLE_COMMENT_API_URL/SIMPLE_COMMENT_API_URL)"
     )
   else return SIMPLE_COMMENT_API_URL
 }
