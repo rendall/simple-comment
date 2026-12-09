@@ -11,6 +11,10 @@ import {
 declare const global: { __MONGO_URI__: string; __MONGO_DB_NAME__: string }
 
 const projectRoot = resolve(__dirname, "../../..")
+// Allow all three five-second probes, their backoff, and the fixture index work.
+const setupCommandTimeoutMs = 22_000
+// Some manual regression cases make four sequential setup calls.
+jest.setTimeout(4 * setupCommandTimeoutMs + 4_000)
 const runSetup = (
   databaseName: string,
   args: string[] = [],
@@ -19,7 +23,7 @@ const runSetup = (
   spawnSync("yarn", ["--silent", "setup:database", ...args], {
     cwd: projectRoot,
     encoding: "utf8",
-    timeout: 10_000,
+    timeout: setupCommandTimeoutMs,
     env: {
       ...process.env,
       DB_CONNECTION_STRING: global.__MONGO_URI__,
@@ -36,7 +40,7 @@ const runSetupOverTcp = (databaseName: string, uri: string) =>
         ["--silent", "setup:database"],
         {
           cwd: projectRoot,
-          timeout: 22_000,
+          timeout: setupCommandTimeoutMs,
           env: {
             ...process.env,
             DB_CONNECTION_STRING: uri,
