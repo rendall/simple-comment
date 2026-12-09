@@ -31,7 +31,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
   - Trace:
     - “If the ping cannot succeed, skip index work, exit nonzero, and tell the operator to check production Builds scope, Atlas credentials, and network access.” (S2. Check connectivity before touching indexes)
     - “Keep the URI, credentials, raw errors, and stack traces out of logs and build output.” (S2. Check connectivity before touching indexes)
-- [ ] C05 `[build]` Call `yarn setup:database` once from `scripts/build-netlify.mjs` after the existing environment check and before launching the app and Functions build. Require a zero exit status. Reuse `scripts/database-indexes.ts` and the existing apply and verification path in `scripts/setup-database.ts` for all three required indexes.
+- [x] C05 `[build]` Call `yarn setup:database` once from `scripts/build-netlify.mjs` after the existing environment check and before launching the app and Functions build. Require a zero exit status. Reuse `scripts/database-indexes.ts` and the existing apply and verification path in `scripts/setup-database.ts` for all three required indexes.
   - Depends on: C01, C02, C03, C04.
   - Validation: T01, T03, T04, T05.
   - Trace:

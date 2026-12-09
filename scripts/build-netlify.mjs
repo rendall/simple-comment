@@ -48,6 +48,7 @@ if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
   }
 
   run("yarn", ["test:environment"])
+  if (isNetlifyProduction) run("yarn", ["setup:database"])
   run(process.execPath, ["scripts/fetch-moderation-terms.mjs"])
   run("yarn", ["build"])
 } else {
