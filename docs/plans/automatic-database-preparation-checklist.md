@@ -25,7 +25,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
     - “ping the resolved MongoDB target before inspecting or writing indexes.” (S2. Check connectivity before touching indexes)
     - “Allow up to three attempts with a five-second deadline per attempt and short backoff (250 ms, then 500 ms).” (S2. Check connectivity before touching indexes)
     - “Keep the short ping limits from shortening index builds.” (S2. Check connectivity before touching indexes)
-- [ ] C04 `[database]` In `scripts/setup-database.ts`, return a nonzero result and emit sanitized scope, credentials, and network guidance for a terminal ping failure. Ensure the failure path reaches no index operation.
+- [x] C04 `[database]` In `scripts/setup-database.ts`, return a nonzero result and emit sanitized scope, credentials, and network guidance for a terminal ping failure. Ensure the failure path reaches no index operation.
   - Depends on: C03.
   - Validation: T02, T05.
   - Trace:

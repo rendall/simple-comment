@@ -395,7 +395,12 @@ const main = async (args: string[]) => {
     return 1
   }
 
-  if (!(await probeDatabase({ uri, database }))) return 1
+  if (!(await probeDatabase({ uri, database }))) {
+    console.error(
+      "Could not connect to MongoDB. For Netlify production, verify DB_CONNECTION_STRING and DATABASE_NAME in Builds scope. Check Atlas credentials and MongoDB network access."
+    )
+    return 1
+  }
 
   let client: MongoClient | undefined
   try {
