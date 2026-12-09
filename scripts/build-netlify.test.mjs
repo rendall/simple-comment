@@ -17,6 +17,11 @@ import { test } from "node:test"
 const welcome = new URL("../src/deployment-pages/welcome.html", import.meta.url)
 const terms = "synthetic private terms fixture\n"
 const configuredSteps = ["test:environment", "fetch-moderation-terms", "build"]
+const databaseSettings = {
+  DB_CONNECTION_STRING: "mongodb://fixture-user:fixture-password@example.test",
+  DATABASE_NAME: "fixture-db",
+}
+const production = { NETLIFY: "true", CONTEXT: "production" }
 
 const createFixture = t => {
   const root = mkdtempSync(join(tmpdir(), "simple-comment-netlify-"))
@@ -77,7 +82,7 @@ const run = (root, settings) => {
 const welcomeCases = {
   "a clean build environment": {},
   "only platform and build metadata": {
-    NETLIFY: "true",
+    ...production,
     SITE_ID: "fixture-site",
     NODE_ENV: "production",
     CI: "true",
@@ -149,5 +154,94 @@ for (const [index, step] of configuredSteps.entries()) {
     assert.equal(result.status, 23, result.stderr)
     assert.deepEqual(readSteps(root), configuredSteps.slice(0, index + 1))
     assert.equal(existsSync(join(root, "dist/index.html")), false)
+  })
+}
+
+for (const [label, context] of Object.entries({
+  "a deploy preview": { ...production, CONTEXT: "deploy-preview" },
+  "a branch deploy": { ...production, CONTEXT: "branch-deploy" },
+  "a local build": { CONTEXT: "production", NETLIFY_LOCAL: "true" },
+})) {
+  test("skips database preparation on " + label, t => {
+    const root = createFixture(t)
+    const result = run(root, { ...context, ...databaseSettings })
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(readSteps(root), configuredSteps)
+  })
+}
+
+for (const [label, invalidSettings, missing] of [
+  [
+    "both database settings are absent",
+    {},
+    "DB_CONNECTION_STRING, DATABASE_NAME",
+  ],
+  [
+    "the URI is absent",
+    { DATABASE_NAME: "fixture-db" },
+    "DB_CONNECTION_STRING",
+  ],
+  [
+    "the name is absent",
+    { DB_CONNECTION_STRING: databaseSettings.DB_CONNECTION_STRING },
+    "DATABASE_NAME",
+  ],
+  [
+    "the URI is blank",
+    { ...databaseSettings, DB_CONNECTION_STRING: "" },
+    "DB_CONNECTION_STRING",
+  ],
+  [
+    "the name is whitespace-only",
+    { ...databaseSettings, DATABASE_NAME: " \t" },
+    "DATABASE_NAME",
+  ],
+]) {
+  test("rejects configured production when " + label, t => {
+    const root = createFixture(t)
+    const result = run(root, {
+      ...production,
+      SIMPLE_COMMENT_MODERATOR_ID: "fixture-owner",
+      ...invalidSettings,
+    })
+    assert.equal(result.status, 1, result.stderr)
+    assert.ok(
+      result.stderr.includes(`Missing production build settings: ${missing}.`)
+    )
+    assert.match(result.stderr, /Builds and Functions scope/)
+    assert.match(result.stderr, /docs\.netlify\.com.*secrets-controller/)
+    assert.equal(
+      result.stderr.includes(databaseSettings.DB_CONNECTION_STRING),
+      false
+    )
+    assert.equal(existsSync(join(root, "commands.log")), false)
+  })
+}
+
+test("prepares the database exactly once before building production", t => {
+  const root = createFixture(t)
+  const result = run(root, { ...production, ...databaseSettings })
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(readSteps(root), [
+    "test:environment",
+    "setup:database",
+    "fetch-moderation-terms",
+    "build",
+  ])
+})
+
+for (const [index, step] of ["test:environment", "setup:database"].entries()) {
+  test("stops the production build when " + step + " fails", t => {
+    const root = createFixture(t)
+    const result = run(root, {
+      ...production,
+      ...databaseSettings,
+      SC425_FAIL_STEP: step,
+    })
+    assert.equal(result.status, 23, result.stderr)
+    assert.deepEqual(
+      readSteps(root),
+      ["test:environment", "setup:database"].slice(0, index + 1)
+    )
   })
 }

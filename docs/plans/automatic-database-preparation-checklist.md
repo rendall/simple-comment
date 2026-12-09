@@ -54,7 +54,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
   - Trace:
     - “Prefer existing dependencies and Node built-ins.” (S4. Document how the two environments receive database settings)
     - “Review why a build dependency change is needed, what code runs during install or build, and what the lockfile adds or changes.” (S4. Document how the two environments receive database settings)
-- [ ] T01 `[test]` Extend `scripts/build-netlify.test.mjs` to invoke the actual launcher with its fixture commands. Check welcome output against the template and absence of Functions, preview isolation even with both DB settings, branch/local paths, both absent and blank build credentials, one correctly ordered setup invocation, and propagation of a failed child process before app build.
+- [x] T01 `[test]` Extend `scripts/build-netlify.test.mjs` to invoke the actual launcher with its fixture commands. Check welcome output against the template and absence of Functions, preview isolation even with both DB settings, branch/local paths, both absent and blank build credentials, one correctly ordered setup invocation, and propagation of a failed child process before app build.
   - Depends on: C05.
   - Trace:
     - “Assert static welcome output, nonproduction isolation even with both DB variables present, absent and blank build-scoped settings, exactly one setup invocation in order, and failure short-circuiting before the application build.” (Validation Strategy)
