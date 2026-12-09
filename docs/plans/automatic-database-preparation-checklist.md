@@ -8,7 +8,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
 
 ## Atomic checklist
 
-- [ ] C01 `[build]` In `scripts/build-netlify.mjs`, recognize Netlify production using `NETLIFY=true` and `CONTEXT=production` after the existing welcome selection. Leave the existing command flow in place for preview, branch, and local builds.
+- [x] C01 `[build]` In `scripts/build-netlify.mjs`, recognize Netlify production using `NETLIFY=true` and `CONTEXT=production` after the existing welcome selection. Leave the existing command flow in place for preview, branch, and local builds.
   - Validation: T01.
   - Trace:
     - “Preserve the existing standalone welcome build when no core settings are visible to the build.” (S1. Select the production build and validate settings)

@@ -26,6 +26,10 @@ const run = (command, args) => {
 }
 
 if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
+  const isNetlifyProduction =
+    process.env.NETLIFY === "true" && process.env.CONTEXT === "production"
+  if (isNetlifyProduction) console.info("Configured Netlify production build.")
+
   run("yarn", ["test:environment"])
   run(process.execPath, ["scripts/fetch-moderation-terms.mjs"])
   run("yarn", ["build"])
