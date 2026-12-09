@@ -1,6 +1,6 @@
 # Automatic MongoDB preparation checklist
 
-Status: proposed for maintainer approval. Tracks [#386](https://github.com/rendall/simple-comment/issues/386).
+Status: approved by the maintainer, with the T02 clarification recorded below. Tracks [#386](https://github.com/rendall/simple-comment/issues/386).
 
 Source plan: [Automatic MongoDB preparation on Netlify](https://github.com/rendall/simple-comment/blob/b0dfa4d07ffa1e8b5c39fb04d3abb5aee69abf19/docs/plans/automatic-database-preparation.md) at `b0dfa4d`.
 
@@ -58,7 +58,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
   - Depends on: C05.
   - Trace:
     - “Assert static welcome output, nonproduction isolation even with both DB variables present, absent and blank build-scoped settings, exactly one setup invocation in order, and failure short-circuiting before the application build.” (Validation Strategy)
-- [ ] T02 `[test]` Extend `src/tests/backend/setup-database.test.ts` to prove transient recovery, exhausted retries, definitive failure without retries, bounded attempts, and redaction before any index operation. Run the existing manual `--check` and `--only` regression cases.
+- [ ] T02 `[test]` Extend `src/tests/backend/setup-database.test.ts` to prove transient recovery, exhausted retries, definitive failure without retries, bounded attempts, and redaction before any index operation. Using the pinned MongoDB driver and a deliberately stalled connection or ping, measure elapsed time and verify that the five-second deadline covers the whole attempt. Verify that the stalled attempt has closed before the next retry starts. Verify that the short probe deadline leaves enough time for legitimate index builds. Run the existing manual `--check` and `--only` regression cases.
   - Depends on: C04.
   - Trace:
     - “Use the actual command and disposable targets to establish that failed pings reach no index inspection or write.” (Validation Strategy)
