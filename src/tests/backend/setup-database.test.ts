@@ -5,7 +5,6 @@ import { MongoClient } from "mongodb"
 import type { CreateIndexesOptions, Db, IndexSpecification } from "mongodb"
 import {
   failMongoCommand,
-  listenForMongo,
   proxyMongoCommands,
 } from "./setup-database-connection-fixture"
 
@@ -274,18 +273,29 @@ describe("Database setup connectivity probe", () => {
     await client.close()
   })
 
-  test("bounds stalled attempts and closes each connection before retrying", async () => {
-    const attempts: { openedAt: number; closedAt?: number }[] = []
-    const server = await listenForMongo(socket => {
-      const attempt: (typeof attempts)[number] = { openedAt: performance.now() }
-      attempts.push(attempt)
-      socket.resume()
-      socket.once("close", () => {
-        attempt.closedAt = performance.now()
-      })
-    })
-    const secret = "fixture-stalled-password"
-    const uri = fixtureUri(server.port).replace("//", `//fixture:${secret}@`)
+  test("bounds the whole attempt after a slow handshake and a stalled ping", async () => {
+    const pings: { sentAt: number; closedAt?: number }[] = []
+    const openedConnections: number[] = []
+    const commands: string[] = []
+    const proxy = await proxyMongoCommands(
+      global.__MONGO_URI__,
+      (name, socket) => {
+        commands.push(name)
+        if (name !== "ping") return
+        const ping: (typeof pings)[number] = { sentAt: performance.now() }
+        pings.push(ping)
+        socket.once("close", () => {
+          ping.closedAt = performance.now()
+        })
+        return false
+      },
+      {
+        handshakeDelayMs: 800,
+        onConnection: () => openedConnections.push(performance.now()),
+      }
+    )
+    const privateLabel = "fixture-stalled-client"
+    const uri = `${fixtureUri(proxy.port)}&appName=${privateLabel}`
     const startedAt = performance.now()
     try {
       const result = await runSetupOverTcp(db.databaseName, uri)
@@ -295,24 +305,29 @@ describe("Database setup connectivity probe", () => {
       expect(result.stderr).toMatch(/Builds scope/)
       expect(result.stderr).toMatch(/Atlas credentials/)
       expect(result.stderr).toMatch(/network access/)
-      expect(result.stderr).not.toContain(secret)
+      expect(result.stderr).not.toContain(privateLabel)
       expect(result.stderr).not.toContain(uri)
       expect(result.stderr).not.toMatch(/MongoServerSelectionError|\n\s+at /)
-      expect(attempts).toHaveLength(3)
-      for (const [index, { openedAt, closedAt }] of attempts.entries()) {
-        const next = attempts[index + 1]
+      expect(pings).toHaveLength(3)
+      for (const [index, { sentAt, closedAt }] of pings.entries()) {
         expect(closedAt).toBeDefined()
-        const duration = Number(closedAt) - openedAt
-        expect(duration).toBeGreaterThan(3_500)
-        expect(duration).toBeLessThan(5_500)
-        if (next) expect(next.openedAt).toBeGreaterThan(Number(closedAt))
+        // The slow handshakes have already used part of the five-second budget.
+        const duration = Number(closedAt) - sentAt
+        expect(duration).toBeGreaterThan(1_500)
+        expect(duration).toBeLessThan(4_000)
+        if (index < pings.length - 1) {
+          const nextOpen = openedConnections.find(openedAt => openedAt > sentAt)
+          expect(nextOpen).toBeGreaterThan(Number(closedAt))
+        }
       }
       const elapsed = performance.now() - startedAt
       expect(elapsed).toBeGreaterThan(15_500)
       expect(elapsed).toBeLessThan(20_000)
+      expect(commands).not.toContain("listCollections")
+      expect(commands).not.toContain("createIndexes")
       expect(await db.listCollections().toArray()).toEqual([])
     } finally {
-      await server.close()
+      await proxy.close()
     }
   }, 24_000)
 

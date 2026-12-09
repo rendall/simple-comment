@@ -12,6 +12,9 @@ type DatabaseTarget = { uri: string; database: string }
 type ProbeOutcome = "connected" | "retry" | "failed"
 
 const probeDeadlineMs = 5_000
+// Give the driver time to report a selection error and its cause before the
+// outer deadline terminates the probe. The index client keeps its own options.
+const probeSelectionTimeoutMs = 3_000
 const retryDelaysMs = [250, 500]
 const transientNetworkCodes = new Set([
   "EAI_AGAIN",
@@ -62,7 +65,10 @@ const ping = async ({
 }: DatabaseTarget): Promise<ProbeOutcome> => {
   let client: MongoClient | undefined
   try {
-    client = new MongoClient(uri, { readPreference: "primary" })
+    client = new MongoClient(uri, {
+      readPreference: "primary",
+      serverSelectionTimeoutMS: probeSelectionTimeoutMs,
+    })
     await client.db(database).command({ ping: 1 })
     return "connected"
   } catch (error) {

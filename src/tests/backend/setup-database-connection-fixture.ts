@@ -2,6 +2,7 @@ import { once } from "node:events"
 import { createConnection, createServer } from "node:net"
 import type { AddressInfo, Socket } from "node:net"
 import { Transform } from "node:stream"
+import { setTimeout as sleep } from "node:timers/promises"
 import { BSON } from "mongodb"
 
 export const listenForMongo = async (
@@ -52,20 +53,27 @@ export const proxyMongoCommands = async (
     name: string,
     socket: Socket,
     request: Buffer
-  ) => Promise<boolean | void> | boolean | void
+  ) => Promise<boolean | void> | boolean | void,
+  {
+    handshakeDelayMs = 0,
+    onConnection,
+  }: { handshakeDelayMs?: number; onConnection?: (socket: Socket) => void } = {}
 ) => {
   const upstreamPort = Number(new URL(target).port)
   return listenForMongo(socket => {
+    onConnection?.(socket)
     const upstream = createConnection(upstreamPort, "127.0.0.1")
     upstream.on("error", () => socket.destroy())
     upstream.once("close", () => socket.destroy())
     socket.once("close", () => upstream.destroy())
 
+    const forwardAfter = handshakeDelayMs ? sleep(handshakeDelayMs) : undefined
     let pending = Buffer.alloc(0)
     const requests = new Transform({
       transform(chunk: Buffer, _encoding, done) {
         pending = Buffer.concat([pending, chunk])
         const forward = async () => {
+          await forwardAfter
           while (pending.length >= 16) {
             const length = pending.readInt32LE(0)
             if (length < 16) throw new Error("Invalid MongoDB fixture packet")
