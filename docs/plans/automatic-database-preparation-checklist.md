@@ -13,7 +13,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
   - Trace:
     - “Preserve the existing standalone welcome build when no core settings are visible to the build.” (S1. Select the production build and validate settings)
     - “Preserve the existing command flow for previews, branch deploys, and local builds.” (S1. Select the production build and validate settings)
-- [ ] C02 `[build]` In `scripts/build-netlify.mjs`, fail the configured production path when either `DB_CONNECTION_STRING` or `DATABASE_NAME` is absent, empty, or whitespace-only. Name missing variables and link to Builds scope and secret-setting guidance. Check the build environment before invoking database setup.
+- [x] C02 `[build]` In `scripts/build-netlify.mjs`, fail the configured production path when either `DB_CONNECTION_STRING` or `DATABASE_NAME` is absent, empty, or whitespace-only. Name missing variables and link to Builds scope and secret-setting guidance. Check the build environment before invoking database setup.
   - Depends on: C01.
   - Validation: T01.
   - Trace:
