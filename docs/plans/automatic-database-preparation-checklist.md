@@ -49,7 +49,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
   - Trace:
     - “Tell installers to save the URI and owner password in a password manager first” (S4. Document how the two environments receive database settings)
     - “If the owner password is lost, document replacing `SIMPLE_COMMENT_MODERATOR_PASSWORD` and redeploying.” (S4. Document how the two environments receive database settings)
-- [ ] C08 `[docs]` In `docs/DEVELOPMENT.md`, document that install scripts and transitive dependencies that execute in production builds can access build-visible credentials. Prefer existing dependencies and Node built-ins. Tell reviewers to check the need, install and build execution, and lockfile impact of changes.
+- [x] C08 `[docs]` In `docs/DEVELOPMENT.md`, document that install scripts and transitive dependencies that execute in production builds can access build-visible credentials. Prefer existing dependencies and Node built-ins. Tell reviewers to check the need, install and build execution, and lockfile impact of changes.
   - Validation: R01.
   - Trace:
     - “Prefer existing dependencies and Node built-ins.” (S4. Document how the two environments receive database settings)
