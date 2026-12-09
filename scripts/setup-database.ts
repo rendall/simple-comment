@@ -15,6 +15,7 @@ import type {
 } from "mongodb"
 import { requiredDatabaseIndexes } from "./database-indexes.ts"
 import type { DatabaseIndexRequirement } from "./database-indexes.ts"
+import { probeDatabase } from "./probe-database.ts"
 
 type IndexInspection = {
   requirement: DatabaseIndexRequirement
@@ -393,6 +394,8 @@ const main = async (args: string[]) => {
     )
     return 1
   }
+
+  if (!(await probeDatabase({ uri, database }))) return 1
 
   let client: MongoClient | undefined
   try {

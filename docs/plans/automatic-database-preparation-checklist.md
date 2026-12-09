@@ -19,7 +19,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
   - Trace:
     - “Require both `DB_CONNECTION_STRING` and `DATABASE_NAME` to be nonempty in the production build environment before invoking the command.” (S1. Select the production build and validate settings)
     - “Include a link to the Netlify scope and secret-setting guidance in the missing-settings diagnostic.” (S1. Select the production build and validate settings)
-- [ ] C03 `[database]` In `scripts/setup-database.ts` (`main` and any necessary ping helper), ping the resolved database target before index work. Enforce a five-second deadline for each of up to three attempts with 250 ms and 500 ms backoff. Retry only transient failures, close failed attempts, and preserve the time available for legitimate index builds.
+- [x] C03 `[database]` In `scripts/setup-database.ts` (`main` and any necessary ping helper), ping the resolved database target before index work. Enforce a five-second deadline for each of up to three attempts with 250 ms and 500 ms backoff. Retry only transient failures, close failed attempts, and preserve the time available for legitimate index builds.
   - Validation: T02.
   - Trace:
     - “ping the resolved MongoDB target before inspecting or writing indexes.” (S2. Check connectivity before touching indexes)
