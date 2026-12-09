@@ -394,8 +394,22 @@
             create <code>DB_CONNECTION_STRING</code> and paste the connection
             string from Atlas into its value field.
           </li>
+          <li>
+            Save your database connection string and owner password in your
+            password manager. Netlify hides the existing production values when
+            you mark them as secrets. After importing the settings, open
+            <strong>Options → Edit</strong> for
+            <code>DB_CONNECTION_STRING</code> and
+            <code>SIMPLE_COMMENT_MODERATOR_PASSWORD</code> and select
+            <strong>Contains secret values</strong> where available.
+          </li>
           <li>Redeploy. Come back here to write your first comment.</li>
         </ol>
+        <p>
+          If you lose your owner password, replace
+          <code>SIMPLE_COMMENT_MODERATOR_PASSWORD</code> in Netlify and
+          redeploy.
+        </p>
       </section>
       <p class="guides">
         <a

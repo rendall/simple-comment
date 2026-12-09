@@ -44,7 +44,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
     - “Use the current database-scoped Atlas user for the standard path.” (S4. Document how the two environments receive database settings)
     - “For installations with Functions-only values, explain how to add Builds scope after confirming the database target and role.” (S4. Document how the two environments receive database settings)
     - “Publish claims about the browser-only path after hosted verification.” (S4. Document how the two environments receive database settings)
-- [ ] C07 `[docs]` In the welcome handoff and configuration reference, document marking the database URI and owner password as secrets after import where available. Put the password-manager warning before the flag instructions. Document replacing `SIMPLE_COMMENT_MODERATOR_PASSWORD` and redeploying if the owner loses access.
+- [x] C07 `[docs]` In the welcome handoff and configuration reference, document marking the database URI and owner password as secrets after import where available. Put the password-manager warning before the flag instructions. Document replacing `SIMPLE_COMMENT_MODERATOR_PASSWORD` and redeploying if the owner loses access.
   - Validation: R01.
   - Trace:
     - “Tell installers to save the URI and owner password in a password manager first” (S4. Document how the two environments receive database settings)

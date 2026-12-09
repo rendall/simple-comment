@@ -33,7 +33,9 @@ A local frontend build needs the API URL setting described below. Running the en
 
 Set your hosted configuration in your Netlify project's environment-variable settings, either individually or by [importing .env-style text](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui). A local file does not configure the hosted service automatically.
 
-Use the production deploy context for the live service. Avoid sharing production credentials with preview deployments. If your plan supports scopes, **Builds** means the settings Netlify uses to build your software and **Functions** means the settings the running API receives. The tables below give the required availability. Otherwise use the default scope. Mark secrets as sensitive where available. In a separate value field, enter the actual value, without the surrounding dotenv syntax quotes.
+Use the production deploy context for the live service. Avoid sharing production credentials with preview deployments. If your plan supports scopes, **Builds** means the settings Netlify uses to build your software and **Functions** means the settings the running API receives. The tables below give the required availability. Otherwise use the default scope. In a separate value field, enter the actual value, without the surrounding dotenv syntax quotes.
+
+Save your database connection string and owner password in your password manager first. Netlify hides the existing production values from the UI, CLI, and API after you mark them as secrets. After importing your settings, choose **Options → Edit** for `DB_CONNECTION_STRING` and `SIMPLE_COMMENT_MODERATOR_PASSWORD` and select **Contains secret values** where available. See [Netlify’s secret settings](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-environment-variable-secrets).
 
 Never commit credentials in `netlify.toml`, your fork or your website. Anything put into a frontend build's public variables or files can become visible to visitors. Only the API address belongs in the public frontend configuration.
 
@@ -72,7 +74,7 @@ Use the resulting 64 hexadecimal characters as your private `JWT_SECRET`. Do not
 
 Use the configured owner handle and password to sign in on your own demonstration page. The first successful `POST /auth` creates the owner account if the ID is unused, then issues its session. Verification and profile reads use the stored active account. You do not need to register that username separately. Keep the handle unchanged across routine updates.
 
-To change the owner password, replace `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and redeploy. New owner sign-ins use the current setting, including sign-ins by the stored account email. Changing the password does not rewrite the saved password hash or invalidate login tokens already issued.
+If you lose your owner password or want to change it, replace `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and redeploy. New owner sign-ins use the current setting, including sign-ins by the stored account email. Changing the password does not rewrite the saved password hash or invalidate login tokens already issued.
 
 If the signing key is exposed or you need to invalidate tokens signed with it, replace `JWT_SECRET` and redeploy. Existing tokens signed with the old key will stop working and users will need to sign in again. Rotating a database password or email API key does not rotate the signing key. Replace compromised credentials at their source as well as in your deployment.
 
