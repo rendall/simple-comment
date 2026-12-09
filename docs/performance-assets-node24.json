@@ -19,7 +19,7 @@
       "CI": "true",
       "NODE_ENV": "production",
       "TZ": "UTC",
-      "VITE_SIMPLE_COMMENT_API_URL": "/.netlify/functions"
+      "SIMPLE_COMMENT_API_URL": "/.netlify/functions"
     }
   },
   "measurement": {

@@ -194,6 +194,7 @@
       }
     </style>
   </head>
+
   <body>
     <header>
       <svg
@@ -346,8 +347,7 @@
 
             <div class="field">
               <label for="api-path"
-                >Comment API path
-                <code>VITE_SIMPLE_COMMENT_API_URL</code></label
+                >Comment API path <code>SIMPLE_COMMENT_API_URL</code></label
               >
               <input
                 id="api-path"
@@ -532,7 +532,7 @@
           DATABASE_NAME: databaseName.value,
           JWT_SECRET: signingKey,
           ALLOW_ORIGIN: siteAddress.value,
-          VITE_SIMPLE_COMMENT_API_URL: path,
+          SIMPLE_COMMENT_API_URL: path,
         }
         const lines = []
         const separateKeys = []

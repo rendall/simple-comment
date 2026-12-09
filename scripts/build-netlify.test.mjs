@@ -126,7 +126,6 @@ const readSteps = root =>
   readFileSync(join(root, "commands.log"), "utf8").trimEnd().split("\n")
 
 for (const [name, value] of Object.entries({
-  VITE_SIMPLE_COMMENT_API_URL: "/.netlify/functions",
   SIMPLE_COMMENT_API_URL: "/.netlify/functions",
   SIMPLE_COMMENT_MODERATOR_ID: "",
   PARTITIONED_COOKIES: "false",

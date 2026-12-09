@@ -6,7 +6,7 @@ From a checkout with the reporter, use the Node version in `.nvmrc` and Yarn 1.2
 
 ```sh
 yarn install --frozen-lockfile --production=false
-CI=true TZ=UTC NODE_ENV=production VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend --mode production
+CI=true TZ=UTC NODE_ENV=production SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend --mode production
 yarn --silent run perf:assets dist
 ```
 
@@ -40,7 +40,7 @@ An older eager Markdown build can legitimately report zero deferred bytes becaus
 
 The regular embed was measured at `fe3137e615a7e2c3f9d14756426b6e43c346c7a8` on December 1, 2026. The build used the revision's lockfile, Node 22.22.0, Yarn 1.22.22 and Vite 6.4.5 on Debian 13.6 x86-64. [Measured revision](https://github.com/rendall/simple-comment/commit/fe3137e615a7e2c3f9d14756426b6e43c346c7a8)
 
-The build ran in production mode with `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The regular embed was measured without extra host preloads. Vite emitted a manifest for verification, and the same runtime files produced identical results in a copy without the manifest. The gzip measurements used level 6 per file and zlib `1.3.1-470d3a2`.
+The build ran in production mode with `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The regular embed was measured without extra host preloads. Vite emitted a manifest for verification, and the same runtime files produced identical results in a copy without the manifest. The gzip measurements used level 6 per file and zlib `1.3.1-470d3a2`.
 
 | Asset group                      |   Raw bytes | Gzip bytes |
 | -------------------------------- | ----------: | ---------: |
@@ -53,7 +53,7 @@ The build ran in production mode with `VITE_SIMPLE_COMMENT_API_URL=/.netlify/fun
 
 `yarn run ci:local` and GitHub's required build gate call `yarn run ci:build`. It runs the existing production build once and checks the JavaScript and CSS emitted in `dist`. With the dependencies installed, run `yarn run ci:build` for the same build and check, or run `yarn --silent run perf:assets dist --check-budget` to check an existing build made under the same inputs.
 
-The four limits cover the regular embed's initial and combined initial-plus-deferred asset totals, in raw and gzip bytes, with no extra host preloads. Use the official distribution of the exact Node release in `.nvmrc`, Yarn 1.22.22 and the frozen lockfile. The check requires the bundled zlib version recorded in the reporter. The shared build sets `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The check prints all four measurements and limits, the asset paths, and the compression profile. Equality passes. An overage or a failed measurement exits nonzero. [Authoritative budget definition](../scripts/embed-asset-budgets.json) · [Reporter](../scripts/measure-embed-assets.ts) · [Required GitHub build gate](../.github/workflows/netlify-api-test.yml)
+The four limits cover the regular embed's initial and combined initial-plus-deferred asset totals, in raw and gzip bytes, with no extra host preloads. Use the official distribution of the exact Node release in `.nvmrc`, Yarn 1.22.22 and the frozen lockfile. The check requires the bundled zlib version recorded in the reporter. The shared build sets `CI=true`, `NODE_ENV=production`, `TZ=UTC` and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The check prints all four measurements and limits, the asset paths, and the compression profile. Equality passes. An overage or a failed measurement exits nonzero. [Authoritative budget definition](../scripts/embed-asset-budgets.json) · [Reporter](../scripts/measure-embed-assets.ts) · [Required GitHub build gate](../.github/workflows/netlify-api-test.yml)
 
 The approval baseline was measured on December 5, 2026 at master `ab977e0de1a9a33f0cb916f7f361ac577be6678c` on Debian 13.6 x86-64 with Node 22.22.0, zlib `1.3.1-470d3a2` and Vite 6.4.5. The build used the fixed inputs above, and two reports from the same fresh build matched exactly. [Baseline inventory and rationale](plans/widget-asset-budgets.md#fresh-master-measurement)
 
@@ -67,7 +67,7 @@ The approved startup limits leave room for a little more than twice the growth o
 
 ## Node 24 production asset reference
 
-The December 7, 2026 comparison used Debian 13.6 x86-64, Yarn 1.22.22, Vite 6.4.5 and the same frozen lockfile. Both builds used `yarn run ci:build` with `CI=true`, `NODE_ENV=production`, `TZ=UTC`, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The reporter used per-file gzip at level 6 and no extra host preloads. [Measurement inputs, file inventory, hashes and original reports](performance-assets-node24.json)
+The December 7, 2026 comparison used Debian 13.6 x86-64, Yarn 1.22.22, Vite 6.4.5 and the same frozen lockfile. Both builds used `yarn run ci:build` with `CI=true`, `NODE_ENV=production`, `TZ=UTC`, and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The reporter used per-file gzip at level 6 and no extra host preloads. [Measurement inputs, file inventory, hashes and original reports](performance-assets-node24.json)
 
 | Build and compressor | Initial raw | Initial gzip | Combined raw | Combined gzip |
 | --- | ---: | ---: | ---: | ---: |
@@ -123,7 +123,7 @@ Use a same-build repeat to see how measurements move under equivalent conditions
 
 ## Initial browser timing reference
 
-The measured production revision was `f3357ef51feb468115966c4de7250dda0874f3cf`. The build used its lockfile with Yarn 1.22.22, Node 22.22.0 and Vite 6.4.5. It used production mode and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. Chromium loaded the emitted JavaScript and CSS from a manifest-free build served over loopback HTTP. [Measured revision](https://github.com/rendall/simple-comment/commit/f3357ef51feb468115966c4de7250dda0874f3cf)
+The measured production revision was `f3357ef51feb468115966c4de7250dda0874f3cf`. The build used its lockfile with Yarn 1.22.22, Node 22.22.0 and Vite 6.4.5. It used production mode and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. Chromium loaded the emitted JavaScript and CSS from a manifest-free build served over loopback HTTP. [Measured revision](https://github.com/rendall/simple-comment/commit/f3357ef51feb468115966c4de7250dda0874f3cf)
 
 The reference and same-build repeat ran back to back on December 1, 2026 in the `simple-comment-codex-cloud-2026-12` development profile. The profile used Debian 13.6 x86-64, a Linux 6.18.64 kernel, an AMD EPYC 9V74 CPU, five visible logical CPUs with a four-CPU quota, and a 16 GiB memory limit. Headless Chromium 156.0.8078.79 ran with `--no-sandbox` in the isolated environment. The runs used fresh browser contexts with HTTP cache disabled, gzip level 6 with zlib `1.3.1-470d3a2`, a 1280 × 900 CSS-pixel viewport at device scale factor 1, and a 1,000 ms host window. [Raw samples, run settings and full summaries](performance-browser-reference.json)
 
@@ -189,7 +189,7 @@ tar -xzf docs/archive/discussion-scalability-reproduction.tar.gz -C "$study_dir"
 git -C "$STUDY_CHECKOUT" rev-parse HEAD > "$study_dir/base-revision"
 (
   cd "$STUDY_CHECKOUT"
-  VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend \
+  SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend \
     --mode production --outDir "$study_dir/base-dist" --emptyOutDir
   yarn run build:netlify
 )
@@ -221,7 +221,7 @@ Keep #282 deferred. Revisit incremental loading if full retrieval, transfer or c
 
 Production revision `35084740566fc898780ab86c5146ce75c041f40a` is the accepted post-threading historical reference. Its immediate parent, `d6708b99611d00b4c4329ce8204ef2414ea9888b`, matches the application and build inputs used for the earlier #230 study. The comparison replayed the same six captured topic responses against both builds, with three alternating pairs per fixture on December 2, 2026. All 36 samples reached the readable and Markdown frame proxies and opened a Reply composer that accepted input. The builds share the same topic handler and MongoDB query, so the earlier HTTP and database measurements still apply to this change. [Pre-threading study](#discussion-scalability) · [Threading PR #358](https://github.com/rendall/simple-comment/pull/358) · [Raw samples, fixture digests and run conditions](performance-discussion-post-threading.json) · [Reproduction procedure](#reproduce-the-post-threading-comparison)
 
-Both builds used the frozen lockfile, Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The `simple-comment-codex-cloud-2026-12` profile used Linux 6.18.64 x86-64 on an AMD EPYC 9V74, five visible logical CPUs with a four-CPU quota, and a 16 GiB memory limit. Headless Chromium 156.0.8078.79 ran in UTC with a 1280 × 900 viewport, fresh contexts and HTTP caching disabled. The fixture server used loopback HTTP and gzip level 6.
+Both builds used the frozen lockfile, Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The `simple-comment-codex-cloud-2026-12` profile used Linux 6.18.64 x86-64 on an AMD EPYC 9V74, five visible logical CPUs with a four-CPU quota, and a 16 GiB memory limit. Headless Chromium 156.0.8078.79 ran in UTC with a 1280 × 900 viewport, fresh contexts and HTTP caching disabled. The fixture server used loopback HTTP and gzip level 6.
 
 The table gives before → after medians in milliseconds. Reader intervals start at the topic response end. Host blocking is the embed-on minus embed-off delta in the first 1,000 ms of navigation. Reply runs in a separate visit, and the initialization interval includes the automated click delay.
 
@@ -267,7 +267,7 @@ Issue #356 compared the existing embed with a disposable formatter-reuse prototy
 
 Both copies passed 103 utility tests. All 1,680 helper result comparisons matched in Node and Chromium. The checks cover returned text and exceptions, default and explicit locales, same-day labels, local midnight and New Year, missing and invalid values, and default time-zone changes in the same process or page. The Chromium probe confirmed reuse on repeated calls and matched output after an in-page locale change. The two production builds rendered the same visible dates and titles and the same deleted-comment date. [Parity results and reproduction drivers](archive/date-formatting-reproduction.tar.gz)
 
-The December 2, 2026 runs used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used headless Chromium 156.0.8078.79, `en-US` and UTC, a 1280 × 900 viewport, fresh contexts with HTTP cache disabled, and loopback HTTP with gzip level 6. The live clock put the January 2026 fixture dates on the same-year formatting path. Each series used five pairs with alternating build order. The larger fixture replays #230's captured 736-comment top-level topic with eight authors. All 30 samples recorded the reader milestones and a Reply composer that accepted input. [Run settings, fixture hash and individual outcomes](performance-date-formatting.json)
+The December 2, 2026 runs used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used headless Chromium 156.0.8078.79, `en-US` and UTC, a 1280 × 900 viewport, fresh contexts with HTTP cache disabled, and loopback HTTP with gzip level 6. The live clock put the January 2026 fixture dates on the same-year formatting path. Each series used five pairs with alternating build order. The larger fixture replays #230's captured 736-comment top-level topic with eight authors. All 30 samples recorded the reader milestones and a Reply composer that accepted input. [Run settings, fixture hash and individual outcomes](performance-date-formatting.json)
 
 Medians are in milliseconds, base → prototype. Readable frames are paint proxies. Host blocking is the embed-on minus embed-off delta in the first 1,000 ms of navigation. Reply runs in a separate visit. The initialization-to-composer interval includes the automated click delay.
 
@@ -301,7 +301,7 @@ Issue #371 compared production builds from the common post-threading base `cdf21
 
 The candidate passed all 112 focused utility tests. Exact text and exceptions matched across 672 Node comparisons and 1,008 Chromium comparisons per capability mode, including date boundaries and in-page time-zone and locale changes. The two builds rendered matching short dates, titles and deleted-comment dates in both modes. The absent capability goes directly to the native Date methods. The focused checks confirmed that it adds no formatter constructions or cleanup work.
 
-The December 2, 2026 measurements used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used Chromium 156.0.8078.79, `en-US` and UTC, a 1280 × 900 viewport, fresh contexts, disabled HTTP cache and loopback gzip level 6. The archived #230 `wide-736` response and the original production artifacts were identical across capability modes. The runner verified the capability at document start in all 90 visits. All 30 samples across 15 pairs recorded reader milestones and an editable Reply composer.
+The December 2, 2026 measurements used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used Chromium 156.0.8078.79, `en-US` and UTC, a 1280 × 900 viewport, fresh contexts, disabled HTTP cache and loopback gzip level 6. The archived #230 `wide-736` response and the original production artifacts were identical across capability modes. The runner verified the capability at document start in all 90 visits. All 30 samples across 15 pairs recorded reader milestones and an editable Reply composer.
 
 Medians are in milliseconds, base → candidate. Readable frames are paint proxies. Host blocking covers the first 1,000 ms of navigation as the embed-on minus embed-off delta. Initialization-to-composer includes the automated click delay.
 
@@ -335,7 +335,7 @@ Issue #354 used `8934d4689d9c550da688a8c31f6c1bd7c2e74550` as the common source 
 
 Both cases replay the same 736-comment structure with 730 rendered avatar boxes. The captured stress case has 572 effective seeds. The control maps existing author IDs to eight repeated IDs while keeping names, content, dates, structure, order and anonymous fallback. Each base and candidate pair received identical topic bytes. The archived topic bodies contain 73,585 and 64,218 gzip bytes respectively. [Fixture digests and run conditions](performance-avatar-generation.json)
 
-The December 2, 2026 measurements used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used Chromium 156.0.8078.79, UTC, a 1280 × 900 viewport, fresh contexts, disabled HTTP cache and loopback gzip level 6. The startup comparison uses the full render path, including any observer setup and registration, placeholder creation, callbacks and lifecycle work within the measured intervals. The correctness and scroll probes wait for the existing anonymous-header transition to settle.
+The December 2, 2026 measurements used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud profile used Chromium 156.0.8078.79, UTC, a 1280 × 900 viewport, fresh contexts, disabled HTTP cache and loopback gzip level 6. The startup comparison uses the full render path, including any observer setup and registration, placeholder creation, callbacks and lifecycle work within the measured intervals. The correctness and scroll probes wait for the existing anonymous-header transition to settle.
 
 The two builds matched sampled generated URLs, browser-computed accessible names and geometry in both fixtures. The off-screen placeholder retained the avatar's name and bounds through image replacement. A correctness-only topic verified a visible anonymous avatar, deleted and hidden comments, and eager fallback with `IntersectionObserver` disabled. The candidate used one observer and registered 730 avatar nodes per timing fixture in the correctness checks. Browser observations confirmed release on generation, and the scratch action check verified release after removal and use of the latest seed.
 
@@ -377,7 +377,7 @@ The reference used `AVATAR_NO_SANDBOX=1` in the isolated environment. The archiv
 
 Issue #378 compared common post-formatter base `dce4ce61a929111278e5fdc8ab927812208025f2` with candidate `a87896f05320e3ee5aba67ddaf993dadc6afb6c2`. The candidate defers discussion header avatars with one shared viewport observer. It uses the same generator, cache, image box and accessible name, with eager generation when the observer is unavailable or fails to initialize. Both builds replayed the same archived #354 topic bodies within each pair. The two 736-comment fixtures have 572 and eight effective avatar seeds. [Historical #354 record](#avatar-generation-investigation) · [Raw observations and fixture digests](performance-avatar-deferral.json) · [Completed checklist](archive/defer-comment-avatars-checklist.md)
 
-The December 3, 2026 comparisons used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, the same frozen lockfile and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud reference used headless Chromium 156.0.8078.79 on the AMD EPYC 9V74 profile, UTC, a 1,280 × 900 viewport, fresh contexts with HTTP cache disabled, and loopback gzip level 6. Measurements describe these fixtures and this browser profile.
+The December 3, 2026 comparisons used Node 22.22.0, Yarn 1.22.22, Vite 6.4.5 in production mode, the same frozen lockfile and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. The Codex Cloud reference used headless Chromium 156.0.8078.79 on the AMD EPYC 9V74 profile, UTC, a 1,280 × 900 viewport, fresh contexts with HTTP cache disabled, and loopback gzip level 6. Measurements describe these fixtures and this browser profile.
 
 ### Startup and Reply
 

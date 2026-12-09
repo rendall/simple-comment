@@ -24,7 +24,7 @@ Set `[build].command` in `netlify.toml` to `node scripts/build-netlify.mjs`. The
 | Core installation settings | Trigger names |
 | --- | --- |
 | Database, owner and authentication | `DB_CONNECTION_STRING`, `DATABASE_NAME`, `JWT_SECRET`, `SIMPLE_COMMENT_MODERATOR_ID`, `SIMPLE_COMMENT_MODERATOR_PASSWORD`, `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL`, `ALLOW_ORIGIN`, `PARTITIONED_COOKIES` |
-| Widget API address | `VITE_SIMPLE_COMMENT_API_URL`, `SIMPLE_COMMENT_API_URL` |
+| Widget API address | `SIMPLE_COMMENT_API_URL`, `SIMPLE_COMMENT_API_URL` |
 
 The core list includes `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` as an owner setting. Match the API URL names supported by the build that ships. Keep both names while Vite accepts both. If #419 ships first, use its canonical name in the launcher and its tests. If #425 ships first, update the trigger list and tests when #419 retires the alias. Netlify and build metadata such as `SITE_ID`, `NETLIFY`, `CI`, `NODE_ENV` and `YARN_FLAGS` do not select the configured build. `DATABASE_ADMIN_PASSWORD` is a test fixture. The launcher checks the environment it receives without loading dotenv files or test fixtures. [Configuration reference](../CONFIGURATION.md) · [Backend settings](../../src/lib/env.ts) · [Frontend settings](../../vite.config.ts) · [API URL cleanup #419](https://github.com/rendall/simple-comment/issues/419)
 
