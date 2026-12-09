@@ -63,7 +63,7 @@ The implementation starts on current `master` with rollback #439 as the baseline
   - Trace:
     - “Use the actual command and disposable targets to establish that failed pings reach no index inspection or write.” (Validation Strategy)
     - “Keep manual check behavior and existing safeguards covered.” (Validation Strategy)
-- [ ] T03 `[test]` Exercise `node scripts/build-netlify.mjs` with the real setup command on the pinned Node version against disposable targets. Record sanitized results and exit codes for the welcome build, first setup, index reuse, transient recovery, persistent failure, ping success with insufficient permissions, and index conflicts. Confirm index preservation and that required failures prevent the app build.
+- [x] T03 `[test]` Exercise `node scripts/build-netlify.mjs` with the real setup command on the pinned Node version against disposable targets. Record sanitized results and exit codes for the welcome build, first setup, index reuse, transient recovery, persistent failure, ping success with insufficient permissions, and index conflicts. Confirm index preservation and that required failures prevent the app build.
   - Depends on: T01, T02.
   - Trace:
     - “Run `node scripts/build-netlify.mjs` with the actual setup command and fixture settings against isolated targets.” (Validation Strategy)
