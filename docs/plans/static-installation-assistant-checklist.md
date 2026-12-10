@@ -109,7 +109,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Exercise plain inputs and validation boundaries with the repository's Node version and built-in test runner.” (Validation Strategy)
     - “Use driver-accepted fixtures to check browser validation.” (Configure and Store fields)
 
-- [ ] T02 `[export parity]` Exercise exact export round trips in `scripts/installation-assistant.test.mjs`. Cover all eight keys, hashes, equals signs, quotes, spaces, dollar signs, backslashes, encoded URI credentials and an individual-entry exception. Compare expected key/value pairs with the installed dotenv parser and the Netlify import-format fixtures. Assert the exception is named and omitted while the remaining settings survive exactly.
+- [x] T02 `[export parity]` Exercise exact export round trips in `scripts/installation-assistant.test.mjs`. Cover all eight keys, hashes, equals signs, quotes, spaces, dollar signs, backslashes, encoded URI credentials and an individual-entry exception. Compare expected key/value pairs with the installed dotenv parser and the Netlify import-format fixtures. Assert the exception is named and omitted while the remaining settings survive exactly.
   - Depends on: C10.
   - Trace:
     - “Compare serialized values with the existing dotenv parser and kept fixtures for the Netlify import format.” (Validation Strategy)

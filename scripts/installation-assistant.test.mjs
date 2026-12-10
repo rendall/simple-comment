@@ -1,10 +1,12 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { parse } from "dotenv"
 import { MongoClient } from "mongodb"
 import {
   createSigningKey,
   isStepReady,
   productionOrigin,
+  serializeSettings,
   validateSetting,
 } from "../src/deployment-pages/installation-assistant/settings.js"
 
@@ -181,4 +183,61 @@ test("readiness follows the edited step and leaves other fields and the signing 
   assert.equal(isStepReady("configure", settings), false)
   assert.ok(isStepReady("store", settings))
   assert.equal(settings.JWT_SECRET, key)
+})
+
+test("the Store export imports all eight settings; Configure previews its six core settings", () => {
+  const { text, omitted } = serializeSettings(freshSettings)
+  assert.deepEqual(omitted, [])
+  assert.deepEqual(parse(text), freshSettings)
+  assert.equal(text.split("\n").length, 8)
+  const { DATABASE_NAME, DB_CONNECTION_STRING, ...core } = freshSettings
+  const configure = serializeSettings(freshSettings, "configure")
+  assert.deepEqual(parse(configure.text), core)
+  assert.deepEqual(configure.omitted, [])
+  assert.ok(!configure.text.includes(DATABASE_NAME))
+  assert.ok(!configure.text.includes(DB_CONNECTION_STRING))
+})
+
+test("bulk-import literals preserve punctuation, significant spaces and encoded credentials", () => {
+  // Retained examples of the dotenv literals accepted by Netlify's import format.
+  const literals = [
+    { value: " p=a$$#fragment ", literal: "' p=a$$#fragment '" },
+    { value: "'starts with a quote", literal: '"\'starts with a quote"' },
+    { value: '"starts with a quote', literal: `'"starts with a quote'` },
+    { value: " owner's #password ", literal: '" owner\'s #password "' },
+    { value: String.raw`a\n\t\cost=$5`, literal: String.raw`a\n\t\cost=$5` },
+    { value: "in\"ner'quotes", literal: "in\"ner'quotes" },
+  ]
+  for (const { value, literal } of literals) {
+    const expected = {
+      ...freshSettings,
+      SIMPLE_COMMENT_MODERATOR_PASSWORD: value,
+    }
+    const { text, omitted } = serializeSettings(expected)
+    assert.equal(
+      parse("SIMPLE_COMMENT_MODERATOR_PASSWORD=" + literal)
+        .SIMPLE_COMMENT_MODERATOR_PASSWORD,
+      value
+    )
+    assert.deepEqual(omitted, [])
+    assert.deepEqual(parse(text), expected)
+  }
+})
+
+test("an individual-entry exception names the omitted setting without corrupting the remaining values", () => {
+  const password = "both'\" and ` # end\\"
+  const { text, omitted } = serializeSettings({
+    ...freshSettings,
+    SIMPLE_COMMENT_MODERATOR_PASSWORD: password,
+  })
+  const remaining = { ...freshSettings }
+  delete remaining.SIMPLE_COMMENT_MODERATOR_PASSWORD
+  assert.equal(
+    validateSetting("SIMPLE_COMMENT_MODERATOR_PASSWORD", password),
+    ""
+  )
+  assert.deepEqual(omitted, ["SIMPLE_COMMENT_MODERATOR_PASSWORD"])
+  assert.deepEqual(parse(text), remaining)
+  assert.doesNotMatch(text, /^SIMPLE_COMMENT_MODERATOR_PASSWORD=/m)
+  assert.ok(!text.includes(password))
 })
