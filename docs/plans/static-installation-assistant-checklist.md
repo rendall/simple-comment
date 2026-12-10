@@ -128,8 +128,9 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
   - Trace:
     - “Inspect the browser network, storage and console with synthetic sentinels. Check the no-JavaScript and denied-key-generation paths.” (Validation Strategy)
 
-- [ ] T05 `[regression]` Review the diff against the source boundary and record `node --test scripts/build-netlify.test.mjs` on pinned Node plus the normal `yarn run ci:local` result or a specific blocker. Confirm the current launcher still selects the shipping welcome, and that the assistant and fixtures were not added to a public tree, build input or published assets. This regression check is separate from launching the review page.
+- [x] T05 `[regression]` Review the diff against the source boundary and record `node --test scripts/build-netlify.test.mjs` on pinned Node plus the normal `yarn run ci:local` result or a specific blocker. Confirm the current launcher still selects the shipping welcome, and that the assistant and fixtures were not added to a public tree, build input or published assets. This regression check is separate from launching the review page.
   - Depends on: C01–C13.
+  - Verified on the T03 revision. Node 24.23.0 passed all 12 launcher tests and 12 assistant tests. With no settings the real launcher emitted only the exact shipping welcome page. All 54 files in the configured app and Functions outputs matched the baseline in path and SHA-256. `yarn run ci:local` passed on Yarn 1.22.22 with disposable MongoDB 7.0.24 for backend tests. The default 8.2.1 binary could not read the CPU metadata in this test environment. The local assistant itself used no database.
   - Trace:
     - “Review the diff for the source boundary and check the existing welcome build regressions with the pinned Node version. Run the repository's normal implementation PR checks.” (Validation Strategy)
 
