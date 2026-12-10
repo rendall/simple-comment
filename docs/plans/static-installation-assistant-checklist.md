@@ -48,7 +48,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Use a standard new-password input with a labelled Show/Hide control.” (Configure and Store fields)
     - “Request one contact address.” (Configure and Store fields)
 
-- [ ] C06 `[configure]` Implement the advanced signing-key control in `index.html`, `assistant.js` and `settings.js`. Generate 32 secure random bytes once on fresh entry. Recommend Generate, allow explicit regeneration, editing and Show/Hide. Accept exactly 64 hex characters in either case without rewriting a manual key. Use the instructions fallback if generation is unavailable. Try a valid mixed-case key, invalid length and non-hex input, navigate back, and deliberately regenerate.
+- [x] C06 `[configure]` Implement the advanced signing-key control in `index.html`, `assistant.js` and `settings.js`. Generate 32 secure random bytes once on fresh entry. Recommend Generate, allow explicit regeneration, editing and Show/Hide. Accept exactly 64 hex characters in either case without rewriting a manual key. Use the instructions fallback if generation is unavailable. Try a valid mixed-case key, invalid length and non-hex input, navigate back, and deliberately regenerate.
   - Depends on: C01, C03.
   - Trace:
     - “Recommend the cryptographically secure Generate action.” (Configure and Store fields)

@@ -1,4 +1,13 @@
+export const createSigningKey = (source = globalThis.crypto) =>
+  Array.from(source.getRandomValues(new Uint8Array(32)), byte =>
+    byte.toString(16).padStart(2, "0")
+  ).join("")
+
 const validators = {
+  JWT_SECRET: value =>
+    /^[a-f\d]{64}$/i.test(value)
+      ? ""
+      : "Enter exactly 64 hexadecimal characters (0–9 and A–F), or choose Generate.",
   SIMPLE_COMMENT_MODERATOR_ID: value => {
     if (!/^[a-z0-9_-]{5,36}$/.test(value))
       return "Use 5–36 lowercase letters, numbers, dashes or underscores."

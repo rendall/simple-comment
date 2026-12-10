@@ -1,4 +1,4 @@
-import { validateSetting } from "./settings.js"
+import { createSigningKey, validateSetting } from "./settings.js"
 
 const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"]
 if (loopbackHosts.includes(location.hostname)) {
@@ -73,6 +73,25 @@ for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
   })
 }
 
-document.getElementById("manual-fallback").hidden = true
-assistant.hidden = false
-selectStep("configure", false)
+const keyInput = document.getElementById("signing-key")
+const fallback = document.getElementById("manual-fallback")
+const generateKey = () => {
+  try {
+    keyInput.value = createSigningKey()
+  } catch {
+    assistant.hidden = true
+    fallback.hidden = false
+    fallback.firstChild.textContent =
+      "This browser couldn’t generate a secure sign-in key. To continue, follow the "
+    return false
+  }
+  keyInput.dispatchEvent(new Event("input", { bubbles: true }))
+  return true
+}
+
+document.getElementById("generate-key").addEventListener("click", generateKey)
+if (generateKey()) {
+  fallback.hidden = true
+  assistant.hidden = false
+  selectStep("configure", false)
+}

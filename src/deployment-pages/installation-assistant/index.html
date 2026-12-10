@@ -232,7 +232,50 @@
               ><small class="field-error" id="owner-email-error" hidden></small>
             </div>
           </div>
-          <!-- Advanced settings -->
+          <details id="advanced">
+            <summary>Advanced service settings</summary>
+            <div class="detail-body">
+              <div class="field">
+                <label for="signing-key">Sign-in key</label>
+                <div class="secret-input">
+                  <input
+                    type="password"
+                    name="JWT_SECRET"
+                    id="signing-key"
+                    required
+                    aria-describedby="signing-key-help signing-key-error"
+                    autocomplete="off"
+                    spellcheck="false"
+                    autocapitalize="none"
+                  /><button
+                    type="button"
+                    class="visibility"
+                    data-toggle="signing-key"
+                    aria-controls="signing-key"
+                    aria-label="Show sign-in key"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <small class="hint" id="signing-key-help"
+                  >This private key protects login sessions. Use Generate for a
+                  secure key, or enter 64 hexadecimal characters.</small
+                ><small
+                  class="field-error"
+                  id="signing-key-error"
+                  hidden
+                ></small>
+              </div>
+              <button
+                type="button"
+                class="secondary generate"
+                id="generate-key"
+              >
+                Generate a new key</button
+              ><!-- Service addresses -->
+            </div>
+          </details>
           <!-- Configure preview -->
         </section>
         <section id="store" aria-labelledby="store-title" hidden>

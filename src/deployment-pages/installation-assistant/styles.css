@@ -302,3 +302,21 @@ input[aria-invalid="true"] {
     grid-column: 1 / -1;
   }
 }
+details {
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  margin-block: 1rem;
+}
+summary {
+  color: var(--action);
+  font-weight: 700;
+  padding: 0.65rem 0.85rem;
+  cursor: pointer;
+}
+.detail-body {
+  border-top: 1px solid var(--border);
+  padding: 0.85rem;
+}
+.generate {
+  margin: 0.55rem 0 0;
+}
