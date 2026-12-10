@@ -24,7 +24,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “A reviewer should only need the page files, a static server and a browser.” (Local page and visual review)
     - “With JavaScript unavailable, the page still points to manual instructions and cannot submit the form.” (Acceptance Criteria)
 
-- [ ] C02 `[presentation]` Apply the demo identity in `index.html`, `styles.css` and `assets/`. Use the local logo and required fonts with their attribution, blue accents, pale background, demo type scale and compact responsive controls. Inspect at a desktop and a phone width with no remote assets.
+- [x] C02 `[presentation]` Apply the demo identity in `index.html`, `styles.css` and `assets/`. Use the local logo and required fonts with their attribution, blue accents, pale background, demo type scale and compact responsive controls. Inspect at a desktop and a phone width with no remote assets.
   - Depends on: C01.
   - Trace:
     - “Use the demo's logo, blue accents, pale background, typefaces and type scale.” (Local page and visual review)
