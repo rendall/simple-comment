@@ -345,3 +345,12 @@ summary {
 #individual-entry {
   margin: 0.65rem 0 0;
 }
+
+#manual-values {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  font:
+    0.875rem/1.5 "IBM Plex Mono",
+    monospace;
+}

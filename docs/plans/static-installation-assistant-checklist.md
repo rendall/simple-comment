@@ -87,7 +87,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Configure shows the core settings and Store adds the database settings.” (Configuration preview and handoff)
     - “Mask the password, key and connection string by default, with a Show secrets / Hide secrets control.” (Configuration preview and handoff)
 
-- [ ] C12 `[clipboard]` Wire Store's combined copy action in `index.html` and `assistant.js`. Gate it on both valid forms and route invalid attempts to the field. Copy C10's current output, with original-value individual-entry instructions when needed. Offer deliberate manual copying after failure. Verify that an edit clears confirmation and an earlier clipboard promise cannot reassert it after the edit.
+- [x] C12 `[clipboard]` Wire Store's combined copy action in `index.html` and `assistant.js`. Gate it on both valid forms and route invalid attempts to the field. Copy C10's current output, with original-value individual-entry instructions when needed. Offer deliberate manual copying after failure. Verify that an edit clears confirmation and an earlier clipboard promise cannot reassert it after the edit.
   - Depends on: C09–C11.
   - Trace:
     - “Copying production settings requires valid input from both forms.” (Navigation and progress)

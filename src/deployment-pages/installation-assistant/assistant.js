@@ -193,3 +193,47 @@ document.addEventListener("stepchange", event => {
 })
 document.addEventListener("settingschange", renderPreview)
 renderPreview()
+
+const copyStatus = document.getElementById("copy-status")
+const manualCopy = document.getElementById("manual-copy")
+const manualValues = document.getElementById("manual-values")
+let copyRevision = 0
+
+const clearCopyResult = () => {
+  copyRevision += 1
+  copyStatus.textContent = ""
+  manualCopy.hidden = true
+  manualValues.hidden = true
+  manualValues.value = ""
+}
+
+document.addEventListener("settingschange", clearCopyResult)
+
+document.getElementById("copy-settings").addEventListener("click", async () => {
+  clearCopyResult()
+  if (showFirstInvalid()) return
+  const revision = copyRevision
+  const { text, omitted } = serializeSettings(readSettings())
+  try {
+    await navigator.clipboard.writeText(text)
+    if (revision !== copyRevision) return
+    copyStatus.textContent = omitted.length
+      ? "Settings copied. Add " +
+        omitted.join(", ") +
+        " separately in Netlify using the original value."
+      : "Settings copied. Paste them into Netlify to save them."
+  } catch {
+    if (revision !== copyRevision) return
+    manualCopy.hidden = false
+    copyStatus.textContent =
+      "Clipboard unavailable. Select the settings below and use your browser’s Copy command."
+  }
+})
+
+document.getElementById("select-manual").addEventListener("click", () => {
+  if (showFirstInvalid()) return
+  manualValues.value = serializeSettings(readSettings()).text
+  manualValues.hidden = false
+  manualValues.focus()
+  manualValues.select()
+})

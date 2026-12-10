@@ -429,6 +429,29 @@
             permissions when you deploy.
           </p>
           <div id="store-preview"></div>
+          <div class="actions">
+            <button type="button" class="button" id="copy-settings">
+              Copy settings
+            </button>
+          </div>
+          <p class="hint" role="status" id="copy-status"></p>
+          <div id="manual-copy" hidden>
+            <button
+              type="button"
+              class="secondary"
+              id="select-manual"
+              aria-controls="manual-values"
+            >
+              Select settings for manual copy
+            </button>
+            <textarea
+              id="manual-values"
+              aria-label="Settings to copy manually"
+              readonly
+              rows="8"
+              hidden
+            ></textarea>
+          </div>
           <!-- Store preview and handoff -->
         </section>
         <section id="connect" aria-labelledby="connect-title" hidden>
