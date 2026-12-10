@@ -1,6 +1,6 @@
 # Design the static installation assistant
 
-**Status** — Draft for collaborative review.
+**Status** — Approved by the maintainer and project manager on December 10, 2026. Final plan conformance QC passed. Phase 4 begins after separate approval of the executable checklist.
 
 **Assignment** — [#446](https://github.com/rendall/simple-comment/issues/446) under [#445](https://github.com/rendall/simple-comment/issues/445).
 
@@ -37,7 +37,7 @@ Use one page with four navigable sections and one in-memory set of field values.
 | Deploy    | Complete on entry to the welcome experience. Reopen it for a short account of what was published and an action back to Configure.                                |
 | Configure | Selected on first visit. Enter owner details, review the core settings and continue to Store once they are valid.                                                |
 | Store     | Find Atlas provisioning guidance before the form, enter database details and copy the combined settings. A prepared form means the values are ready for handoff. |
-| Connect   | Available to inspect as an upcoming step. Explain how to return after deployment, sign in and post on the demo, then connect a website.                          |
+| Connect   | Selectable from the start. Explain how to return after deployment, sign in and post on the demo, then connect a website. Keep website connection upcoming.       |
 
 Viewing a section only changes the current step. Derive preparation status from the current input and clear a stale copy confirmation when values change. Backtracking keeps both forms and the signing key intact. Copying production settings requires valid input from both forms. If a copy attempt finds an invalid field, take the installer to that field with nearby guidance. [Installation Vision §§2.6, 3, 10–11](../INSTALLATION_VISION.md#3-the-four-step-installation-narrative)
 
@@ -54,7 +54,7 @@ Viewing a section only changes the current step. Derive preparation status from 
 | `DATABASE_NAME`                          | Suggest `simple-comment-db`. Explain that this names the database where comments and accounts will live. Validate against the supported MongoDB name constraints.                                                                                                      |
 | `DB_CONNECTION_STRING`                   | Use a masked input with a labelled Show/Hide control. Explain where to obtain the string and recognize unfinished placeholders and obvious format errors. Preserve the entered connection string and percent-encoded credentials exactly.                              |
 
-Use browser cryptography for key generation. For fresh setup, propose that manually entered signing keys use the same documented 64-hexadecimal-character form as the generated key. This proposal applies to the fresh-install form. The production validation matrix is a separate decision under #387. Keep default cookie behavior and optional provider settings out of this form. [Owner validation](../../src/tests/environment/owner-id.environment.test.ts) · [Demo sign-in](../../src/apiClient.ts) · [Configuration reference](../CONFIGURATION.md)
+Recommend the cryptographically secure Generate action. In the fresh-install form, require exactly 64 hexadecimal characters for a manually entered key. Check format only and preserve the entered key. Runtime signing-key requirements belong to #387. Keep default cookie behavior and optional provider settings out of this form. [Owner validation](../../src/tests/environment/owner-id.environment.test.ts) · [Demo sign-in](../../src/apiClient.ts) · [Configuration reference](../CONFIGURATION.md)
 
 Use the supported `mongodb+srv://` and `mongodb://` forms, including comma-separated hosts. A format check should catch common mistakes without excluding connection strings the pinned driver accepts. Use driver-accepted fixtures to check browser validation. Keep the driver out of the browser and keep the original string as the value to export. Open the Atlas provisioning guidance separately so the installer can return to the same setup tab. State that connection and permissions are checked during the configured deployment. [Atlas guide](../MONGODB_ATLAS.md#get-your-connection-string) · [Installation Vision §7](../INSTALLATION_VISION.md#7-store--your-data)
 
@@ -77,29 +77,32 @@ After Store, guide the installer to import once into their project's Production 
 ## Acceptance Criteria
 
 1. The maintainer and PM can open and use the proposed assistant over local HTTP without Netlify, MongoDB, operational Functions, real credentials or an application build. The implementation is isolated in the local source tree and the existing deployment and app inputs are preserved.
-2. The page starts at Configure, with Deploy complete. All four steps are accessible by keyboard and show distinct current and preparation states. Labels, focus and errors remain usable at desktop and mobile sizes. Returning to a step restores the values entered there. Clearing or invalidating a required value removes the corresponding readiness state.
-3. Configure and Store prepare exactly the initial settings described above. A known production URL works as a default and a temporary or local URL is never silently exported as `ALLOW_ORIGIN`. The generated key retains its value across the session until explicitly edited or regenerated. Valid driver-accepted MongoDB URI fixtures pass without rewriting credentials or options.
+2. The page starts at Configure, with Deploy complete. All four steps are accessible by keyboard and show distinct current and preparation states. Connect opens even with both forms empty and describes future steps without claiming the service works or a website is connected. Labels, focus and errors remain usable at desktop and mobile sizes. Returning to a step restores the values entered there. Clearing or invalidating a required value removes the corresponding readiness state.
+3. Configure and Store prepare exactly the initial settings described above. A known canonical production address needs no additional confirmation. When the canonical origin is uncertain, production export requires an explicitly supplied HTTPS origin. A local or temporary page address must never silently become `ALLOW_ORIGIN`. A manually entered signing key must contain exactly 64 hexadecimal characters. The generated key retains its value across the session until explicitly edited or regenerated. Valid driver-accepted MongoDB URI fixtures pass without rewriting credentials or options.
 4. The preview is masked by default. The revealed export, clipboard output and manual copy agree, and each serialized value round-trips exactly. A value that needs individual entry is named with the required action. A clipboard rejection offers manual copying and leaves the copy confirmation unset.
 5. Browser inspection using synthetic sentinels shows the assistant issues no data requests carrying the values, keeps values out of persistent storage, URLs and logs, and loads only local assets until the installer follows an explicit documentation or dashboard link. With JavaScript unavailable, the page still points to manual instructions and cannot submit the form.
 6. The review records revision, browser and viewport, the completed interaction walkthrough, and maintainer and PM feedback. The handoff describes one import and one configured redeploy and makes clear that deployment, a saved comment and website connection are verified separately.
 
 ## Validation Strategy
 
-- **Value and state tests.** Exercise plain inputs and validation boundaries with the repository's Node version and built-in test runner. Cover owner ID and reserved guest IDs, prepared-state invalidation, key format and stability, canonical address cases and accepted MongoDB URI shapes. Include synthetic Atlas SRV and multi-host fixtures. Assert exact exported values for `#`, `=`, quotes, spaces, dollar signs, backslashes, percent-encoded credentials and a form requiring individual entry. Compare serialized values with the existing dotenv parser and kept fixtures for the Netlify import format. The later hosted rehearsal verifies the actual Netlify import.
+- **Value and state tests.** Exercise plain inputs and validation boundaries with the repository's Node version and built-in test runner. Cover owner ID and reserved guest IDs, prepared-state invalidation, generated and manual key format (including mixed case, wrong length and non-hex characters), key stability, canonical address cases and accepted MongoDB URI shapes. Include synthetic Atlas SRV and multi-host fixtures. Assert exact exported values for `#`, `=`, quotes, spaces, dollar signs, backslashes, percent-encoded credentials and a form requiring individual entry. Compare serialized values with the existing dotenv parser and kept fixtures for the Netlify import format. The later hosted rehearsal verifies the actual Netlify import.
 - **Local browser walkthrough.** Serve the actual files. Test a desktop and a narrow mobile viewport, keyboard-only navigation, focus, backtracking and help in a separate tab. Exercise invalid fields, key regeneration, secret visibility, real clipboard copy where available and a denied clipboard. Check the revealed and actual copied values with synthetic inputs. Exercise a supported production-host fixture and local, preview, branch and custom-domain cases. Record exact widths and browser, screenshots as useful, and any issue found in the interactive review.
 - **Privacy and scope checks.** Inspect the browser network, storage and console with synthetic sentinels. Check the no-JavaScript and denied-key-generation paths. Review the diff for the source boundary and check the existing welcome build regressions with the pinned Node version. Run the repository's normal implementation PR checks. A local pass covers the prototype only. [Release rehearsal #400](https://github.com/rendall/simple-comment/issues/400)
 
-## Review decisions and handoffs
+## Collaborative approval and handoffs
 
-- Confirm the proposed fresh-form policy for custom signing keys and the rule that uncertain production addresses require an explicit origin. Confirm that Connect is a navigable handoff panel at this stage.
+- On December 10, 2026, the maintainer and PM explicitly approved the intent, scope, acceptance criteria, validation strategy and architectural boundaries of the [reviewed draft](https://github.com/rendall/simple-comment/blob/bd10ba8d79bebb7f0bc172956960de04e95e9995/docs/plans/static-installation-assistant.md). They approved the fresh-form signing-key rule, conditional production-address confirmation and freely navigable Connect handoff as recorded above.
+- The next design decisions will be made by trying the working local page together in Phase 4. Checklist approval is the entry condition for implementation.
 - #387 can settle the ordinary Production import recipe independently. Its verified scope and secret-marking wording can be fitted into the approved handoff before #447 publishes it. #386 verifies database preparation in the hosted path. #447 receives the reviewed static assistant and decides its final public paths. #448 receives the transition from the demo once Connect has verified embed guidance.
 - Record visual feedback against the local page in Phase 4. Broader documentation and hosted evidence stay with #435 and #400.
 
-## Draft conformance QC
+## Final conformance QC
 
-- **Intent clarity issues** — None identified. The proposed experience starts at Configure and ends in a single settings handoff.
-- **Missing required sections** — None.
-- **Ambiguities and assumptions to resolve** — Confirm the proposed review decisions above. The final Netlify recipe and public paths have explicit owners.
-- **Validation strategy gaps** — None for local approval. Hosted import, database preparation and external embedding are later evidence.
-- **Traceability readiness** — The scope, acceptance criteria and validation strategy map to #446 and the Installation Vision.
-- **Readiness for checklist authoring** — Pending collaborative approval and final conformance QC under the [plan conventions](../norms/plan.md).
+Reviewed against the [plan conventions](../norms/plan.md), #446 and [Installation Vision §20](../INSTALLATION_VISION.md#20-implementation-strategy) on December 10, 2026.
+
+- **Intent clarity issues** — None. The installer prepares one set of settings locally, then receives instructions for one import and one configured redeploy.
+- **Missing required sections** — None. Goal, Intent, In Scope, Out of Scope, Acceptance Criteria and Validation Strategy are present.
+- **Ambiguities/assumptions to resolve** — None outstanding for checklist authoring. The three design decisions have explicit acceptance criteria. Phase 4 owns interactive refinement, #387 owns the production configuration contract, #447 owns publication and #448 owns website integration.
+- **Validation strategy gaps** — None for this assignment. Value and state tests, exact export round trips, desktop/mobile browser inspection, privacy checks and the existing welcome build regressions cover the stated criteria. Hosted proof has separate owners.
+- **Traceability readiness** — Each field, navigation rule, handoff and evidence requirement appears under a stable heading with checkable acceptance criteria.
+- **Pass/Fail: ready for checklist authoring** — **Pass.**
