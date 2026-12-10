@@ -1,6 +1,6 @@
 # Implement and inspect the local installation assistant
 
-**Status** — Proposed for maintainer and PM approval. All boxes are open. Phase 4 of [Installation Vision §20](../INSTALLATION_VISION.md#20-implementation-strategy) begins on checklist approval.
+**Status** — Approved by the maintainer and PM at revision `29c38ec` on December 10, 2026. Phase 4 of [Installation Vision §20](../INSTALLATION_VISION.md#20-implementation-strategy) is in progress. R01 requires their interactive review.
 
 **Source plan:** [Approved static installation assistant plan, revision `a3346da`](https://github.com/rendall/simple-comment/blob/a3346daba22470dc5c952c21d550e50dc46686b9/docs/plans/static-installation-assistant.md). The maintainer and PM approved the plan on December 10, 2026. Its final conformance QC passed. [Assignment #446](https://github.com/rendall/simple-comment/issues/446)
 
@@ -154,4 +154,4 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
 - **Extra beyond plan** — None. The executable items cover the local fresh-install assistant and its review.
 - **Atomicity fixes needed** — None. Each item has a separate completion condition, with field behavior checked as it is introduced. T and R items record separate evidence.
 - **Validation mapping gaps** — None. Each C item includes an immediate check, with T01–T05 and R01 covering contract, browser, privacy, regression and collaborative review evidence.
-- **Pass/Fail: checklist achieves plan goals** — **Pass.** Implementation approval is pending.
+- **Pass/Fail: checklist achieves plan goals** — **Pass.** Implementation was authorized on December 10, 2026.
