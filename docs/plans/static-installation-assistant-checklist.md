@@ -81,7 +81,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Reuse the current welcome serializer where it preserves exact values.” (Configuration preview and handoff)
     - “identify the specific setting omitted from the export and explain how to enter its original value individually in Netlify.” (Configuration preview and handoff)
 
-- [ ] C11 `[preview]` Render the cumulative read-only preview in `index.html` and `assistant.js`. Configure shows its six settings; Store adds both database settings. Mask password, signing key and URI by default. Label the reveal control, explain that copying includes real values, and visibly identify individual-entry exceptions. Toggle masking and change an input to check that the revealed export matches C10.
+- [x] C11 `[preview]` Render the cumulative read-only preview in `index.html` and `assistant.js`. Configure shows its six settings; Store adds both database settings. Mask password, signing key and URI by default. Label the reveal control, explain that copying includes real values, and visibly identify individual-entry exceptions. Toggle masking and change an input to check that the revealed export matches C10.
   - Depends on: C10.
   - Trace:
     - “Configure shows the core settings and Store adds the database settings.” (Configuration preview and handoff)

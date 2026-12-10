@@ -322,6 +322,32 @@
               </div>
             </div>
           </details>
+          <div id="configure-preview">
+            <section id="settings-preview" aria-labelledby="preview-title">
+              <div class="preview-heading">
+                <h3 id="preview-title">Settings preview</h3>
+                <button
+                  type="button"
+                  class="secondary"
+                  id="toggle-preview"
+                  aria-controls="preview-values"
+                >
+                  Show secrets
+                </button>
+              </div>
+              <p class="hint">
+                Your form answers in Netlify’s <code>.env</code> format. The
+                <strong>Copy settings</strong> button in Store includes the real
+                secret values, even when they’re hidden here.
+              </p>
+              <pre
+                id="preview-values"
+                tabindex="0"
+                aria-label="Settings for Netlify"
+              ></pre>
+              <p class="hint" id="individual-entry" hidden></p>
+            </section>
+          </div>
           <!-- Configure preview -->
           <div class="actions">
             <button type="button" class="button" id="continue-to-store">
@@ -402,6 +428,7 @@
             This page checks the format. Netlify will check the connection and
             permissions when you deploy.
           </p>
+          <div id="store-preview"></div>
           <!-- Store preview and handoff -->
         </section>
         <section id="connect" aria-labelledby="connect-title" hidden>

@@ -1,4 +1,5 @@
 import {
+  serializeSettings,
   createSigningKey,
   isStepReady,
   productionOrigin,
@@ -141,3 +142,54 @@ if (generateKey()) {
   assistant.hidden = false
   selectStep("configure", false)
 }
+
+const preview = document.getElementById("settings-preview")
+const previewValues = document.getElementById("preview-values")
+const togglePreview = document.getElementById("toggle-preview")
+const individualEntry = document.getElementById("individual-entry")
+const privateSettings = new Set([
+  "SIMPLE_COMMENT_MODERATOR_PASSWORD",
+  "JWT_SECRET",
+  "DB_CONNECTION_STRING",
+])
+let previewStep = "configure"
+let secretsVisible = false
+
+const renderPreview = () => {
+  const { text, omitted } = serializeSettings(readSettings(), previewStep)
+  previewValues.textContent = secretsVisible
+    ? text
+    : text
+        .split("\n")
+        .map(line => {
+          const split = line.indexOf("=")
+          const key = line.slice(0, split)
+          return privateSettings.has(key) && line.length > split + 1
+            ? key + "=••••••••"
+            : line
+        })
+        .join("\n")
+  individualEntry.hidden = omitted.length === 0
+  individualEntry.textContent = omitted.length
+    ? "Enter separately in Netlify: " +
+      omitted.join(", ") +
+      ". These settings are excluded from the copy. Use Add a variable and enter each name and its original value."
+    : ""
+}
+
+togglePreview.addEventListener("click", () => {
+  secretsVisible = !secretsVisible
+  togglePreview.textContent = secretsVisible ? "Hide secrets" : "Show secrets"
+  renderPreview()
+})
+
+document.addEventListener("stepchange", event => {
+  const step = event.detail
+  if (step === "configure" || step === "store") {
+    previewStep = step
+    document.getElementById(step + "-preview").append(preview)
+    renderPreview()
+  }
+})
+document.addEventListener("settingschange", renderPreview)
+renderPreview()

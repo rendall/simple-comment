@@ -325,3 +325,23 @@ summary {
   gap: 0.9rem;
   margin-block: 1rem;
 }
+
+#settings-preview {
+  margin-block: 1.25rem 0;
+  background: var(--pale);
+}
+.preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#preview-values {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+#individual-entry {
+  margin: 0.65rem 0 0;
+}
