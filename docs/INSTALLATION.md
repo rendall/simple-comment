@@ -244,7 +244,7 @@ SIMPLE_COMMENT_MODERATOR_ID=site-owner
 SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
 SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=YOUR_EMAIL_ADDRESS
 ALLOW_ORIGIN=https://your-comment-project.netlify.app
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 Fill in the template using the instructions below. Leave optional email-provider settings out for now.
@@ -265,7 +265,7 @@ Copy the value printed by the command into the `JWT_SECRET` setting. Keep it pri
 
 - Every `YOUR_...` placeholder has been replaced with a real value.
 - The database name matches the database you prepared in step 2.
-- `ALLOW_ORIGIN` contains your own Netlify address, and `VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions`.
+- `ALLOW_ORIGIN` contains your own Netlify address, and `SIMPLE_COMMENT_API_URL=/.netlify/functions`.
 - Your password and signing key are set, and optional email-provider settings are left out.
 
 Once these are in place, you have everything you need to configure your Netlify project.
@@ -329,7 +329,7 @@ Set the trusted origins and API URL in Netlify:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,https://comments.example.com
-VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
 ```
 
 Replace the example addresses with your own website and comment service addresses.
@@ -346,7 +346,7 @@ Use these settings in that project:
 
 ```dotenv
 ALLOW_ORIGIN=https://your-comment-project.netlify.app,your-comment-project.netlify.app/**
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 Replace both occurrences of the example hostname with your actual hostname. The path pattern in `ALLOW_ORIGIN` lets new discussions be created on pages beneath that hostname when the browser sends the full page address.
@@ -386,7 +386,7 @@ Choose this route if your separate website needs to serve the assets itself. Use
 To build the files locally, open your local project folder and make sure your checkout matches the version you deployed and that you have installed its dependencies. Add the public API URL from your updated Netlify settings to your local `.env` file:
 
 ```dotenv
-VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
 ```
 
 Replace the example with your actual API URL. Check that your terminal does not override this value. Then run:
@@ -407,7 +407,7 @@ Start on an unused nested page such as `https://blog.example.com/articles/commen
 
 By default, the widget derives a discussion identifier from the current page URL and uses the page title. Different articles normally have separate discussions. Changing page addresses or using different URL variants can change which discussion appears, so use consistent page addresses.
 
-**Checkpoint:** Open the test page over HTTPS. You should see a styled discussion area with the option to participate. If it is blank or cannot load a discussion, check that the files and any imported modules load, that the API URL and trusted origins are correct, and that your site's Content Security Policy permits the API connection. See [Troubleshooting](#troubleshooting).
+**Checkpoint:** Open the test page over HTTPS. You should see a styled discussion area with the option to participate. In the browser’s Network tab, check that the discussion requests go to your comment service. For the sibling-subdomain example, their addresses start with `https://comments.example.com/.netlify/functions/`. If it is blank or cannot load a discussion, check that the files and any imported modules load, that the API URL and trusted origins are correct, and that your site's Content Security Policy permits the API connection. See [Troubleshooting](#troubleshooting).
 
 See [Update embedded widget files](MAINTENANCE.md#update-embedded-widget-files) when you upgrade.
 

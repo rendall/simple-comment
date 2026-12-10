@@ -30,7 +30,11 @@ A backup is useful only if you can restore it. Repeat the rehearsal after materi
 4. Apply only the required database changes using the matching release checkout. For the unique user ID index, follow the account-write gate below.
 5. Publish the compatible release and verify your own demonstration page. If you publish widget files separately on your website, replace the whole generated asset set with files from the same build. Check a fresh discussion, guest or ordinary-user posting, owner login and moderation visibility using the [installation smoke checks](INSTALLATION.md#5-check-your-installation). If notifications are enabled, check delivery as well.
 
-Guest sign-in uses `POST /gauth`. An older widget can receive HTTP 405 when trying to start a guest session against the updated API. Publish the matching widget files and make sure the embed loads the updated assets. [Guest authentication API](API.md#gauth)
+The widget sends the guest profile to `POST /gauth`, which creates the account before issuing the session. Publish the matching widget files with the API and reload open demo tabs before testing guest sign-in. Older widget builds may send a request without the required profile. [Guest authentication API](API.md#gauth)
+
+### Upgrade the demo's account sessions
+
+For the Simple Comment demo's account-session upgrade, the operator deploys the matching API and widget builds with a one-time `JWT_SECRET` rotation in an approved window. Record the deployed revision and use the [signing-key procedure](CONFIGURATION.md#generate-a-signing-key). Visitors sign in again and Bearer API clients obtain fresh tokens. Preserve browser storage for returning guests. On the demonstration page, check the configured owner sign-in, a new guest sign-in and recovery of a previously saved guest under the same ID. [Account session rollout](https://github.com/rendall/simple-comment/issues/400)
 
 ## If an update goes wrong
 

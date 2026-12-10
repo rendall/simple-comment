@@ -1,6 +1,6 @@
 # Self-hosted widget embedding checklist
 
-Status — Documentation preparation complete · Local verification baseline `5bedb24`
+Status — Documentation reconciled to master `f6b3834` · Hosted rehearsal pending
 
 Source plan: [Approved #385 plan at 28a72b1](https://github.com/rendall/simple-comment/blob/28a72b1ccad039bef8f45a2212d0bd7843a6dfa9/docs/plans/self-hosted-widget-embedding.md)
 
@@ -31,11 +31,13 @@ T01 evidence from master `5bedb24`. A local Vite production build with `VITE_SIM
 
 ## Release reconciliation and hosted evidence
 
-- [ ] C05 `[docs]` Reconcile the prepared installation, configuration, troubleshooting and maintenance guidance with the target release. Confirm the final API URL setting and example through #400. Confirm with #293 which guest contract ships and use its rollout disposition for matched widget and Functions versions, copied assets and open tabs. Record the target revision and owners' decisions in review. T02 and T03 verify the result.
+- [x] C05 `[docs]` Reconcile the prepared installation, configuration, troubleshooting and maintenance guidance with the target release. Confirm the final API URL setting and example through #400. Confirm with #293 which guest contract ships and use its rollout disposition for matched widget and Functions versions, copied assets and open tabs. Record the target revision and owners' decisions in review. T02 and T03 verify the result.
   - Depends on: T01, the #400 setting decision and the #293 release disposition. If either change is deferred, use the contract confirmed for the target release.
   - Trace:
     - “Settle the API variable spelling before finalizing the example” (Coordination)
     - “Use matching Functions and widget builds for that release” (Coordination)
+C05 reviewed against [master `f6b3834`](https://github.com/rendall/simple-comment/commit/f6b3834187c8e54c7ddd6f422201c363d8ee366e). [#400](https://github.com/rendall/simple-comment/issues/400) records `SIMPLE_COMMENT_API_URL` as canonical after [#440](https://github.com/rendall/simple-comment/pull/440). All scoped installer examples now use that name. [#293’s implementation in #421](https://github.com/rendall/simple-comment/pull/421) creates a guest with one profile-bearing `POST /gauth`. The updated guidance uses matching widget and Functions revisions, a complete copied asset set, and a reload for open pages. #400 owns the disposable fresh-guest and saved-identity checks and the demo operator’s signing-key rotation window. The earlier T01 results above describe their original revision. T02 and T03 remain open pending hosted evidence.
+
 - [ ] T02 `[validation]` Capture #385 evidence in the shared #388/#400 hosted rehearsal. Follow the proposed guide on an unused nested publisher page on a trusted HTTPS sibling subdomain. Record the revision, API origin, setting spelling, browser, cookie mode and JS, CSS, lazy module and API responses. Verify styled comments, Markdown, topic creation, guest post, reply and session reload. After a real redeploy, verify the same snippet loads matching assets and the saved thread on a fresh page. If #293 ships, reuse its fresh guest and returning-guest checks with matching builds, including recovery of the same saved identity and persistence after sign-in if rotation occurs. Reuse shared owner and moderation evidence, including absence of the private terms fixture from public assets where applicable. Record results and coverage limits in #400.
   - Depends on: C05 and the shared #388/#400 hosted rehearsal. Use that installation for all hosted evidence.
   - Trace:

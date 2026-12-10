@@ -82,15 +82,15 @@ If the signing key is exposed or you need to invalidate tokens signed with it, r
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
 | `ALLOW_ORIGIN`                | Comma-separated trusted origins and, where needed, topic-creation patterns. Required. See below.                                                                                      | Functions                    | Configuration |
 | `PARTITIONED_COOKIES`         | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`. | Functions | Configuration |
-| `VITE_SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API.          | Builds; local frontend build | Public        |
+| `SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API.          | Builds; local frontend build | Public        |
 
-The older name `SIMPLE_COMMENT_API_URL` is supported for existing configurations. `VITE_SIMPLE_COMMENT_API_URL` takes precedence. Prefer the latter for new installations.
+A separate publisher needs the service’s absolute API address. A root-relative path such as `/.netlify/functions` sends requests to the page’s own origin and is suitable when the page and API share an origin.
 
 For the initial deployment, use the Netlify project's own HTTPS address:
 
 ```dotenv
 ALLOW_ORIGIN=https://your-comment-project.netlify.app
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 After the demonstration page works, use the appropriate settings from [step 4 of the installation guide](INSTALLATION.md#4-add-comments-to-your-website). The recommended arrangements are a separate subdomain on your own domain or one Netlify project hosting both your website and the API.
@@ -99,14 +99,14 @@ For example, the website `https://blog.example.com` and API host `https://commen
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,https://comments.example.com
-VITE_SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
 ```
 
 If both the website and API use the same origin, keep the relative API URL. For a site with several pages, you may need both the exact origin and a hostname/path pattern:
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**
-VITE_SIMPLE_COMMENT_API_URL=/.netlify/functions
+SIMPLE_COMMENT_API_URL=/.netlify/functions
 ```
 
 This last example requires the API to be available at `https://blog.example.com/.netlify/functions`. An origin consists of the scheme, hostname and any non-default port. Both same-site examples use the default Strict cookie policy.
