@@ -320,3 +320,8 @@ summary {
 .generate {
   margin: 0.55rem 0 0;
 }
+.store-fields {
+  display: grid;
+  gap: 0.9rem;
+  margin-block: 1rem;
+}

@@ -62,7 +62,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “When the canonical origin is uncertain, production export requires an explicitly supplied HTTPS origin.” (Acceptance Criteria)
     - “Keep the API address visible under advanced settings and follow the current address contract for any edit.” (Configure and Store fields)
 
-- [ ] C08 `[store]` Implement database setup guidance and inputs in `index.html`, `assistant.js` and `settings.js`. Explain how to provision Atlas before the form, open the guide separately, suggest `simple-comment-db`, and explain both fields. Validate the name and URI format locally, mask the URI with a labelled Show/Hide control, flag unfinished placeholders and keep valid input verbatim. Try SRV and standard multi-host fixtures with options and encoded credentials. Explain that the deployment checks connectivity and permissions.
+- [x] C08 `[store]` Implement database setup guidance and inputs in `index.html`, `assistant.js` and `settings.js`. Explain how to provision Atlas before the form, open the guide separately, suggest `simple-comment-db`, and explain both fields. Validate the name and URI format locally, mask the URI with a labelled Show/Hide control, flag unfinished placeholders and keep valid input verbatim. Try SRV and standard multi-host fixtures with options and encoded credentials. Explain that the deployment checks connectivity and permissions.
   - Depends on: C03.
   - Trace:
     - “Find Atlas provisioning guidance before the form” (Navigation and progress)

@@ -28,7 +28,46 @@ export const createSigningKey = (source = globalThis.crypto) =>
     byte.toString(16).padStart(2, "0")
   ).join("")
 
+const checkMongoUri = value => {
+  const match = /^(mongodb(?:\+srv)?):\/\/([^/?#]+)(?:[/?].*)?$/.exec(value)
+  if (!match || /[\s#]/.test(value))
+    return "Paste the connection string beginning with mongodb+srv:// or mongodb://."
+  if (/<[^>]*>/.test(value))
+    return "Replace the placeholders in the connection string with your database details."
+
+  // A MongoDB authority may contain a seed list, which a web URL cannot parse.
+  const authority = match[2]
+  const at = authority.lastIndexOf("@")
+  if (at >= 0) {
+    const credentials = authority.slice(0, at)
+    if (
+      !/^[^:@/?#[\]]+(?::[^:@/?#[\]]*)?$/.test(credentials) ||
+      /%(?![a-f\d]{2})/i.test(credentials)
+    )
+      return "Use your database username and encode special characters in the credentials."
+  }
+  const hosts = authority.slice(at + 1).split(",")
+  const srv = match[1] === "mongodb+srv"
+  if (srv && (hosts.length !== 1 || hosts[0].includes(":")))
+    return "An Atlas SRV address uses one hostname without a port."
+  const validHost = host => {
+    if (!srv && /^%2f.+\.sock$/i.test(host)) return true
+    if (!host || /[\\@]/.test(host)) return false
+    return Boolean(parseAddress("http://" + host)?.hostname)
+  }
+  return hosts.every(validHost)
+    ? ""
+    : "Include a MongoDB hostname and check each host and port in the address."
+}
+
 const validators = {
+  DATABASE_NAME: value =>
+    value &&
+    !/[\s./\\$"\0]/.test(value) &&
+    new TextEncoder().encode(value).length <= 63
+      ? ""
+      : "Use a database name of up to 63 bytes without spaces, slashes, dots, dollar signs or double quotes.",
+  DB_CONNECTION_STRING: checkMongoUri,
   ALLOW_ORIGIN: value => {
     const site = parseAddress(value)
     return site?.protocol === "https:" && site.origin === value

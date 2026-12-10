@@ -326,7 +326,77 @@
         </section>
         <section id="store" aria-labelledby="store-title" hidden>
           <h2 id="store-title" tabindex="-1">Give your comments a home</h2>
-          <!-- Store fields -->
+          <p>
+            Need a database? Use the
+            <a
+              href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >MongoDB Atlas setup guide</a
+            >
+            to create a cluster, give Simple Comment its own database user and
+            allow network access. Return here with your connection string.
+          </p>
+          <div class="store-fields">
+            <div class="field">
+              <label for="database-name">Database name</label
+              ><input
+                type="text"
+                name="DATABASE_NAME"
+                id="database-name"
+                required
+                aria-describedby="database-name-help database-name-error"
+                value="simple-comment-db"
+                autocomplete="off"
+                spellcheck="false"
+                autocapitalize="none"
+              /><small class="hint" id="database-name-help"
+                >This names the database where your comments and accounts will
+                live. Use the same name when granting your database user
+                access.</small
+              ><small
+                class="field-error"
+                id="database-name-error"
+                hidden
+              ></small>
+            </div>
+            <div class="field">
+              <label for="database-uri">Connection string</label>
+              <div class="secret-input">
+                <input
+                  type="password"
+                  name="DB_CONNECTION_STRING"
+                  id="database-uri"
+                  required
+                  aria-describedby="database-uri-help database-uri-error"
+                  autocomplete="off"
+                  spellcheck="false"
+                  autocapitalize="none"
+                /><button
+                  type="button"
+                  class="visibility"
+                  data-toggle="database-uri"
+                  aria-controls="database-uri"
+                  aria-label="Show connection string"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <small class="hint" id="database-uri-help"
+                >This private address tells Simple Comment where to find MongoDB
+                and how to sign in.</small
+              ><small
+                class="field-error"
+                id="database-uri-error"
+                hidden
+              ></small>
+            </div>
+          </div>
+          <p class="hint">
+            This page checks the format. Netlify will check the connection and
+            permissions when you deploy.
+          </p>
           <!-- Store preview and handoff -->
         </section>
         <section id="connect" aria-labelledby="connect-title" hidden>
