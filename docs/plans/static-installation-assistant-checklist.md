@@ -36,7 +36,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Use the Lucide `cloud-upload`, `settings`, `database` and `globe` icons for Deploy, Configure, Store and Connect.” (Navigation and progress)
     - “Viewing a section only changes the current step.” (Navigation and progress)
 
-- [ ] C04 `[handoff]` Write the Connect panel in `index.html`. Open it by keyboard before entering anything, then return to Configure. Its copy must describe redeploying, signing in, trying a demo comment and later connecting a website, without claiming success.
+- [x] C04 `[handoff]` Write the Connect panel in `index.html`. Open it by keyboard before entering anything, then return to Configure. Its copy must describe redeploying, signing in, trying a demo comment and later connecting a website, without claiming success.
   - Depends on: C03.
   - Trace:
     - “Connect opens even with both forms empty and describes future steps without claiming the service works or a website is connected.” (Acceptance Criteria)
