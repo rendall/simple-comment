@@ -69,7 +69,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Use the supported `mongodb+srv://` and `mongodb://` forms, including comma-separated hosts.” (Configure and Store fields)
     - “Keep the driver out of the browser and keep the original string as the value to export.” (Configure and Store fields)
 
-- [ ] C09 `[state]` Derive form readiness and progression from current values in `assistant.js`. Valid Configure input enables continuing directly to Store. On an unsuccessful attempt to proceed, expose the first invalid field (including advanced fields), focus it and explain the fix. Invalidate a previously valid value and check its step status changes; revisit both panels and confirm the other inputs and signing key survive.
+- [x] C09 `[state]` Derive form readiness and progression from current values in `assistant.js`. Valid Configure input enables continuing directly to Store. On an unsuccessful attempt to proceed, expose the first invalid field (including advanced fields), focus it and explain the fix. Invalidate a previously valid value and check its step status changes; revisit both panels and confirm the other inputs and signing key survive.
   - Depends on: C05–C08.
   - Trace:
     - “Derive preparation status from the current input” (Navigation and progress)

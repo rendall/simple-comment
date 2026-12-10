@@ -109,3 +109,18 @@ const validators = {
 }
 
 export const validateSetting = (name, value) => validators[name](value)
+
+export const configureKeys = [
+  "SIMPLE_COMMENT_MODERATOR_ID",
+  "SIMPLE_COMMENT_MODERATOR_PASSWORD",
+  "SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL",
+  "JWT_SECRET",
+  "ALLOW_ORIGIN",
+  "SIMPLE_COMMENT_API_URL",
+]
+export const storeKeys = ["DATABASE_NAME", "DB_CONNECTION_STRING"]
+
+export const isStepReady = (step, settings) => {
+  const keys = step === "configure" ? configureKeys : storeKeys
+  return keys.every(name => !validateSetting(name, settings[name] ?? ""))
+}

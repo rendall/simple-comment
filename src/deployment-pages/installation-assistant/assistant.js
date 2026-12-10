@@ -1,5 +1,6 @@
 import {
   createSigningKey,
+  isStepReady,
   productionOrigin,
   validateSetting,
 } from "./settings.js"
@@ -10,23 +11,33 @@ if (loopbackHosts.includes(location.hostname)) {
 }
 
 const assistant = document.getElementById("assistant")
-const panels = Array.from(assistant.querySelectorAll("section"))
 const steps = Array.from(assistant.querySelectorAll("[data-step]"))
+const panels = steps.map(button =>
+  document.getElementById(button.getAttribute("aria-controls"))
+)
+
+const refreshProgress = () => {
+  const settings = readSettings()
+  for (const button of steps) {
+    const step = button.dataset.step
+    const ready =
+      step === "deploy" || (step !== "connect" && isStepReady(step, settings))
+    button.dataset.ready = String(ready)
+    const current = button.hasAttribute("aria-current")
+    let state = current ? "Current step" : "Upcoming"
+    if (ready) state = step === "deploy" ? "Complete" : "Ready"
+    button.querySelector(".step-state").textContent = state
+  }
+}
 
 const selectStep = (step, moveFocus = true) => {
   for (const panel of panels) panel.hidden = panel.id !== step
   for (const button of steps) {
-    const current = button.dataset.step === step
-    if (current) button.setAttribute("aria-current", "step")
+    if (button.dataset.step === step)
+      button.setAttribute("aria-current", "step")
     else button.removeAttribute("aria-current")
-    const complete = button.dataset.step === "deploy"
-    button.dataset.ready = String(complete)
-    button.querySelector(".step-state").textContent = complete
-      ? "Complete"
-      : current
-        ? "Current step"
-        : "Upcoming"
   }
+  refreshProgress()
   if (moveFocus) document.getElementById(step + "-title").focus()
   document.dispatchEvent(new CustomEvent("stepchange", { detail: step }))
 }
@@ -76,6 +87,29 @@ for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
     toggle.setAttribute("aria-pressed", String(reveal))
   })
 }
+
+const showFirstInvalid = (step = null) => {
+  const candidates = step
+    ? inputs.filter(input => document.getElementById(step).contains(input))
+    : inputs
+  for (const input of candidates) {
+    refreshField(input)
+    if (input.validity.valid) continue
+    touched.add(input)
+    refreshField(input)
+    selectStep(input.closest("section").id, false)
+    const details = input.closest("details")
+    if (details) details.open = true
+    input.focus()
+    return true
+  }
+  return false
+}
+
+document.getElementById("continue-to-store").addEventListener("click", () => {
+  if (!showFirstInvalid("configure")) selectStep("store")
+})
+document.addEventListener("settingschange", refreshProgress)
 
 const addressInput = document.getElementById("service-origin")
 addressInput.value = productionOrigin(location.href)
