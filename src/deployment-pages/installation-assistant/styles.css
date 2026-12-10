@@ -354,3 +354,18 @@ summary {
     0.875rem/1.5 "IBM Plex Mono",
     monospace;
 }
+
+.handoff {
+  margin-top: 1.25rem;
+  padding: 1.1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+.handoff ol {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+.handoff li + li {
+  margin-top: 0.65rem;
+}

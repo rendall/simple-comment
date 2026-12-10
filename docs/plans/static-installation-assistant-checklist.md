@@ -94,7 +94,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “The revealed export and the clipboard or manual copy must come from the same serialization of the current values.” (Configuration preview and handoff)
     - “Report **Copied** only on a successful clipboard write for the current values.” (Configuration preview and handoff)
 
-- [ ] C13 `[handoff]` Add the post-Store instructions in `index.html` and `assistant.js`. Keep the setup tab available. Explain saving private values, importing once into Netlify Production, triggering one configured redeploy, then returning to sign in and post on the demo. Direct failures to the candidate build log. Check project-specific settings/deploy-history links on a reliably identified project and manual directions on an unidentified host. Keep form values out of the links.
+- [x] C13 `[handoff]` Add the post-Store instructions in `index.html` and `assistant.js`. Keep the setup tab available. Explain saving private values, importing once into Netlify Production, triggering one configured redeploy, then returning to sign in and post on the demo. Direct failures to the candidate build log. Check project-specific settings/deploy-history links on a reliably identified project and manual directions on an unidentified host. Keep form values out of the links.
   - Depends on: C07, C12.
   - Trace:
     - “advise the installer to save private values before applying Netlify's secret protections.” (Configuration preview and handoff)

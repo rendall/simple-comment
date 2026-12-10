@@ -1,4 +1,5 @@
 import {
+  trustedProjectSlug,
   serializeSettings,
   createSigningKey,
   isStepReady,
@@ -237,3 +238,17 @@ document.getElementById("select-manual").addEventListener("click", () => {
   manualValues.focus()
   manualValues.select()
 })
+
+const projectSlug =
+  productionOrigin(location.href) && trustedProjectSlug(location.hostname)
+if (projectSlug) {
+  const dashboard = "https://app.netlify.com/projects/" + projectSlug
+  const settingsLink = document.getElementById("netlify-settings-link")
+  settingsLink.href = dashboard + "/configuration/env"
+  settingsLink.hidden = false
+  document.getElementById("netlify-settings-path").hidden = true
+  const deploysLink = document.getElementById("netlify-deploys-link")
+  deploysLink.href = dashboard + "/deploys"
+  deploysLink.hidden = false
+  document.getElementById("netlify-deploys-path").hidden = true
+}

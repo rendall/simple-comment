@@ -452,6 +452,57 @@
               hidden
             ></textarea>
           </div>
+          <section aria-labelledby="handoff-title" class="handoff">
+            <h3 id="handoff-title">Save in Netlify and deploy</h3>
+            <p>Keep this tab open while you save your settings.</p>
+            <ol>
+              <li>
+                Open
+                <a
+                  id="netlify-settings-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >your project’s environment variables</a
+                ><span id="netlify-settings-path"
+                  >your Netlify project’s
+                  <strong
+                    >Project configuration → Environment variables</strong
+                  ></span
+                >. Choose
+                <strong>Add a variable → Import from a .env file</strong> and
+                paste the settings. Select <strong>Production</strong>. If
+                scopes are offered, include <strong>Builds</strong> and
+                <strong>Functions</strong>. Select
+                <strong>Import variables</strong>.
+              </li>
+              <li>
+                Save your owner password, signing key and database connection
+                string in a password manager. If Netlify offers
+                <strong>Contains secret values</strong>, enable it under
+                <strong>Options → Edit</strong> for
+                <code>SIMPLE_COMMENT_MODERATOR_PASSWORD</code>,
+                <code>JWT_SECRET</code> and <code>DB_CONNECTION_STRING</code>.
+                Netlify hides those saved production values.
+              </li>
+              <li>
+                Open
+                <a
+                  id="netlify-deploys-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >your project’s deploy history</a
+                ><span id="netlify-deploys-path"
+                  ><strong>Deploys</strong> in your project</span
+                >
+                and select <strong>Trigger deploy → Deploy project</strong>.
+                Once it publishes, open your production site. Sign in as owner,
+                post a comment and reload to see it again. If the deploy fails,
+                open that deploy’s build log for the reason.
+              </li>
+            </ol>
+          </section>
           <!-- Store preview and handoff -->
         </section>
         <section id="connect" aria-labelledby="connect-title" hidden>
