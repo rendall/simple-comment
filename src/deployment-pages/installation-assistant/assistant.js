@@ -27,7 +27,10 @@ const refreshProgress = () => {
     button.dataset.ready = String(ready)
     const current = button.hasAttribute("aria-current")
     let state = current ? "Current step" : "Upcoming"
-    if (ready) state = step === "deploy" ? "Complete" : "Ready"
+    if (ready) {
+      state = step === "deploy" ? "Complete" : "Ready"
+      if (current) state += " (current)"
+    }
     button.querySelector(".step-state").textContent = state
   }
 }
