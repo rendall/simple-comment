@@ -34,7 +34,151 @@
           >installation guide</a
         >.
       </p>
-      <div id="assistant" hidden></div>
+      <div id="assistant" hidden>
+        <nav aria-label="Installation progress">
+          <ol class="steps">
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="deploy"
+                aria-controls="deploy"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 13v8" />
+                    <path
+                      d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"
+                    />
+                    <path d="m8 17 4-4 4 4" />
+                  </svg>
+                  Deploy</span
+                ><span class="step-state"></span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="configure"
+                aria-controls="configure"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  Configure</span
+                ><span class="step-state"></span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="store"
+                aria-controls="store"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                    <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+                    <path d="M3 12A9 3 0 0 0 21 12" />
+                  </svg>
+                  Store</span
+                ><span class="step-state"></span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="connect"
+                aria-controls="connect"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                    <path d="M2 12h20" />
+                  </svg>
+                  Connect</span
+                ><span class="step-state"></span>
+              </button>
+            </li>
+          </ol>
+        </nav>
+        <section id="deploy" aria-labelledby="deploy-title" hidden>
+          <h2 id="deploy-title" tabindex="-1">You have your own copy</h2>
+          <p>
+            The welcome page is the first thing your Netlify project publishes.
+            Next, choose how you’ll sign in as the owner.
+          </p>
+          <button type="button" class="button" data-go="configure">
+            Continue to Configure
+          </button>
+        </section>
+        <section id="configure" aria-labelledby="configure-title">
+          <h2 id="configure-title" tabindex="-1">Set up your owner account</h2>
+          <!-- Owner fields -->
+          <!-- Advanced settings -->
+          <!-- Configure preview -->
+        </section>
+        <section id="store" aria-labelledby="store-title" hidden>
+          <h2 id="store-title" tabindex="-1">Give your comments a home</h2>
+          <!-- Store fields -->
+          <!-- Store preview and handoff -->
+        </section>
+        <section id="connect" aria-labelledby="connect-title" hidden>
+          <h2 id="connect-title" tabindex="-1">Connect your website</h2>
+        </section>
+      </div>
     </main>
     <script type="module" src="./assistant.js"></script>
   </body>

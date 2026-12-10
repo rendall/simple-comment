@@ -30,7 +30,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Use the demo's logo, blue accents, pale background, typefaces and type scale.” (Local page and visual review)
     - “Use only the local artwork, font faces and icons the page needs, with their applicable attribution.” (Local page and visual review)
 
-- [ ] C03 `[navigation]` Implement the four-panel navigator in `index.html` and `assistant.js`. Pair each named Lucide icon with its step name and separate status. Start at Configure with Deploy complete. Reopen Deploy for its explanation and return action. Keyboard-select each panel, verify focus moves visibly to its heading and the current step is announced, and confirm selecting it alone never completes a step.
+- [x] C03 `[navigation]` Implement the four-panel navigator in `index.html` and `assistant.js`. Pair each named Lucide icon with its step name and separate status. Start at Configure with Deploy complete. Reopen Deploy for its explanation and return action. Keyboard-select each panel, verify focus moves visibly to its heading and the current step is announced, and confirm selecting it alone never completes a step.
   - Depends on: C01.
   - Trace:
     - “Use the Lucide `cloud-upload`, `settings`, `database` and `globe` icons for Deploy, Configure, Store and Connect.” (Navigation and progress)

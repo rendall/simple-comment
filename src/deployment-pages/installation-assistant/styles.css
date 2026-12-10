@@ -173,3 +173,64 @@ pre {
     padding-block: 0.8rem;
   }
 }
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0 0 1.15rem;
+  padding: 0;
+}
+.step {
+  text-align: left;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--secondary);
+  border: 0;
+}
+.step-name {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-weight: 700;
+  border-bottom: 3px solid #c2d1df;
+  padding-bottom: 0.42rem;
+}
+.step svg {
+  width: 1.12rem;
+  height: 1.12rem;
+  flex-shrink: 0;
+}
+.step-state {
+  display: block;
+  font-size: 0.79rem;
+  padding-top: 0.25rem;
+}
+.step:hover .step-name,
+.step[aria-current] {
+  color: var(--action);
+}
+.step[data-ready="true"] .step-name {
+  border-color: #60957d;
+}
+.step[data-ready="true"] .step-state {
+  color: var(--good);
+}
+.step[aria-current] .step-name {
+  border-color: var(--action);
+}
+@media (max-width: 32rem) {
+  .steps {
+    gap: 0.35rem;
+  }
+  .step-name {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.22rem;
+    font-size: 0.91rem;
+  }
+  .step-state {
+    font-size: 0.74rem;
+  }
+}
