@@ -1,4 +1,8 @@
-import { createSigningKey, validateSetting } from "./settings.js"
+import {
+  createSigningKey,
+  productionOrigin,
+  validateSetting,
+} from "./settings.js"
 
 const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"]
 if (loopbackHosts.includes(location.hostname)) {
@@ -71,6 +75,14 @@ for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
     toggle.setAttribute("aria-label", action + " " + label)
     toggle.setAttribute("aria-pressed", String(reveal))
   })
+}
+
+const addressInput = document.getElementById("service-origin")
+addressInput.value = productionOrigin(location.href)
+if (!addressInput.value) {
+  document
+    .getElementById("confirm-address")
+    .append(addressInput.closest(".field"))
 }
 
 const keyInput = document.getElementById("signing-key")

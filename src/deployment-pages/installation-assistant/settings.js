@@ -1,9 +1,51 @@
+const parseAddress = value => {
+  try {
+    return new URL(value)
+  } catch {
+    return null
+  }
+}
+
+// Netlify inserts "--" between a temporary deploy reference and the site name.
+export const trustedProjectSlug = hostname => {
+  const match = /^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.netlify\.app$/i.exec(
+    hostname
+  )
+  return match && !match[1].includes("--") ? match[1] : null
+}
+
+export const productionOrigin = pageUrl => {
+  const page = parseAddress(pageUrl)
+  return page?.protocol === "https:" &&
+    !page.port &&
+    trustedProjectSlug(page.hostname)
+    ? page.origin
+    : ""
+}
+
 export const createSigningKey = (source = globalThis.crypto) =>
   Array.from(source.getRandomValues(new Uint8Array(32)), byte =>
     byte.toString(16).padStart(2, "0")
   ).join("")
 
 const validators = {
+  ALLOW_ORIGIN: value => {
+    const site = parseAddress(value)
+    return site?.protocol === "https:" && site.origin === value
+      ? ""
+      : "Enter the production HTTPS address without a path or trailing slash."
+  },
+  SIMPLE_COMMENT_API_URL: value => {
+    const relative = value.startsWith("/") && !value.startsWith("//")
+    const url = parseAddress(value)
+    const absolute =
+      /^https?:\/\//.test(value) && url && !url.username && !url.password
+    return (relative || absolute) &&
+      !/[\s\\?#]/.test(value) &&
+      !value.endsWith("/")
+      ? ""
+      : "Use a path starting with / or a full HTTP or HTTPS address, without a trailing slash, query or fragment."
+  },
   JWT_SECRET: value =>
     /^[a-f\d]{64}$/i.test(value)
       ? ""

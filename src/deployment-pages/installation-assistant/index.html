@@ -232,6 +232,7 @@
               ><small class="field-error" id="owner-email-error" hidden></small>
             </div>
           </div>
+          <div id="confirm-address"></div>
           <details id="advanced">
             <summary>Advanced service settings</summary>
             <div class="detail-body">
@@ -272,8 +273,53 @@
                 class="secondary generate"
                 id="generate-key"
               >
-                Generate a new key</button
-              ><!-- Service addresses -->
+                Generate a new key
+              </button>
+              <div id="service-addresses" class="fields">
+                <div class="field">
+                  <label for="service-origin">Production site address</label
+                  ><input
+                    type="text"
+                    name="ALLOW_ORIGIN"
+                    id="service-origin"
+                    required
+                    aria-describedby="service-origin-help service-origin-error"
+                    autocomplete="off"
+                    placeholder="https://my-comments.example.test"
+                    spellcheck="false"
+                    autocapitalize="none"
+                    inputmode="url"
+                  /><small class="hint" id="service-origin-help"
+                    >Use the HTTPS address of your Simple Comment service,
+                    without a path or trailing slash.</small
+                  ><small
+                    class="field-error"
+                    id="service-origin-error"
+                    hidden
+                  ></small>
+                </div>
+                <div class="field">
+                  <label for="api-path">Comment API address</label
+                  ><input
+                    type="text"
+                    name="SIMPLE_COMMENT_API_URL"
+                    id="api-path"
+                    required
+                    aria-describedby="api-path-help api-path-error"
+                    value="/.netlify/functions"
+                    autocomplete="off"
+                    spellcheck="false"
+                    autocapitalize="none"
+                  /><small class="hint" id="api-path-help"
+                    >This path connects the demo to its own comments
+                    service.</small
+                  ><small
+                    class="field-error"
+                    id="api-path-error"
+                    hidden
+                  ></small>
+                </div>
+              </div>
             </div>
           </details>
           <!-- Configure preview -->

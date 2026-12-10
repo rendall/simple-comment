@@ -55,7 +55,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Check format only and preserve the entered key.” (Configure and Store fields)
     - “A manually entered signing key must contain exactly 64 hexadecimal characters.” (Acceptance Criteria)
 
-- [ ] C07 `[configure]` Implement service-address fields in `index.html`, `assistant.js` and `settings.js`. Prefill a reliably known canonical origin with no extra action. Otherwise require an explicit HTTPS production origin before export. Show the resulting origin and default the advanced API field to `/.netlify/functions`. Try a known production origin, local, preview, branch and uncertain custom-host cases and valid/invalid API edits against the current welcome rule.
+- [x] C07 `[configure]` Implement service-address fields in `index.html`, `assistant.js` and `settings.js`. Prefill a reliably known canonical origin with no extra action. Otherwise require an explicit HTTPS production origin before export. Show the resulting origin and default the advanced API field to `/.netlify/functions`. Try a known production origin, local, preview, branch and uncertain custom-host cases and valid/invalid API edits against the current welcome rule.
   - Depends on: C03.
   - Trace:
     - “A known canonical production address needs no additional confirmation.” (Acceptance Criteria)
