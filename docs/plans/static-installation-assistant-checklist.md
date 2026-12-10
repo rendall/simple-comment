@@ -41,7 +41,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
   - Trace:
     - “Connect opens even with both forms empty and describes future steps without claiming the service works or a website is connected.” (Acceptance Criteria)
 
-- [ ] C05 `[configure]` Implement owner identity in `index.html`, `assistant.js` and `settings.js`. Bind the ID, new password and contact email to in-memory values with labelled inputs and specific inline errors. Default to `site-owner`, reject IDs outside the owner contract and reserved guest IDs, start the masked password empty, allow Show/Hide and preserve accepted printable ASCII exactly. Encourage a strong, unique password. Explain that owner setup uses the contact email even with notifications off. Try valid and invalid inputs and navigate away and back.
+- [x] C05 `[configure]` Implement owner identity in `index.html`, `assistant.js` and `settings.js`. Bind the ID, new password and contact email to in-memory values with labelled inputs and specific inline errors. Default to `site-owner`, reject IDs outside the owner contract and reserved guest IDs, start the masked password empty, allow Show/Hide and preserve accepted printable ASCII exactly. Encourage a strong, unique password. Explain that owner setup uses the contact email even with notifications off. Try valid and invalid inputs and navigate away and back.
   - Depends on: C03.
   - Trace:
     - “Match the current 5–36 character owner ID rule and reject the reserved guest ID format.” (Configure and Store fields)

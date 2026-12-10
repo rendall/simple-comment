@@ -1,3 +1,5 @@
+import { validateSetting } from "./settings.js"
+
 const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"]
 if (loopbackHosts.includes(location.hostname)) {
   document.getElementById("local-preview").hidden = false
@@ -29,6 +31,46 @@ for (const button of assistant.querySelectorAll("[data-step], [data-go]")) {
   button.addEventListener("click", () =>
     selectStep(button.dataset.step || button.dataset.go)
   )
+}
+
+const inputs = Array.from(assistant.querySelectorAll("input[name]"))
+const touched = new Set()
+
+const readSettings = () =>
+  Object.fromEntries(inputs.map(input => [input.name, input.value]))
+
+const refreshField = input => {
+  const message = validateSetting(input.name, input.value)
+  input.setCustomValidity(message)
+  const error = document.getElementById(input.id + "-error")
+  const showError = Boolean(message && touched.has(input))
+  input.setAttribute("aria-invalid", String(showError))
+  error.hidden = !showError
+  error.textContent = showError ? message : ""
+}
+
+for (const input of inputs) {
+  input.addEventListener("blur", () => {
+    touched.add(input)
+    refreshField(input)
+  })
+  input.addEventListener("input", () => {
+    refreshField(input)
+    document.dispatchEvent(new CustomEvent("settingschange"))
+  })
+}
+
+for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
+  const input = document.getElementById(toggle.dataset.toggle)
+  const label = input.labels[0].textContent.toLowerCase()
+  toggle.addEventListener("click", () => {
+    const reveal = input.type === "password"
+    input.type = reveal ? "text" : "password"
+    const action = reveal ? "Hide" : "Show"
+    toggle.textContent = action
+    toggle.setAttribute("aria-label", action + " " + label)
+    toggle.setAttribute("aria-pressed", String(reveal))
+  })
 }
 
 document.getElementById("manual-fallback").hidden = true

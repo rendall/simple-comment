@@ -166,7 +166,72 @@
         </section>
         <section id="configure" aria-labelledby="configure-title">
           <h2 id="configure-title" tabindex="-1">Set up your owner account</h2>
-          <!-- Owner fields -->
+          <p>Use these details to sign in and moderate your discussions.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="owner-id">Owner username</label
+              ><input
+                type="text"
+                name="SIMPLE_COMMENT_MODERATOR_ID"
+                id="owner-id"
+                required
+                aria-describedby="owner-id-help owner-id-error"
+                value="site-owner"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+              /><small class="hint" id="owner-id-help"
+                >Use 5–36 lowercase letters, numbers, dashes or
+                underscores.</small
+              ><small class="field-error" id="owner-id-error" hidden></small>
+            </div>
+            <div class="field">
+              <label for="owner-password">Owner password</label>
+              <div class="secret-input">
+                <input
+                  type="password"
+                  name="SIMPLE_COMMENT_MODERATOR_PASSWORD"
+                  id="owner-password"
+                  required
+                  aria-describedby="owner-password-help owner-password-error"
+                  autocomplete="new-password"
+                /><button
+                  type="button"
+                  class="visibility"
+                  data-toggle="owner-password"
+                  aria-controls="owner-password"
+                  aria-label="Show owner password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <small class="hint" id="owner-password-help"
+                >Choose a strong, unique password and save it in your password
+                manager.</small
+              ><small
+                class="field-error"
+                id="owner-password-error"
+                hidden
+              ></small>
+            </div>
+            <div class="field">
+              <label for="owner-email">Contact email</label
+              ><input
+                type="email"
+                name="SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL"
+                id="owner-email"
+                required
+                aria-describedby="owner-email-help owner-email-error"
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+              /><small class="hint" id="owner-email-help"
+                >Your service uses this address for its owner, even when email
+                notifications are off.</small
+              ><small class="field-error" id="owner-email-error" hidden></small>
+            </div>
+          </div>
           <!-- Advanced settings -->
           <!-- Configure preview -->
         </section>

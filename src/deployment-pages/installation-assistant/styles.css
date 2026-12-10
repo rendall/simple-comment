@@ -234,3 +234,71 @@ pre {
     font-size: 0.74rem;
   }
 }
+.fields {
+  display: grid;
+  gap: 0.9rem 1rem;
+  margin-block: 1rem;
+}
+.field {
+  min-width: 0;
+}
+.field label {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+input,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  min-height: 2.7rem;
+  border: 1px solid #90a7bd;
+  border-radius: 0.45rem;
+  color: var(--ink);
+  background: white;
+}
+.field input,
+.secret-input {
+  margin-top: 0.18rem;
+}
+input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.field small:not([hidden]) {
+  display: block;
+  margin-top: 0.23rem;
+  line-height: 1.35;
+}
+.field-error {
+  color: var(--error);
+  font-weight: 700;
+}
+.secret-input {
+  position: relative;
+}
+.secret-input input {
+  margin-top: 0;
+  padding-right: 4.1rem;
+}
+.visibility {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  padding: 0 0.75rem;
+  background: transparent;
+  color: var(--action);
+  border: 0;
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+@media (min-width: 40rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field:only-child,
+  .field.wide {
+    grid-column: 1 / -1;
+  }
+}
