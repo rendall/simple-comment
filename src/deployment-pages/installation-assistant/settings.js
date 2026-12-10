@@ -124,3 +124,28 @@ export const isStepReady = (step, settings) => {
   const keys = step === "configure" ? configureKeys : storeKeys
   return keys.every(name => !validateSetting(name, settings[name] ?? ""))
 }
+
+// Netlify imports dotenv literals. Keep a value for individual entry when the
+// bulk format would change it, for example a quoted password ending in a backslash.
+const dotenvValue = value => {
+  if (/[\r\n]/.test(value) || value.includes("\0")) return null
+  if (value === value.trim() && !value.includes("#") && !/^['"`]/.test(value))
+    return value
+  if (value.endsWith("\\")) return null
+  if (!value.includes("'")) return "'" + value + "'"
+  if (!value.includes('"') && !/\\[nr]/.test(value)) return '"' + value + '"'
+  return null
+}
+
+export const serializeSettings = (values, step = "store") => {
+  const keys =
+    step === "configure" ? configureKeys : [...configureKeys, ...storeKeys]
+  const lines = []
+  const omitted = []
+  for (const key of keys) {
+    const literal = dotenvValue(values[key] ?? "")
+    if (literal === null) omitted.push(key)
+    else lines.push(key + "=" + literal)
+  }
+  return { text: lines.join("\n"), omitted }
+}

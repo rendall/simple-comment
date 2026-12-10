@@ -75,7 +75,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Derive preparation status from the current input” (Navigation and progress)
     - “Backtracking keeps both forms and the signing key intact.” (Navigation and progress)
 
-- [ ] C10 `[export]` Implement one lossless export in `settings.js`, reusing the shipping welcome page's `dotenvValue` logic where it preserves the value. Return the exportable lines and the names of individual-entry exceptions. Check normal and exceptional fixtures by parsing the result and comparing each included value with the original input.
+- [x] C10 `[export]` Implement one lossless export in `settings.js`, reusing the shipping welcome page's `dotenvValue` logic where it preserves the value. Return the exportable lines and the names of individual-entry exceptions. Check normal and exceptional fixtures by parsing the result and comparing each included value with the original input.
   - Depends on: C05–C08.
   - Trace:
     - “Reuse the current welcome serializer where it preserves exact values.” (Configuration preview and handoff)
