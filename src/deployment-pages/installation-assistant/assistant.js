@@ -70,11 +70,9 @@ const refreshField = input => {
 }
 
 for (const input of inputs) {
-  input.addEventListener("blur", () => {
-    touched.add(input)
-    refreshField(input)
-  })
   input.addEventListener("input", () => {
+    // Update on edit so showing an error cannot move a button during a tap.
+    touched.add(input)
     refreshField(input)
     document.dispatchEvent(new CustomEvent("settingschange"))
   })
