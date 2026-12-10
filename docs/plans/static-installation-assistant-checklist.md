@@ -122,8 +122,9 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Serve the actual files. Test a desktop and a narrow mobile viewport, keyboard-only navigation, focus, backtracking and help in a separate tab.” (Validation Strategy)
     - “Check the revealed and actual copied values with synthetic inputs.” (Validation Strategy)
 
-- [ ] T04 `[privacy]` Inspect the running assistant with synthetic secret markers. Check network requests, URLs, console and browser storage across entry, navigation, reveal and copy. Verify that only relative local assets load before a deliberate provider/documentation link, and that disabled JavaScript or unavailable secure generation leaves manual instructions and no false readiness or form transmission. Record observations without real credentials.
+- [x] T04 `[privacy]` Inspect the running assistant with synthetic secret markers. Check network requests, URLs, console and browser storage across entry, navigation, reveal and copy. Verify that only relative local assets load before a deliberate provider/documentation link, and that disabled JavaScript or unavailable secure generation leaves manual instructions and no false readiness or form transmission. Record observations without real credentials.
   - Depends on: C01–C13.
+  - Verified on the T03 revision and viewports. Chromium requested only nine local static resources. Synthetic values stayed out of request traffic, URLs, links, console and browser storage. Disabling JavaScript, or removing or disabling secure key generation, left the manual instructions available and the form inert.
   - Trace:
     - “Inspect the browser network, storage and console with synthetic sentinels. Check the no-JavaScript and denied-key-generation paths.” (Validation Strategy)
 
