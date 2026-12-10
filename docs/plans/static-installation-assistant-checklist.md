@@ -103,7 +103,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
 
 ## Verification and interactive acceptance
 
-- [ ] T01 `[contracts]` Consolidate and run the pinned-Node field, address, readiness and signing-key cases in `scripts/installation-assistant.test.mjs`. Include valid/invalid owner IDs and a reserved guest ID, invalidation after edits, generated and manually entered keys, trusted and uncertain host fixtures, database-name boundaries, valid SRV and driver-accepted multi-host fixtures plus an unfinished URI. Run `node --test scripts/installation-assistant.test.mjs`; record fixture coverage and the result.
+- [x] T01 `[contracts]` Consolidate and run the pinned-Node field, address, readiness and signing-key cases in `scripts/installation-assistant.test.mjs`. Include valid/invalid owner IDs and a reserved guest ID, invalidation after edits, generated and manually entered keys, trusted and uncertain host fixtures, database-name boundaries, valid SRV and driver-accepted multi-host fixtures plus an unfinished URI. Run `node --test scripts/installation-assistant.test.mjs`; record fixture coverage and the result.
   - Depends on: C05–C09.
   - Trace:
     - “Exercise plain inputs and validation boundaries with the repository's Node version and built-in test runner.” (Validation Strategy)
