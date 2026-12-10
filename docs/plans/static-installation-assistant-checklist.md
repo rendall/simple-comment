@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
 
 ## Implementation items
 
-- [ ] C01 `[static]` Create the local `index.html` entry with its welcome, a visible local-preview indication on loopback and a manual-instructions fallback. Keep submission inert when scripting is unavailable. Verify by serving this directory alone with JavaScript disabled.
+- [x] C01 `[static]` Create the local `index.html` entry with its welcome, a visible local-preview indication on loopback and a manual-instructions fallback. Keep submission inert when scripting is unavailable. Verify by serving this directory alone with JavaScript disabled.
   - Depends on: none.
   - Trace:
     - “A reviewer should only need the page files, a static server and a browser.” (Local page and visual review)
