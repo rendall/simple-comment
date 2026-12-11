@@ -90,7 +90,7 @@
     "jsonwebtoken": "^9.0.3",
     "markdown-it": "^15.0.3",
     "merge": "^2.1.1",
-    "mongodb": "^5.8.0",
+    "mongodb": "^7.8.0",
     "normalize-url": "^8.0.0",
     "picomatch": "^2.3.2",
     "prando": "^6.0.1",
