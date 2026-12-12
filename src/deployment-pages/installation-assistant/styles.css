@@ -215,8 +215,8 @@ pre {
 .step-state {
   display: block;
   font-size: 0.79rem;
-  color: var(--step-upcoming);
-  border-top: 3px solid currentColor;
+  color: #6e6e6e;
+  border-top: 3px solid var(--step-upcoming);
   padding-top: 0.25rem;
 }
 .step:hover .step-name,
@@ -225,9 +225,11 @@ pre {
 }
 .step[data-state="complete"] .step-state {
   color: var(--step-complete);
+  border-color: var(--step-complete);
 }
 .step[data-state="current"] .step-state {
-  color: #3287e6;
+  color: #256fbf;
+  border-color: #3287e6;
 }
 .step[data-state="incomplete"] .step-state {
   color: #b45309;
