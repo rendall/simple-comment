@@ -1,6 +1,6 @@
 # Implement and inspect the local installation assistant
 
-**Status** — Approved by the maintainer and PM at revision `29c38ec` on December 10, 2026. Phase 4 of [Installation Vision §20](../INSTALLATION_VISION.md#20-implementation-strategy) is in progress. R01 requires their interactive review.
+**Status** — Interactive refinement approved under #446. Originally approved by the maintainer and PM at revision `29c38ec` on December 10, 2026. Phase 4 of [Installation Vision §20](../INSTALLATION_VISION.md#20-implementation-strategy) is in progress. R01 requires their interactive review.
 
 **Source plan:** [Approved static installation assistant plan, revision `a3346da`](https://github.com/rendall/simple-comment/blob/a3346daba22470dc5c952c21d550e50dc46686b9/docs/plans/static-installation-assistant.md). The maintainer and PM approved the plan on December 10, 2026. Its final conformance QC passed. [Assignment #446](https://github.com/rendall/simple-comment/issues/446)
 
@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
 
 ## Implementation items
 
-- [x] C01 `[static]` Create the local `index.html` entry with its welcome, a visible local-preview indication on loopback and a manual-instructions fallback. Keep submission inert when scripting is unavailable. Verify by serving this directory alone with JavaScript disabled.
+- [x] C01 `[static]` Create the local `index.html` entry with its welcome and a manual-instructions fallback. Keep submission inert when scripting is unavailable. Verify by serving this directory alone with JavaScript disabled.
   - Depends on: none.
   - Trace:
     - “A reviewer should only need the page files, a static server and a browser.” (Local page and visual review)
@@ -36,10 +36,10 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Use the Lucide `cloud-upload`, `settings`, `database` and `globe` icons for Deploy, Configure, Store and Connect.” (Navigation and progress)
     - “Viewing a section only changes the current step.” (Navigation and progress)
 
-- [x] C04 `[handoff]` Write the Connect panel in `index.html`. Open it by keyboard before entering anything, then return to Configure. Its copy must describe redeploying, signing in, trying a demo comment and later connecting a website, without claiming success.
+- [x] C04 `[handoff]` Write the Connect panel in `index.html` as the sole settings handoff. Open it by keyboard before entering anything and identify unfinished preceding steps. Explain redeploying, testing a demo comment and later connecting a website without claiming success.
   - Depends on: C03.
   - Trace:
-    - “Connect opens even with both forms empty and describes future steps without claiming the service works or a website is connected.” (Acceptance Criteria)
+    - Connect remains freely navigable and identifies unfinished preceding steps. (Acceptance Criteria)
 
 - [x] C05 `[configure]` Implement owner identity in `index.html`, `assistant.js` and `settings.js`. Bind the ID, new password and contact email to in-memory values with labelled inputs and specific inline errors. Default to `site-owner`, reject IDs outside the owner contract and reserved guest IDs, start the masked password empty, allow Show/Hide and preserve accepted printable ASCII exactly. Encourage a strong, unique password. Explain that owner setup uses the contact email even with notifications off. Try valid and invalid inputs and navigate away and back.
   - Depends on: C03.
@@ -69,7 +69,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Use the supported `mongodb+srv://` and `mongodb://` forms, including comma-separated hosts.” (Configure and Store fields)
     - “Keep the driver out of the browser and keep the original string as the value to export.” (Configure and Store fields)
 
-- [x] C09 `[state]` Derive form readiness and progression from current values in `assistant.js`. Valid Configure input enables continuing directly to Store. On an unsuccessful attempt to proceed, expose the first invalid field (including advanced fields), focus it and explain the fix. Invalidate a previously valid value and check its step status changes; revisit both panels and confirm the other inputs and signing key survive.
+- [x] C09 `[state]` Derive form readiness and progression from current values in `assistant.js`. Valid Configure input enables continuing to Database. Valid Database input enables continuing to Connect. Derive Complete, Current step, Incomplete and Upcoming from current validity and navigation. On an unsuccessful attempt to proceed, expose the first invalid field (including advanced fields), focus it and explain the fix. Invalidate a previously valid value and check its step status changes; revisit both panels and confirm the other inputs and signing key survive.
   - Depends on: C05–C08.
   - Trace:
     - “Derive preparation status from the current input” (Navigation and progress)
@@ -81,20 +81,20 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Reuse the current welcome serializer where it preserves exact values.” (Configuration preview and handoff)
     - “identify the specific setting omitted from the export and explain how to enter its original value individually in Netlify.” (Configuration preview and handoff)
 
-- [x] C11 `[preview]` Render the cumulative read-only preview in `index.html` and `assistant.js`. Configure shows its six settings; Store adds both database settings. Mask password, signing key and URI by default. Label the reveal control, explain that copying includes real values, and visibly identify individual-entry exceptions. Toggle masking and change an input to check that the revealed export matches C10.
+- [x] C11 `[preview]` Render the complete read-only preview exclusively in Connect using `index.html` and `assistant.js`. Mask password, signing key and URI by default. Label the reveal control, explain that copying includes real values, and visibly identify individual-entry exceptions. Toggle masking and change an input to check that the revealed export matches C10.
   - Depends on: C10.
   - Trace:
-    - “Configure shows the core settings and Store adds the database settings.” (Configuration preview and handoff)
+    - “Show the full read-only `.env` preview only in Connect.” (Configuration preview and handoff)
     - “Mask the password, key and connection string by default, with a Show secrets / Hide secrets control.” (Configuration preview and handoff)
 
-- [x] C12 `[clipboard]` Wire Store's combined copy action in `index.html` and `assistant.js`. Gate it on both valid forms and route invalid attempts to the field. Copy C10's current output, with original-value individual-entry instructions when needed. Offer deliberate manual copying after failure. Verify that an edit clears confirmation and an earlier clipboard promise cannot reassert it after the edit.
+- [x] C12 `[clipboard]` Wire Connect's combined copy action in `index.html` and `assistant.js`. Gate it on both valid forms and route invalid attempts to the field. Copy C10's current output, with original-value individual-entry instructions when needed. Offer deliberate manual copying after failure. Verify that an edit clears confirmation and an earlier clipboard promise cannot reassert it after the edit.
   - Depends on: C09–C11.
   - Trace:
     - “Copying production settings requires valid input from both forms.” (Navigation and progress)
     - “The revealed export and the clipboard or manual copy must come from the same serialization of the current values.” (Configuration preview and handoff)
     - “Report **Copied** only on a successful clipboard write for the current values.” (Configuration preview and handoff)
 
-- [x] C13 `[handoff]` Add the post-Store instructions in `index.html` and `assistant.js`. Keep the setup tab available. Explain saving private values, importing once into Netlify Production, triggering one configured redeploy, then returning to sign in and post on the demo. Direct failures to the candidate build log. Check project-specific settings/deploy-history links on a reliably identified project and manual directions on an unidentified host. Keep form values out of the links.
+- [x] C13 `[handoff]` Place the Netlify instructions immediately after the Connect copy controls in `index.html` and `assistant.js`. Keep the setup tab available. Explain saving private values, importing once into Netlify Production, triggering one configured redeploy, then returning to sign in and post on the demo. Verify persistence by reloading during engineering validation. Direct failures to the candidate build log. Check project-specific settings/deploy-history links on a reliably identified project and manual directions on an unidentified host. Keep form values out of the links.
   - Depends on: C07, C12.
   - Trace:
     - “advise the installer to save private values before applying Netlify's secret protections.” (Configuration preview and handoff)
@@ -115,7 +115,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
     - “Compare serialized values with the existing dotenv parser and kept fixtures for the Netlify import format.” (Validation Strategy)
     - “A value that needs individual entry is named with the required action.” (Acceptance Criteria)
 
-- [x] T03 `[browser]` Walk the served files at desktop and narrow mobile widths using synthetic inputs. Exercise keyboard/focus, all four steps including Connect first, backtracking, invalidation, Show/Hide, regeneration, separate-tab guidance, production/uncertain-host cases and one import/redeploy handoff. Compare a successful real clipboard readback where available and manual copy after clipboard denial against the revealed current export. Record revision, browser, widths, observed results and any unavailable evidence.
+- [x] T03 `[browser]` Walk the served files at desktop and narrow mobile widths using synthetic inputs. Confirm that only Connect contains the preview and Netlify handoff, and that both continuation buttons validate their own steps. Exercise keyboard/focus, all four steps including Connect first, backtracking, invalidation, Show/Hide, regeneration, separate-tab guidance, production/uncertain-host cases and one import/redeploy handoff. Compare a successful real clipboard readback where available and manual copy after clipboard denial against the revealed current export. Record revision, browser, widths, observed results and any unavailable evidence.
   - Depends on: C01–C13.
   - Verified [reviewed source `362e832`](https://github.com/rendall/simple-comment/commit/362e832ef972d8271d0327f6829eed2f62a04b92) in Chromium 158.0.8127.0 at 1280 × 900 and a touch-emulated 375 × 812. Each viewport passed 42 checks. Native clipboard readback and the permission-denied manual copy matched the eight-setting revealed export. The exceptional password was named for individual entry. Rechecked heading and error focus, first-tap validation, and visible current and ready states after the review fixes. Provider links were exercised with local fixtures.
   - Trace:
@@ -136,6 +136,7 @@ Open `http://127.0.0.1:8000/` and enter a fictitious production origin such as `
 
 - [ ] R01 `[design review]` Give the maintainer and PM the exact revision, local server command and fictitious walkthrough. Have them inspect the working assistant, record their feedback and its disposition in the PR, and capture any in-scope adjustments and rechecks before handing the reviewed design to #447. Keep this item open until the interactive review occurs.
   - Depends on: T01–T05.
+  - Refinement recheck on the local working copy: Electron 138 over loopback HTTP at 1280 × 900 and 375 × 812 passed both walkthroughs. Checked preview placement, field focus, retained values and signing key, masking, matching clipboard payload and manual copy with simulated clipboard responses, progress transitions, and page width. All 12 assistant contract tests passed.
   - Trace:
     - “The review records revision, browser and viewport, the completed interaction walkthrough, and maintainer and PM feedback.” (Acceptance Criteria)
     - “The next design decisions will be made by trying the working local page together in Phase 4.” (Collaborative approval and handoffs)

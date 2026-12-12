@@ -185,17 +185,11 @@ test("readiness follows the edited step and leaves other fields and the signing 
   assert.equal(settings.JWT_SECRET, key)
 })
 
-test("the Store export imports all eight settings; Configure previews its six core settings", () => {
+test("the Connect export imports all eight settings", () => {
   const { text, omitted } = serializeSettings(freshSettings)
   assert.deepEqual(omitted, [])
   assert.deepEqual(parse(text), freshSettings)
   assert.equal(text.split("\n").length, 8)
-  const { DATABASE_NAME, DB_CONNECTION_STRING, ...core } = freshSettings
-  const configure = serializeSettings(freshSettings, "configure")
-  assert.deepEqual(parse(configure.text), core)
-  assert.deepEqual(configure.omitted, [])
-  assert.ok(!configure.text.includes(DATABASE_NAME))
-  assert.ok(!configure.text.includes(DB_CONNECTION_STRING))
 })
 
 test("bulk-import literals preserve punctuation, significant spaces and encoded credentials", () => {

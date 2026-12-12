@@ -7,31 +7,41 @@ import {
   validateSetting,
 } from "./settings.js"
 
-const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"]
-if (loopbackHosts.includes(location.hostname)) {
-  document.getElementById("local-preview").hidden = false
-}
-
 const assistant = document.getElementById("assistant")
 const steps = Array.from(assistant.querySelectorAll("[data-step]"))
 const panels = steps.map(button =>
   document.getElementById(button.getAttribute("aria-controls"))
 )
 
+const stepLabels = {
+  complete: "Complete",
+  current: "Current step",
+  incomplete: "Incomplete",
+  upcoming: "Upcoming",
+}
+
+const continueButtons = {
+  configure: document.getElementById("continue-to-store"),
+  store: document.getElementById("continue-to-connect"),
+}
+
 const refreshProgress = () => {
   const settings = readSettings()
-  for (const button of steps) {
+  const currentIndex = steps.findIndex(button =>
+    button.hasAttribute("aria-current")
+  )
+  for (const [index, button] of steps.entries()) {
     const step = button.dataset.step
     const ready =
       step === "deploy" || (step !== "connect" && isStepReady(step, settings))
-    button.dataset.ready = String(ready)
-    const current = button.hasAttribute("aria-current")
-    let state = current ? "Current step" : "Upcoming"
-    if (ready) {
-      state = step === "deploy" ? "Complete" : "Ready"
-      if (current) state += " (current)"
-    }
-    button.querySelector(".step-state").textContent = state
+    let state = "upcoming"
+    if (ready) state = "complete"
+    else if (index === currentIndex) state = "current"
+    else if (index < currentIndex) state = "incomplete"
+    button.dataset.state = state
+    button.querySelector(".step-state").textContent = stepLabels[state]
+    const continueButton = continueButtons[step]
+    if (continueButton) continueButton.dataset.ready = String(ready)
   }
 }
 
@@ -44,7 +54,6 @@ const selectStep = (step, moveFocus = true) => {
   }
   refreshProgress()
   if (moveFocus) document.getElementById(step + "-title").focus()
-  document.dispatchEvent(new CustomEvent("stepchange", { detail: step }))
 }
 
 for (const button of assistant.querySelectorAll("[data-step], [data-go]")) {
@@ -59,6 +68,11 @@ const touched = new Set()
 const readSettings = () =>
   Object.fromEntries(inputs.map(input => [input.name, input.value]))
 
+const confirmLeaving = event => {
+  event.preventDefault()
+  event.returnValue = true
+}
+
 const refreshField = input => {
   const message = validateSetting(input.name, input.value)
   input.setCustomValidity(message)
@@ -70,7 +84,8 @@ const refreshField = input => {
 }
 
 for (const input of inputs) {
-  input.addEventListener("input", () => {
+  input.addEventListener("input", event => {
+    if (event.isTrusted) window.addEventListener("beforeunload", confirmLeaving)
     // Update on edit so showing an error cannot move a button during a tap.
     touched.add(input)
     refreshField(input)
@@ -109,8 +124,11 @@ const showFirstInvalid = (step = null) => {
   return false
 }
 
-document.getElementById("continue-to-store").addEventListener("click", () => {
+continueButtons.configure.addEventListener("click", () => {
   if (!showFirstInvalid("configure")) selectStep("store")
+})
+continueButtons.store.addEventListener("click", () => {
+  if (!showFirstInvalid("store")) selectStep("connect")
 })
 document.addEventListener("settingschange", refreshProgress)
 
@@ -138,15 +156,17 @@ const generateKey = () => {
   return true
 }
 
-document.getElementById("generate-key").addEventListener("click", generateKey)
+document.getElementById("generate-key").addEventListener("click", () => {
+  if (generateKey()) window.addEventListener("beforeunload", confirmLeaving)
+})
 if (generateKey()) {
   fallback.hidden = true
   assistant.hidden = false
   selectStep("configure", false)
 }
 
-const preview = document.getElementById("settings-preview")
 const previewValues = document.getElementById("preview-values")
+const settingsReadiness = document.getElementById("settings-readiness")
 const togglePreview = document.getElementById("toggle-preview")
 const individualEntry = document.getElementById("individual-entry")
 const privateSettings = new Set([
@@ -154,11 +174,21 @@ const privateSettings = new Set([
   "JWT_SECRET",
   "DB_CONNECTION_STRING",
 ])
-let previewStep = "configure"
 let secretsVisible = false
 
 const renderPreview = () => {
-  const { text, omitted } = serializeSettings(readSettings(), previewStep)
+  const settings = readSettings()
+  const unfinished = [
+    ["configure", "Configure"],
+    ["store", "Database"],
+  ]
+    .filter(([step]) => !isStepReady(step, settings))
+    .map(([, label]) => label)
+  settingsReadiness.hidden = unfinished.length === 0
+  settingsReadiness.textContent = unfinished.length
+    ? `Finish entering valid settings in ${unfinished.join(" and ")} before copying.`
+    : ""
+  const { text, omitted } = serializeSettings(settings)
   previewValues.textContent = secretsVisible
     ? text
     : text
@@ -185,14 +215,6 @@ togglePreview.addEventListener("click", () => {
   renderPreview()
 })
 
-document.addEventListener("stepchange", event => {
-  const step = event.detail
-  if (step === "configure" || step === "store") {
-    previewStep = step
-    document.getElementById(step + "-preview").append(preview)
-    renderPreview()
-  }
-})
 document.addEventListener("settingschange", renderPreview)
 renderPreview()
 

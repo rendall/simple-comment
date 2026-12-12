@@ -1,7 +1,7 @@
 @font-face {
   font-family: Comfortaa;
-  src: url("./assets/subset-Comfortaa-Medium.woff2") format("woff2");
-  font-weight: 500;
+  src: url("./assets/Comfortaa-Variable.ttf") format("truetype");
+  font-weight: 300 700;
   font-display: swap;
 }
 @font-face {
@@ -28,6 +28,8 @@
   --border: #c2d1df;
   --pale: #f3f7fb;
   --good: #246548;
+  --step-complete: #15803d;
+  --step-upcoming: #808080;
   --error: #9c3228;
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   color: var(--ink);
@@ -57,19 +59,13 @@ header {
   border-bottom: 1px solid var(--border);
   padding-block: 1rem;
 }
-.brand {
-  display: inline-flex;
+header h2 {
+  display: flex;
   gap: 0.5rem;
   align-items: center;
-  color: var(--action);
-  font:
-    500 1.2rem/1.2 Comfortaa,
-    sans-serif;
-  letter-spacing: -0.055em;
 }
-#local-preview {
-  color: var(--secondary);
-  font-size: 0.82rem;
+header h2 img {
+  flex-shrink: 0;
 }
 main {
   padding-top: clamp(1.25rem, 3vw, 2rem);
@@ -83,6 +79,7 @@ h3 {
 h1 {
   font-size: clamp(1.65rem, 4vw, 2.15rem);
   letter-spacing: -0.042em;
+  margin-bottom: 1rem;
 }
 h2 {
   font-size: 1.35rem;
@@ -98,6 +95,9 @@ p {
   color: var(--secondary);
   margin: 0.45rem 0 1.35rem;
   max-width: 58ch;
+}
+.refresh-warning {
+  font-style: italic;
 }
 a {
   color: var(--action);
@@ -138,6 +138,18 @@ button {
 }
 .button:hover {
   background: #193f68;
+}
+.button[data-ready="false"] {
+  background: #cacaca;
+  border-color: var(--step-upcoming);
+  color: #141414;
+}
+.button[data-ready="true"] {
+  background: var(--step-complete);
+  border-color: var(--step-complete);
+}
+.button[data-ready]:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 .secondary:hover {
   background: var(--pale);
@@ -194,8 +206,6 @@ pre {
   align-items: center;
   gap: 0.42rem;
   font-weight: 700;
-  border-bottom: 3px solid #c2d1df;
-  padding-bottom: 0.42rem;
 }
 .step svg {
   width: 1.12rem;
@@ -205,20 +215,23 @@ pre {
 .step-state {
   display: block;
   font-size: 0.79rem;
+  color: var(--step-upcoming);
+  border-top: 3px solid currentColor;
   padding-top: 0.25rem;
 }
 .step:hover .step-name,
 .step[aria-current] {
   color: var(--action);
 }
-.step[data-ready="true"] .step-name {
-  border-color: #60957d;
+.step[data-state="complete"] .step-state {
+  color: var(--step-complete);
 }
-.step[data-ready="true"] .step-state {
-  color: var(--good);
+.step[data-state="current"] .step-state {
+  color: #3287e6;
 }
-.step[aria-current] .step-name {
-  border-color: var(--action);
+.step[data-state="incomplete"] .step-state {
+  color: #b45309;
+  border-color: #d97706;
 }
 @media (max-width: 32rem) {
   .steps {
@@ -234,9 +247,15 @@ pre {
     font-size: 0.74rem;
   }
 }
+@media (max-width: 25rem) {
+  .step-subtitle {
+    box-sizing: content-box;
+    min-height: 2lh;
+  }
+}
 .fields {
   display: grid;
-  gap: 0.9rem 1rem;
+  gap: 0.9rem;
   margin-block: 1rem;
 }
 .field {
@@ -245,6 +264,32 @@ pre {
 .field label {
   font-size: 0.94rem;
   font-weight: 700;
+}
+.field-help {
+  display: inline;
+}
+.field-help > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.35rem;
+  vertical-align: middle;
+  list-style: none;
+  cursor: pointer;
+}
+.field-help > summary::-webkit-details-marker {
+  display: none;
+}
+.field-help > summary:hover,
+.field-help[open] > summary {
+  background: var(--pale);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.field-help > p {
+  margin: 0.2rem 0 0.45rem;
+  font-size: 0.87rem;
 }
 input,
 textarea {
@@ -293,21 +338,12 @@ input[aria-invalid="true"] {
   font-size: 0.85rem;
   font-weight: 700;
 }
-@media (min-width: 40rem) {
-  .fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .field:only-child,
-  .field.wide {
-    grid-column: 1 / -1;
-  }
-}
-details {
+#advanced {
   border: 1px solid var(--border);
   border-radius: 0.55rem;
   margin-block: 1rem;
 }
-summary {
+#advanced > summary {
   color: var(--action);
   font-weight: 700;
   padding: 0.65rem 0.85rem;
@@ -320,12 +356,6 @@ summary {
 .generate {
   margin: 0.55rem 0 0;
 }
-.store-fields {
-  display: grid;
-  gap: 0.9rem;
-  margin-block: 1rem;
-}
-
 #settings-preview {
   margin-block: 1.25rem 0;
   background: var(--pale);

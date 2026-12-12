@@ -99,7 +99,7 @@ const validators = {
   SIMPLE_COMMENT_MODERATOR_PASSWORD: value =>
     value.trim() && /^[\x20-\x7e]+$/.test(value)
       ? ""
-      : "Use a nonblank password with printable ASCII characters so you can sign in to the demo.",
+      : "Use a password containing standard letters (A-Z, a-z), numbers, spaces or punctuation. It must not be blank.",
   SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL: value =>
     /^[\w.!#$%&'*+/=?^\x60{|}~-]+@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)+$/i.test(
       value
@@ -137,12 +137,10 @@ const dotenvValue = value => {
   return null
 }
 
-export const serializeSettings = (values, step = "store") => {
-  const keys =
-    step === "configure" ? configureKeys : [...configureKeys, ...storeKeys]
+export const serializeSettings = values => {
   const lines = []
   const omitted = []
-  for (const key of keys) {
+  for (const key of [...configureKeys, ...storeKeys]) {
     const literal = dotenvValue(values[key] ?? "")
     if (literal === null) omitted.push(key)
     else lines.push(key + "=" + literal)
