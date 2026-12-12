@@ -200,6 +200,53 @@ describe("Login auth-service delegation", () => {
     expect(mockPostAuth).not.toHaveBeenCalled()
   })
 
+  test("explains reserved owner signup and still lets the owner select Login", async () => {
+    const { authService } = renderLogin()
+    const ownerHandle = "site-owner"
+    vi.mocked(authService.signup).mockImplementationOnce(async () => {
+      authService.authRuntimeSnapshot.set({
+        state: "error",
+        nextEvents: ["LOGIN", "SIGNUP"],
+        error: {
+          status: 403,
+          ok: false,
+          statusText: "Forbidden",
+          body: "Cannot modify root credentials",
+        },
+      })
+    })
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    await fillSignupDetails()
+    await fireEvent.input(screen.getByLabelText("User handle"), {
+      target: { value: ownerHandle },
+    })
+    await submitForm("#signup-form")
+
+    expect(authService.signup).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: ownerHandle })
+    )
+    expect(
+      await screen.findByText(
+        "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle."
+      )
+    ).toBeVisible()
+    expect(authService.login).not.toHaveBeenCalled()
+
+    await fireEvent.click(screen.getByRole("button", { name: "Login" }))
+    await fireEvent.input(screen.getByLabelText("User handle"), {
+      target: { value: ownerHandle },
+    })
+    await fireEvent.input(screen.getByLabelText("Password"), {
+      target: { value: "secret" },
+    })
+    await submitForm("#user-login-form")
+    expect(authService.login).toHaveBeenCalledExactlyOnceWith({
+      userId: ownerHandle,
+      password: "secret",
+    })
+  })
+
   test("submits a manual underscore handle without draft attribution", async () => {
     const { authService } = renderLogin()
 
