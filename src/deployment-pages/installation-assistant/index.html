@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="./assets/simple-comment-logo.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Set up Simple Comment</title>
+    <style>
+      :root {
+        --sc-brand-blue: #3287e6;
+      }
+
+      h1,
+      h2 {
+        font-family: "Comfortaa", sans-serif;
+        color: var(--sc-brand-blue);
+        font-weight: 500;
+      }
+
+      label {
+        color: var(--sc-brand-blue);
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h2>
+        <img
+          width="34"
+          height="34"
+          src="./assets/simple-comment-logo.svg"
+          alt=""
+        />Welcome to Simple Comment!
+      </h2>
+    </header>
+    <main>
+      <p class="intro">
+        Follow the steps below to get Simple Comment working on your website.
+        Prepare your settings here, then copy them to Netlify when you're ready.
+      </p>
+      <p class="refresh-warning">
+        Refreshing clears this form. Keep this page open until you’ve saved your
+        settings in Netlify.
+      </p>
+      <p id="manual-fallback">
+        To prepare your settings by hand, follow the
+        <a
+          href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          >installation guide</a
+        >.
+      </p>
+      <div id="assistant" hidden>
+        <nav aria-label="Installation progress">
+          <ol class="steps">
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="deploy"
+                aria-controls="deploy"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 13v8" />
+                    <path
+                      d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"
+                    />
+                    <path d="m8 17 4-4 4 4" />
+                  </svg>
+                  Deploy</span
+                >
+                <span class="step-state"></span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="configure"
+                aria-controls="configure"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  Configure</span
+                >
+                <span class="step-state"></span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="store"
+                aria-controls="store"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <ellipse cx="12" cy="5" rx="9" ry="3" />
+                    <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+                    <path d="M3 12A9 3 0 0 0 21 12" />
+                  </svg>
+                  Database</span
+                >
+                <span class="step-state"></span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="step"
+                data-step="connect"
+                aria-controls="connect"
+              >
+                <span class="step-name"
+                  ><svg
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                    <path d="M2 12h20" />
+                  </svg>
+                  Connect</span
+                >
+                <span class="step-state"></span>
+              </button>
+            </li>
+          </ol>
+        </nav>
+        <section id="deploy" aria-labelledby="deploy-title" hidden>
+          <h1 id="deploy-title" tabindex="-1">Congratulations! 🎉</h1>
+          <p>
+            You deployed your own copy of Simple Comment! Take a moment to
+            celebrate.
+          </p>
+          <p>
+            Your own copy of Simple Comment is now hosted on Netlify. It's yours
+            to configure, customize and connect to your website. We're here to
+            help.
+          </p>
+          <p>There are just a few things left to do:</p>
+          <ul>
+            <li>
+              <strong>Configure</strong> — Set up your owner account so you can
+              sign in and manage your discussions.
+            </li>
+            <li>
+              <strong>Database</strong> — Give your comments and user accounts a
+              place to live.
+            </li>
+            <li>
+              <strong>Connect</strong> — Apply your settings and deploy your
+              comment service.
+            </li>
+          </ul>
+          <p>
+            We'll guide you through each step. You don't need to be a software
+            developer to get your comments working.
+          </p>
+          <p>Let's get started!</p>
+
+          <button
+            type="button"
+            class="button"
+            data-go="configure"
+            data-ready="true"
+          >
+            Continue to Configure
+          </button>
+        </section>
+        <section id="configure" aria-labelledby="configure-title">
+          <h1 id="configure-title" tabindex="-1">Set up your owner account</h1>
+          <p>Use these details to sign in and moderate your discussions.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="owner-id">Owner username</label>
+              <details class="field-help">
+                <summary aria-label="Help with owner username">
+                  <img
+                    src="./assets/circle-question-mark.svg"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </summary>
+                <p>
+                  This is the name you will use to sign in and moderate comments
+                  on your site. You can keep <code>site-owner</code> or choose a
+                  name you will recognize later.
+                </p>
+              </details>
+              <input
+                type="text"
+                name="SIMPLE_COMMENT_MODERATOR_ID"
+                id="owner-id"
+                required
+                aria-describedby="owner-id-help owner-id-error"
+                value="site-owner"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+              /><small class="hint" id="owner-id-help"
+                >Use 5–36 lowercase letters, numbers, dashes or
+                underscores.</small
+              ><small class="field-error" id="owner-id-error" hidden></small>
+            </div>
+            <div class="field">
+              <label for="owner-password">Owner password</label>
+              <details class="field-help">
+                <summary aria-label="Help with owner password">
+                  <img
+                    src="./assets/circle-question-mark.svg"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </summary>
+                <p>
+                  You will enter this password with your owner username to sign
+                  in.
+                </p>
+              </details>
+              <div class="secret-input">
+                <input
+                  type="password"
+                  name="SIMPLE_COMMENT_MODERATOR_PASSWORD"
+                  id="owner-password"
+                  required
+                  aria-describedby="owner-password-help owner-password-error"
+                  autocomplete="new-password"
+                /><button
+                  type="button"
+                  class="visibility"
+                  data-toggle="owner-password"
+                  aria-controls="owner-password"
+                  aria-label="Show owner password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <small class="hint" id="owner-password-help"
+                >Choose a strong, unique password and save it in your password
+                manager.</small
+              ><small
+                class="field-error"
+                id="owner-password-error"
+                hidden
+              ></small>
+            </div>
+            <div class="field">
+              <label for="owner-email">Contact email</label>
+              <details class="field-help">
+                <summary aria-label="Help with contact email">
+                  <img
+                    src="./assets/circle-question-mark.svg"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </summary>
+                <p>
+                  The email address associated with your owner account. It also
+                  receives notifications if you enable them later. Choose an
+                  address you control and check regularly.
+                </p>
+              </details>
+              <input
+                type="email"
+                name="SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL"
+                id="owner-email"
+                required
+                aria-describedby="owner-email-error"
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+              /><small
+                class="field-error"
+                id="owner-email-error"
+                hidden
+              ></small>
+            </div>
+          </div>
+          <div id="confirm-address"></div>
+          <details id="advanced">
+            <summary>Advanced service settings</summary>
+            <div class="detail-body">
+              <p>
+                These settings are already prepared for a typical Simple Comment
+                installation. You can safely leave them as they are unless you
+                have a specific reason to change them.
+              </p>
+              <div class="field">
+                <label for="signing-key">Sign-in key</label>
+                <details class="field-help">
+                  <summary aria-label="Help with sign-in key">
+                    <img
+                      src="./assets/circle-question-mark.svg"
+                      width="16"
+                      height="16"
+                      alt=""
+                    />
+                  </summary>
+                  <p>
+                    Simple Comment uses this secret key to securely verify that
+                    a sign-in session came from your service. Keep the generated
+                    value and save it with your other private settings.
+                  </p>
+                </details>
+                <div class="secret-input">
+                  <input
+                    type="password"
+                    name="JWT_SECRET"
+                    id="signing-key"
+                    required
+                    aria-describedby="signing-key-help signing-key-error"
+                    autocomplete="off"
+                    spellcheck="false"
+                    autocapitalize="none"
+                  /><button
+                    type="button"
+                    class="visibility"
+                    data-toggle="signing-key"
+                    aria-controls="signing-key"
+                    aria-label="Show sign-in key"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <small class="hint" id="signing-key-help"
+                  >Use the generated key or enter 64 hexadecimal characters (0–9
+                  and A–F).</small
+                ><small
+                  class="field-error"
+                  id="signing-key-error"
+                  hidden
+                ></small>
+              </div>
+              <button
+                type="button"
+                class="secondary generate"
+                id="generate-key"
+              >
+                Generate a new key
+              </button>
+              <div id="service-addresses" class="fields">
+                <div class="field">
+                  <label for="service-origin">Production site address</label>
+                  <details class="field-help">
+                    <summary aria-label="Help with production site address">
+                      <img
+                        src="./assets/circle-question-mark.svg"
+                        width="16"
+                        height="16"
+                        alt=""
+                      />
+                    </summary>
+                    <p>
+                      This is the main HTTPS address of your Simple Comment
+                      installation. It allows discussions to take place on your
+                      Simple Comment site. Keep the detected address, or enter
+                      your installation’s address without a path or trailing
+                      slash.
+                    </p>
+                  </details>
+                  <input
+                    type="text"
+                    name="ALLOW_ORIGIN"
+                    id="service-origin"
+                    required
+                    aria-describedby="service-origin-help service-origin-error"
+                    autocomplete="off"
+                    placeholder="https://my-comments.example.test"
+                    spellcheck="false"
+                    autocapitalize="none"
+                    inputmode="url"
+                  /><small class="hint" id="service-origin-help"
+                    >Use the HTTPS address without a path or trailing
+                    slash.</small
+                  ><small
+                    class="field-error"
+                    id="service-origin-error"
+                    hidden
+                  ></small>
+                </div>
+                <div class="field">
+                  <label for="api-path">Comment API address</label>
+                  <details class="field-help">
+                    <summary aria-label="Help with comment API address">
+                      <img
+                        src="./assets/circle-question-mark.svg"
+                        width="16"
+                        height="16"
+                        alt=""
+                      />
+                    </summary>
+                    <p>
+                      This tells the comment widget where to send requests to
+                      load and post comments. Keep
+                      <code>/.netlify/functions</code> for a standard Netlify
+                      deployment.
+                    </p>
+                  </details>
+                  <input
+                    type="text"
+                    name="SIMPLE_COMMENT_API_URL"
+                    id="api-path"
+                    required
+                    aria-describedby="api-path-error"
+                    value="/.netlify/functions"
+                    autocomplete="off"
+                    spellcheck="false"
+                    autocapitalize="none"
+                  /><small
+                    class="field-error"
+                    id="api-path-error"
+                    hidden
+                  ></small>
+                </div>
+              </div>
+            </div>
+          </details>
+          <div class="actions">
+            <button type="button" class="button" id="continue-to-store">
+              Continue to Database
+            </button>
+          </div>
+        </section>
+        <section id="store" aria-labelledby="store-title" hidden>
+          <h1 id="store-title" tabindex="-1">Give your comments a home</h1>
+          <p>
+            Your comments and user accounts need somewhere to live. With Simple
+            Comment, that database belongs to you.
+          </p>
+          <p>
+            We recommend MongoDB Atlas, which offers a free database suitable
+            for getting started with Simple Comment. Choose the Free tier when
+            setting up your database. No payment card is required.
+          </p>
+          <p>
+            Need a database? Use the
+            <a
+              href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >MongoDB Atlas setup guide</a
+            >
+            to create a cluster, give Simple Comment its own database user and
+            allow network access. Return here with your connection string.
+          </p>
+          <div class="fields">
+            <div class="field">
+              <label for="database-name">Database name</label>
+              <details class="field-help">
+                <summary aria-label="Help with database name">
+                  <img
+                    src="./assets/circle-question-mark.svg"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </summary>
+                <p>
+                  This is the name of the database where Simple Comment will
+                  store your comments and user accounts. We suggest
+                  <code>simple-comment-db</code>, but you can choose another
+                  name. Make sure it matches the database name you grant access
+                  to in Atlas. See the
+                  <a
+                    href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >MongoDB Atlas setup guide</a
+                  >
+                  for more details.
+                </p>
+              </details>
+              <input
+                type="text"
+                name="DATABASE_NAME"
+                id="database-name"
+                required
+                aria-describedby="database-name-help database-name-error"
+                value="simple-comment-db"
+                autocomplete="off"
+                spellcheck="false"
+                autocapitalize="none"
+              /><small class="hint" id="database-name-help"
+                >Make sure this matches the database name you specified when
+                granting your database user access in MongoDB. Simple Comment
+                will create the database for you when you deploy.</small
+              ><small
+                class="field-error"
+                id="database-name-error"
+                hidden
+              ></small>
+            </div>
+            <div class="field">
+              <label for="database-uri">Connection string</label>
+              <details class="field-help">
+                <summary aria-label="Help with connection string">
+                  <img
+                    src="./assets/circle-question-mark.svg"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </summary>
+                <p>
+                  This private address tells Simple Comment where to find
+                  MongoDB and how to sign in. Copy it from your MongoDB Atlas
+                  cluster and fill in the credentials for your database user.
+                  Refer to the
+                  <strong>Get your connection string</strong> section in the
+                  <a
+                    href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#get-your-connection-string"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >MongoDB Atlas setup guide</a
+                  >
+                  for more details.
+                </p>
+              </details>
+              <div class="secret-input">
+                <input
+                  type="password"
+                  name="DB_CONNECTION_STRING"
+                  id="database-uri"
+                  required
+                  aria-describedby="database-uri-help database-uri-error"
+                  autocomplete="off"
+                  spellcheck="false"
+                  autocapitalize="none"
+                /><button
+                  type="button"
+                  class="visibility"
+                  data-toggle="database-uri"
+                  aria-controls="database-uri"
+                  aria-label="Show connection string"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <small class="hint" id="database-uri-help"
+                >Paste the address beginning with <code>mongodb+srv://</code> or
+                <code>mongodb://</code>.</small
+              ><small
+                class="field-error"
+                id="database-uri-error"
+                hidden
+              ></small>
+            </div>
+          </div>
+          <p class="hint">
+            This page checks the format. Netlify will check the connection and
+            permissions when you deploy.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" id="continue-to-connect">
+              Continue to Connect
+            </button>
+          </div>
+        </section>
+        <section id="connect" aria-labelledby="connect-title" hidden>
+          <h1 id="connect-title" tabindex="-1">Bring everything together</h1>
+          <p>
+            It's time to bring your owner account and database settings together
+            and get Simple Comment working.
+          </p>
+          <p>
+            Copy your settings below, save them in Netlify and deploy your
+            comment service. Once it's running, you'll be able to try it out and
+            connect it to your website.
+          </p>
+          <p>
+            Keep this tab open while you save your settings. We also recommend
+            opening our
+            <a
+              href="https://github.com/rendall/simple-comment/blob/master/docs/TROUBLESHOOTING.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >troubleshooting guide</a
+            >
+            in a separate tab so you have help at hand if anything doesn't go as
+            expected.
+          </p>
+          <p class="hint" id="settings-readiness"></p>
+          <section id="settings-preview" aria-labelledby="preview-title">
+            <div class="preview-heading">
+              <h3 id="preview-title">Settings preview</h3>
+              <button
+                type="button"
+                class="secondary"
+                id="toggle-preview"
+                aria-controls="preview-values"
+              >
+                Show secrets
+              </button>
+            </div>
+            <p class="hint">
+              Your form answers in Netlify’s <code>.env</code> format. The
+              <strong>Copy settings</strong> button includes the real secret
+              values, even when they’re hidden here.
+            </p>
+            <pre
+              id="preview-values"
+              tabindex="0"
+              aria-label="Settings for Netlify"
+            ></pre>
+            <p class="hint" id="individual-entry" hidden></p>
+          </section>
+          <div class="actions">
+            <button type="button" class="button" id="copy-settings">
+              Copy settings
+            </button>
+          </div>
+          <p class="hint" role="status" id="copy-status"></p>
+          <div id="manual-copy" hidden>
+            <button
+              type="button"
+              class="secondary"
+              id="select-manual"
+              aria-controls="manual-values"
+            >
+              Select settings for manual copy
+            </button>
+            <textarea
+              id="manual-values"
+              aria-label="Settings to copy manually"
+              readonly
+              rows="8"
+              hidden
+            ></textarea>
+          </div>
+          <section aria-labelledby="handoff-title" class="handoff">
+            <h3 id="handoff-title">Save in Netlify and deploy</h3>
+            <ol>
+              <li>
+                Open
+                <a
+                  id="netlify-settings-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >your project’s environment variables</a
+                ><span id="netlify-settings-path"
+                  >your Netlify project’s
+                  <strong
+                    >Project configuration → Environment variables</strong
+                  ></span
+                >. Choose
+                <strong>Add a variable → Import from a .env file</strong> and
+                paste the settings. Select <strong>Production</strong>. If
+                scopes are offered, include <strong>Builds</strong> and
+                <strong>Functions</strong>. Select
+                <strong>Import variables</strong>.
+              </li>
+              <li>
+                Save your owner password, signing key and database connection
+                string in a password manager. If Netlify offers
+                <strong>Contains secret values</strong>, enable it under
+                <strong>Options → Edit</strong> for
+                <code>SIMPLE_COMMENT_MODERATOR_PASSWORD</code>,
+                <code>JWT_SECRET</code> and <code>DB_CONNECTION_STRING</code>.
+                Netlify hides those saved production values.
+              </li>
+              <li>
+                Open
+                <a
+                  id="netlify-deploys-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >your project’s deploy history</a
+                ><span id="netlify-deploys-path"
+                  ><strong>Deploys</strong> in your project</span
+                >
+                and select <strong>Trigger deploy → Deploy project</strong>. If
+                the deploy fails, open that deploy’s build log for the reason.
+              </li>
+            </ol>
+          </section>
+          <p>
+            Once the deployment is complete, open your Simple Comment site, sign
+            in as the owner and try posting a comment. You can then connect
+            Simple Comment to your website.
+          </p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./assistant.js"></script>
+  </body>
+</html>

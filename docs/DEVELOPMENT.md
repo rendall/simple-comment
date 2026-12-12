@@ -60,6 +60,20 @@ After changing local notification settings, run this check before starting or re
 1. `yarn run start`
 1. open http://localhost:5000/
 
+### Installation Assistant
+
+The [Installation Assistant](../src/deployment-pages/installation-assistant/) is a standalone page. To review it, run this command from the repository root with Python 3:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory src/deployment-pages/installation-assistant
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The page runs with a static server and a browser. You can skip dependency installation, the application build, Netlify, and MongoDB.
+
+Use fictitious values. Keep the suggested owner username and database name, enter a test password, and use `owner@example.test` for the contact email. The production site address starts blank on localhost. Enter `https://my-comments.example.test` there and try `mongodb+srv://review:fake-password@cluster.example.test/?retryWrites=true` as the connection string.
+
+Try each step at desktop and mobile widths. Check that values survive moving between steps and that the copied settings match the revealed preview. Paste the result into a local text editor to inspect it.
+
 ### Frontend build/dev workflow
 
 - Current frontend stack:
