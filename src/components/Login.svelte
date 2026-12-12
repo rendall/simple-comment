@@ -292,7 +292,7 @@
         [
           403,
           "Cannot modify root credentials",
-          "Sorry, but the changes you're trying to make are not allowed. The administrator credentials you're attempting to modify are secured and can only be updated through the appropriate channels. If you need to make changes, please contact your system administrator or refer to your system documentation for the correct procedure.",
+          "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle.",
         ],
         [
           404,
