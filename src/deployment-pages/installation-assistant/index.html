@@ -688,47 +688,101 @@
             <h3 id="handoff-title">Save in Netlify and deploy</h3>
             <ol>
               <li>
-                Open
-                <a
-                  id="netlify-settings-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  hidden
-                  >your project’s environment variables</a
-                ><span id="netlify-settings-path"
-                  >your Netlify project’s
-                  <strong
-                    >Project configuration → Environment variables</strong
-                  ></span
-                >. Choose
-                <strong>Add a variable → Import from a .env file</strong> and
-                paste the settings. Select <strong>Production</strong>. If
-                scopes are offered, include <strong>Builds</strong> and
-                <strong>Functions</strong>. Select
-                <strong>Import variables</strong>.
+                <h4>Import your settings</h4>
+                <p>
+                  Open
+                  <a
+                    id="netlify-settings-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                    >your project’s environment variables</a
+                  ><span id="netlify-settings-path"
+                    >your Netlify project’s
+                    <strong
+                      >Project configuration → Environment variables</strong
+                    ></span
+                  >
+                  and choose
+                  <strong>Add a variable → Import from a .env file</strong>.
+                  Paste your copied settings into
+                  <strong>Contents of .env file</strong>.
+                </p>
+                <p>
+                  Netlify will recommend marking some of your variables as
+                  secret.
+                </p>
+                <p>
+                  <strong>Important:</strong> Leave
+                  <strong>Contains secret values</strong> unchecked here.
+                  Selecting it during import marks all your settings as secret,
+                  which can cause your deployment to fail. We will protect the
+                  private settings individually in the next step.
+                </p>
+                <p>Select:</p>
+                <ul>
+                  <li><strong>All scopes</strong></li>
+                  <li><strong>All deploy contexts</strong></li>
+                </ul>
+                <p>Click <strong>Import variables</strong>.</p>
               </li>
               <li>
-                Save your owner password, signing key and database connection
-                string in a password manager. If Netlify offers
-                <strong>Contains secret values</strong>, enable it under
-                <strong>Options → Edit</strong> for
-                <code>SIMPLE_COMMENT_MODERATOR_PASSWORD</code>,
-                <code>JWT_SECRET</code> and <code>DB_CONNECTION_STRING</code>.
-                Netlify hides those saved production values.
+                <h4>Protect your secrets</h4>
+                <p>
+                  Save your owner password, sign-in key and database connection
+                  string in a password manager before proceeding.
+                </p>
+                <p>
+                  Netlify identifies variables that should be protected with an
+                  unlocked padlock icon.
+                </p>
+                <p>For each of these three variables:</p>
+                <ul>
+                  <li><code>DB_CONNECTION_STRING</code></li>
+                  <li><code>JWT_SECRET</code></li>
+                  <li><code>SIMPLE_COMMENT_MODERATOR_PASSWORD</code></li>
+                </ul>
+                <p>
+                  Expand the variable, select <strong>Options → Edit</strong>,
+                  check <strong>Contains secret values</strong>, and click
+                  <strong>Save variable</strong>.
+                </p>
+                <p>
+                  Once finished, all three variables should display a closed
+                  padlock icon. Leave the other five variables unmarked.
+                </p>
+                <p>
+                  Netlify will no longer let you retrieve the full saved
+                  production values of these secrets, so keep your own private
+                  copies.
+                </p>
               </li>
               <li>
-                Open
-                <a
-                  id="netlify-deploys-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  hidden
-                  >your project’s deploy history</a
-                ><span id="netlify-deploys-path"
-                  ><strong>Deploys</strong> in your project</span
-                >
-                and select <strong>Trigger deploy → Deploy project</strong>. If
-                the deploy fails, open that deploy’s build log for the reason.
+                <h4>Deploy your comment service</h4>
+                <p>
+                  Open
+                  <a
+                    id="netlify-deploys-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                    >your project’s deploy history</a
+                  ><span id="netlify-deploys-path"
+                    ><strong>Deploys</strong> in your project</span
+                  >
+                  and select <strong>Trigger deploy → Deploy project</strong>.
+                </p>
+                <p>
+                  If the deployment fails, open the failed deployment and
+                  inspect its <strong>Deploy log</strong>. See the
+                  <a
+                    href="https://github.com/rendall/simple-comment/blob/master/docs/TROUBLESHOOTING.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >troubleshooting guide</a
+                  >
+                  for help.
+                </p>
               </li>
             </ol>
           </section>
