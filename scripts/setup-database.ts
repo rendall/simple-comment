@@ -15,6 +15,7 @@ import type {
 } from "mongodb"
 import { requiredDatabaseIndexes } from "./database-indexes.ts"
 import type { DatabaseIndexRequirement } from "./database-indexes.ts"
+import { probeDatabase } from "./probe-database.ts"
 
 type IndexInspection = {
   requirement: DatabaseIndexRequirement
@@ -390,6 +391,13 @@ const main = async (args: string[]) => {
   if (!uri?.trim() || !database?.trim()) {
     console.error(
       "Set DB_CONNECTION_STRING and DATABASE_NAME to nonempty values before running setup."
+    )
+    return 1
+  }
+
+  if (!(await probeDatabase({ uri, database }))) {
+    console.error(
+      "Could not connect to MongoDB. For Netlify production, verify DB_CONNECTION_STRING and DATABASE_NAME in Builds scope. Check Atlas credentials and MongoDB network access."
     )
     return 1
   }
