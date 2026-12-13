@@ -2,6 +2,8 @@
 
 **Status** — Approved by the maintainer and project manager on December 10, 2026. Final plan conformance QC passed. Phase 4 begins after separate approval of the executable checklist.
 
+**Archive note** — The maintainer accepted the local design delivered in [PR #458](https://github.com/rendall/simple-comment/pull/458). The [archived checklist](static-installation-assistant-checklist.md) and [closing decision](https://github.com/rendall/simple-comment/issues/446#issuecomment-7660869775) record the R01 exception and the remaining follow-up work.
+
 **Assignment** — [#446](https://github.com/rendall/simple-comment/issues/446) under [#445](https://github.com/rendall/simple-comment/issues/445).
 
 **Baseline** — [`f6b3834`](https://github.com/rendall/simple-comment/commit/f6b3834187c8e54c7ddd6f422201c363d8ee366e), including the approved [Installation Vision](../INSTALLATION_VISION.md) and current welcome page. The maintainer clarifications in #445 and #446 govern this assignment.

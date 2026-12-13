@@ -2,6 +2,8 @@
 
 Status — Approved at `cb6d350` · Master base for T04 `e22ade8015f6338b6223ee0a01969a63152d16df` · Node 24.23.0. [Issue #425](https://github.com/rendall/simple-comment/issues/425)
 
+**Archive note** — The original welcome implementation merged in [PR #428](https://github.com/rendall/simple-comment/pull/428) and was superseded by [PR #461](https://github.com/rendall/simple-comment/pull/461). T07 remains unchecked. Its outstanding hosted verification is tracked in [#400](https://github.com/rendall/simple-comment/issues/400) for the successor deployment.
+
 Source plan: [Revised plan at `72507b1`](https://github.com/rendall/simple-comment/blob/72507b16170b70c44ec1ac51238820924927d752/docs/plans/deploy-welcome-page.md)
 
 ## Scope Lock

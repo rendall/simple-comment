@@ -2,6 +2,8 @@
 
 Revised with maintainer decisions for checklist authoring. [Issue #425](https://github.com/rendall/simple-comment/issues/425)
 
+**Archive note** — [PR #428](https://github.com/rendall/simple-comment/pull/428) delivered the original welcome page. [PR #461](https://github.com/rendall/simple-comment/pull/461) replaced that page with the Installation Assistant. The original hosted check remains unchecked as [T07](deploy-welcome-page-checklist.md#atomic-validation-items). The shared hosted rehearsal in [#400](https://github.com/rendall/simple-comment/issues/400) carries forward verification of the deployed successor, including zero Functions, a credential-free `404` from the verify route, and the configured redeploy.
+
 ## Goal
 
 Let a first-time installer import their fork into Netlify with the repository defaults and see a successful first deployment before setting up the comment service.
