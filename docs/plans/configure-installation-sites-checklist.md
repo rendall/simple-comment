@@ -36,7 +36,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Use a pinned, license-accompanied upstream `tldts` browser ES module as a local assistant asset, with private domains enabled.” (Keep classification local to the assistant)
     - “Record the exact upstream version, checksum, license and refresh procedure.” (Keep classification local to the assistant)
 
-- [ ] C05 `[classification]` Implement pure origin classification and recommendation in `src/deployment-pages/installation-assistant/site-classification.js`. Compare normalized exact origins before using `tldts` with private domains enabled. Use known ICANN or private registrable domains for distinct origins and return unknown when classification is uncertain. The classifier accepts normalized addresses and produces advice only. Apply these rules in order:
+- [x] C05 `[classification]` Implement pure origin classification and recommendation in `src/deployment-pages/installation-assistant/site-classification.js`. Compare normalized exact origins before using `tldts` with private domains enabled. Use known ICANN or private registrable domains for distinct origins and return unknown when classification is uncertain. The classifier accepts normalized addresses and produces advice only. Apply these rules in order:
   1. If any valid client is confirmed cross-site, recommend **Cross-site sessions** regardless of other classifications.
   2. Otherwise, if there are no clients or all clients are confirmed same-origin or same-site, recommend **Same-site sessions**.
   3. Otherwise, give no recommendation and indicate uncertainty.
