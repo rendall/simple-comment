@@ -2,6 +2,7 @@ import {
   trustedProjectSlug,
   serializeSettings,
   createSigningKey,
+  deploymentSettings,
   isStepReady,
   normalizeOrigin,
   productionOrigin,
@@ -80,13 +81,18 @@ const stepReady = (step, settings) =>
   (step !== "configure" ||
     clientInputs().every(input => !clientAddressError(input.value)))
 
-const readSettings = () => {
-  const settings = Object.fromEntries(
-    inputs.map(input => [input.name, input.value])
-  )
-  settings.ALLOW_ORIGIN = normalizeOrigin(settings.ALLOW_ORIGIN)
-  return settings
-}
+const readSettings = () => ({
+  ...Object.fromEntries(
+    inputs
+      .filter(input => input !== addressInput)
+      .map(input => [input.name, input.value])
+  ),
+  ...deploymentSettings(
+    addressInput.value,
+    clientInputs().map(input => input.value),
+    selectedSessionMode()
+  ),
+})
 
 const confirmLeaving = event => {
   event.preventDefault()
@@ -171,6 +177,8 @@ refreshClientRows()
 const sessionInputs = Array.from(
   assistant.querySelectorAll('input[name="session-mode"]')
 )
+const selectedSessionMode = () =>
+  sessionInputs.find(input => input.checked).value
 const sessionStatus = document.getElementById("session-recommendation")
 let explicitMode = null
 let sessionRecommendation = (server, clients) =>

@@ -18,6 +18,18 @@ export const normalizeOrigin = value => {
   return url && dnsName.test(url.hostname) ? url.origin : ""
 }
 
+export const deploymentSettings = (serverAddress, clientAddresses, mode) => {
+  const server = normalizeOrigin(serverAddress)
+  const origins = server
+    ? new Set([server, ...clientAddresses.map(normalizeOrigin).filter(Boolean)])
+    : []
+  return {
+    ALLOW_ORIGIN: Array.from(origins).join(","),
+    SIMPLE_COMMENT_API_URL: server ? `${server}/.netlify/functions` : "",
+    PARTITIONED_COOKIES: String(mode === "cross-site"),
+  }
+}
+
 // Netlify inserts "--" between a temporary deploy reference and the site name.
 export const trustedProjectSlug = hostname => {
   const match = /^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.netlify\.app$/i.exec(
@@ -80,21 +92,10 @@ const validators = {
       ? ""
       : "Use a database name of up to 63 bytes without spaces, slashes, dots, dollar signs or double quotes.",
   DB_CONNECTION_STRING: checkMongoUri,
-  ALLOW_ORIGIN: value =>
+  "server-origin": value =>
     normalizeOrigin(value)
       ? ""
       : "Enter the HTTPS address of your server site without a page path.",
-  SIMPLE_COMMENT_API_URL: value => {
-    const relative = value.startsWith("/") && !value.startsWith("//")
-    const url = parseAddress(value)
-    const absolute =
-      /^https?:\/\//.test(value) && url && !url.username && !url.password
-    return (relative || absolute) &&
-      !/[\s\\?#]/.test(value) &&
-      !value.endsWith("/")
-      ? ""
-      : "Use a path starting with / or a full HTTP or HTTPS address, without a trailing slash, query or fragment."
-  },
   JWT_SECRET: value =>
     /^[a-f\d]{64}$/i.test(value)
       ? ""
@@ -120,19 +121,26 @@ const validators = {
 
 export const validateSetting = (name, value) => validators[name](value)
 
-export const configureKeys = [
+const ownerKeys = [
   "SIMPLE_COMMENT_MODERATOR_ID",
   "SIMPLE_COMMENT_MODERATOR_PASSWORD",
   "SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL",
   "JWT_SECRET",
+]
+const configureKeys = [
+  ...ownerKeys,
   "ALLOW_ORIGIN",
   "SIMPLE_COMMENT_API_URL",
+  "PARTITIONED_COOKIES",
 ]
-export const storeKeys = ["DATABASE_NAME", "DB_CONNECTION_STRING"]
+const storeKeys = ["DATABASE_NAME", "DB_CONNECTION_STRING"]
 
 export const isStepReady = (step, settings) => {
-  const keys = step === "configure" ? configureKeys : storeKeys
-  return keys.every(name => !validateSetting(name, settings[name] ?? ""))
+  const keys = step === "configure" ? ownerKeys : storeKeys
+  return (
+    (step !== "configure" || Boolean(settings.ALLOW_ORIGIN)) &&
+    keys.every(name => !validateSetting(name, settings[name] ?? ""))
+  )
 }
 
 // Netlify imports dotenv literals. Keep a value for individual entry when the

@@ -19,7 +19,8 @@ const freshSettings = {
   SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL: "owner+review@example.test",
   JWT_SECRET: mixedCaseKey,
   ALLOW_ORIGIN: "https://my-comments.example.test",
-  SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+  SIMPLE_COMMENT_API_URL: "https://my-comments.example.test/.netlify/functions",
+  PARTITIONED_COOKIES: "false",
   DATABASE_NAME: "simple-comment-db",
   DB_CONNECTION_STRING: replicaSetUri,
 }
@@ -107,24 +108,14 @@ test("only a known production page supplies a default service origin", () => {
   }
 })
 
-test("service origin and editable API address follow their separate contracts", () => {
-  checkField("ALLOW_ORIGIN", {
+test("the server address must be an HTTPS origin", () => {
+  checkField("server-origin", {
     valid: [freshSettings.ALLOW_ORIGIN],
     invalid: [
       "",
       "http://my-comments.example.test",
       "https://my-comments.example.test/path",
       "https://user@my-comments.example.test",
-    ],
-  })
-  checkField("SIMPLE_COMMENT_API_URL", {
-    valid: ["/.netlify/functions", "https://service.example.test/api"],
-    invalid: [
-      "",
-      "//service.example.test/api",
-      "/api/",
-      "/api?version=1",
-      "/api#anchor",
     ],
   })
 })
@@ -185,11 +176,11 @@ test("readiness follows the edited step and leaves other fields and the signing 
   assert.equal(settings.JWT_SECRET, key)
 })
 
-test("the Connect export imports all eight settings", () => {
+test("the Connect export imports all nine settings", () => {
   const { text, omitted } = serializeSettings(freshSettings)
   assert.deepEqual(omitted, [])
   assert.deepEqual(parse(text), freshSettings)
-  assert.equal(text.split("\n").length, 8)
+  assert.equal(text.split("\n").length, 9)
 })
 
 test("bulk-import literals preserve punctuation, significant spaces and encoded credentials", () => {

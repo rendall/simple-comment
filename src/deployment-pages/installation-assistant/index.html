@@ -351,7 +351,7 @@
               </details>
               <input
                 type="text"
-                name="ALLOW_ORIGIN"
+                name="server-origin"
                 id="service-origin"
                 required
                 aria-describedby="service-origin-help service-origin-error"
@@ -497,42 +497,6 @@
               >
                 Generate a new key
               </button>
-              <div id="service-addresses" class="fields">
-                <div class="field">
-                  <label for="api-path">Comment API address</label>
-                  <details class="field-help">
-                    <summary aria-label="Help with comment API address">
-                      <img
-                        src="./assets/circle-question-mark.svg"
-                        width="16"
-                        height="16"
-                        alt=""
-                      />
-                    </summary>
-                    <p>
-                      This tells the comment widget where to send requests to
-                      load and post comments. Keep
-                      <code>/.netlify/functions</code> for a standard Netlify
-                      deployment.
-                    </p>
-                  </details>
-                  <input
-                    type="text"
-                    name="SIMPLE_COMMENT_API_URL"
-                    id="api-path"
-                    required
-                    aria-describedby="api-path-error"
-                    value="/.netlify/functions"
-                    autocomplete="off"
-                    spellcheck="false"
-                    autocapitalize="none"
-                  /><small
-                    class="field-error"
-                    id="api-path-error"
-                    hidden
-                  ></small>
-                </div>
-              </div>
             </div>
           </details>
           <div class="actions">
