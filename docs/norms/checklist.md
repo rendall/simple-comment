@@ -22,9 +22,9 @@ If the plan changes behavior, contracts, or build outputs and does not include t
 Every checklist must include:
 
 - a `Source plan:` reference near the top
-- checklist items traceable to approved plan text via direct quote + section citation
+- implementation and validation items traceable to approved plan text via direct quote + section citation
 
-Each checklist item must include a traceability sublist with:
+Each implementation and validation item must include a traceability sublist with:
 
 - a short direct quote from the plan
 - the source section heading
@@ -47,6 +47,16 @@ Scope-control rules:
 - If an out-of-plan item is proposed, label it `Proposed Add-on (Not in Plan)` and include a one-line rationale.
 - `Proposed Add-on (Not in Plan)` items are advisory only until explicit approval is recorded in writing (issue, PR, or thread comment).
 - Do not convert a `Proposed Add-on (Not in Plan)` item into a normal checklist item until that approval exists.
+
+## Mandatory Phase Closeout
+
+End every new implementation checklist with this standard governance item or an equivalent. It requires no separate feature-plan traceability or approval as an add-on. Include it in a mechanical behavior slice.
+
+```md
+- [ ] `[governance]` Archive the completed implementation plan and checklist in `docs/archive/`. Preserve approval history, validation evidence and explicitly deferred items. Update affected repository references and mark this checklist item complete in the archived copy.
+```
+
+The closeout item depends on final acceptance. If hosted verification or maintainer review still gates acceptance, leave the item unchecked, keep the documents in `docs/plans/`, and record what remains, who owns it or where it is tracked, and what evidence will resolve it. Preserve explicitly deferred or superseded items and their dispositions, including links to any follow-up issues.
 
 ## Validation Mapping (Required When Plan Requires Evidence)
 

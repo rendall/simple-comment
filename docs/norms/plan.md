@@ -85,6 +85,12 @@ The strategy should specify applicable evidence levels:
 
 For each required evidence type, define what is considered pass/fail in plain language.
 
+## Phase Closeout
+
+Identify any hosted verification or maintainer review required for final acceptance, including work that can only happen after merge. Record the evidence needed to resolve it and the responsible person or follow-up issue. Distinguish acceptance requirements from explicitly deferred work that can proceed independently.
+
+A phase is complete when its acceptance requirements are resolved and its plan and checklist are archived under `docs/archive/`. The [standard checklist closeout item](checklist.md#mandatory-phase-closeout) applies to every implementation phase.
+
 ## Plan QC Modes
 
 Two QC modes are supported:
