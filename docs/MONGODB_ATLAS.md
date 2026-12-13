@@ -1,69 +1,84 @@
-# MongoDB Atlas
+# Set up MongoDB Atlas
 
-MongoDB Atlas hosts the database where Simple Comment stores comments and user accounts. Netlify runs the application that connects to this database; you do not need to run MongoDB on your computer.
+This guide accompanies [step 3 — Database](INSTALLATION.md#3-database) of the Simple Comment installation guide. Keep your Installation Assistant open in another browser tab.
 
-This guide accompanies [step 2 of the installation guide](INSTALLATION.md#2-create-your-database). You will create a hosted database deployment (a _cluster_), give Simple Comment its own database user, arrange network access, and obtain a private connection string.
+MongoDB Atlas is where your comments and user accounts will be stored. By the end of this guide, you will have an Atlas cluster, a database name and a private connection string that allows Simple Comment to access your database.
+
+You can do everything here through the Atlas website. You do not need to install MongoDB or any command-line tools on your computer.
+
+## Create an Atlas account
+
+[Create a free MongoDB Atlas account](https://www.mongodb.com/cloud/atlas/register), or [sign in](https://account.mongodb.com/account/login) if you already have one.
+
+Atlas offers a **Free** cluster (also called M0), which is suitable for getting started with Simple Comment. No payment card is required. See the [Free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) for details.
 
 ## Create your project and cluster
 
-1. [Sign in to Atlas or create an account](https://account.mongodb.com/account/login). Protect your Atlas account with a strong, unique password or another secure sign-in method and enable multifactor authentication.
-2. Create a project for your installation, for example `Simple Comment`. Keep it separate from unrelated applications and grant project access only to people who need it.
-3. Follow the [Atlas instructions for deploying a Free cluster](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/), using the Atlas UI. Choose the **Free** tier (also called M0) if it fits your needs. You can choose a paid tier if you need more capacity or features; check the cost before creating it. You do not need sample data.
-4. Choose an available provider and region close to the region that runs your Netlify Functions. [Netlify's current default for new projects](https://docs.netlify.com/build/functions/configuration/#region) is US East (Ohio, `cmh`). If you will reuse an existing Netlify project or choose another region, check its actual Functions region first. Also consider where you need your data to reside. Atlas may not offer every tier in every region.
-5. Give the cluster a name, such as `simple-comment`, and create it. Continue with the connection-security steps below when Atlas prompts you for a database user or an IP address.
+Follow MongoDB's instructions for [deploying a free cluster using the Atlas website](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/#log-in-to-atlas). Select the **Atlas UI** tab if necessary, not the CLI or Administration API tabs.
 
-A Free cluster has [storage, usage and feature limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), and [can pause after inactivity](https://www.mongodb.com/docs/atlas/pause-terminate-cluster/). It is a useful starting point for a small installation, not a guarantee of free production capacity or automatic backups.
+As you follow their instructions, we suggest these names:
 
-**Checkpoint:** You should see your intended cluster in the Atlas project, with the selected tier and region. Choose a database name for Simple Comment, for example `simple-comment-db`. This name identifies the database inside the cluster; you do not need to create collections or sample records by hand.
+| Resource      | Suggested name           |
+| ------------- | ------------------------ |
+| Project       | `Simple Comment`         |
+| Cluster       | `simple-comment-cluster` |
+| Database      | `simple-comment-db`      |
+| Database user | `simple-comment-app`     |
 
-## Create a database user
+These are suggestions, not requirements. The cluster hosts your database. Choose the database name now so you can use it when assigning permissions and later in the Installation Assistant. You do not need to create the database or load sample data yourself.
 
-The account you used to sign into Atlas manages the database service. Simple Comment needs different credentials: a database username and password. These are also different from the Simple Comment owner username and password you will use later.
+Choose the **Free** tier and an available region appropriate for your Netlify service and your data residency needs.
 
-Follow [Atlas's database user instructions](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) to create a password-authenticated user for Simple Comment. You can configure it in **Database & Network Access** rather than accepting a broadly privileged administrator from the cluster's quickstart.
+MongoDB's walkthrough also asks you to create a database user and add an IP address. Use the guidance in the next two sections when you reach those steps.
 
-- Choose a database username, such as `simple-comment-app`, and generate a strong, unique password. Keep it private.
-- Under **Specific Privileges**, select the `readWrite` role for just the database you named above (for example `simple-comment-db`). Leave the collection unspecified so it covers the database. Remove any default broader roles. Restrict access to your intended cluster if offered.
-- Simple Comment needs to read and write its comments and account collections. Its database setup command also needs to list collections and indexes, inspect existing records, explain a query, and create indexes. The [documented readWrite privileges](https://www.mongodb.com/docs/manual/reference/built-in-roles/?deployment-type=self) cover those operations on the selected database. This is the straightforward database-scoped starting role for setup and runtime; verify it with the setup/check commands and hosted smoke test. Do not assign project-wide database administration or access to unrelated databases just to resolve a permission error.
+## Give Simple Comment a database user
 
-You can separate a maintenance user with index-creation access from a more narrowly privileged runtime user if you manage custom roles. In that case, keep the maintenance credential out of Netlify and verify both sets of permissions separately. If the quickstart created an unused database administrator, remove it once you have confirmed the intended user works and no other application depends on it.
+Your Atlas account is for managing the database service. Simple Comment needs its own database username and password to connect to it. Neither is the owner login you chose in the Installation Assistant.
 
-## Allow network access
+Follow [MongoDB's database user instructions](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) using the Atlas UI and password authentication.
 
-Atlas has an IP access list: it decides which network addresses can attempt to connect to the database. Follow the [Atlas IP access list instructions](https://www.mongodb.com/docs/atlas/security/add-ip-address-to-list/).
+- Use your chosen database username, such as `simple-comment-app`, and generate a strong, unique password. Save it in your password manager.
+- In the database user's permissions, use **Specific Privileges** to grant the `readWrite` role for your chosen database (for example, `simple-comment-db`). Leave the collection unspecified. Remove broader roles if the quickstart assigned them.
 
-- For the setup command on your computer, add your current public IP address. This is enough for the local setup stage, but not for Netlify's hosted functions.
-- Before deploying, arrange access for your Netlify Functions. [Netlify documents that the default outbound IP addresses change](https://docs.netlify.com/manage/security/private-connectivity/). If your hosting arrangement provides fixed outbound addresses or compatible private connectivity, restrict database access to those addresses or networks. Fixed-IP Private Connectivity is not included in the ordinary free deployment.
-- With the ordinary Netlify/Atlas combination, you may need to allow connections from any IPv4 address (`0.0.0.0/0`). This is a security trade-off, not a harmless default: anyone on the internet can attempt to connect, although valid database credentials are still required. Use a dedicated project and database-scoped user, a strong unique password, and keep the URI private. If that exposure is not acceptable, choose hosting with a restricted network-access arrangement before deploying.
+If you have already created the user through the cluster setup wizard, edit that user rather than creating another. Simple Comment needs access only to its own database, not administrative access to the project or other databases.
 
-When you have more restrictive access available, add and verify the intended addresses before removing the broad entry. Remove temporary or unused access entries when they are no longer needed. Do not weaken other security settings or give the database user broader privileges to fix a connectivity failure.
+## Allow network access from Netlify
 
-**Checkpoint:** Your intended cluster has a dedicated database user, and you have arranged access for your setup command and eventual hosted service. Keep the password in your password manager or another private location.
+Atlas uses an IP access list to control which computers can attempt to connect to your database. Follow [MongoDB's instructions for configuring IP access](https://www.mongodb.com/docs/atlas/security/ip-access-list/) using the Atlas UI.
+
+The cluster walkthrough suggests adding your current IP address. That is not enough for Simple Comment: it will connect from Netlify, not from your computer.
+
+Netlify's [standard outbound IP addresses change](https://docs.netlify.com/manage/security/private-connectivity/). For the ordinary free-tier installation, add an IP access list entry of `0.0.0.0/0` to allow connections from any IPv4 address. If your hosting arrangement provides fixed outbound addresses, restrict access to those instead.
+
+**Important:** Allowing connections from anywhere means anyone can attempt to connect, although valid database credentials are still required. Use the dedicated database user and strong password described above. If you are not comfortable with this exposure, use a hosting arrangement that supports restricted database network access.
 
 ## Get your connection string
 
-The connection string is the address and credentials Simple Comment uses to connect to the database. Treat the entire string as a password.
+Your cluster is now ready for Simple Comment to connect to it.
 
-1. Open your cluster in Atlas, choose **Connect**, and follow the [Drivers connection instructions](https://www.mongodb.com/docs/atlas/driver-connection/). Select Node.js and the driver version corresponding to the MongoDB dependency in [package.json](../package.json) (currently 5.x).
-2. Copy the connection string Atlas supplies. Use the database user you created above, not your Atlas sign-in details. The string usually begins with `mongodb+srv://` and contains the cluster hostname and connection options.
-3. Fill in any remaining username or password placeholders. If the username or password contains reserved URI characters, [percent-encode them as Atlas explains](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password). Do not paste credentials into an online encoding tool. Retain the supplied cluster hostname and options.
+Follow MongoDB's [instructions for connecting an application to your cluster](https://www.mongodb.com/docs/atlas/driver-connection/). In Atlas, open your cluster's **Connect** dialog and select **Drivers**. Choose **Node.js** and the driver version corresponding to the MongoDB dependency in [package.json](../package.json).
 
-For illustration only, a connection string might look like this:
+Copy the connection string Atlas supplies and replace any username or password placeholders with your database user's credentials. If your password contains reserved URL characters, follow [MongoDB's password-encoding guidance](https://www.mongodb.com/docs/atlas/troubleshoot-connection/#special-characters-in-connection-string-password).
+
+Your connection string should look something like this:
 
 ```text
 mongodb+srv://simple-comment-app:<password>@cluster.example.invalid/?retryWrites=true&w=majority
 ```
 
-Use the actual string from your Atlas cluster, not this example. Simple Comment selects its application database using the separate `DATABASE_NAME` setting. Do not replace the authentication database or other Atlas-supplied options with the application database name.
+Use the actual connection string from your cluster, with its hostname and connection options intact. You do not need to insert your database name into it; Simple Comment receives that separately.
 
-Keep the completed string private. You will use it as `DB_CONNECTION_STRING` in your local `.env` file for database setup, and as the runtime database credential in Netlify. If you have separate maintenance and runtime users, keep the corresponding strings separate. No separate `DATABASE_ADMIN_PASSWORD` setting is needed.
+**Keep the entire completed connection string private.** It contains the credentials needed to access your database.
 
-**Checkpoint:** You should now have the completed private connection string and the database name you chose earlier. The cluster being ready in Atlas does not yet prove that Simple Comment can connect.
+## Return to your Installation Assistant
 
-## Simple Comment database setup
+You now have everything you need from Atlas:
 
-Return to the [database setup instructions](INSTALLATION.md#database-setup) to enter these settings, run the setup command and verify the required indexes. For an existing installation with data, follow the [upgrade procedure](MAINTENANCE.md#upgrading-an-existing-installation) instead.
+- Your database name, such as `simple-comment-db`.
+- Your completed private connection string.
 
-If the setup command cannot connect, check the selected project, database user, IP access list and connection string. See [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/). Do not proceed to deployment until database setup succeeds. The later Netlify demonstration-page checkpoint separately verifies hosted connectivity.
+Return to the **Database** step of your Installation Assistant and enter both values. Then continue to **Connect**.
 
-If something in this guide is confusing or outdated, please [report it](https://github.com/rendall/simple-comment/issues) without including private credentials.
+Simple Comment will prepare its database and verify the required indexes when you deploy. You do not need to do that yourself.
+
+If you have trouble connecting, see [Troubleshooting](TROUBLESHOOTING.md) and [MongoDB's connection troubleshooting guide](https://www.mongodb.com/docs/atlas/troubleshoot-connection/).
