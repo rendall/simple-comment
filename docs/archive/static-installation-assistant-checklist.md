@@ -2,6 +2,8 @@
 
 **Status** — Interactive refinement approved under #446. Originally approved by the maintainer and PM at revision `29c38ec` on December 10, 2026. Phase 4 of [Installation Vision §20](../INSTALLATION_VISION.md#20-implementation-strategy) is in progress. R01 requires their interactive review.
 
+**Archive note** — The maintainer accepted the local design delivered in [PR #458](https://github.com/rendall/simple-comment/pull/458) based on the owner's interactive review, the PM's design and source review, and Codex's recorded desktop and mobile verification. R01 remains unchecked because the PM's independent browser walkthrough did not occur. [Acceptance decision](https://github.com/rendall/simple-comment/issues/446#issuecomment-7660869775)
+
 **Source plan:** [Approved static installation assistant plan, revision `a3346da`](https://github.com/rendall/simple-comment/blob/a3346daba22470dc5c952c21d550e50dc46686b9/docs/plans/static-installation-assistant.md). The maintainer and PM approved the plan on December 10, 2026. Its final conformance QC passed. [Assignment #446](https://github.com/rendall/simple-comment/issues/446)
 
 ## Execution boundary

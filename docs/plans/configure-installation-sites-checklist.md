@@ -1,6 +1,6 @@
 # Configure server and client sites checklist
 
-Status: completed and archived
+Status: implementation accepted for execution. Final integrated validation in progress.
 
 Source plan: [Configure server and client sites during installation](configure-installation-sites.md)
 
@@ -123,7 +123,7 @@ Implementation approval: The maintainer approved implementation of [the revised 
 
 ## Delivery cleanup
 
-- [x] R01 `[archive]` As the final implementation commit on `configure-installation-sites`, move the completed `configure-installation-sites.md` and `configure-installation-sites-checklist.md` from `docs/plans/` to `docs/archive/`. Preserve the approval and verified evidence, resolve any affected relative links, and verify that the PR links to both archived files. Submit the PR for review.
+- [ ] R01 `[archive]` As the final implementation commit on `configure-installation-sites`, move the completed `configure-installation-sites.md` and `configure-installation-sites-checklist.md` from `docs/plans/` to `docs/archive/`. Preserve the approval and verified evidence, resolve any affected relative links, and verify that the PR links to both archived files. Submit the PR for review.
   - Depends on: T05 and completion of the implementation items.
   - Trace:
     - “After you implement, have the final step be to archive the checklist and plan.” (Maintainer instruction in the checklist review thread)
