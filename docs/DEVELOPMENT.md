@@ -36,7 +36,17 @@ yarn run ci:local
 
 This runs the required local CI parity checks, including dependency installation, linting, formatting, type checking, production build and asset checks, and the test suites. It mirrors the required PR gates in [GitHub Actions](../.github/workflows/netlify-api-test.yml). CodeQL runs separately.
 
-For additional browser testing, use `yarn test:cypress`. See the [Cypress guide](CYPRESS.md).
+For additional browser testing, run:
+
+```sh
+yarn test:cypress
+```
+
+Cypress requires a running local instance of Simple Comment. Start it with `yarn run start` in a separate terminal if it is not already running, and make sure both the frontend and backend servers are ready.
+
+If you run `yarn run ci:local` while the local instance is running, the build temporarily replaces the compiled backend functions. Give Netlify time to rediscover them before running Cypress. Running Cypress immediately after local CI may fail even though CI passed. If the backend does not recover, stop and restart the local instance.
+
+See the [Cypress guide](CYPRESS.md).
 
 ### Validation matrix
 
