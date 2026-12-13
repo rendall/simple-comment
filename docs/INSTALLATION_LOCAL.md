@@ -53,7 +53,13 @@ Generate a private signing key:
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Create a plain-text file named `.env` in the project directory (beside `package.json`). Use these settings:
+Copy the supplied [`example.env`](../example.env) to a file named `.env` in the project directory (beside `package.json`):
+
+```sh
+cp example.env .env
+```
+
+Open `.env` in a text editor. Its active settings are:
 
 ```dotenv
 DB_CONNECTION_STRING=mongodb://localhost:27017/
@@ -71,7 +77,7 @@ Replace the signing-key and password placeholders and enter your chosen contact 
 
 Keep the relative API address and same-site session mode for this local setup. The frontend and API are available together through the local development proxy.
 
-Keep `.env` private and out of Git. Do not copy the sample secrets from `example.env`. Leave email notifications unconfigured for now. Settings already defined in your terminal may override those in the file; make sure they point to your local installation.
+Keep `.env` private and out of Git. Never run the service with the unchanged signing-key or password placeholders, and never put your real secrets in `example.env`. Leave email notifications unconfigured for now. Settings already defined in your terminal may override those in the file; make sure they point to your local installation.
 
 See the [configuration reference](CONFIGURATION.md) for other settings and dotenv syntax.
 
