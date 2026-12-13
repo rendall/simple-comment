@@ -1,6 +1,6 @@
 # Configure server and client sites during installation
 
-Status: proposed for maintainer review
+Status: approved for checklist authoring on December 13, 2026
 
 Issue: [#470](https://github.com/rendall/simple-comment/issues/470)
 
@@ -24,7 +24,7 @@ The installer identifies which address runs Simple Comment and which websites wi
 
 - Compare normalized origins first. For distinct origins, use schemeful sites based on registrable domains from the ICANN and private sections of the Public Suffix List. An origin or suffix whose site cannot be established confidently yields an unknown classification. Classification is advisory and never expands the allowed-origin list.
 - Use two radios labeled **Same-site sessions** and **Cross-site sessions**, with brief explanations and mention of partitioned cookies for the latter. Select Same-site sessions initially. Recommend it when there are no clients or all clients are known to be same-site. Recommend Cross-site sessions when any valid client is known to be cross-site, including a list with unknown classifications. Otherwise show uncertainty with neither mode recommended.
-- Follow confident recommendations until the first explicit selection. An uncertain result leaves the current selection in place. After an explicit selection, preserve it as sites are edited or removed. An advisory mismatch message names the recommended radio and explains why. It leaves the selection and completion state alone. Keep mode selection in the two radios and configuration copying on Connect.
+- Follow confident recommendations until the first explicit selection. Deliberately activating an already selected radio counts as an explicit selection, even if its value does not change. An uncertain result leaves the current selection in place. After an explicit selection, preserve it as sites are edited or removed. An advisory mismatch message names the recommended radio and explains why. It leaves the selection and completion state alone. Keep mode selection in the two radios and configuration copying on Connect.
 
 ### Generate the installation handoff
 
@@ -35,24 +35,36 @@ The installer identifies which address runs Simple Comment and which websites wi
 ### Keep classification local to the assistant
 
 - Use a pinned, license-accompanied upstream `tldts` browser ES module as a local assistant asset, with private domains enabled. The Public Suffix List handles boundaries such as `co.uk`, `netlify.app` and `github.io` that a hostname suffix heuristic cannot handle. Record the exact upstream version, checksum, license and refresh procedure. Verify the pinned module has the relevant suffix entries and returns unknown when it has insufficient data. Load it only from the assistant's source tree and keep the existing same-directory static server and Netlify copy path usable. If classification is unavailable, the address fields, manual mode selection and dotenv handoff still work.
+- Load the classifier independently of assistant initialization. A missing or unloadable module must leave the assistant usable with manual session selection.
 - Keep the classifier and suffix data out of the commenting widget, its styles, its lazy chunks and the Functions. Keep the existing asset budgets. The local assistant needs no dependency installation, CDN, app build, Netlify account or MongoDB service.
 
 ## Out of Scope
 
 - Existing-installation settings administration, signing-key rotation, cookie migration and account or authentication implementation changes. The existing relative API URL remains supported for manually configured deployments, including local development. #448 owns the existing-service handoff and deployment verification. #388 owns hosted session compatibility evidence.
-- Runtime network checks, DNS queries, browser cookie-capability probes, wildcard authorization, automatic creation of allowed page patterns, storage of secrets and additional deployment stages. Publishers sending full referring page addresses may still need the documented, separately reviewed discussion-creation configuration. #435 owns the broader documentation refresh.
+- Runtime network checks, DNS queries, browser cookie-capability probes, wildcard authorization, automatic creation of allowed page patterns, storage of secrets and additional deployment stages. Publishers sending full referring page addresses may still need the documented, separately reviewed discussion-creation configuration. Retain that limitation in the #435 documentation refresh and the #388 hosted verification.
 - New widget assets or a demo redesign. Use the remote stylesheet, mount element and module established by #468 and the embedding investigation in #385.
 
 ## Acceptance Criteria
 
 1. A regular Netlify production page prefills an editable server origin. A preview or local page requires the installer to supply it. An explicit custom domain drives the API address and all snippet URLs without changing the Netlify project links.
 2. The Configure step accepts zero or more valid client origins, keeps a blank field for the next site, supports removal and preserves entries across step navigation. Invalid entries are identified and block completion and copying. The output contains each normalized origin once, with the server always authorized and no generated patterns.
-3. Identical origins and sibling sites under `example.com` and `example.co.uk` recommend Same-site sessions. Independent Netlify projects and GitHub Pages projects recommend Cross-site sessions. Unknown cases explain the uncertainty; a confirmed cross-site client still determines the recommendation in a mixed list. Adding or removing sites updates the recommendation, preserves an explicit mode choice and shows advisory feedback where needed.
+3. Identical origins and sibling sites under `example.com` and `example.co.uk` recommend Same-site sessions. Independent Netlify projects and GitHub Pages projects recommend Cross-site sessions. Unknown cases explain the uncertainty. A confirmed cross-site client still determines the recommendation in a mixed list. Adding or removing sites updates the recommendation, preserves an explicit mode choice and shows advisory feedback where needed. This includes deliberately activating a radio that was already selected.
 4. Connect produces a single import using the selected mode and canonical API address. Existing fields, key generation, redaction and copy fallbacks still work. Editing an address updates the configuration and the snippet without touching other settings. The snippet uses only service-hosted Simple Comment resources and the current three-element embed.
-5. The assistant works under the current plain HTTP local review command and in the unconfigured production build output. The configured production build excludes the classifier and passes the widget asset budgets.
+5. The assistant works under the current plain HTTP local review command and in the unconfigured production build output. It still starts and can copy settings when the classifier asset fails to load. The configured production build excludes the classifier and passes the widget asset budgets.
 
 ## Validation Strategy
 
 - Extend `scripts/installation-assistant.test.mjs` for normalized origins, exact list serialization, configured API address and selected mode. Cover empty clients, invalid and duplicate inputs, removal, custom domain, sibling/private suffixes, mixed lists, unknown classifications and recommendation precedence. Include a delimiter or pattern rejection case so user input cannot silently add another allowed origin.
-- Use the existing local static-server procedure to exercise Configure → Database → Connect at desktop and mobile widths. Check keyboard navigation, dynamic labels and removal, mode choice before and after address edits, advisory mismatches, invalid field focus, preview and manual copy. Inspect the copied settings and snippet with fictitious inputs and verify that editing sites preserves the signing key and database values. Confirm the form remains usable when classification cannot load.
+- Use the existing local static-server procedure to exercise Configure → Database → Connect at desktop and mobile widths. Check keyboard navigation, dynamic labels and removal, mode choice before and after address edits, advisory mismatches, invalid field focus, preview and manual copy. Inspect the copied settings and snippet with fictitious inputs and verify that editing sites preserves the signing key and database values. Activate an already selected radio by pointer and keyboard before adding a cross-site client, then check that the choice stays selected. Deliberately make the classifier module unavailable before page load. Verify that initialization, address validation, manual mode selection, and copying all work.
 - Exercise the real unconfigured build entry point and verify that the published assistant includes its local classifier and retains its separate static layout. Exercise the configured production widget build, check emitted assets and module/source-map inventory for any classifier code or data, and run the pinned-Node widget asset budget check. Use the repository's local CI parity command before opening the PR and record results or specific environment blockers.
+
+## Collaborative approval and conformance QC
+
+The maintainer approved the [reviewed plan revision](https://github.com/rendall/simple-comment/blob/38cd3f924168f9e4f6c3720b88ea411f060527fd/docs/plans/configure-installation-sites.md) in the implementation thread on December 13, 2026, following the PM's conformance review. This revision incorporates both reviewed clarifications. Checklist approval is the next checkpoint before implementation.
+
+- **Intent clarity issues** — None. The plan describes the server, client, sign-in choice and single handoff in terms an installer can follow.
+- **Missing required sections** — None. The plan includes the goal, intent, scope, acceptance criteria and validation strategy.
+- **Ambiguities or assumptions to resolve** — None for checklist authoring. Deliberate activation of an already selected radio preserves the choice. Classifier failure permits manual selection. Publisher referrer-policy follow-up stays with #435 and #388.
+- **Validation strategy gaps** — None. The browser checks expressly cover same-radio activation and a classifier that fails to load from a fresh page. The build checks cover both deployment paths and widget assets.
+- **Traceability readiness** — The scope, acceptance and validation sections have direct quotes for atomic checklist items.
+- **Pass/Fail** — Pass, ready for checklist authoring.
