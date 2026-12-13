@@ -87,8 +87,9 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Extend `scripts/installation-assistant.test.mjs` for normalized origins, exact list serialization, configured API address and selected mode.” (Validation Strategy)
     - “The output contains each normalized origin once, with the server always authorized and no generated patterns.” (Acceptance Criteria)
 
-- [ ] T02 `[classification]` Exercise the actual pinned PSL asset through `scripts/installation-assistant.test.mjs`. Cover exact origin, sibling hosts on `example.com` and `example.co.uk`, separate `netlify.app` and `github.io` projects, missing or uncertain site information, and no clients. Assert uncertainty with no recommendation for unknown-only and same-site plus unknown. Assert **Cross-site sessions** for cross-site plus unknown and same-site plus cross-site plus unknown. Record the pinned version and result.
+- [x] T02 `[classification]` Exercise the actual pinned PSL asset through `scripts/installation-assistant.test.mjs`. Cover exact origin, sibling hosts on `example.com` and `example.co.uk`, separate `netlify.app` and `github.io` projects, missing or uncertain site information, and no clients. Assert uncertainty with no recommendation for unknown-only and same-site plus unknown. Assert **Cross-site sessions** for cross-site plus unknown and same-site plus cross-site plus unknown. Record the pinned version and result.
   - Depends on: C04, C05.
+  - Evidence — All 17 assistant tests passed on Node 24.23.0. Tests used the shipped `tldts` 6.1.86 ES module and checked both private suffixes, both uncertain combinations and both cross-site plus unknown combinations.
   - Trace:
     - “Identical origins and sibling sites under `example.com` and `example.co.uk` recommend Same-site sessions.” (Acceptance Criteria)
     - “Independent Netlify projects and GitHub Pages projects recommend Cross-site sessions.” (Acceptance Criteria)

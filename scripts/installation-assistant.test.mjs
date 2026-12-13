@@ -11,6 +11,10 @@ import {
   serializeSettings,
   validateSetting,
 } from "../src/deployment-pages/installation-assistant/settings.js"
+import {
+  classifySite,
+  recommendSession,
+} from "../src/deployment-pages/installation-assistant/site-classification.js"
 
 const mixedCaseKey = "aB09".repeat(16)
 const replicaSetUri =
@@ -207,6 +211,51 @@ test("the nine-setting export preserves exact origins and the selected mode", ()
       PARTITIONED_COOKIES: partitioned,
     })
   }
+})
+
+test("the pinned suffix list distinguishes schemeful sites and exact origins", () => {
+  const cases = [
+    ["https://site.example.test", "https://site.example.test", "same-origin"],
+    ["https://comments.example.com", "https://www.example.com", "same-site"],
+    ["https://example.com", "https://example.com:8443", "same-site"],
+    [
+      "https://comments.example.co.uk",
+      "https://www.example.co.uk",
+      "same-site",
+    ],
+    ["https://comments.netlify.app", "https://other.netlify.app", "cross-site"],
+    ["https://comments.github.io", "https://other.github.io", "cross-site"],
+    ["https://example.com", "https://publisher.example.test", "unknown"],
+    ["https://example.com", "https://netlify.app", "unknown"],
+  ]
+  for (const [server, client, expected] of cases)
+    assert.equal(
+      classifySite(server, client),
+      expected,
+      `${server} and ${client}`
+    )
+})
+
+test("session recommendations prioritize a confirmed cross-site client", () => {
+  const server = "https://comments.example.com"
+  const same = "https://www.example.com"
+  const cross = "https://publisher.github.io"
+  const unknown = "https://publisher.example.test"
+  const cases = [
+    [[], "same-site"],
+    [[server, same], "same-site"],
+    [[unknown], null],
+    [[same, unknown], null],
+    [[cross, unknown], "cross-site"],
+    [[same, cross, unknown], "cross-site"],
+    [[unknown, same, cross], "cross-site"],
+  ]
+  for (const [clients, expected] of cases)
+    assert.equal(
+      recommendSession(server, clients),
+      expected,
+      clients.join(", ")
+    )
 })
 
 test("database names fit the 63-byte bound and supported character set", () => {
