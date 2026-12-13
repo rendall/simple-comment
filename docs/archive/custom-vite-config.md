@@ -1,6 +1,6 @@
 # Support custom Vite configurations
 
-**Status** · Agreed scope in [#471](https://github.com/rendall/simple-comment/issues/471). Implementation authorized in the maintainer request.
+**Status** · Archived after implementation. [Issue #471](https://github.com/rendall/simple-comment/issues/471) · [Implementation PR #472](https://github.com/rendall/simple-comment/pull/472)
 
 ## Goal
 

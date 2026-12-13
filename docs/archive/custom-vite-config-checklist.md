@@ -10,7 +10,7 @@ Source plan: [Custom Vite configurations](custom-vite-config.md)
   - Validate with T02.
 - [x] T01 `[validation]` Compare default build artifacts with the base and run local CI on the pinned toolchain.
   - Trace: “Compare production frontend output against the base” (Validation Strategy).
-  - Local CI reached the unchanged backend suites after the build and asset gates passed. Record the backend failures and follow-up checks in the PR evidence.
+  - All 42 default build files matched the base. The build and asset gates passed. A reduced-concurrency run passed all 1,477 application tests after the initial backend timeouts. [Validation evidence](https://github.com/rendall/simple-comment/pull/472)
 - [x] T02 `[validation]` Run the documented extension and inspect the custom pages and widget assets.
   - Trace: “Build the documented example as written and inspect HTML and embedding asset paths” (Validation Strategy).
 - [x] T03 `[validation]` Verify async replacement, build, dev and preview selection, working directory independence and malformed-config failure. Remove disposable fixtures.
