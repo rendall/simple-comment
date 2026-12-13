@@ -1,30 +1,16 @@
 # Development
 
-This guide explains how to set up, run, build, and test Simple Comment locally, whether you are working on your own customization or contributing to the project. For deploying an instance on your website, see the [installation guide](INSTALLATION.md). That hosted installation uses Atlas and does not require running the application or a MongoDB server locally. Use this development guide when you want to run, customize or test the software on your computer. See the [configuration reference](CONFIGURATION.md) for local and hosted settings. For submitting changes upstream, see the [contribution guide](../CONTRIBUTING.md).
+Start by [installing Simple Comment locally](INSTALLATION_LOCAL.md). That guide covers obtaining the source code, installing dependencies, configuring your database and running the application on your computer.
+
+This guide covers development, testing and customization. If you want to contribute changes upstream, see the [contribution guide](../CONTRIBUTING.md). For individual settings, see the [configuration reference](CONFIGURATION.md).
 
 ## Local development
 
-Assumes a unix-like environment, like Ubuntu.
-
 ### Contributor quick-start (canonical)
 
-- Use this section as the canonical contributor entry point for install, run, and validation commands.
-- Use deeper docs as secondary references when needed:
-  - [CI parity norms](norms/ci-parity.md) for CI/local parity governance details.
-  - [Cypress guide](CYPRESS.md) for Cypress configuration and troubleshooting specifics.
+Once your local installation is working, use the commands below to develop and validate your changes. The required GitHub checks use the same Node.js and Yarn versions specified in the local installation guide.
 
-### Installation
-
-Use the exact Node.js 24 release in [`.nvmrc`](../.nvmrc) and Yarn Classic 1.22.22. The required GitHub jobs use the same versions.
-
-1. Install [nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-1. `nvm install`
-1. `npm install --global yarn@1.22.22`
-1. `yarn install --frozen-lockfile --production=false`
-1. `yarn run build`
-1. Install and run [MongoDB Community Edition](https://www.mongodb.com/docs/manual/administration/install-community/)
-   - This is for local application runtime/development workflows such as `yarn run start`.
-   - Backend Jest tests use the repo's `@shelf/jest-mongodb` + `mongodb-memory-server` bootstrap and do not require a separately running local `mongod`.
+For CI requirements, see the [CI parity norms](norms/ci-parity.md). For browser testing, see the [Cypress guide](CYPRESS.md).
 
 ### Test
 
@@ -33,7 +19,7 @@ Use the exact Node.js 24 release in [`.nvmrc`](../.nvmrc) and Yarn Classic 1.22.
 After changing local notification settings, run this check before starting or restarting the backend. Notification settings are checked here rather than revalidated when the function starts. In Netlify, give **Builds** and **Functions** the same notification settings for each deployment, as described in the [notification guide](NOTIFICATIONS.md).
 
 1. `yarn run test:backend`
-   - Backend tests do not require `.env` on disk. Test env values are injected from `example.env` during Jest setup.
+   - Backend tests do not require a local `.env` file or a separately running MongoDB server. Test env values are injected from `example.env` during Jest setup.
    - Backend tests use the repo-managed Mongo test harness via `@shelf/jest-mongodb` and `jest-mongodb-config.js`; contributors do not need to export the old `MONGOMS_*` workaround variables.
    - The repo is intentionally staying on the modernized memory-server path for now while the broader "should tests later move to an actual local replica set?" question remains open in [issue #167](https://github.com/rendall/simple-comment/issues/167).
 2. `yarn run test:frontend`
@@ -54,12 +40,6 @@ After changing local notification settings, run this check before starting or re
   - CodeQL/security-analysis workflows.
   - CI runner/bootstrap setup steps, including checkout, Node setup, and global Yarn installation.
 
-### Usage
-
-1. `sudo systemctl start mongod` (q.v. [Linux](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/#run-mongodb-community-edition))
-1. `yarn run start`
-1. open http://localhost:5000/
-
 ### Installation Assistant
 
 The [Installation Assistant](../src/deployment-pages/installation-assistant/) is a standalone page. To review it, run this command from the repository root with Python 3:
@@ -77,7 +57,7 @@ Try each step at desktop and mobile widths. Check that values survive moving bet
 ### Frontend build/dev workflow
 
 - Current frontend stack:
-  - `svelte@^5.55.0`
+  - `svelte@^5.55.7`
   - `@sveltejs/vite-plugin-svelte@^4.0.0`
   - `vite@^6.4.5`
   - `svelte-preprocess@^6.0.3`
