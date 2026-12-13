@@ -14,3 +14,4 @@ globalConfig.json
 netlify.toml
 yarn-error.log
 yarn.lock
+/src/deployment-pages/installation-assistant/vendor/tldts-6.1.86.js
