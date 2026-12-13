@@ -706,6 +706,7 @@
             </button>
             <textarea
               id="manual-values"
+              class="copy-values"
               aria-label="Settings to copy manually"
               readonly
               rows="8"
@@ -765,6 +766,44 @@
             in as the owner and try posting a comment. You can then connect
             Simple Comment to your website.
           </p>
+          <section
+            aria-labelledby="embed-title"
+            class="handoff"
+            id="embed"
+            hidden
+          >
+            <h3 id="embed-title">Add comments to your website</h3>
+            <p>
+              Once your comment service is published, paste this snippet into
+              the HTML of the page or template on your client site where you
+              want the discussion to appear.
+            </p>
+            <pre id="embed-code" tabindex="0" aria-label="Embed HTML"></pre>
+            <div class="actions">
+              <button type="button" class="button" id="copy-embed">
+                Copy embed snippet
+              </button>
+            </div>
+            <p class="hint" role="status" id="embed-copy-status"></p>
+            <div id="embed-manual-copy" hidden>
+              <button
+                type="button"
+                class="secondary"
+                id="select-embed-manual"
+                aria-controls="embed-manual-values"
+              >
+                Select embed snippet for manual copy
+              </button>
+              <textarea
+                id="embed-manual-values"
+                class="copy-values"
+                aria-label="Embed snippet to copy manually"
+                readonly
+                rows="5"
+                hidden
+              ></textarea>
+            </div>
+          </section>
         </section>
       </div>
     </main>

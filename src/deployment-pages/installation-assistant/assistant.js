@@ -353,49 +353,106 @@ togglePreview.addEventListener("click", () => {
 document.addEventListener("settingschange", renderPreview)
 renderPreview()
 
-const copyStatus = document.getElementById("copy-status")
-const manualCopy = document.getElementById("manual-copy")
-const manualValues = document.getElementById("manual-values")
-let copyRevision = 0
+const bindCopy = ({
+  buttonId,
+  statusId,
+  manualId,
+  valuesId,
+  selectId,
+  read,
+  copied,
+  unavailable,
+}) => {
+  const status = document.getElementById(statusId)
+  const manual = document.getElementById(manualId)
+  const values = document.getElementById(valuesId)
+  let revision = 0
 
-const clearCopyResult = () => {
-  copyRevision += 1
-  copyStatus.textContent = ""
-  manualCopy.hidden = true
-  manualValues.hidden = true
-  manualValues.value = ""
+  const clear = () => {
+    revision += 1
+    status.textContent = ""
+    manual.hidden = true
+    values.hidden = true
+    values.value = ""
+  }
+
+  document.getElementById(buttonId).addEventListener("click", async () => {
+    clear()
+    const content = read()
+    if (!content) return
+    const started = revision
+    try {
+      await navigator.clipboard.writeText(content.text)
+      if (started === revision) status.textContent = copied(content)
+    } catch {
+      if (started !== revision) return
+      manual.hidden = false
+      status.textContent = unavailable
+    }
+  })
+
+  document.getElementById(selectId).addEventListener("click", () => {
+    const content = read()
+    if (!content) return
+    values.value = content.text
+    values.hidden = false
+    values.focus()
+    values.select()
+  })
+
+  return clear
 }
 
-document.addEventListener("settingschange", clearCopyResult)
-
-document.getElementById("copy-settings").addEventListener("click", async () => {
-  clearCopyResult()
-  if (showFirstInvalid()) return
-  const revision = copyRevision
-  const { text, omitted } = serializeSettings(readSettings())
-  try {
-    await navigator.clipboard.writeText(text)
-    if (revision !== copyRevision) return
-    copyStatus.textContent = omitted.length
+const clearSettingsCopy = bindCopy({
+  buttonId: "copy-settings",
+  statusId: "copy-status",
+  manualId: "manual-copy",
+  valuesId: "manual-values",
+  selectId: "select-manual",
+  read: () => (showFirstInvalid() ? null : serializeSettings(readSettings())),
+  copied: ({ omitted }) =>
+    omitted.length
       ? "Settings copied. Add " +
         omitted.join(", ") +
         " separately in Netlify using the original value."
-      : "Settings copied. Paste them into Netlify to save them."
-  } catch {
-    if (revision !== copyRevision) return
-    manualCopy.hidden = false
-    copyStatus.textContent =
-      "Clipboard unavailable. Select the settings below and use your browser’s Copy command."
-  }
+      : "Settings copied. Paste them into Netlify to save them.",
+  unavailable:
+    "Clipboard unavailable. Select the settings below and use your browser’s Copy command.",
+})
+document.addEventListener("settingschange", clearSettingsCopy)
+
+const embed = document.getElementById("embed")
+const embedCode = document.getElementById("embed-code")
+const clearEmbedCopy = bindCopy({
+  buttonId: "copy-embed",
+  statusId: "embed-copy-status",
+  manualId: "embed-manual-copy",
+  valuesId: "embed-manual-values",
+  selectId: "select-embed-manual",
+  read: () => (embed.hidden ? null : { text: embedCode.textContent }),
+  copied: () => "Embed snippet copied.",
+  unavailable:
+    "Clipboard unavailable. Select the embed snippet below and use your browser’s Copy command.",
 })
 
-document.getElementById("select-manual").addEventListener("click", () => {
-  if (showFirstInvalid()) return
-  manualValues.value = serializeSettings(readSettings()).text
-  manualValues.hidden = false
-  manualValues.focus()
-  manualValues.select()
-})
+const renderEmbed = () => {
+  const server = normalizeOrigin(addressInput.value)
+  const snippet = server
+    ? `<link rel="stylesheet" href="${server}/css/simple-comment-style.css">
+
+<div id="simple-comment"></div>
+
+<script type="module" src="${server}/js/simple-comment.js"></script>`
+    : ""
+  if (embedCode.textContent !== snippet) {
+    embedCode.textContent = snippet
+    clearEmbedCopy()
+  }
+  embed.hidden = !snippet
+}
+
+document.addEventListener("settingschange", renderEmbed)
+renderEmbed()
 
 const projectSlug =
   productionOrigin(location.href) && trustedProjectSlug(location.hostname)

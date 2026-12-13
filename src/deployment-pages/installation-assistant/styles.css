@@ -424,7 +424,8 @@ input[aria-invalid="true"] {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-#preview-values {
+#preview-values,
+#embed-code {
   margin: 0;
   font-size: 0.84rem;
   line-height: 1.6;
@@ -433,7 +434,7 @@ input[aria-invalid="true"] {
   margin: 0.65rem 0 0;
 }
 
-#manual-values {
+.copy-values {
   display: block;
   width: 100%;
   margin-top: 0.75rem;
