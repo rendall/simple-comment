@@ -397,6 +397,43 @@
                 </div>
               </template>
             </fieldset>
+            <fieldset class="site-group session-modes">
+              <legend>Sign-in sessions</legend>
+              <div class="session-option">
+                <input
+                  type="radio"
+                  id="same-site-sessions"
+                  name="session-mode"
+                  value="same-site"
+                  aria-describedby="same-site-help"
+                  checked
+                />
+                <div>
+                  <label for="same-site-sessions">Same-site sessions</label>
+                  <p class="hint" id="same-site-help">
+                    Use for the server site itself or sites that share its main
+                    domain, such as www.example.com and comments.example.com.
+                  </p>
+                </div>
+              </div>
+              <div class="session-option">
+                <input
+                  type="radio"
+                  id="cross-site-sessions"
+                  name="session-mode"
+                  value="cross-site"
+                  aria-describedby="cross-site-help"
+                />
+                <div>
+                  <label for="cross-site-sessions">Cross-site sessions</label>
+                  <p class="hint" id="cross-site-help">
+                    Use for unrelated websites. This keeps sign-ins separate on
+                    each site using partitioned cookies.
+                  </p>
+                </div>
+              </div>
+              <p class="hint" role="status" id="session-recommendation"></p>
+            </fieldset>
           </div>
           <details id="advanced">
             <summary>Advanced service settings</summary>

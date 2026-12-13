@@ -48,7 +48,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Recommend it when there are no clients or all clients are known to be same-site.” (Recommend a session mode)
     - “Otherwise show uncertainty with neither mode recommended.” (Recommend a session mode)
 
-- [ ] C06 `[sessions]` Add the two session radios in `src/deployment-pages/installation-assistant/index.html`, `assistant.js` and `styles.css` where needed. Start on Same-site sessions and follow confident advice until deliberate radio activation, including pointer or keyboard activation of the already selected choice. Explain unknown and mismatch states inline. A warning changes neither the explicit choice nor readiness. Keep the recommendation update callable so the classifier can become available independently of these controls.
+- [x] C06 `[sessions]` Add the two session radios in `src/deployment-pages/installation-assistant/index.html`, `assistant.js` and `styles.css` where needed. Start on Same-site sessions and follow confident advice until deliberate radio activation, including pointer or keyboard activation of the already selected choice. Explain unknown and mismatch states inline. A warning changes neither the explicit choice nor readiness. Keep the recommendation update callable so the classifier can become available independently of these controls.
   - Depends on: C03, C05.
   - Verify with T03.
   - Trace:

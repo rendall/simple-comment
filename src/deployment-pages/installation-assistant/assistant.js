@@ -63,8 +63,11 @@ for (const button of assistant.querySelectorAll("[data-step], [data-go]")) {
   )
 }
 
-const inputs = Array.from(assistant.querySelectorAll("input[name]"))
+const settingInputs = "input[name]:not([type=radio])"
+const inputs = Array.from(assistant.querySelectorAll(settingInputs))
 const touched = new Set()
+const addressInput = document.getElementById("service-origin")
+addressInput.value = productionOrigin(location.href)
 const clientSites = document.getElementById("client-sites")
 const clientTemplate = document.getElementById("client-site-row")
 const clientInputs = () => Array.from(clientSites.querySelectorAll("input"))
@@ -165,6 +168,65 @@ const refreshClientRows = () => {
 
 refreshClientRows()
 
+const sessionInputs = Array.from(
+  assistant.querySelectorAll('input[name="session-mode"]')
+)
+const sessionStatus = document.getElementById("session-recommendation")
+let explicitMode = null
+let sessionRecommendation = (server, clients) =>
+  clients.every(client => client === server) ? "same-site" : null
+
+const showSessionAdvice = (message, mismatch = false) => {
+  sessionStatus.dataset.mismatch = String(mismatch)
+  if (sessionStatus.textContent !== message) sessionStatus.textContent = message
+}
+
+const refreshSessionRecommendation = () => {
+  const server = normalizeOrigin(addressInput.value)
+  const clients = clientInputs()
+    .map(input => normalizeOrigin(input.value))
+    .filter(Boolean)
+  const advice = sessionRecommendation(server, clients)
+  if (!advice) {
+    showSessionAdvice(
+      "We couldn’t tell whether these addresses belong to the same site. Choose the mode that matches your setup."
+    )
+    return
+  }
+  const mismatch = Boolean(explicitMode && advice !== explicitMode)
+  const recommended = sessionInputs.find(input => input.value === advice)
+  if (!explicitMode) recommended.checked = true
+  const label = recommended.labels[0].textContent
+  const crossSiteWarning =
+    "Visitors might have trouble signing in on the unrelated client sites. We recommend selecting Cross-site sessions above."
+  const sameSiteWarning =
+    "These addresses can share same-site sign-in sessions. We recommend selecting Same-site sessions above."
+  const warning = advice === "cross-site" ? crossSiteWarning : sameSiteWarning
+  showSessionAdvice(
+    `${label} recommended.${mismatch ? ` ${warning}` : ""}`,
+    mismatch
+  )
+}
+
+const selectSessionMode = event => {
+  const mode = event.currentTarget.value
+  if (mode === explicitMode) return
+  explicitMode = mode
+  window.addEventListener("beforeunload", confirmLeaving)
+  settingsChanged()
+}
+
+for (const input of sessionInputs) {
+  // An already-checked radio can be affirmed without a change event. Chromium
+  // also omits click when Space is pressed on the current choice.
+  input.addEventListener("click", selectSessionMode)
+  input.addEventListener("change", selectSessionMode)
+  input.addEventListener("keydown", event => {
+    if (event.key === " " && input.checked) selectSessionMode(event)
+  })
+}
+document.addEventListener("settingschange", refreshSessionRecommendation)
+
 for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
   const input = document.getElementById(toggle.dataset.toggle)
   const label = input.labels[0].textContent.toLowerCase()
@@ -179,7 +241,7 @@ for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
 }
 
 const showFirstInvalid = (step = null) => {
-  const fields = Array.from(assistant.querySelectorAll("input[name]"))
+  const fields = Array.from(assistant.querySelectorAll(settingInputs))
   const candidates = step
     ? fields.filter(input => document.getElementById(step).contains(input))
     : fields
@@ -204,9 +266,6 @@ continueButtons.store.addEventListener("click", () => {
   if (!showFirstInvalid("store")) selectStep("connect")
 })
 document.addEventListener("settingschange", refreshProgress)
-
-const addressInput = document.getElementById("service-origin")
-addressInput.value = productionOrigin(location.href)
 
 const keyInput = document.getElementById("signing-key")
 const fallback = document.getElementById("manual-fallback")
