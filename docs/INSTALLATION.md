@@ -484,6 +484,8 @@ The source of the default stylesheet is [`src/scss/simple-comment-style.scss`](.
 
 For more detail, see the [styling guide](STYLING.md).
 
+Developers who want to replace the pages served by their Simple Comment site can [use a custom Vite configuration](DEVELOPMENT.md#customizing-your-server-site).
+
 ### Email notifications
 
 Simple Comment can email your moderators when someone posts a comment or reply or changes its text. Notifications are **off until you configure an email provider**.
