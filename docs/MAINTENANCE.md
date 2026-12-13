@@ -52,7 +52,7 @@ For an authentication rollback, rebuild a compatible release with a fresh key, t
 
 ## Upgrading an existing installation
 
-Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](plans/database-index-setup.md#staging-and-rollout)
+Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](archive/database-index-setup.md#staging-and-rollout)
 
 ```sh
 yarn setup:database --check --only=comments.parentId
@@ -60,7 +60,7 @@ yarn setup:database --only=comments.parentId
 yarn setup:database --check --only=comments.parentId
 ```
 
-After the parent index is in place, use the same sequence for the comment and topic ID index. [Comment ID rollout procedure](plans/comment-id-index.md#staging-and-rollout)
+After the parent index is in place, use the same sequence for the comment and topic ID index. [Comment ID rollout procedure](archive/comment-id-index.md#staging-and-rollout)
 
 ```sh
 yarn setup:database --check --only=comments.id
@@ -74,7 +74,7 @@ For a comment index rollback, use Atlas or your MongoDB administrative tool to r
 
 ## Upgrading the user ID index
 
-Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](plans/unique-user-id-index.md#account-write-gate-and-rollback)
+Before the approved maintenance window, confirm the target and backup, rehearse on a copy, and inspect with `yarn setup:database --check --only=users.id`. A missing index gives a nonzero result and can be built if the target has no conflict. Setup validates the stored IDs of active accounts and deleted-account reservations even when it finds a compatible unique index. Resolve reported conflicts through a separate reviewed procedure that preserves account and reservation data during setup. [Account index rollout procedure](archive/unique-user-id-index.md#account-write-gate-and-rollback)
 
 Use the deployment's controls to suspend all account-writing routes and drain work already in flight. Cover `POST /user`, account updates and deletion under `/user/{id}`, guest creation in `POST /gauth`, and owner initialization in `POST /auth`. Include authenticated owner profile reads if an older deployment can still initialize the owner that way. Pause scripts and other services that write to the accounts collection. If those API routes cannot be isolated, use a short API maintenance window.
 
@@ -95,7 +95,7 @@ Retain the unique `users.id` index during ordinary application rollback. Keep ac
 | `missing` in check mode                               | A nonzero exit is expected. Review whether the selected index is eligible to be created before applying it.                                                                                               |
 | `conflict`, `unknown`, or still `missing` after apply | Stop. Preserve the existing records and index definitions. Reinspect before retrying; an interrupted build may still be running. Keep account writes paused while the unique user ID index is unverified. |
 
-See the [shared command behavior](plans/database-index-setup.md#command-behavior). Do not use an unscoped apply to recreate an intentionally rolled-back index.
+See the [shared command behavior](archive/database-index-setup.md#command-behavior). Do not use an unscoped apply to recreate an intentionally rolled-back index.
 
 ## Pause account writes safely
 
