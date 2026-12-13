@@ -373,6 +373,26 @@ If your Netlify project is private, consult [Netlify's project visibility guide]
 
 #### Embed the widget
 
+##### Embed directly from your comment service
+
+For a separate website, you can load the widget directly from your own Simple Comment deployment. Build and redeploy the service with `SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions`. Include your website's exact origin in `ALLOW_ORIGIN` and follow the [partitioned-session guidance](CONFIGURATION.md#partitioned-sessions) if the site and API are cross-site.
+
+Add the stylesheet to the page's head and the remaining two elements where the discussion should appear. Replace `https://comments.example.com` with the HTTPS address of your own deployed service.
+
+```html
+<link
+  rel="stylesheet"
+  href="https://comments.example.com/css/simple-comment-style.css"
+/>
+<div id="simple-comment"></div>
+<script
+  type="module"
+  src="https://comments.example.com/js/simple-comment.js"
+></script>
+```
+
+The service supplies the stylesheet, fonts, and any additional modules the widget loads. If your website sets a Content Security Policy, allow these resources and API requests from the service's origin. Continue to [Check your installation](#5-check-your-installation).
+
 ##### Get the widget files
 
 The widget consists of a JavaScript module, a stylesheet and their supporting files. If you chose step 4.2, the files are already available on your combined Netlify deployment. Skip to [Make a test page](#make-a-test-page).
@@ -393,7 +413,7 @@ yarn build:frontend
 
 The generated frontend files are in the `dist/` folder. This step does not require the deployment's owner password or JWT secret on your computer.
 
-From the same build, publish the generated `js/` and `css/` directories, any generated `assets/` directory, and any other supporting public assets they reference on your website. Preserve the relative directory structure. The entry module can import other generated modules, so copying only `simple-comment.js` is not sufficient. Do not copy backend packages, your source checkout, `.env`, or private moderation files. You do not need to replace your website's HTML pages with the demonstration pages.
+From the same build, publish the generated `js/` and `css/` directories, any generated `assets/` directory, and any other supporting public assets they reference on your website. Preserve the relative directory structure. To use the default fonts, publish the generated `font/` directory at your website's root. The entry module can import other generated modules, so copying only `simple-comment.js` is not sufficient. Do not copy backend packages, your source checkout, `.env`, or private moderation files. You do not need to replace your website's HTML pages with the demonstration pages.
 
 **Checkpoint:** The JavaScript entry point, stylesheet and supporting files should be available on your website. Do not mix files from different builds.
 
@@ -463,6 +483,8 @@ The supplied stylesheet is a starting point. Add your own CSS after it to custom
 The source of the default stylesheet is [`src/scss/simple-comment-style.scss`](../src/scss/simple-comment-style.scss). If you prefer to customize that source instead of overriding its CSS, rebuild the frontend and publish the resulting stylesheet.
 
 For more detail, see the [styling guide](STYLING.md).
+
+Developers who want to replace the pages served by their Simple Comment site can [use a custom Vite configuration](DEVELOPMENT.md#customizing-your-server-site).
 
 ### Email notifications
 
