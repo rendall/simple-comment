@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process"
-import { copyFileSync, lstatSync, mkdirSync, rmSync } from "node:fs"
+import { cpSync, lstatSync, mkdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -42,9 +42,10 @@ if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
     mkdirSync(directory)
   }
   rmSync(join(netlifyState, "functions"), { recursive: true, force: true })
-  copyFileSync(
-    join(root, "src/deployment-pages/welcome.html"),
-    join(root, "dist/index.html")
+  cpSync(
+    join(root, "src/deployment-pages/installation-assistant"),
+    join(root, "dist"),
+    { recursive: true }
   )
-  console.info("Published the Simple Comment welcome page.")
+  console.info("Published the Simple Comment Installation Assistant.")
 }

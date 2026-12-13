@@ -15,6 +15,54 @@ $highlight-text-color: color.scale(
   $saturation: -70%
 );
 
+@font-face {
+  font-family: "SimpleComment interface";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url(/font/IBMPlexSans-Text.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "SimpleComment input";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url(/font/IBMPlexMono-Text.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "SimpleComment comment";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url(/font/IBMPlexSans-Regular.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "SimpleComment comment";
+  font-style: normal;
+  font-weight: bold;
+  font-display: swap;
+  src: url(/font/IBMPlexSans-Bold.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "SimpleComment comment";
+  font-style: italic;
+  font-weight: normal;
+  font-display: swap;
+  src: url(/font/IBMPlexSans-Italic.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "SimpleComment comment";
+  font-style: italic;
+  font-weight: bold;
+  font-display: swap;
+  src: url(/font/IBMPlexSans-BoldItalic.woff2) format("woff2");
+}
+
 .simple-comment {
   // resets
   -moz-osx-font-smoothing: grayscale;
@@ -22,7 +70,7 @@ $highlight-text-color: color.scale(
   background-color: $body-background;
   color: $text-color;
   font-family:
-    var(--interface-font-family),
+    var(--interface-font-family, "SimpleComment interface"),
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
@@ -49,7 +97,7 @@ $highlight-text-color: color.scale(
   input,
   textarea {
     border: 1px solid $primary-color;
-    font-family: var(--input-font-family), monospace;
+    font-family: var(--input-font-family, "SimpleComment input"), monospace;
     font-size: 1.2rem;
     padding: 0.5rem;
     width: 100%;
@@ -389,7 +437,7 @@ $highlight-text-color: color.scale(
 
         .comment-body {
           font-family:
-            var(--comment-font-family),
+            var(--comment-font-family, "SimpleComment comment"),
             -apple-system,
             BlinkMacSystemFont,
             "Segoe UI",

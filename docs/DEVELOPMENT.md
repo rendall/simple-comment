@@ -60,12 +60,26 @@ After changing local notification settings, run this check before starting or re
 1. `yarn run start`
 1. open http://localhost:5000/
 
+### Installation Assistant
+
+The [Installation Assistant](../src/deployment-pages/installation-assistant/) is a standalone page. To review it, run this command from the repository root with Python 3:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory src/deployment-pages/installation-assistant
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The page runs with a static server and a browser. You can skip dependency installation, the application build, Netlify, and MongoDB.
+
+Use fictitious values. Keep the suggested owner username and database name, enter a test password, and use `owner@example.test` for the contact email. The production site address starts blank on localhost. Enter `https://my-comments.example.test` there and try `mongodb+srv://review:fake-password@cluster.example.test/?retryWrites=true` as the connection string.
+
+Try each step at desktop and mobile widths. Check that values survive moving between steps and that the copied settings match the revealed preview. Paste the result into a local text editor to inspect it.
+
 ### Frontend build/dev workflow
 
 - Current frontend stack:
   - `svelte@^5.55.0`
   - `@sveltejs/vite-plugin-svelte@^4.0.0`
-  - `vite@^6.4.2`
+  - `vite@^6.4.5`
   - `svelte-preprocess@^6.0.3`
 - `yarn run build:frontend` uses Vite (`vite.config.ts`) and emits frontend artifacts to `dist`.
 - `yarn run start:backend` builds the backend functions once and then serves them at `http://localhost:9999/.netlify/functions/`.
@@ -78,6 +92,93 @@ After changing local notification settings, run this check before starting or re
   - `./js/simple-comment.js`
   - `/js/simple-comment.js`
   - `/js/simple-comment-icebreakers.js`
+
+### Customizing your server site
+
+Forks can own their server-site pages and Vite settings without editing the upstream files they will receive on the next sync. Put your config in `vite.custom.config.ts` at the repository root and keep your pages and supporting files under `custom/`. These paths are reserved for adopters and can be committed to your fork.
+
+The normal build, watch, dev, and preview commands all use `vite.config.ts`. It loads your custom config when present and otherwise uses `vite.default.config.ts`. Vite passes the current command, mode, and preview state to an async config as usual. A broken custom config stops the command with an error. Restart a running Vite process after adding, removing, or editing the custom config.
+
+#### Extend the default
+
+This example publishes a new homepage and a second page at `/admin.html`. It keeps the widget entries, output settings, and upstream `src/static` public assets from the default config. Create `vite.custom.config.ts` with the following content.
+
+```ts
+import { fileURLToPath } from "node:url"
+import { defineConfig } from "vite"
+import upstreamConfig from "./vite.default.config"
+
+const here = (file: string) => fileURLToPath(new URL(file, import.meta.url))
+
+export default defineConfig(async env => {
+  const config = await upstreamConfig(env)
+  const inputs = config.build?.rollupOptions?.input
+  if (!inputs || typeof inputs === "string" || Array.isArray(inputs)) {
+    throw new Error("Expected named entries in the upstream Vite config.")
+  }
+  const serviceEntries = Object.fromEntries(
+    Object.entries(inputs).filter(([, file]) => !file.endsWith(".html"))
+  )
+
+  return {
+    ...config,
+    root: here("./custom"),
+    build: {
+      ...config.build,
+      rollupOptions: {
+        ...config.build?.rollupOptions,
+        input: {
+          ...serviceEntries,
+          site: here("./custom/index.html"),
+          admin: here("./custom/admin.html"),
+        },
+      },
+    },
+  }
+})
+```
+
+Save the homepage as `custom/index.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Field Notes</title>
+  </head>
+  <body>
+    <h1>Field Notes</h1>
+    <p><a href="/admin.html">Site notes</a></p>
+  </body>
+</html>
+```
+
+Save the second page as `custom/admin.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Site notes</title>
+  </head>
+  <body>
+    <h1>Site notes</h1>
+    <p><a href="/">Back to Field Notes</a></p>
+  </body>
+</html>
+```
+
+Run `yarn run build:frontend`. Vite emits `dist/index.html` and `dist/admin.html` from their filenames relative to `custom/`, which is the Vite root in this example. The input keys `site` and `admin` label entries. Changing the key leaves the HTML filename tied to the source path. To relocate a page, put its source at the desired path relative to the Vite root and use that file as an input. Run `yarn run dev:frontend` to edit the pages live or `yarn run start:frontend` to rebuild and preview the published output.
+
+#### Replace the default
+
+For a different frontend stack or layout, export a complete Vite config from the same reserved file. The selector uses that config as supplied. Set `root`, the HTML inputs, and the output and public asset paths you need. The Netlify deploy still publishes `dist`. The Installation Assistant and the backend Functions are built separately.
+
+If your comment service serves embeds, keep `/js/simple-comment.js`, `/css/simple-comment-style.css`, `/font/`, and the supporting chunks under `/assets/` available together. Keep `/js/simple-comment-icebreakers.js` if you use icebreakers. Preserve the `SIMPLE_COMMENT_API_URL` build setting and use the correct service URL for your embeds and local proxies. Keep these paths compatible with any published embed snippets.
+
+The reserved files avoid conflicts caused by editing upstream configuration or pages. After syncing an upstream release, rebuild and verify your pages and embeds. Update the custom config if the upstream build contracts you depend on change.
 
 ## House style
 
