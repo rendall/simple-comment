@@ -96,16 +96,22 @@ All three requirements (`comments.parentId`, `comments.id` and `users.id`) shoul
 
 ## 5. Run Simple Comment
 
-Check the local environment and start the application:
+Check the local environment and build the application:
 
 ```sh
 yarn test:environment
+yarn run build
+```
+
+Once both commands have completed successfully, start Simple Comment:
+
+```sh
 yarn run start
 ```
 
-The start command builds and runs the frontend and local API. Keep the terminal open while using the application.
+This starts the frontend and backend servers. The frontend is often ready before the backend. Wait until both servers are running and ready, even if the frontend address has already appeared in the terminal.
 
-Open [http://localhost:5000/](http://localhost:5000/) in your browser. You should see your local Simple Comment page.
+Keep the terminal open and open [http://localhost:5000/](http://localhost:5000/) in your browser. You should see your local Simple Comment page.
 
 Select **Login**, enter the owner username and password from your `.env` file, and post a test comment. Reload the page to confirm it was saved.
 
