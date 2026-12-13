@@ -47,12 +47,6 @@ You can also use a separate hosted MongoDB database for local experimentation, b
 
 ## 3. Configure your local installation
 
-Generate a private signing key:
-
-```sh
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
-
 Copy the supplied [`example.env`](../example.env) to a file named `.env` in the project directory (beside `package.json`):
 
 ```sh
@@ -73,7 +67,13 @@ SIMPLE_COMMENT_API_URL=/.netlify/functions
 PARTITIONED_COOKIES=false
 ```
 
-Replace the signing-key and password placeholders and enter your chosen contact email address. If your MongoDB server requires authentication, use its actual private connection string.
+Generate your private signing key by running this command in your terminal:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Copy the output and paste it into `.env` as the value of `JWT_SECRET`, replacing `YOUR_GENERATED_SIGNING_KEY`. Replace the owner password placeholder with your own strong password and enter your chosen contact email address. If your MongoDB server requires authentication, use its actual private connection string.
 
 Keep the relative API address and same-site session mode for this local setup. The frontend and API are available together through the local development proxy.
 
