@@ -230,6 +230,6 @@ Now that your installation is working, you can explore its other capabilities.
 - [Configuration](CONFIGURATION.md) — Explore advanced settings.
 - [Development](DEVELOPMENT.md) — Build, customize and extend Simple Comment.
 
-If you prefer to prepare the database or configure your service yourself, see [Manual installation](INSTALLATION_MANUAL.md).
+If you want to experiment with Simple Comment on your own computer, see [Run Simple Comment locally](INSTALLATION_LOCAL.md). A local installation is not required for the hosted installation described here.
 
 If you encounter a problem or find something in these instructions confusing, please [let us know](https://github.com/rendall/simple-comment/issues). Never include passwords, connection strings or other private credentials in an issue report.
