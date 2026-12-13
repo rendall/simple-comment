@@ -3,6 +3,7 @@ import {
   serializeSettings,
   createSigningKey,
   isStepReady,
+  normalizeOrigin,
   productionOrigin,
   validateSetting,
 } from "./settings.js"
@@ -65,8 +66,13 @@ for (const button of assistant.querySelectorAll("[data-step], [data-go]")) {
 const inputs = Array.from(assistant.querySelectorAll("input[name]"))
 const touched = new Set()
 
-const readSettings = () =>
-  Object.fromEntries(inputs.map(input => [input.name, input.value]))
+const readSettings = () => {
+  const settings = Object.fromEntries(
+    inputs.map(input => [input.name, input.value])
+  )
+  settings.ALLOW_ORIGIN = normalizeOrigin(settings.ALLOW_ORIGIN)
+  return settings
+}
 
 const confirmLeaving = event => {
   event.preventDefault()
@@ -134,11 +140,6 @@ document.addEventListener("settingschange", refreshProgress)
 
 const addressInput = document.getElementById("service-origin")
 addressInput.value = productionOrigin(location.href)
-if (!addressInput.value) {
-  document
-    .getElementById("confirm-address")
-    .append(addressInput.closest(".field"))
-}
 
 const keyInput = document.getElementById("signing-key")
 const fallback = document.getElementById("manual-fallback")

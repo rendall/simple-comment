@@ -331,7 +331,44 @@
               ></small>
             </div>
           </div>
-          <div id="confirm-address"></div>
+          <div class="fields" id="site-settings">
+            <div class="field">
+              <label for="service-origin">Server site</label>
+              <details class="field-help">
+                <summary aria-label="Help with the server site">
+                  <img
+                    src="./assets/circle-question-mark.svg"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </summary>
+                <p>
+                  This is the HTTPS address that runs your Simple Comment
+                  service. Keep the detected address or enter the custom domain
+                  you use for the service.
+                </p>
+              </details>
+              <input
+                type="text"
+                name="ALLOW_ORIGIN"
+                id="service-origin"
+                required
+                aria-describedby="service-origin-help service-origin-error"
+                autocomplete="off"
+                placeholder="https://my-comments.example.test"
+                spellcheck="false"
+                autocapitalize="none"
+                inputmode="url"
+              /><small class="hint" id="service-origin-help"
+                >Use the HTTPS address without a page path.</small
+              ><small
+                class="field-error"
+                id="service-origin-error"
+                hidden
+              ></small>
+            </div>
+          </div>
           <details id="advanced">
             <summary>Advanced service settings</summary>
             <div class="detail-body">
@@ -395,45 +432,6 @@
                 Generate a new key
               </button>
               <div id="service-addresses" class="fields">
-                <div class="field">
-                  <label for="service-origin">Production site address</label>
-                  <details class="field-help">
-                    <summary aria-label="Help with production site address">
-                      <img
-                        src="./assets/circle-question-mark.svg"
-                        width="16"
-                        height="16"
-                        alt=""
-                      />
-                    </summary>
-                    <p>
-                      This is the main HTTPS address of your Simple Comment
-                      installation. It allows discussions to take place on your
-                      Simple Comment site. Keep the detected address, or enter
-                      your installation’s address without a path or trailing
-                      slash.
-                    </p>
-                  </details>
-                  <input
-                    type="text"
-                    name="ALLOW_ORIGIN"
-                    id="service-origin"
-                    required
-                    aria-describedby="service-origin-help service-origin-error"
-                    autocomplete="off"
-                    placeholder="https://my-comments.example.test"
-                    spellcheck="false"
-                    autocapitalize="none"
-                    inputmode="url"
-                  /><small class="hint" id="service-origin-help"
-                    >Use the HTTPS address without a path or trailing
-                    slash.</small
-                  ><small
-                    class="field-error"
-                    id="service-origin-error"
-                    hidden
-                  ></small>
-                </div>
                 <div class="field">
                   <label for="api-path">Comment API address</label>
                   <details class="field-help">

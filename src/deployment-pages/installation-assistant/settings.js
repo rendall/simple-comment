@@ -80,12 +80,10 @@ const validators = {
       ? ""
       : "Use a database name of up to 63 bytes without spaces, slashes, dots, dollar signs or double quotes.",
   DB_CONNECTION_STRING: checkMongoUri,
-  ALLOW_ORIGIN: value => {
-    const site = parseAddress(value)
-    return site?.protocol === "https:" && site.origin === value
+  ALLOW_ORIGIN: value =>
+    normalizeOrigin(value)
       ? ""
-      : "Enter the production HTTPS address without a path or trailing slash."
-  },
+      : "Enter the HTTPS address of your server site without a page path.",
   SIMPLE_COMMENT_API_URL: value => {
     const relative = value.startsWith("/") && !value.startsWith("//")
     const url = parseAddress(value)

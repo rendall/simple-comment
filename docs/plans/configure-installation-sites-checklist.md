@@ -16,7 +16,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Parse complete HTTPS origins with the URL API.” (Configure addresses)
     - “Reject credentials, paths, query strings, fragments and host syntax that could be interpreted as a list separator or pattern.” (Configure addresses)
 
-- [ ] C02 `[configure]` Wire the editable Server site field in `src/deployment-pages/installation-assistant/index.html` and `assistant.js` to C01 and the existing `productionOrigin` helper in `settings.js`. Explain the service address, keep custom-domain edits and preserve the existing focus and field-help patterns. Keep dashboard links derived from the detected Netlify project even after editing the server field.
+- [x] C02 `[configure]` Wire the editable Server site field in `src/deployment-pages/installation-assistant/index.html` and `assistant.js` to C01 and the existing `productionOrigin` helper in `settings.js`. Explain the service address, keep custom-domain edits and preserve the existing focus and field-help patterns. Keep dashboard links derived from the detected Netlify project even after editing the server field.
   - Depends on: C01.
   - Verify with T01 and T03.
   - Trace:
