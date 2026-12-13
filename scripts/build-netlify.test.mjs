@@ -9,6 +9,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -115,8 +116,14 @@ for (const [scenario, settings] of Object.entries(welcomeCases)) {
     const dist = join(root, "dist")
     const entries = readdirSync(assistant, { recursive: true }).sort()
     assert.deepEqual(readdirSync(dist, { recursive: true }).sort(), entries)
+    assert.ok(
+      readdirSync(join(dist, "vendor")).some(file =>
+        /^tldts-\d+\.\d+\.\d+\.js$/.test(file)
+      ),
+      "the published assistant needs a local classifier asset"
+    )
     for (const entry of entries) {
-      if (entry === "assets") continue
+      if (statSync(join(dist, entry)).isDirectory()) continue
       assert.deepEqual(
         readFileSync(join(dist, entry)),
         readFileSync(new URL(entry.replaceAll("\\", "/"), assistant))

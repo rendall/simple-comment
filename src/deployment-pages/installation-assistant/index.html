@@ -331,7 +331,110 @@
               ></small>
             </div>
           </div>
-          <div id="confirm-address"></div>
+          <div class="fields" id="site-settings">
+            <div class="field">
+              <label for="service-origin">Server site</label>
+              <details class="field-help">
+                <summary aria-label="Help with the server site">
+                  <img
+                    src="./assets/circle-question-mark.svg"
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </summary>
+                <p>
+                  This is the HTTPS address that runs your Simple Comment
+                  service. Keep the detected address or enter the custom domain
+                  you use for the service.
+                </p>
+              </details>
+              <input
+                type="text"
+                name="server-origin"
+                id="service-origin"
+                required
+                aria-describedby="service-origin-help service-origin-error"
+                autocomplete="off"
+                placeholder="https://my-comments.example.test"
+                spellcheck="false"
+                autocapitalize="none"
+                inputmode="url"
+              /><small class="hint" id="service-origin-help"
+                >Use the HTTPS address without a page path.</small
+              ><small
+                class="field-error"
+                id="service-origin-error"
+                hidden
+              ></small>
+            </div>
+            <fieldset class="site-group" aria-describedby="client-sites-help">
+              <legend>Client sites</legend>
+              <p class="hint" id="client-sites-help">
+                Add the HTTPS addresses of any websites where discussions should
+                appear. Your server site is already allowed. You can leave this
+                blank if you only want comments on the server site.
+              </p>
+              <div id="client-sites" class="client-sites"></div>
+              <template id="client-site-row">
+                <div class="field">
+                  <label></label>
+                  <div class="client-site-control">
+                    <input
+                      type="text"
+                      name="client-origin"
+                      autocomplete="off"
+                      spellcheck="false"
+                      autocapitalize="none"
+                      inputmode="url"
+                      placeholder="https://www.example.com"
+                    />
+                    <button type="button" class="secondary" hidden>
+                      Remove
+                    </button>
+                  </div>
+                  <small class="field-error" hidden></small>
+                </div>
+              </template>
+            </fieldset>
+            <fieldset class="site-group session-modes">
+              <legend>Sign-in sessions</legend>
+              <div class="session-option">
+                <input
+                  type="radio"
+                  id="same-site-sessions"
+                  name="session-mode"
+                  value="same-site"
+                  aria-describedby="same-site-help"
+                  checked
+                />
+                <div>
+                  <label for="same-site-sessions">Same-site sessions</label>
+                  <p class="hint" id="same-site-help">
+                    Use for the server site itself or sites that share its main
+                    domain, such as www.example.com and comments.example.com.
+                  </p>
+                </div>
+              </div>
+              <div class="session-option">
+                <input
+                  type="radio"
+                  id="cross-site-sessions"
+                  name="session-mode"
+                  value="cross-site"
+                  aria-describedby="cross-site-help"
+                />
+                <div>
+                  <label for="cross-site-sessions">Cross-site sessions</label>
+                  <p class="hint" id="cross-site-help">
+                    Use for unrelated websites. This keeps sign-ins separate on
+                    each site using partitioned cookies.
+                  </p>
+                </div>
+              </div>
+              <p class="hint" role="status" id="session-recommendation"></p>
+            </fieldset>
+          </div>
           <details id="advanced">
             <summary>Advanced service settings</summary>
             <div class="detail-body">
@@ -394,81 +497,6 @@
               >
                 Generate a new key
               </button>
-              <div id="service-addresses" class="fields">
-                <div class="field">
-                  <label for="service-origin">Production site address</label>
-                  <details class="field-help">
-                    <summary aria-label="Help with production site address">
-                      <img
-                        src="./assets/circle-question-mark.svg"
-                        width="16"
-                        height="16"
-                        alt=""
-                      />
-                    </summary>
-                    <p>
-                      This is the main HTTPS address of your Simple Comment
-                      installation. It allows discussions to take place on your
-                      Simple Comment site. Keep the detected address, or enter
-                      your installation’s address without a path or trailing
-                      slash.
-                    </p>
-                  </details>
-                  <input
-                    type="text"
-                    name="ALLOW_ORIGIN"
-                    id="service-origin"
-                    required
-                    aria-describedby="service-origin-help service-origin-error"
-                    autocomplete="off"
-                    placeholder="https://my-comments.example.test"
-                    spellcheck="false"
-                    autocapitalize="none"
-                    inputmode="url"
-                  /><small class="hint" id="service-origin-help"
-                    >Use the HTTPS address without a path or trailing
-                    slash.</small
-                  ><small
-                    class="field-error"
-                    id="service-origin-error"
-                    hidden
-                  ></small>
-                </div>
-                <div class="field">
-                  <label for="api-path">Comment API address</label>
-                  <details class="field-help">
-                    <summary aria-label="Help with comment API address">
-                      <img
-                        src="./assets/circle-question-mark.svg"
-                        width="16"
-                        height="16"
-                        alt=""
-                      />
-                    </summary>
-                    <p>
-                      This tells the comment widget where to send requests to
-                      load and post comments. Keep
-                      <code>/.netlify/functions</code> for a standard Netlify
-                      deployment.
-                    </p>
-                  </details>
-                  <input
-                    type="text"
-                    name="SIMPLE_COMMENT_API_URL"
-                    id="api-path"
-                    required
-                    aria-describedby="api-path-error"
-                    value="/.netlify/functions"
-                    autocomplete="off"
-                    spellcheck="false"
-                    autocapitalize="none"
-                  /><small
-                    class="field-error"
-                    id="api-path-error"
-                    hidden
-                  ></small>
-                </div>
-              </div>
             </div>
           </details>
           <div class="actions">
@@ -678,6 +706,7 @@
             </button>
             <textarea
               id="manual-values"
+              class="copy-values"
               aria-label="Settings to copy manually"
               readonly
               rows="8"
@@ -749,7 +778,7 @@
                 </p>
                 <p>
                   Once finished, all three variables should display a closed
-                  padlock icon. Leave the other five variables unmarked.
+                  padlock icon. Leave the remaining variables unmarked.
                 </p>
                 <p>
                   Netlify will no longer let you retrieve the full saved
@@ -799,6 +828,44 @@
             configured — you do not need to sign up. Try posting your first
             comment. You can then connect Simple Comment to your website.
           </p>
+          <section
+            aria-labelledby="embed-title"
+            class="handoff"
+            id="embed"
+            hidden
+          >
+            <h3 id="embed-title">Add comments to your website</h3>
+            <p>
+              Once your comment service is published, paste this snippet into
+              the HTML of the page or template on your client site where you
+              want the discussion to appear.
+            </p>
+            <pre id="embed-code" tabindex="0" aria-label="Embed HTML"></pre>
+            <div class="actions">
+              <button type="button" class="button" id="copy-embed">
+                Copy embed snippet
+              </button>
+            </div>
+            <p class="hint" role="status" id="embed-copy-status"></p>
+            <div id="embed-manual-copy" hidden>
+              <button
+                type="button"
+                class="secondary"
+                id="select-embed-manual"
+                aria-controls="embed-manual-values"
+              >
+                Select embed snippet for manual copy
+              </button>
+              <textarea
+                id="embed-manual-values"
+                class="copy-values"
+                aria-label="Embed snippet to copy manually"
+                readonly
+                rows="5"
+                hidden
+              ></textarea>
+            </div>
+          </section>
         </section>
       </div>
     </main>

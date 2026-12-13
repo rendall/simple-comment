@@ -4,11 +4,17 @@ import { parse } from "dotenv"
 import { MongoClient } from "mongodb"
 import {
   createSigningKey,
+  deploymentSettings,
   isStepReady,
+  normalizeOrigin,
   productionOrigin,
   serializeSettings,
   validateSetting,
 } from "../src/deployment-pages/installation-assistant/settings.js"
+import {
+  classifySite,
+  recommendSession,
+} from "../src/deployment-pages/installation-assistant/site-classification.js"
 
 const mixedCaseKey = "aB09".repeat(16)
 const replicaSetUri =
@@ -19,7 +25,8 @@ const freshSettings = {
   SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL: "owner+review@example.test",
   JWT_SECRET: mixedCaseKey,
   ALLOW_ORIGIN: "https://my-comments.example.test",
-  SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+  SIMPLE_COMMENT_API_URL: "https://my-comments.example.test/.netlify/functions",
+  PARTITIONED_COOKIES: "false",
   DATABASE_NAME: "simple-comment-db",
   DB_CONNECTION_STRING: replicaSetUri,
 }
@@ -107,8 +114,8 @@ test("only a known production page supplies a default service origin", () => {
   }
 })
 
-test("service origin and editable API address follow their separate contracts", () => {
-  checkField("ALLOW_ORIGIN", {
+test("the server address must be an HTTPS origin", () => {
+  checkField("server-origin", {
     valid: [freshSettings.ALLOW_ORIGIN],
     invalid: [
       "",
@@ -117,16 +124,138 @@ test("service origin and editable API address follow their separate contracts", 
       "https://user@my-comments.example.test",
     ],
   })
-  checkField("SIMPLE_COMMENT_API_URL", {
-    valid: ["/.netlify/functions", "https://service.example.test/api"],
-    invalid: [
-      "",
-      "//service.example.test/api",
-      "/api/",
-      "/api?version=1",
-      "/api#anchor",
-    ],
+})
+
+test("HTTPS origins normalize without introducing a path or origin pattern", () => {
+  assert.equal(
+    normalizeOrigin(" HTTPS://BÜCHER.Example:443/ "),
+    "https://xn--bcher-kva.example"
+  )
+  assert.equal(
+    normalizeOrigin("https://example.com:8443/"),
+    "https://example.com:8443"
+  )
+  assert.equal(
+    normalizeOrigin("https://127.0.0.1:8443/"),
+    "https://127.0.0.1:8443"
+  )
+  for (const address of [
+    "example.com",
+    "http://example.com",
+    "https://example.com/path/..",
+    "https://example.com/%2e",
+    "https://example.com?",
+    "https://example.com#",
+    "https://@example.com",
+    "https://name:password@example.com",
+    "https://example.com:65536",
+    "https://example.com:bad-port",
+    "https://a.com,b.com",
+    "https://a.com%2cb.com",
+    "https://*.example.com",
+    "https://{a,b}.example.com",
+    "https://[a].example.com",
+    "https://ex\nample.com",
+    String.raw`https://example.com\path`,
+  ])
+    assert.equal(normalizeOrigin(address), "", address)
+})
+
+test("an installer without client sites still gets the canonical absolute API URL", () => {
+  const server = "https://comments.example.org"
+  assert.deepEqual(deploymentSettings(server, [], "same-site"), {
+    ALLOW_ORIGIN: server,
+    SIMPLE_COMMENT_API_URL: server + "/.netlify/functions",
+    PARTITIONED_COOKIES: "false",
   })
+  const incomplete = deploymentSettings(
+    "",
+    ["https://client.example.org"],
+    "cross-site"
+  )
+  assert.equal(incomplete.ALLOW_ORIGIN, "")
+  assert.equal(incomplete.SIMPLE_COMMENT_API_URL, "")
+  assert.equal(
+    isStepReady("configure", { ...freshSettings, ...incomplete }),
+    false
+  )
+})
+
+test("the nine-setting export preserves exact origins and the selected mode", () => {
+  const server = "https://comments.example.org:8443"
+  const clients = [
+    "",
+    " https://Blog.Example.org:443/ ",
+    "https://blog.example.org",
+    "https://comments.example.org:8443/",
+    "https://independent.example.net",
+    "  ",
+  ]
+  for (const [mode, partitioned] of [
+    ["same-site", "false"],
+    ["cross-site", "true"],
+  ]) {
+    const derived = deploymentSettings(server, clients, mode)
+    const values = { ...freshSettings, ...derived }
+    const serialized = serializeSettings(values)
+    assert.deepEqual(serialized.omitted, [])
+    assert.equal(serialized.text.split("\n").length, 9)
+    assert.deepEqual(parse(serialized.text), {
+      ...freshSettings,
+      ALLOW_ORIGIN: [
+        server,
+        "https://blog.example.org",
+        "https://independent.example.net",
+      ].join(","),
+      SIMPLE_COMMENT_API_URL: server + "/.netlify/functions",
+      PARTITIONED_COOKIES: partitioned,
+    })
+  }
+})
+
+test("the pinned suffix list distinguishes schemeful sites and exact origins", () => {
+  const cases = [
+    ["https://site.example.test", "https://site.example.test", "same-origin"],
+    ["https://comments.example.com", "https://www.example.com", "same-site"],
+    ["https://example.com", "https://example.com:8443", "same-site"],
+    [
+      "https://comments.example.co.uk",
+      "https://www.example.co.uk",
+      "same-site",
+    ],
+    ["https://comments.netlify.app", "https://other.netlify.app", "cross-site"],
+    ["https://comments.github.io", "https://other.github.io", "cross-site"],
+    ["https://example.com", "https://publisher.example.test", "unknown"],
+    ["https://example.com", "https://netlify.app", "unknown"],
+  ]
+  for (const [server, client, expected] of cases)
+    assert.equal(
+      classifySite(server, client),
+      expected,
+      `${server} and ${client}`
+    )
+})
+
+test("session recommendations prioritize a confirmed cross-site client", () => {
+  const server = "https://comments.example.com"
+  const same = "https://www.example.com"
+  const cross = "https://publisher.github.io"
+  const unknown = "https://publisher.example.test"
+  const cases = [
+    [[], "same-site"],
+    [[server, same], "same-site"],
+    [[unknown], null],
+    [[same, unknown], null],
+    [[cross, unknown], "cross-site"],
+    [[same, cross, unknown], "cross-site"],
+    [[unknown, same, cross], "cross-site"],
+  ]
+  for (const [clients, expected] of cases)
+    assert.equal(
+      recommendSession(server, clients),
+      expected,
+      clients.join(", ")
+    )
 })
 
 test("database names fit the 63-byte bound and supported character set", () => {
@@ -185,11 +314,11 @@ test("readiness follows the edited step and leaves other fields and the signing 
   assert.equal(settings.JWT_SECRET, key)
 })
 
-test("the Connect export imports all eight settings", () => {
+test("the Connect export imports all nine settings", () => {
   const { text, omitted } = serializeSettings(freshSettings)
   assert.deepEqual(omitted, [])
   assert.deepEqual(parse(text), freshSettings)
-  assert.equal(text.split("\n").length, 8)
+  assert.equal(text.split("\n").length, 9)
 })
 
 test("bulk-import literals preserve punctuation, significant spaces and encoded credentials", () => {

@@ -2,7 +2,9 @@ import {
   trustedProjectSlug,
   serializeSettings,
   createSigningKey,
+  deploymentSettings,
   isStepReady,
+  normalizeOrigin,
   productionOrigin,
   validateSetting,
 } from "./settings.js"
@@ -33,7 +35,7 @@ const refreshProgress = () => {
   for (const [index, button] of steps.entries()) {
     const step = button.dataset.step
     const ready =
-      step === "deploy" || (step !== "connect" && isStepReady(step, settings))
+      step === "deploy" || (step !== "connect" && stepReady(step, settings))
     let state = "upcoming"
     if (ready) state = "complete"
     else if (index === currentIndex) state = "current"
@@ -62,11 +64,35 @@ for (const button of assistant.querySelectorAll("[data-step], [data-go]")) {
   )
 }
 
-const inputs = Array.from(assistant.querySelectorAll("input[name]"))
+const settingInputs = "input[name]:not([type=radio])"
+const inputs = Array.from(assistant.querySelectorAll(settingInputs))
 const touched = new Set()
+const addressInput = document.getElementById("service-origin")
+addressInput.value = productionOrigin(location.href)
+const clientSites = document.getElementById("client-sites")
+const clientTemplate = document.getElementById("client-site-row")
+const clientInputs = () => Array.from(clientSites.querySelectorAll("input"))
+const clientAddressError = value =>
+  !value.trim() || normalizeOrigin(value)
+    ? ""
+    : "Enter the client site’s HTTPS address without a page path."
+const stepReady = (step, settings) =>
+  isStepReady(step, settings) &&
+  (step !== "configure" ||
+    clientInputs().every(input => !clientAddressError(input.value)))
 
-const readSettings = () =>
-  Object.fromEntries(inputs.map(input => [input.name, input.value]))
+const readSettings = () => ({
+  ...Object.fromEntries(
+    inputs
+      .filter(input => input !== addressInput)
+      .map(input => [input.name, input.value])
+  ),
+  ...deploymentSettings(
+    addressInput.value,
+    clientInputs().map(input => input.value),
+    selectedSessionMode()
+  ),
+})
 
 const confirmLeaving = event => {
   event.preventDefault()
@@ -74,7 +100,10 @@ const confirmLeaving = event => {
 }
 
 const refreshField = input => {
-  const message = validateSetting(input.name, input.value)
+  const message =
+    input.name === "client-origin"
+      ? clientAddressError(input.value)
+      : validateSetting(input.name, input.value)
   input.setCustomValidity(message)
   const error = document.getElementById(input.id + "-error")
   const showError = Boolean(message && touched.has(input))
@@ -83,15 +112,128 @@ const refreshField = input => {
   error.textContent = showError ? message : ""
 }
 
-for (const input of inputs) {
-  input.addEventListener("input", event => {
-    if (event.isTrusted) window.addEventListener("beforeunload", confirmLeaving)
-    // Update on edit so showing an error cannot move a button during a tap.
-    touched.add(input)
-    refreshField(input)
-    document.dispatchEvent(new CustomEvent("settingschange"))
+const settingsChanged = () =>
+  document.dispatchEvent(new CustomEvent("settingschange"))
+
+const onInput = event => {
+  if (event.isTrusted) window.addEventListener("beforeunload", confirmLeaving)
+  const input = event.currentTarget
+  // Update on edit so showing an error cannot move a button during a tap.
+  touched.add(input)
+  refreshField(input)
+  if (input.name === "client-origin") refreshClientRows()
+  settingsChanged()
+}
+
+for (const input of inputs) input.addEventListener("input", onInput)
+
+let clientRowId = 0
+const removeClientRow = input => {
+  touched.delete(input)
+  input.closest(".field").remove()
+}
+
+const addClientRow = () => {
+  const row = clientTemplate.content.firstElementChild.cloneNode(true)
+  const input = row.querySelector("input")
+  const error = row.querySelector(".field-error")
+  input.id = `client-origin-${++clientRowId}`
+  error.id = input.id + "-error"
+  input.setAttribute("aria-describedby", error.id)
+  row.querySelector("label").htmlFor = input.id
+  input.addEventListener("input", onInput)
+  row.querySelector("button").addEventListener("click", () => {
+    const index = clientInputs().indexOf(input)
+    removeClientRow(input)
+    refreshClientRows()
+    const remaining = clientInputs()
+    remaining[Math.min(index, remaining.length - 1)].focus()
+    settingsChanged()
+  })
+  clientSites.append(row)
+}
+
+const refreshClientRows = () => {
+  const current = clientInputs()
+  while (
+    current.length > 1 &&
+    current.slice(-2).every(input => !input.value.trim())
+  ) {
+    removeClientRow(current.pop())
+  }
+  if (!current.length || current.at(-1).value.trim()) addClientRow()
+  const updated = clientInputs()
+  for (const [index, input] of updated.entries()) {
+    const label = `Client site ${index + 1}`
+    const remove = input.closest(".field").querySelector("button")
+    input.labels[0].textContent = label
+    remove.setAttribute("aria-label", `Remove ${label.toLowerCase()}`)
+    remove.hidden = index === updated.length - 1
+  }
+}
+
+refreshClientRows()
+
+const sessionInputs = Array.from(
+  assistant.querySelectorAll('input[name="session-mode"]')
+)
+const selectedSessionMode = () =>
+  sessionInputs.find(input => input.checked).value
+const sessionStatus = document.getElementById("session-recommendation")
+let explicitMode = null
+let sessionRecommendation = (server, clients) =>
+  clients.every(client => client === server) ? "same-site" : null
+
+const showSessionAdvice = (message, mismatch = false) => {
+  sessionStatus.dataset.mismatch = String(mismatch)
+  if (sessionStatus.textContent !== message) sessionStatus.textContent = message
+}
+
+const refreshSessionRecommendation = () => {
+  const server = normalizeOrigin(addressInput.value)
+  const clients = clientInputs()
+    .map(input => normalizeOrigin(input.value))
+    .filter(Boolean)
+  const advice = sessionRecommendation(server, clients)
+  if (!advice) {
+    showSessionAdvice(
+      "We couldn’t tell whether these addresses belong to the same site. Choose the mode that matches your setup."
+    )
+    return
+  }
+  const mismatch = Boolean(explicitMode && advice !== explicitMode)
+  const recommended = sessionInputs.find(input => input.value === advice)
+  if (!explicitMode) recommended.checked = true
+  const label = recommended.labels[0].textContent
+  const crossSiteWarning =
+    "Visitors might have trouble signing in on the unrelated client sites. We recommend selecting Cross-site sessions above."
+  const sameSiteWarning =
+    "These addresses can share same-site sign-in sessions. We recommend selecting Same-site sessions above."
+  const warning = advice === "cross-site" ? crossSiteWarning : sameSiteWarning
+  showSessionAdvice(
+    `${label} recommended.${mismatch ? ` ${warning}` : ""}`,
+    mismatch
+  )
+}
+
+const selectSessionMode = event => {
+  const mode = event.currentTarget.value
+  if (mode === explicitMode) return
+  explicitMode = mode
+  window.addEventListener("beforeunload", confirmLeaving)
+  settingsChanged()
+}
+
+for (const input of sessionInputs) {
+  // An already-checked radio can be affirmed without a change event. Chromium
+  // also omits click when Space is pressed on the current choice.
+  input.addEventListener("click", selectSessionMode)
+  input.addEventListener("change", selectSessionMode)
+  input.addEventListener("keydown", event => {
+    if (event.key === " " && input.checked) selectSessionMode(event)
   })
 }
+document.addEventListener("settingschange", refreshSessionRecommendation)
 
 for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
   const input = document.getElementById(toggle.dataset.toggle)
@@ -107,9 +249,10 @@ for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
 }
 
 const showFirstInvalid = (step = null) => {
+  const fields = Array.from(assistant.querySelectorAll(settingInputs))
   const candidates = step
-    ? inputs.filter(input => document.getElementById(step).contains(input))
-    : inputs
+    ? fields.filter(input => document.getElementById(step).contains(input))
+    : fields
   for (const input of candidates) {
     refreshField(input)
     if (input.validity.valid) continue
@@ -131,14 +274,6 @@ continueButtons.store.addEventListener("click", () => {
   if (!showFirstInvalid("store")) selectStep("connect")
 })
 document.addEventListener("settingschange", refreshProgress)
-
-const addressInput = document.getElementById("service-origin")
-addressInput.value = productionOrigin(location.href)
-if (!addressInput.value) {
-  document
-    .getElementById("confirm-address")
-    .append(addressInput.closest(".field"))
-}
 
 const keyInput = document.getElementById("signing-key")
 const fallback = document.getElementById("manual-fallback")
@@ -182,7 +317,7 @@ const renderPreview = () => {
     ["configure", "Configure"],
     ["store", "Database"],
   ]
-    .filter(([step]) => !isStepReady(step, settings))
+    .filter(([step]) => !stepReady(step, settings))
     .map(([, label]) => label)
   settingsReadiness.hidden = unfinished.length === 0
   settingsReadiness.textContent = unfinished.length
@@ -218,49 +353,106 @@ togglePreview.addEventListener("click", () => {
 document.addEventListener("settingschange", renderPreview)
 renderPreview()
 
-const copyStatus = document.getElementById("copy-status")
-const manualCopy = document.getElementById("manual-copy")
-const manualValues = document.getElementById("manual-values")
-let copyRevision = 0
+const bindCopy = ({
+  buttonId,
+  statusId,
+  manualId,
+  valuesId,
+  selectId,
+  read,
+  copied,
+  unavailable,
+}) => {
+  const status = document.getElementById(statusId)
+  const manual = document.getElementById(manualId)
+  const values = document.getElementById(valuesId)
+  let revision = 0
 
-const clearCopyResult = () => {
-  copyRevision += 1
-  copyStatus.textContent = ""
-  manualCopy.hidden = true
-  manualValues.hidden = true
-  manualValues.value = ""
+  const clear = () => {
+    revision += 1
+    status.textContent = ""
+    manual.hidden = true
+    values.hidden = true
+    values.value = ""
+  }
+
+  document.getElementById(buttonId).addEventListener("click", async () => {
+    clear()
+    const content = read()
+    if (!content) return
+    const started = revision
+    try {
+      await navigator.clipboard.writeText(content.text)
+      if (started === revision) status.textContent = copied(content)
+    } catch {
+      if (started !== revision) return
+      manual.hidden = false
+      status.textContent = unavailable
+    }
+  })
+
+  document.getElementById(selectId).addEventListener("click", () => {
+    const content = read()
+    if (!content) return
+    values.value = content.text
+    values.hidden = false
+    values.focus()
+    values.select()
+  })
+
+  return clear
 }
 
-document.addEventListener("settingschange", clearCopyResult)
-
-document.getElementById("copy-settings").addEventListener("click", async () => {
-  clearCopyResult()
-  if (showFirstInvalid()) return
-  const revision = copyRevision
-  const { text, omitted } = serializeSettings(readSettings())
-  try {
-    await navigator.clipboard.writeText(text)
-    if (revision !== copyRevision) return
-    copyStatus.textContent = omitted.length
+const clearSettingsCopy = bindCopy({
+  buttonId: "copy-settings",
+  statusId: "copy-status",
+  manualId: "manual-copy",
+  valuesId: "manual-values",
+  selectId: "select-manual",
+  read: () => (showFirstInvalid() ? null : serializeSettings(readSettings())),
+  copied: ({ omitted }) =>
+    omitted.length
       ? "Settings copied. Add " +
         omitted.join(", ") +
         " separately in Netlify using the original value."
-      : "Settings copied. Paste them into Netlify to save them."
-  } catch {
-    if (revision !== copyRevision) return
-    manualCopy.hidden = false
-    copyStatus.textContent =
-      "Clipboard unavailable. Select the settings below and use your browser’s Copy command."
-  }
+      : "Settings copied. Paste them into Netlify to save them.",
+  unavailable:
+    "Clipboard unavailable. Select the settings below and use your browser’s Copy command.",
+})
+document.addEventListener("settingschange", clearSettingsCopy)
+
+const embed = document.getElementById("embed")
+const embedCode = document.getElementById("embed-code")
+const clearEmbedCopy = bindCopy({
+  buttonId: "copy-embed",
+  statusId: "embed-copy-status",
+  manualId: "embed-manual-copy",
+  valuesId: "embed-manual-values",
+  selectId: "select-embed-manual",
+  read: () => (embed.hidden ? null : { text: embedCode.textContent }),
+  copied: () => "Embed snippet copied.",
+  unavailable:
+    "Clipboard unavailable. Select the embed snippet below and use your browser’s Copy command.",
 })
 
-document.getElementById("select-manual").addEventListener("click", () => {
-  if (showFirstInvalid()) return
-  manualValues.value = serializeSettings(readSettings()).text
-  manualValues.hidden = false
-  manualValues.focus()
-  manualValues.select()
-})
+const renderEmbed = () => {
+  const server = normalizeOrigin(addressInput.value)
+  const snippet = server
+    ? `<link rel="stylesheet" href="${server}/css/simple-comment-style.css">
+
+<div id="simple-comment"></div>
+
+<script type="module" src="${server}/js/simple-comment.js"></script>`
+    : ""
+  if (embedCode.textContent !== snippet) {
+    embedCode.textContent = snippet
+    clearEmbedCopy()
+  }
+  embed.hidden = !snippet
+}
+
+document.addEventListener("settingschange", renderEmbed)
+renderEmbed()
 
 const projectSlug =
   productionOrigin(location.href) && trustedProjectSlug(location.hostname)
@@ -275,3 +467,18 @@ if (projectSlug) {
   deploysLink.hidden = false
   document.getElementById("netlify-deploys-path").hidden = true
 }
+
+const loadSessionClassifier = async () => {
+  try {
+    const { recommendSession } = await import("./site-classification.js")
+    sessionRecommendation = recommendSession
+  } catch {
+    // Keep the address-based fallback and manual mode selection.
+    return
+  }
+  const previous = sessionInputs.find(input => input.checked)
+  refreshSessionRecommendation()
+  if (!previous.checked) settingsChanged()
+}
+
+if (!assistant.hidden) void loadSessionClassifier()
