@@ -56,7 +56,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Deliberately activating an already selected radio counts as an explicit selection, even if its value does not change.” (Recommend a session mode)
     - “An advisory mismatch message names the recommended radio and explains why.” (Recommend a session mode)
 
-- [ ] C07 `[startup]` Connect `src/deployment-pages/installation-assistant/assistant.js` to `site-classification.js` via a caught dynamic import. Initialize the assistant and the session controls independently of classifier availability. Recompute advice when the import resolves using the current addresses and selection. If it rejects, keep the controls usable with manual selection.
+- [x] C07 `[startup]` Connect `src/deployment-pages/installation-assistant/assistant.js` to `site-classification.js` via a caught dynamic import. Initialize the assistant and the session controls independently of classifier availability. Recompute advice when the import resolves using the current addresses and selection. If it rejects, keep the controls usable with manual selection.
   - Depends on: C05, C06.
   - Verify with T03 and T04.
   - Trace:

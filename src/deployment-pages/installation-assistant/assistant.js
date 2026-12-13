@@ -402,3 +402,18 @@ if (projectSlug) {
   deploysLink.hidden = false
   document.getElementById("netlify-deploys-path").hidden = true
 }
+
+const loadSessionClassifier = async () => {
+  try {
+    const { recommendSession } = await import("./site-classification.js")
+    sessionRecommendation = recommendSession
+  } catch {
+    // Keep the address-based fallback and manual mode selection.
+    return
+  }
+  const previous = sessionInputs.find(input => input.checked)
+  refreshSessionRecommendation()
+  if (!previous.checked) settingsChanged()
+}
+
+if (!assistant.hidden) void loadSessionClassifier()
