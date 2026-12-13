@@ -30,7 +30,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Start with one empty client field, provide another empty field as the last one is filled, and allow populated fields to be removed.” (Configure addresses)
     - “Invalid nonblank client fields prevent completion and configuration copying.” (Configure addresses)
 
-- [ ] C04 `[assistant asset]` Vendor the pinned upstream `tldts` browser ES module under `src/deployment-pages/installation-assistant/vendor/`. Include the applicable upstream license and notices, plus the exact source version, checksum and refresh steps. Check that the release recognizes both required private suffixes. Keep the asset in this directory and preserve plain static serving. Scope any necessary formatter or linter exclusion to the generated upstream asset.
+- [x] C04 `[assistant asset]` Vendor the pinned upstream `tldts` browser ES module under `src/deployment-pages/installation-assistant/vendor/`. Include the applicable upstream license and notices, plus the exact source version, checksum and refresh steps. Check that the release recognizes both required private suffixes. Keep the asset in this directory and preserve plain static serving. Scope any necessary formatter or linter exclusion to the generated upstream asset.
   - Verify with T02 and T05.
   - Trace:
     - “Use a pinned, license-accompanied upstream `tldts` browser ES module as a local assistant asset, with private domains enabled.” (Keep classification local to the assistant)
