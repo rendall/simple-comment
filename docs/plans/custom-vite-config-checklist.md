@@ -3,7 +3,7 @@
 Source plan: [Custom Vite configurations](custom-vite-config.md)
 
 - [x] C01 `[build]` Move the default config and add the native selector in `vite.config.ts`. Explain the reserved file beside its detection.
-  - Trace: “Move the existing config unchanged” and “Select an existing custom config with Vite's native loader” (In Scope).
+  - Trace: “with the same settings and behavior” and “Select an existing custom config with Vite's native loader” (In Scope).
   - Validate with T01 and T03.
 - [x] C02 `[docs]` Document config ownership, selection, commands, and a working extension in `docs/DEVELOPMENT.md`. Link it from the installation guide.
   - Trace: “keep the canonical example and upgrade guidance in `docs/DEVELOPMENT.md`” (In Scope).

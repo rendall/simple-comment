@@ -12,7 +12,7 @@ A developer can supply their own homepage or build a different site while retain
 
 ## In Scope
 
-- Move the existing config unchanged to `vite.default.config.ts`. Reserve `vite.custom.config.ts` at the repository root and `custom/` for adopter-owned files.
+- Move the existing config to `vite.default.config.ts` with the same settings and behavior. Reserve `vite.custom.config.ts` at the repository root and `custom/` for adopter-owned files.
 - Select an existing custom config with Vite's native loader using the current command's configuration environment. Resolve the file beside the selector and surface load errors. Support replacement and direct imports of the upstream default.
 - Put the reason for the reserved config beside the detection code and keep the canonical example and upgrade guidance in `docs/DEVELOPMENT.md`. Link to that section from the installation guide.
 - Use disposable files to test the documented extension and an independent replacement.

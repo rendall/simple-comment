@@ -1,8 +1,9 @@
 import path from "path"
 import { defaultClientConditions, defineConfig, loadEnv } from "vite"
+import type { UserConfig } from "vite"
 import sveltePreprocess from "svelte-preprocess"
 
-export default defineConfig(async ({ mode }) => {
+export default defineConfig(async ({ mode }): Promise<UserConfig> => {
   const isProduction = mode === "production"
   const { svelte } = await import("@sveltejs/vite-plugin-svelte")
   const env = loadEnv(mode, process.cwd(), "")
@@ -27,7 +28,7 @@ export default defineConfig(async ({ mode }) => {
     root: viteRoot,
     publicDir,
     resolve: {
-      conditions: defaultClientConditions,
+      conditions: [...defaultClientConditions],
     },
     define: {
       "process.env.SIMPLE_COMMENT_API_URL": frontendApiUrlDefine,
