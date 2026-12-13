@@ -368,6 +368,35 @@
                 hidden
               ></small>
             </div>
+            <fieldset class="site-group" aria-describedby="client-sites-help">
+              <legend>Client sites</legend>
+              <p class="hint" id="client-sites-help">
+                Add the HTTPS addresses of any websites where discussions should
+                appear. Your server site is already allowed. You can leave this
+                blank if you only want comments on the server site.
+              </p>
+              <div id="client-sites" class="client-sites"></div>
+              <template id="client-site-row">
+                <div class="field">
+                  <label></label>
+                  <div class="client-site-control">
+                    <input
+                      type="text"
+                      name="client-origin"
+                      autocomplete="off"
+                      spellcheck="false"
+                      autocapitalize="none"
+                      inputmode="url"
+                      placeholder="https://www.example.com"
+                    />
+                    <button type="button" class="secondary" hidden>
+                      Remove
+                    </button>
+                  </div>
+                  <small class="field-error" hidden></small>
+                </div>
+              </template>
+            </fieldset>
           </div>
           <details id="advanced">
             <summary>Advanced service settings</summary>

@@ -34,7 +34,7 @@ const refreshProgress = () => {
   for (const [index, button] of steps.entries()) {
     const step = button.dataset.step
     const ready =
-      step === "deploy" || (step !== "connect" && isStepReady(step, settings))
+      step === "deploy" || (step !== "connect" && stepReady(step, settings))
     let state = "upcoming"
     if (ready) state = "complete"
     else if (index === currentIndex) state = "current"
@@ -65,6 +65,17 @@ for (const button of assistant.querySelectorAll("[data-step], [data-go]")) {
 
 const inputs = Array.from(assistant.querySelectorAll("input[name]"))
 const touched = new Set()
+const clientSites = document.getElementById("client-sites")
+const clientTemplate = document.getElementById("client-site-row")
+const clientInputs = () => Array.from(clientSites.querySelectorAll("input"))
+const clientAddressError = value =>
+  !value.trim() || normalizeOrigin(value)
+    ? ""
+    : "Enter the client site’s HTTPS address without a page path."
+const stepReady = (step, settings) =>
+  isStepReady(step, settings) &&
+  (step !== "configure" ||
+    clientInputs().every(input => !clientAddressError(input.value)))
 
 const readSettings = () => {
   const settings = Object.fromEntries(
@@ -80,7 +91,10 @@ const confirmLeaving = event => {
 }
 
 const refreshField = input => {
-  const message = validateSetting(input.name, input.value)
+  const message =
+    input.name === "client-origin"
+      ? clientAddressError(input.value)
+      : validateSetting(input.name, input.value)
   input.setCustomValidity(message)
   const error = document.getElementById(input.id + "-error")
   const showError = Boolean(message && touched.has(input))
@@ -89,15 +103,67 @@ const refreshField = input => {
   error.textContent = showError ? message : ""
 }
 
-for (const input of inputs) {
-  input.addEventListener("input", event => {
-    if (event.isTrusted) window.addEventListener("beforeunload", confirmLeaving)
-    // Update on edit so showing an error cannot move a button during a tap.
-    touched.add(input)
-    refreshField(input)
-    document.dispatchEvent(new CustomEvent("settingschange"))
-  })
+const settingsChanged = () =>
+  document.dispatchEvent(new CustomEvent("settingschange"))
+
+const onInput = event => {
+  if (event.isTrusted) window.addEventListener("beforeunload", confirmLeaving)
+  const input = event.currentTarget
+  // Update on edit so showing an error cannot move a button during a tap.
+  touched.add(input)
+  refreshField(input)
+  if (input.name === "client-origin") refreshClientRows()
+  settingsChanged()
 }
+
+for (const input of inputs) input.addEventListener("input", onInput)
+
+let clientRowId = 0
+const removeClientRow = input => {
+  touched.delete(input)
+  input.closest(".field").remove()
+}
+
+const addClientRow = () => {
+  const row = clientTemplate.content.firstElementChild.cloneNode(true)
+  const input = row.querySelector("input")
+  const error = row.querySelector(".field-error")
+  input.id = `client-origin-${++clientRowId}`
+  error.id = input.id + "-error"
+  input.setAttribute("aria-describedby", error.id)
+  row.querySelector("label").htmlFor = input.id
+  input.addEventListener("input", onInput)
+  row.querySelector("button").addEventListener("click", () => {
+    const index = clientInputs().indexOf(input)
+    removeClientRow(input)
+    refreshClientRows()
+    const remaining = clientInputs()
+    remaining[Math.min(index, remaining.length - 1)].focus()
+    settingsChanged()
+  })
+  clientSites.append(row)
+}
+
+const refreshClientRows = () => {
+  const current = clientInputs()
+  while (
+    current.length > 1 &&
+    current.slice(-2).every(input => !input.value.trim())
+  ) {
+    removeClientRow(current.pop())
+  }
+  if (!current.length || current.at(-1).value.trim()) addClientRow()
+  const updated = clientInputs()
+  for (const [index, input] of updated.entries()) {
+    const label = `Client site ${index + 1}`
+    const remove = input.closest(".field").querySelector("button")
+    input.labels[0].textContent = label
+    remove.setAttribute("aria-label", `Remove ${label.toLowerCase()}`)
+    remove.hidden = index === updated.length - 1
+  }
+}
+
+refreshClientRows()
 
 for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
   const input = document.getElementById(toggle.dataset.toggle)
@@ -113,9 +179,10 @@ for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
 }
 
 const showFirstInvalid = (step = null) => {
+  const fields = Array.from(assistant.querySelectorAll("input[name]"))
   const candidates = step
-    ? inputs.filter(input => document.getElementById(step).contains(input))
-    : inputs
+    ? fields.filter(input => document.getElementById(step).contains(input))
+    : fields
   for (const input of candidates) {
     refreshField(input)
     if (input.validity.valid) continue
@@ -183,7 +250,7 @@ const renderPreview = () => {
     ["configure", "Configure"],
     ["store", "Database"],
   ]
-    .filter(([step]) => !isStepReady(step, settings))
+    .filter(([step]) => !stepReady(step, settings))
     .map(([, label]) => label)
   settingsReadiness.hidden = unfinished.length === 0
   settingsReadiness.textContent = unfinished.length

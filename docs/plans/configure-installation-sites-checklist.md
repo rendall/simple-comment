@@ -23,7 +23,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Use the existing editable production address as the **Server site**, with a short explanation of what it runs.” (Configure addresses)
     - “Keep Netlify dashboard links based on the detected project, independent of the chosen service domain.” (Configure addresses)
 
-- [ ] C03 `[configure]` Add the optional client address list in `src/deployment-pages/installation-assistant/index.html`, `assistant.js` and `styles.css` where needed. Use the existing field and error treatments. Maintain one trailing empty entry, make populated rows removable and keep keyboard focus predictable when a row is removed. Give every control an accessible name. Include dynamic rows in Configure readiness and first-invalid-field focus for Continue and copying settings. Whitespace-only rows are blank.
+- [x] C03 `[configure]` Add the optional client address list in `src/deployment-pages/installation-assistant/index.html`, `assistant.js` and `styles.css` where needed. Use the existing field and error treatments. Maintain one trailing empty entry, make populated rows removable and keep keyboard focus predictable when a row is removed. Give every control an accessible name. Include dynamic rows in Configure readiness and first-invalid-field focus for Continue and copying settings. Whitespace-only rows are blank.
   - Depends on: C01, C02.
   - Verify with T03.
   - Trace:

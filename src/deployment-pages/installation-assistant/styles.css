@@ -267,6 +267,32 @@ pre {
   font-size: 0.94rem;
   font-weight: 700;
 }
+.site-group {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  padding: 0.65rem 0.85rem 0.85rem;
+}
+.site-group legend {
+  padding-inline: 0.25rem;
+  font-weight: 700;
+}
+.site-group > .hint {
+  margin-top: 0;
+}
+.client-sites {
+  display: grid;
+  gap: 0.75rem;
+}
+.client-site-control {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.client-site-control input {
+  min-width: 0;
+}
 .field-help {
   display: inline;
 }
