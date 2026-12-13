@@ -1,12 +1,14 @@
 # Configure server and client sites checklist
 
-Status: proposed for checklist approval
+Status: completed and archived
 
 Source plan: [Configure server and client sites during installation](configure-installation-sites.md)
 
 Issue: [#470](https://github.com/rendall/simple-comment/issues/470)
 
 The approved plan covers the fresh Installation Assistant and the single configured Netlify deploy. Preserve the existing four steps, visual patterns, deployment handoff and secret handling. Keep existing-installation administration, cookie migration, automatic page-pattern generation and hosted compatibility work in their existing assignments. Follow `docs/norms/implementation.md` after checklist approval. Implement on `configure-installation-sites`, the branch holding this checklist and plan. Complete each item in its own commit and record test evidence with the applicable verification item.
+
+Implementation approval: The maintainer approved implementation of [the revised checklist](https://github.com/rendall/simple-comment/blob/caa4e5c28d9aa65232cd5ecc650d93d1d074e99f/docs/plans/configure-installation-sites-checklist.md) in the implementation thread.
 
 ## Implementation
 
@@ -121,7 +123,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
 
 ## Delivery cleanup
 
-- [ ] R01 `[archive]` As the final implementation commit on `configure-installation-sites`, move the completed `configure-installation-sites.md` and `configure-installation-sites-checklist.md` from `docs/plans/` to `docs/archive/`. Preserve the approval and verified evidence, resolve any affected relative links, and verify that the PR links to both archived files. Submit the PR for review.
+- [x] R01 `[archive]` As the final implementation commit on `configure-installation-sites`, move the completed `configure-installation-sites.md` and `configure-installation-sites-checklist.md` from `docs/plans/` to `docs/archive/`. Preserve the approval and verified evidence, resolve any affected relative links, and verify that the PR links to both archived files. Submit the PR for review.
   - Depends on: T05 and completion of the implementation items.
   - Trace:
     - “After you implement, have the final step be to archive the checklist and plan.” (Maintainer instruction in the checklist review thread)
