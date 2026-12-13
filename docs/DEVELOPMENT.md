@@ -97,7 +97,7 @@ Try each step at desktop and mobile widths. Check that values survive moving bet
 
 Forks can own their server-site pages and Vite settings without editing the upstream files they will receive on the next sync. Put your config in `vite.custom.config.ts` at the repository root and keep your pages and supporting files under `custom/`. These paths are reserved for adopters and can be committed to your fork.
 
-The normal build, watch, dev, and preview commands all use `vite.config.ts`. It loads your custom config when present and otherwise uses `vite.default.config.ts`. Vite passes the current command and mode to an async config as usual. A broken custom config stops the command with an error. Restart a running Vite process after adding, removing, or editing the custom config.
+The normal build, watch, dev, and preview commands all use `vite.config.ts`. It loads your custom config when present and otherwise uses `vite.default.config.ts`. Vite passes the current command, mode, and preview state to an async config as usual. A broken custom config stops the command with an error. Restart a running Vite process after adding, removing, or editing the custom config.
 
 #### Extend the default
 
@@ -174,7 +174,7 @@ Run `yarn run build:frontend`. Vite emits `dist/index.html` and `dist/admin.html
 
 #### Replace the default
 
-For a different frontend stack or layout, export a complete Vite config from the same reserved file. The selector uses that config as supplied. Set `root`, the HTML inputs, and the output and public asset paths you need. The Netlify deploy still publishes `dist`, and the backend Functions are built independently.
+For a different frontend stack or layout, export a complete Vite config from the same reserved file. The selector uses that config as supplied. Set `root`, the HTML inputs, and the output and public asset paths you need. The Netlify deploy still publishes `dist`. The Installation Assistant and the backend Functions are built separately.
 
 If your comment service serves embeds, keep `/js/simple-comment.js`, `/css/simple-comment-style.css`, `/font/`, and the supporting chunks under `/assets/` available together. Keep `/js/simple-comment-icebreakers.js` if you use icebreakers. Preserve the `SIMPLE_COMMENT_API_URL` build setting and use the correct service URL for your embeds and local proxies. Keep these paths compatible with any published embed snippets.
 
