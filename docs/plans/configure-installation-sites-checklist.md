@@ -104,8 +104,9 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “preserves entries across step navigation.” (Acceptance Criteria)
     - “Keep snippet copying independent of copying the settings.” (Generate the installation handoff)
 
-- [ ] T04 `[browser failure]` Remove or block the classifier asset before loading a fresh served assistant, for example by making the local server return HTTP 404 for the module. Enter two different valid origins. Verify that Configure initializes with the recommended-mode status uncertain, the radios work, the address validator still rejects invalid input, and Database → Connect produces valid dotenv for the manually selected mode. Verify the embed remains copyable. Record the failed asset request and the observed behavior.
+- [x] T04 `[browser failure]` Remove or block the classifier asset before loading a fresh served assistant, for example by making the local server return HTTP 404 for the module. Enter two different valid origins. Verify that Configure initializes with the recommended-mode status uncertain, the radios work, the address validator still rejects invalid input, and Database → Connect produces valid dotenv for the manually selected mode. Verify the embed remains copyable. Record the failed asset request and the observed behavior.
   - Depends on: C07, C08, C09.
+  - Evidence — Intercepted the local classifier module request with HTTP 404 before startup in Chromium 158.0.8127.0. The assistant initialized without an uncaught error, stayed uncertain for distinct sites, accepted a manual mode, rejected an invalid address, and exposed both the valid dotenv and embed through their manual-copy controls.
   - Trace:
     - “Deliberately make the classifier module unavailable before page load.” (Validation Strategy)
     - “Verify that initialization, address validation, manual mode selection, and copying all work.” (Validation Strategy)
