@@ -6,7 +6,7 @@ Source plan: [Configure server and client sites during installation](configure-i
 
 Issue: [#470](https://github.com/rendall/simple-comment/issues/470)
 
-The approved plan covers the fresh Installation Assistant and the single configured Netlify deploy. Preserve the existing four steps, visual patterns, deployment handoff and secret handling. Keep existing-installation administration, cookie migration, automatic page-pattern generation and hosted compatibility work in their existing assignments. Follow `docs/norms/implementation.md` after checklist approval. Complete each item in its own commit and record test evidence with the applicable verification item.
+The approved plan covers the fresh Installation Assistant and the single configured Netlify deploy. Preserve the existing four steps, visual patterns, deployment handoff and secret handling. Keep existing-installation administration, cookie migration, automatic page-pattern generation and hosted compatibility work in their existing assignments. Follow `docs/norms/implementation.md` after checklist approval. Implement on `configure-installation-sites`, the branch holding this checklist and plan. Complete each item in its own commit and record test evidence with the applicable verification item.
 
 ## Implementation
 
@@ -36,12 +36,17 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Use a pinned, license-accompanied upstream `tldts` browser ES module as a local assistant asset, with private domains enabled.” (Keep classification local to the assistant)
     - “Record the exact upstream version, checksum, license and refresh procedure.” (Keep classification local to the assistant)
 
-- [ ] C05 `[classification]` Implement pure origin classification and recommendation in `src/deployment-pages/installation-assistant/site-classification.js`. Compare normalized exact origins before using `tldts` with private domains enabled. Use known ICANN or private registrable domains for distinct origins and return unknown when classification is uncertain. Recommend same-site for no clients or all known same-site, cross-site when any valid client is confirmed cross-site, and give no recommendation for the remaining mixed or unknown cases. The classifier accepts normalized addresses and produces advice only.
+- [ ] C05 `[classification]` Implement pure origin classification and recommendation in `src/deployment-pages/installation-assistant/site-classification.js`. Compare normalized exact origins before using `tldts` with private domains enabled. Use known ICANN or private registrable domains for distinct origins and return unknown when classification is uncertain. The classifier accepts normalized addresses and produces advice only. Apply these rules in order:
+  1. If any valid client is confirmed cross-site, recommend **Cross-site sessions** regardless of other classifications.
+  2. Otherwise, if there are no clients or all clients are confirmed same-origin or same-site, recommend **Same-site sessions**.
+  3. Otherwise, give no recommendation and indicate uncertainty.
   - Depends on: C01, C04.
   - Verify with T02.
   - Trace:
     - “Compare normalized origins first.” (Recommend a session mode)
     - “Recommend Cross-site sessions when any valid client is known to be cross-site, including a list with unknown classifications.” (Recommend a session mode)
+    - “Recommend it when there are no clients or all clients are known to be same-site.” (Recommend a session mode)
+    - “Otherwise show uncertainty with neither mode recommended.” (Recommend a session mode)
 
 - [ ] C06 `[sessions]` Add the two session radios in `src/deployment-pages/installation-assistant/index.html`, `assistant.js` and `styles.css` where needed. Start on Same-site sessions and follow confident advice until deliberate radio activation, including pointer or keyboard activation of the already selected choice. Explain unknown and mismatch states inline. A warning changes neither the explicit choice nor readiness. Keep the recommendation update callable so the classifier can become available independently of these controls.
   - Depends on: C03, C05.
@@ -65,11 +70,12 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Derive `ALLOW_ORIGIN` from the exact normalized origins, `SIMPLE_COMMENT_API_URL` from the canonical server origin plus `/.netlify/functions`, and `PARTITIONED_COOKIES` from the selected radio as `true` or `false`.” (Generate the installation handoff)
     - “Reuse the existing dotenv serializer, manual-copy fallback and secret masking.” (Generate the installation handoff)
 
-- [ ] C09 `[connect]` Render the three-element remote embed and its independent copy control on Connect in `src/deployment-pages/installation-assistant/index.html`, `assistant.js` and `styles.css` where needed. Use the canonical server with `/css/simple-comment-style.css` and `/js/simple-comment.js`, with the existing `simple-comment` mount element. Use the existing copy and manual-fallback patterns. Refresh the snippet when the server changes and withhold it when there is no valid server address. Preserve the Netlify, troubleshooting and owner sign-in guidance.
+- [ ] C09 `[connect]` Render the three-element remote embed and its independent copy control on Connect in `src/deployment-pages/installation-assistant/index.html`, `assistant.js` and `styles.css` where needed. Use the canonical server with `/css/simple-comment-style.css` and `/js/simple-comment.js`, with the existing `simple-comment` mount element. Explain that once the configured service is published, the installer can paste the snippet into the client site's page or template where the discussion should appear. Use the existing copy and manual-fallback patterns. Refresh the snippet when the server changes and withhold it when there is no valid server address. Preserve the Netlify, troubleshooting and owner sign-in guidance.
   - Depends on: C02, C08.
   - Verify with T03.
   - Trace:
     - “Show a copyable #468 embed on Connect once a valid server address is available.” (Generate the installation handoff)
+    - “Describe when and where to paste it after deployment.” (Generate the installation handoff)
     - “Keep snippet copying independent of copying the settings.” (Generate the installation handoff)
 
 ## Verification
@@ -80,17 +86,20 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “Extend `scripts/installation-assistant.test.mjs` for normalized origins, exact list serialization, configured API address and selected mode.” (Validation Strategy)
     - “The output contains each normalized origin once, with the server always authorized and no generated patterns.” (Acceptance Criteria)
 
-- [ ] T02 `[classification]` Exercise the actual pinned PSL asset through `scripts/installation-assistant.test.mjs`. Cover exact origin, sibling hosts on `example.com` and `example.co.uk`, separate `netlify.app` and `github.io` projects, missing or uncertain site information, no clients, and mixed lists with and without a confirmed cross-site client. Record the pinned version and result.
+- [ ] T02 `[classification]` Exercise the actual pinned PSL asset through `scripts/installation-assistant.test.mjs`. Cover exact origin, sibling hosts on `example.com` and `example.co.uk`, separate `netlify.app` and `github.io` projects, missing or uncertain site information, and no clients. Assert uncertainty with no recommendation for unknown-only and same-site plus unknown. Assert **Cross-site sessions** for cross-site plus unknown and same-site plus cross-site plus unknown. Record the pinned version and result.
   - Depends on: C04, C05.
   - Trace:
     - “Identical origins and sibling sites under `example.com` and `example.co.uk` recommend Same-site sessions.” (Acceptance Criteria)
     - “Independent Netlify projects and GitHub Pages projects recommend Cross-site sessions.” (Acceptance Criteria)
+    - “A confirmed cross-site client still determines the recommendation in a mixed list.” (Acceptance Criteria)
 
-- [ ] T03 `[browser]` Serve `src/deployment-pages/installation-assistant/` using the command in `docs/DEVELOPMENT.md` and exercise Configure → Database → Connect at desktop and mobile widths. Check labels, keyboard navigation, add and remove behavior, focus after removal, invalid-field focus and readiness. Check that adding and removing clients changes the recommendation and the automatic choice before explicit selection. With Same-site already selected, activate it by pointer and repeat on a fresh page using the keyboard. In each case add a cross-site client and verify the advisory, retained Same-site choice and matching `false` export. Check the reverse mismatch and switch to Cross-site to verify the `true` export. Compare the Settings preview, settings clipboard and manual fallback using fictitious inputs. Check that a custom server changes the API and both asset URLs while preserving the database, signing key and project links. Exercise embed copying separately and record the browser, viewport and result.
+- [ ] T03 `[browser]` Serve `src/deployment-pages/installation-assistant/` using the command in `docs/DEVELOPMENT.md` and exercise Configure → Database → Connect at desktop and mobile widths. Check labels, keyboard navigation, add and remove behavior, focus after removal, invalid-field focus and readiness. Check that adding and removing clients changes the recommendation and the automatic choice before explicit selection. With Same-site already selected, activate it by pointer and repeat on a fresh page using the keyboard. In each case add a cross-site client and verify the advisory, retained Same-site choice and matching `false` export. Check the reverse mismatch and switch to Cross-site to verify the `true` export. Navigate through Database and Connect and return to Configure. Confirm the client addresses and explicit session selection are preserved on return and in the Connect export. Compare the Settings preview, settings clipboard and manual fallback using fictitious inputs. Check that a custom server changes the API and both asset URLs while preserving the database, signing key and project links. Exercise embed copying separately. Force the embed clipboard write to fail and verify that its manual fallback provides only the current snippet while leaving the settings copy control and payload intact. Record the browser, viewport and result.
   - Depends on: C02, C03, C06, C07, C08, C09.
   - Trace:
     - “Use the existing local static-server procedure to exercise Configure → Database → Connect at desktop and mobile widths.” (Validation Strategy)
     - “Activate an already selected radio by pointer and keyboard before adding a cross-site client, then check that the choice stays selected.” (Validation Strategy)
+    - “preserves entries across step navigation.” (Acceptance Criteria)
+    - “Keep snippet copying independent of copying the settings.” (Generate the installation handoff)
 
 - [ ] T04 `[browser failure]` Remove or block the classifier asset before loading a fresh served assistant, for example by making the local server return HTTP 404 for the module. Enter two different valid origins. Verify that Configure initializes with the recommended-mode status uncertain, the radios work, the address validator still rejects invalid input, and Database → Connect produces valid dotenv for the manually selected mode. Verify the embed remains copyable. Record the failed asset request and the observed behavior.
   - Depends on: C07, C08, C09.
@@ -105,20 +114,29 @@ The approved plan covers the fresh Installation Assistant and the single configu
     - “The configured production build excludes the classifier and passes the widget asset budgets.” (Acceptance Criteria)
     - “Retain that limitation in the #435 documentation refresh and the #388 hosted verification.” (Out of Scope)
 
+## Delivery cleanup
+
+- [ ] R01 `[archive]` As the final implementation commit on `configure-installation-sites`, move the completed `configure-installation-sites.md` and `configure-installation-sites-checklist.md` from `docs/plans/` to `docs/archive/`. Preserve the approval and verified evidence, resolve any affected relative links, and verify that the PR links to both archived files. Submit the PR for review.
+  - Depends on: T05 and completion of the implementation items.
+  - Trace:
+    - “After you implement, have the final step be to archive the checklist and plan.” (Maintainer instruction in the checklist review thread)
+    - “Active plans are held in `docs/plans` and non-normative historical artifacts are held in `docs/archive`” (`AGENTS.md`, Execution Model)
+
 ## Behavior Slices
 
-| Goal                                                                                           | Items                   | Type       |
-| ---------------------------------------------------------------------------------------------- | ----------------------- | ---------- |
-| Enter and validate the service and client addresses in the existing Configure panel            | C01, C02, C03           | behavior   |
-| Distribute the pinned Public Suffix List classifier with the assistant                         | C04                     | mechanical |
-| Offer session advice while preserving explicit selection and startup when the classifier fails | C05, C06, C07, T02, T04 | behavior   |
-| Copy the full configuration and the service-hosted embed from Connect                          | C08, C09, T01, T03      | behavior   |
-| Verify the real build boundary, asset budgets and PR gates                                     | T05                     | mechanical |
+| Goal                                                                                             | Items                   | Type       |
+| ------------------------------------------------------------------------------------------------ | ----------------------- | ---------- |
+| Enter and validate the service and client addresses in the existing Configure panel              | C01, C02, C03           | behavior   |
+| Distribute the pinned Public Suffix List classifier with the assistant                           | C04                     | mechanical |
+| Calculate and present session advice while preserving explicit selection                         | C05, C06, C07, T02      | behavior   |
+| Copy the full configuration and embed from Connect, including when the classifier is unavailable | C08, C09, T01, T03, T04 | behavior   |
+| Verify the real build boundary, asset budgets and PR gates                                       | T05                     | mechanical |
+| Archive the completed plan and checklist on the implementation branch                            | R01                     | mechanical |
 
 ## Checklist conformance QC
 
 - **Missing from plan** — None. Each acceptance criterion has implementation and verification coverage.
-- **Extra beyond plan** — None. Existing-installation and hosted verification remain in their assigned issues.
-- **Atomicity fixes needed** — None. Each implementation item delivers one bounded behavior or asset. Test items capture distinct contract, browser, failure or build evidence.
-- **Validation mapping gaps** — None. Every implementation item names its checks. The already-selected radio and missing-module cases have explicit browser checks.
+- **Extra beyond plan** — No product scope changes. R01 records the maintainer's explicit delivery instruction to archive both documents on the implementation branch.
+- **Atomicity fixes needed** — None. Each implementation item delivers one bounded behavior or asset. Tests capture distinct evidence. T04 is placed with the Connect handoff it exercises, after C08 and C09.
+- **Validation mapping gaps** — None. T02 states the expected outcome for each mixed or unknown case. T03 covers navigation state and the independent embed fallback. T04 verifies startup and the handoff with the classifier unavailable.
 - **Pass/Fail** — Pass. Ready for checklist review and approval.
