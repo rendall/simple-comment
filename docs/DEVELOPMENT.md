@@ -14,21 +14,29 @@ For CI requirements, see the [CI parity norms](norms/ci-parity.md). For browser 
 
 ### Test
 
-`yarn run test:environment` checks notification settings directly in `process.env`. For local development, it also loads an optional `.env` file. It does not supply test defaults. The check runs as part of `yarn test` in local and GitHub CI, and Netlify runs it explicitly before building. Leaving every provider unconfigured is valid; notifications stay off. This check does not send email.
+Start with:
 
-After changing local notification settings, run this check before starting or restarting the backend. Notification settings are checked here rather than revalidated when the function starts. In Netlify, give **Builds** and **Functions** the same notification settings for each deployment, as described in the [notification guide](NOTIFICATIONS.md).
+```sh
+yarn test
+```
 
-1. `yarn run test:backend`
-   - Backend tests do not require a local `.env` file or a separately running MongoDB server. Test env values are injected from `example.env` during Jest setup.
-   - Backend tests use the repo-managed Mongo test harness via `@shelf/jest-mongodb` and `jest-mongodb-config.js`; contributors do not need to export the old `MONGOMS_*` workaround variables.
-   - The repo is intentionally staying on the modernized memory-server path for now while the broader "should tests later move to an actual local replica set?" question remains open in [issue #167](https://github.com/rendall/simple-comment/issues/167).
-2. `yarn run test:frontend`
-   - Frontend locale/date tests run under `TZ=UTC` for deterministic output while preserving full locale matrix coverage.
-3. `yarn run test`
-4. `yarn run ci:local`
-   - Canonical parity reference for contributors: this command mirrors the required PR-gate validation path in `.github/workflows/netlify-api-test.yml`.
-   - CI bootstraps the same tool versions using `actions/setup-node` and `npm install --global yarn@1.22.22`. CodeQL runs as a separate workflow.
-5. `yarn run test:cypress`
+This runs the environment, backend and frontend test suites in order.
+
+To run a particular suite on its own:
+
+- `yarn test:environment` — Checks the actual environment, including owner ID and notification settings, with an optional local `.env` file. No test defaults are supplied. Run it after changing notification settings and before restarting the backend. Leaving notifications unconfigured is valid; this check does not send email. See [Notifications](NOTIFICATIONS.md) for deployment scope requirements.
+- `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
+- `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
+
+Before submitting a pull request, run:
+
+```sh
+yarn run ci:local
+```
+
+This runs the required local CI parity checks, including dependency installation, linting, formatting, type checking, production build and asset checks, and the test suites. It mirrors the required PR gates in [GitHub Actions](../.github/workflows/netlify-api-test.yml). CodeQL runs separately.
+
+For additional browser testing, use `yarn test:cypress`. See the [Cypress guide](CYPRESS.md).
 
 ### Validation matrix
 
