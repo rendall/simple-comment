@@ -12,7 +12,7 @@ Source plan: [Custom Vite configurations](custom-vite-config.md)
   - Trace: “Compare production frontend output against the base” (Validation Strategy).
 - [x] T02 `[validation]` Run the documented extension and inspect the custom pages and widget assets.
   - Trace: “Build the documented example as written and inspect HTML and embedding asset paths” (Validation Strategy).
-- [ ] T03 `[validation]` Verify async replacement, build, dev and preview selection, working directory independence and malformed-config failure. Remove disposable fixtures.
+- [x] T03 `[validation]` Verify async replacement, build, dev and preview selection, working directory independence and malformed-config failure. Remove disposable fixtures.
   - Trace: “Run a different async replacement via build, dev, and preview” (Validation Strategy).
 
 ## Behavior Slices
