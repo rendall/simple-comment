@@ -10,7 +10,7 @@ The approved plan covers the fresh Installation Assistant and the single configu
 
 ## Implementation
 
-- [ ] C01 `[validation]` Add the shared HTTPS origin normalizer in `src/deployment-pages/installation-assistant/settings.js`. Normalize surrounding whitespace, case, IDNs, default ports and an optional root slash. Retain nondefault ports. Reject credentials, non-root paths, queries, fragments and authority syntax that can introduce separators or patterns. Validate the entered syntax before URL normalization can hide invalid components. Use the same normalizer for server and client addresses.
+- [x] C01 `[validation]` Add the shared HTTPS origin normalizer in `src/deployment-pages/installation-assistant/settings.js`. Normalize surrounding whitespace, case, IDNs, default ports and an optional root slash. Retain nondefault ports. Reject credentials, non-root paths, queries, fragments and authority syntax that can introduce separators or patterns. Validate the entered syntax before URL normalization can hide invalid components. Use the same normalizer for server and client addresses.
   - Verify with T01.
   - Trace:
     - “Parse complete HTTPS origins with the URL API.” (Configure addresses)

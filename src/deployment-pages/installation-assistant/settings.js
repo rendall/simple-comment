@@ -6,6 +6,18 @@ const parseAddress = value => {
   }
 }
 
+export const normalizeOrigin = value => {
+  const address = value.trim()
+  // Check the entered syntax before URL can normalize away a path or credentials.
+  if (!/^https:\/\/[^/:@?#\\%\s]+(?::\d+)?\/?$/i.test(address)) return ""
+  const url = parseAddress(address)
+  // ALLOW_ORIGIN also accepts glob patterns for topic creation. Only emit
+  // literal DNS names and IPv4 hosts, never pattern characters.
+  const dnsName =
+    /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.?$/i
+  return url && dnsName.test(url.hostname) ? url.origin : ""
+}
+
 // Netlify inserts "--" between a temporary deploy reference and the site name.
 export const trustedProjectSlug = hostname => {
   const match = /^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.netlify\.app$/i.exec(
