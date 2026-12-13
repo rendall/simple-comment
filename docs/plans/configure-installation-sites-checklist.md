@@ -80,8 +80,9 @@ The approved plan covers the fresh Installation Assistant and the single configu
 
 ## Verification
 
-- [ ] T01 `[contracts]` Extend `scripts/installation-assistant.test.mjs` and run it using the Node version from `.nvmrc`. Cover production and temporary address defaults, a custom server, empty and multiple clients, normalization, port retention, deduplication and invalid inputs including separators, wildcard syntax and paths that would normalize to root. Compare the nine-setting export with the installed dotenv parser. Confirm normalized origin order, the absolute API URL, both selected cookie values and exact preservation of existing values and exceptions. Keep the current signing-key and database validation coverage.
+- [x] T01 `[contracts]` Extend `scripts/installation-assistant.test.mjs` and run it using the Node version from `.nvmrc`. Cover production and temporary address defaults, a custom server, empty and multiple clients, normalization, port retention, deduplication and invalid inputs including separators, wildcard syntax and paths that would normalize to root. Compare the nine-setting export with the installed dotenv parser. Confirm normalized origin order, the absolute API URL, both selected cookie values and exact preservation of existing values and exceptions. Keep the current signing-key and database validation coverage.
   - Depends on: C01, C02, C08.
+  - Evidence — All 15 assistant contract tests passed on Node 24.23.0. The installed dotenv parser recovered all nine settings, including a custom origin with a port and both explicit session modes. Existing secret and database cases passed.
   - Trace:
     - “Extend `scripts/installation-assistant.test.mjs` for normalized origins, exact list serialization, configured API address and selected mode.” (Validation Strategy)
     - “The output contains each normalized origin once, with the server always authorized and no generated patterns.” (Acceptance Criteria)

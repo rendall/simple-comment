@@ -4,7 +4,9 @@ import { parse } from "dotenv"
 import { MongoClient } from "mongodb"
 import {
   createSigningKey,
+  deploymentSettings,
   isStepReady,
+  normalizeOrigin,
   productionOrigin,
   serializeSettings,
   validateSetting,
@@ -118,6 +120,93 @@ test("the server address must be an HTTPS origin", () => {
       "https://user@my-comments.example.test",
     ],
   })
+})
+
+test("HTTPS origins normalize without introducing a path or origin pattern", () => {
+  assert.equal(
+    normalizeOrigin(" HTTPS://BÜCHER.Example:443/ "),
+    "https://xn--bcher-kva.example"
+  )
+  assert.equal(
+    normalizeOrigin("https://example.com:8443/"),
+    "https://example.com:8443"
+  )
+  assert.equal(
+    normalizeOrigin("https://127.0.0.1:8443/"),
+    "https://127.0.0.1:8443"
+  )
+  for (const address of [
+    "example.com",
+    "http://example.com",
+    "https://example.com/path/..",
+    "https://example.com/%2e",
+    "https://example.com?",
+    "https://example.com#",
+    "https://@example.com",
+    "https://name:password@example.com",
+    "https://example.com:65536",
+    "https://example.com:bad-port",
+    "https://a.com,b.com",
+    "https://a.com%2cb.com",
+    "https://*.example.com",
+    "https://{a,b}.example.com",
+    "https://[a].example.com",
+    "https://ex\nample.com",
+    String.raw`https://example.com\path`,
+  ])
+    assert.equal(normalizeOrigin(address), "", address)
+})
+
+test("an installer without client sites still gets the canonical absolute API URL", () => {
+  const server = "https://comments.example.org"
+  assert.deepEqual(deploymentSettings(server, [], "same-site"), {
+    ALLOW_ORIGIN: server,
+    SIMPLE_COMMENT_API_URL: server + "/.netlify/functions",
+    PARTITIONED_COOKIES: "false",
+  })
+  const incomplete = deploymentSettings(
+    "",
+    ["https://client.example.org"],
+    "cross-site"
+  )
+  assert.equal(incomplete.ALLOW_ORIGIN, "")
+  assert.equal(incomplete.SIMPLE_COMMENT_API_URL, "")
+  assert.equal(
+    isStepReady("configure", { ...freshSettings, ...incomplete }),
+    false
+  )
+})
+
+test("the nine-setting export preserves exact origins and the selected mode", () => {
+  const server = "https://comments.example.org:8443"
+  const clients = [
+    "",
+    " https://Blog.Example.org:443/ ",
+    "https://blog.example.org",
+    "https://comments.example.org:8443/",
+    "https://independent.example.net",
+    "  ",
+  ]
+  for (const [mode, partitioned] of [
+    ["same-site", "false"],
+    ["cross-site", "true"],
+  ]) {
+    const derived = deploymentSettings(server, clients, mode)
+    const values = { ...freshSettings, ...derived }
+    const serialized = serializeSettings(values)
+    assert.deepEqual(serialized.omitted, [])
+    assert.equal(serialized.text.split("\n").length, 9)
+    assert.deepEqual(parse(serialized.text), {
+      ...freshSettings,
+      ALLOW_ORIGIN: [
+        server,
+        "https://blog.example.org",
+        "https://independent.example.net",
+      ].join(","),
+      SIMPLE_COMMENT_API_URL: server + "/.netlify/functions",
+      PARTITIONED_COOKIES: partitioned,
+    })
+  }
 })
 
 test("database names fit the 63-byte bound and supported character set", () => {
