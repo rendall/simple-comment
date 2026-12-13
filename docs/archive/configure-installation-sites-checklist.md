@@ -1,6 +1,6 @@
 # Configure server and client sites checklist
 
-Status: implementation accepted for execution. Final integrated validation in progress.
+Status: completed and archived
 
 Source plan: [Configure server and client sites during installation](configure-installation-sites.md)
 
@@ -116,6 +116,7 @@ Implementation approval: The maintainer approved implementation of [the revised 
 - [x] T05 `[build boundary]` Run the existing `scripts/build-netlify.test.mjs` tests and extend their publish-output assertion for the vendor asset. Exercise the real unconfigured `scripts/build-netlify.mjs` entry point from a disposable checkout with no installation settings, then serve its output and confirm the classifier loads from that static output. Run the configured production build on pinned Node. Inspect widget assets and source-map module lists, the publish tree and Functions output for any `tldts` module or public-suffix payload. Run the existing asset budget check without changing its thresholds. Record `yarn run ci:local` results or any specific blockers. Include in the PR evidence the existing full-referrer limitation and its #435 and #388 follow-up.
   - Depends on: C04, C07, C08, C09, T01–T04.
   - Evidence — All 12 build-entry tests passed. A clean-environment run of the real launcher emitted only the static assistant and an empty Functions directory. Chromium loaded the shipped classifier from that output and applied Cross-site advice. The configured run used the real launcher and a synthetic absolute API URL, which was present in the widget. Checked 54 emitted files and six source maps across `dist` and `functions` for the vendor file, its checksum and classifier identifiers. All were absent. Pinned Node 24.23.0 passed the original budgets with 221,681 raw and 71,048 gzip bytes at startup, and 323,379 raw and 113,211 gzip bytes combined. `yarn run ci:local` passed on the final retry with one Jest worker and a disposable MongoDB 7.0.24 fixture. Earlier runs in this executor hit backend timing limits and a terminated Jest worker.
+  - Integrated-base recheck — Synced with master at `19bc7a2`, preserved its Netlify handoff, and removed the former hardcoded count of other variables because this update adds `PARTITIONED_COOKIES`. The 29 assistant and launcher tests, both browser viewports and classifier-404 walkthrough, and full `yarn run ci:local` passed again. The configured output contained no classifier artifacts. The integrated widget still passed the existing budget with both relative and absolute API URL fixtures.
   - Trace:
     - “Exercise the real unconfigured build entry point and verify that the published assistant includes its local classifier and retains its separate static layout.” (Validation Strategy)
     - “The configured production build excludes the classifier and passes the widget asset budgets.” (Acceptance Criteria)
@@ -123,7 +124,7 @@ Implementation approval: The maintainer approved implementation of [the revised 
 
 ## Delivery cleanup
 
-- [ ] R01 `[archive]` As the final implementation commit on `configure-installation-sites`, move the completed `configure-installation-sites.md` and `configure-installation-sites-checklist.md` from `docs/plans/` to `docs/archive/`. Preserve the approval and verified evidence, resolve any affected relative links, and verify that the PR links to both archived files. Submit the PR for review.
+- [x] R01 `[archive]` As the final implementation commit on `configure-installation-sites`, move the completed `configure-installation-sites.md` and `configure-installation-sites-checklist.md` from `docs/plans/` to `docs/archive/`. Preserve the approval and verified evidence, resolve any affected relative links, and verify that the PR links to both archived files. Submit the PR for review.
   - Depends on: T05 and completion of the implementation items.
   - Trace:
     - “After you implement, have the final step be to archive the checklist and plan.” (Maintainer instruction in the checklist review thread)
