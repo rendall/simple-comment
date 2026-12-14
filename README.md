@@ -24,15 +24,16 @@ Try posting a comment, replying to a discussion, or formatting a comment with Ma
 
 ## Why Simple Comment?
 
-A comment section should be part of your website, not someone else's platform.
+With Simple Comment, your website can be a place where people meet, share their experiences and build relationships. Whether you run a personal blog, an independent publication, a community project or a business, you can build a community on your own terms.
 
-A website can be more than a place to publish. It can be a place where people meet, share their experiences and build relationships. Personal blogs, independent publications, local communities and small projects should be able to host those conversations without needing the resources of a large organization.
+Simple Comment is:
 
-We want to make independent online communities practical to establish, not just technically possible. Simple Comment is a small contribution to that kind of web: software that anyone can use, adapt and run, with discussions governed by the people who look after them.
-
-**Free as in freedom.** You can inspect, modify and share Simple Comment under its open-source license.
-
-**Free as in beer.** Simple Comment costs nothing to use. Our recommended hosting and database providers offer free plans that may be enough for a small installation.
+- **Under your control.** Your installation stores comments and accounts in a MongoDB database you control. You decide how to host and operate your comment service.
+- **Easy to install and run.** Set up Simple Comment in your web browser. The recommended deployment uses serverless functions and a hosted database, so there is no traditional application server to maintain.
+- **Adaptable.** Choose who can participate and how discussions are moderated, customize the appearance of your comment section, or build your own client against the documented API.
+- **Built to grow.** Start with a handful of readers and increase your hosting and database capacity as your community grows. Simple Comment can support a personal project or form part of a commercial service, without requiring you to adopt a different commenting platform simply because your audience grows.
+- **Free as in freedom.** You can inspect, modify, run and share the software under its open-source license, including for commercial purposes.
+- **Free as in beer.** Simple Comment costs nothing to use. Start with the recommended providers' free plans if they meet your needs, and pay for additional hosting and database resources as needed.
 
 ## Highlighted features
 
@@ -110,7 +111,7 @@ The supplied frontend is built with Svelte and TypeScript, using Vite. The backe
 
 ## Is Simple Comment right for you?
 
-Simple Comment is for people who want to look after their own online communities, particularly owners of personal websites, blogs, static sites, independent publications and smaller community projects.
+Simple Comment is for people who want to look after their own online communities, from personal websites and blogs to independent publications, community projects and commercial services.
 
 Your comments and accounts are stored in your own MongoDB database. You can query, export and back up that data independently of this project. You choose how your community participates, how the comment section looks and when to update the software.
 
