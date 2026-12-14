@@ -24,6 +24,8 @@ Simple Comment 1.0 means there are no known material defects in supported functi
 
 ## Deferred installation work
 
+**Post-1.0: production self-hosting.** [#480](https://github.com/rendall/simple-comment/issues/480) — Investigate a supported standalone deployment on operator-controlled infrastructure without Netlify or MongoDB Atlas accounts, reusing the existing application and API contracts. Explore a production HTTP adapter and Docker Compose packaging. This is not a 1.0 release requirement.
+
 The installation backlog in [Installation Vision §17](INSTALLATION_VISION.md#17-deferred--backlog) is not part of the 1.0 release gate. It includes the preinstallation compatibility widget ([#389](https://github.com/rendall/simple-comment/issues/389)), agent-assisted installation ([#391](https://github.com/rendall/simple-comment/issues/391)), and additional diagnostics, recovery and interactive help features tracked in [#445](https://github.com/rendall/simple-comment/issues/445).
 
 [#344](https://github.com/rendall/simple-comment/issues/344) and [#404](https://github.com/rendall/simple-comment/issues/404) can proceed independently or after 1.0. Documentation improvements can ship independently of software releases.
