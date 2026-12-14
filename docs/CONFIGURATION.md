@@ -1,45 +1,91 @@
-# Configuration reference
+# Configure Simple Comment
 
-Use the [installation guide](INSTALLATION.md) for your first installation. This reference explains the environment variables and where to configure them. Simple Comment uses the same variable names locally and on Netlify, but these environments are separate.
+Simple Comment is configured through environment variables: named settings that tell the software where to find its database, who owns the installation and which websites it serves.
+
+Use this guide if you are configuring Simple Comment without the Installation Assistant, or if you want to change the settings of an existing installation. For a guided first installation, see [Install Simple Comment](INSTALLATION.md).
+
+You do not need to edit the source code to change these settings.
 
 ## Where to put settings
 
+### On Netlify
+
+Open the Netlify project that runs your Simple Comment service. Go to **Project configuration → Environment variables**.
+
+#### Add or change individual settings
+
+- To add a setting, choose **Add a variable** and enter its name and value.
+- To change an existing setting, expand it and choose **Options → Edit**. Change only the intended value and save the variable.
+
+Use the actual value in Netlify's value field, without the surrounding quotes used in dotenv files. Save your private values in a password manager before entering them.
+
+Make sure you are editing the server site, not a separate client site's Netlify project. Leave unrelated settings unchanged.
+
+#### Import several settings at once
+
+For a fresh installation, prepare the settings described below as text, with one `NAME=value` pair per line.
+
+1. Choose **Add a variable → Import from a .env file**.
+2. Paste the settings into **Contents of .env file**.
+3. Leave **Contains secret values** unchecked during bulk import. Marking every setting as secret can cause the deployment to fail when Netlify finds ordinary configuration values in the build output.
+4. For the standard first installation, choose **All scopes** and **All deploy contexts**, then select **Import variables**.
+5. Individually mark the private settings as secret: `DB_CONNECTION_STRING`, `JWT_SECRET` and `SIMPLE_COMMENT_MODERATOR_PASSWORD`. Expand each variable, choose **Options → Edit**, select **Contains secret values** and save. Leave the remaining settings unmarked unless they contain other private credentials, such as an optional email API key.
+
+Keep private copies of secrets: Netlify will not allow you to retrieve their full saved production values after marking them secret. If updating an existing secret, preserve its required scopes and contexts.
+
+See [Netlify's environment variable instructions](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui) for additional details. See [Netlify’s secret settings](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-environment-variable-secrets) for details on marking private values as secrets.
+
+#### Scopes and deploy contexts
+
+A scope determines where a setting is available. **Builds** is the environment used to build the service; **Functions** is the environment used by the running API. The reference below identifies the availability each setting needs.
+
+The standard installation uses All scopes and All deploy contexts for simplicity. This can share database credentials and other settings across production and nonproduction deploys. Only run trusted build code and do not give untrusted previews access to live credentials. For projects that run previews, scope production credentials to **Production** and give previews isolated settings. Both `DATABASE_NAME` and `DB_CONNECTION_STRING` need **Builds** and **Functions** in Production. If an existing installation gave them Functions scope only, add Builds before redeploying. See [Netlify's environment variable overview](https://docs.netlify.com/build/environment-variables/overview/).
+
+#### Apply your changes
+
+After saving the intended settings, open **Deploys → Trigger deploy → Deploy project**. Check that the new production deployment is published. Then open your service and check that it works.
+
+Changing the API address also rebuilds the service-hosted widget. If you distribute widget files separately, update the matching assets on your client sites.
+
+For help with a failed deploy, see [Troubleshooting](TROUBLESHOOTING.md).
+
 ### On your computer
 
-For the database setup command, you only need these two settings in a file named `.env` in the project root (the folder containing `package.json`):
+For a local installation, follow [Run Simple Comment locally](INSTALLATION_LOCAL.md). Copy the supplied [example.env](../example.env) to a private file named `.env` in the project root (beside `package.json`) and replace the secret placeholders.
 
-```dotenv
-DB_CONNECTION_STRING=YOUR_PRIVATE_MONGODB_CONNECTION_STRING
-DATABASE_NAME=simple-comment-db
-```
-
-Replace the placeholder with the actual value from [MongoDB Atlas](MONGODB_ATLAS.md). Use the same database name for setup and runtime. If you have a separate maintenance user, its credentials belong only in the maintenance environment.
-
-Use a plain-text editor. The filename starts with a dot and has no `.txt` extension. Put one `NAME=value` setting on each line. Lines starting with `#` are comments. In a local dotenv file, quote values that contain spaces you need to preserve or a literal `#`, for example:
+Use a plain-text editor. Each line contains a setting name, an equals sign and its value. Lines starting with `#` are comments. In a dotenv file, quote values containing significant spaces or a literal `#`. For example:
 
 ```dotenv
 RESEND_FROM="Simple Comment <notifications@example.com>"
 ```
 
-The quotes are part of the file syntax, not the value itself. If a password contains quotation marks or other characters that are difficult to represent, check the dotenv syntax or enter it directly in Netlify's separate name and value fields. Do not execute or source the file as a shell script.
+The quotes are part of the file syntax, not the value itself. Do not execute or source the file as a shell script. Keep the file out of Git and public assets. The repository's [ignore rules](../.gitignore) are a safeguard, not encryption.
 
-The tracked [example.env](../example.env) contains test fixtures and comments. Never use its sample secrets in a real installation. Create your own file and keep it out of Git and public assets. The repository's [ignore rules](../.gitignore) help prevent accidentally adding it; they do not encrypt it or protect a file already tracked by Git.
+Settings already defined in your terminal take precedence over dotenv values for the database setup command, non-production backend and Vite build. Check for conflicting settings. Use a separate database for local experimentation rather than your live installation.
 
-The database setup command uses environment values already set in your terminal before values from `.env`. The non-production backend uses dotenv without overriding existing environment values. Vite reads its build environment, with environment variables taking priority over dotenv files. Check that you have not set conflicting values in your terminal.
-
-A local frontend build needs the API URL setting described below. Running the entire application locally is optional and requires additional settings and a reachable database; see [Development](DEVELOPMENT.md). Use a separate database for experimentation rather than your live installation.
-
-### On Netlify
-
-Set your hosted configuration in your Netlify project's environment-variable settings, either individually or by [importing .env-style text](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui). A local file does not configure the hosted service automatically.
-
-Use the production deploy context for the live service. Avoid sharing production credentials with preview deployments. If your plan supports scopes, **Builds** means the settings Netlify uses to build your software and **Functions** means the settings the running API receives. The tables below give the required availability. Otherwise use the default scope. Mark secrets as sensitive where available. In a separate value field, enter the actual value, without the surrounding dotenv syntax quotes.
-
-Never commit credentials in `netlify.toml`, your fork or your website. Anything put into a frontend build's public variables or files can become visible to visitors. Only the API address belongs in the public frontend configuration.
-
-[Netlify's environment-variable overview](https://docs.netlify.com/build/environment-variables/overview/) and [Functions configuration guide](https://docs.netlify.com/build/functions/environment-variables/) explain context and scope. Redeploy after changing hosted settings; changing the API URL also requires rebuilding and publishing the widget.
+A local frontend build needs the API URL setting described below. Running the application locally also requires a reachable database. A local `.env` file does not configure Netlify. Rebuild and restart the local application after changing its configuration.
 
 ## Required settings
+
+### Prepare a new configuration
+
+For a new hosted installation without the assistant, the following is a starting point. Obtain your database details from the [Atlas guide](MONGODB_ATLAS.md), choose your owner credentials and generate a private signing key using the instructions below.
+
+```dotenv
+DB_CONNECTION_STRING=YOUR_PRIVATE_MONGODB_CONNECTION_STRING
+DATABASE_NAME=simple-comment-db
+JWT_SECRET=YOUR_GENERATED_SIGNING_KEY
+SIMPLE_COMMENT_MODERATOR_ID=site-owner
+SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
+SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=owner@example.com
+ALLOW_ORIGIN=https://comments.example.com
+SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+PARTITIONED_COOKIES=false
+```
+
+Replace the placeholders, email address and example server address with your own values. Add the exact origins of your intended client sites to `ALLOW_ORIGIN` and choose the appropriate session mode, as explained under [Website and API](#website-and-api). Do not use the example credentials as actual secrets.
+
+For an existing installation, do not import a new configuration merely to change a setting. Edit only the settings you need to change, preserving your existing owner credentials, signing key and authorized sites unless you specifically intend to change them.
 
 ### Database and owner
 
@@ -47,8 +93,8 @@ The names containing `MODERATOR` are historical names for the configured install
 
 | Variable                                 | Value and example                                                                                                                                                     | Availability                                     | Sensitivity                        |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
-| `DB_CONNECTION_STRING`                   | Atlas-provided connection URI with database user credentials filled in. Use the runtime user's URI in Netlify.                                                        | Local database setup; Functions                  | Secret, including the complete URI |
-| `DATABASE_NAME`                          | Name of your installation's database, e.g. `simple-comment-db`.                                                                                                       | Local database setup; Functions                  | Configuration                      |
+| `DB_CONNECTION_STRING`                   | MongoDB connection string with the database credentials filled in.                                                                                                    | Builds and Functions                             | Secret, including the complete URI |
+| `DATABASE_NAME`                          | Name of your installation's database, e.g. `simple-comment-db`.                                                                                                       | Builds and Functions                             | Configuration                      |
 | `JWT_SECRET`                             | Independently generated random key for signing login tokens. See below.                                                                                               | Functions                                        | Secret                             |
 | `SIMPLE_COMMENT_MODERATOR_ID`            | Choose an owner handle, e.g. `site-owner`. Use 5–36 lowercase letters, digits, hyphens or underscores; use a handle, not an email address. Netlify's build checks it. | Builds and Functions                             | Configuration                      |
 | `SIMPLE_COMMENT_MODERATOR_PASSWORD`      | A strong, unique password chosen by you.                                                                                                                              | Functions                                        | Secret                             |
@@ -60,7 +106,7 @@ The database name selects the application data inside the cluster. It is not nec
 
 #### Generate a signing key
 
-Run this command on your computer, using the Node.js version you installed for Simple Comment:
+If you need to generate a new signing key, run this command in a terminal with Node.js available:
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
@@ -70,46 +116,45 @@ Use the resulting 64 hexadecimal characters as your private `JWT_SECRET`. Do not
 
 #### Owner sign-in and password changes
 
-Use the configured owner handle and password to sign in on your own demonstration page. The first successful `POST /auth` creates the owner account if the ID is unused, then issues its session. Verification and profile reads use the stored active account. You do not need to register that username separately. Keep the handle unchanged across routine updates.
+Use the configured owner handle and password to sign in on your server site. The first successful `POST /auth` creates the owner account if the ID is unused, then issues its session. Verification and profile reads use the stored active account. You do not need to register that username separately. Keep the handle unchanged across routine updates.
 
-To change the owner password, replace `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and redeploy. New owner sign-ins use the current setting, including sign-ins by the stored account email. Changing the password does not rewrite the saved password hash or invalidate login tokens already issued.
+If you lose your owner password or want to change it, replace `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and redeploy. New owner sign-ins use the current setting, including sign-ins by the stored account email. Changing the password does not rewrite the saved password hash or invalidate login tokens already issued.
 
 If the signing key is exposed or you need to invalidate tokens signed with it, replace `JWT_SECRET` and redeploy. Existing tokens signed with the old key will stop working and users will need to sign in again. Rotating a database password or email API key does not rotate the signing key. Replace compromised credentials at their source as well as in your deployment.
 
 ### Website and API
 
-| Variable                      | Value and example                                                                                                                                                                     | Availability                 | Sensitivity   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
-| `ALLOW_ORIGIN`                | Comma-separated trusted origins and, where needed, topic-creation patterns. Required. See below.                                                                                      | Functions                    | Configuration |
-| `PARTITIONED_COOKIES`         | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`. | Functions | Configuration |
-| `SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API.          | Builds; local frontend build | Public        |
+| Variable                 | Value and example                                                                                                                                                            | Availability                 | Sensitivity   |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
+| `ALLOW_ORIGIN`           | Comma-separated trusted origins and, where needed, topic-creation patterns. Required. See below.                                                                             | Functions                    | Configuration |
+| `PARTITIONED_COOKIES`    | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`.                                                         | Functions                    | Configuration |
+| `SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API. | Builds; local frontend build | Public        |
 
-The older name `SIMPLE_COMMENT_API_URL` is supported for existing configurations. `SIMPLE_COMMENT_API_URL` takes precedence. Prefer the latter for new installations.
+The **server site** runs your comment service. A **client site** displays its discussions. One website can fulfill both roles.
 
-For the initial deployment, use the Netlify project's own HTTPS address:
+Use the canonical HTTPS address of your server site for the absolute API URL, even if you have not connected a separate client site yet. This lets your server-hosted widget work on authorized client sites without rebuilding it later.
 
-```dotenv
-ALLOW_ORIGIN=https://your-comment-project.netlify.app
-SIMPLE_COMMENT_API_URL=/.netlify/functions
-```
-
-After the demonstration page works, use the appropriate settings from [step 4 of the installation guide](INSTALLATION.md#4-add-comments-to-your-website). The recommended arrangements are a separate subdomain on your own domain or one Netlify project hosting both your website and the API.
-
-For example, the website `https://blog.example.com` and API host `https://comments.example.com` belong to the same site, but they are different origins. Configure:
+For example, to serve a client website at a sibling subdomain:
 
 ```dotenv
-ALLOW_ORIGIN=https://blog.example.com,https://comments.example.com
+ALLOW_ORIGIN=https://comments.example.com,https://blog.example.com
 SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+PARTITIONED_COOKIES=false
 ```
 
-If both the website and API use the same origin, keep the relative API URL. For a site with several pages, you may need both the exact origin and a hostname/path pattern:
+For two independent Netlify projects:
 
 ```dotenv
-ALLOW_ORIGIN=https://blog.example.com,blog.example.com/**
-SIMPLE_COMMENT_API_URL=/.netlify/functions
+ALLOW_ORIGIN=https://my-comments.netlify.app,https://my-blog.netlify.app
+SIMPLE_COMMENT_API_URL=https://my-comments.netlify.app/.netlify/functions
+PARTITIONED_COOKIES=true
 ```
 
-This last example requires the API to be available at `https://blog.example.com/.netlify/functions`. An origin consists of the scheme, hostname and any non-default port. Both same-site examples use the default Strict cookie policy.
+An origin consists of the scheme, hostname and any non-default port, without a path. List the server and each authorized client origin, separated by commas. Do not authorize websites you do not intend to serve.
+
+The relative API address `/.netlify/functions` remains useful for local development and arrangements where the API is available at the same origin as the page, including a deliberate proxy. A remotely loaded widget using this relative address would send requests to the client site, not necessarily to the server site.
+
+Once your configured service is published, follow [Add comments to your website](INSTALLATION.md#add-comments-to-your-website) for the three HTML elements and an example showing where to place them.
 
 #### Allowed origins and new discussions
 
@@ -126,7 +171,7 @@ See [MDN's referrer policy explanation](https://developer.mozilla.org/en-US/docs
 
 The default is an unpartitioned `SameSite=Strict` session cookie. `PARTITIONED_COOKIES=true` selects partitioned sessions for the installation. Each unrelated top-level site has its own session in browsers that support partitioning. The API checks request provenance independently of cookie mode.
 
-The installation guide recommends same-site hosting. Hosted verification for unrelated sites is pending. [Cookie contract](API.md#session-cookies) · [Mode changes and rollback](MAINTENANCE.md#change-or-roll-back-the-cookie-mode) · [Cross-site work](https://github.com/rendall/simple-comment/issues/388)
+Use same-site sessions for the server site itself and sibling domains of the same registrable HTTPS site. Use cross-site sessions for unrelated websites, including separate Netlify projects. If any intended client is cross-site, select partitioned sessions for the installation. Browser support varies; verify sign-in and posting on the browsers your visitors use. When changing cookie mode on an existing installation, rotate the signing key in the same deployment as described below; users will need to sign in again. Do not weaken browser privacy protections. [Cookie contract](API.md#session-cookies) · [Mode changes and rollback](MAINTENANCE.md#change-or-roll-back-the-cookie-mode) · [Cross-site work](https://github.com/rendall/simple-comment/issues/388)
 
 ## Optional settings
 
@@ -161,8 +206,10 @@ The build obtains `SITE_ID` from Netlify. It fetches the private file and bundle
 
 Netlify runs `yarn test:environment` before building. It checks the configured owner ID (required for Netlify builds) and the notification configuration, including incomplete or conflicting providers. It does not send email or prove that the configured addresses, passwords, database, network access or browser integration work. Running `yarn build` on its own does not run this pre-build check.
 
+A configured Netlify production build runs `yarn setup:database` to verify the required indexes and create any that are missing. If database setup fails, Netlify keeps the previous successful deploy published.
+
 The backend reads required settings at initialization. The required-value check detects missing variables; do not assume it detects every empty value, malformed URI or incorrect credential. The database setup/check commands verify the required indexes for the database you actually connected to. A successful local setup does not prove the hosted functions can reach it.
 
-For a real installation, complete the [Netlify demonstration-page checkpoint](INSTALLATION.md#try-your-own-demonstration-page) and the [website smoke checks](INSTALLATION.md#5-check-your-installation). Use a fresh discussion as well as an existing one. See [Troubleshooting](TROUBLESHOOTING.md) if any check fails. For more about protecting your settings and responding to an exposed credential, see [Installation security](INSTALLATION_SECURITY.md).
+For a real installation, [try your comment service](INSTALLATION.md#try-your-comment-service) and [test it on your website](INSTALLATION.md#add-comments-to-your-website). Use a fresh discussion as well as an existing one. See [Troubleshooting](TROUBLESHOOTING.md) if any check fails. For more about protecting your settings and responding to an exposed credential, see [Installation security](INSTALLATION_SECURITY.md).
 
 If you run backend tests locally, their test bootstrap reads the fixture values from `example.env`. The environment check instead reads the real environment, with an optional local `.env` file. Do not use test success as evidence that your live configuration is correct.

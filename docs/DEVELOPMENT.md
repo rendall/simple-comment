@@ -1,48 +1,58 @@
 # Development
 
-This guide explains how to set up, run, build, and test Simple Comment locally, whether you are working on your own customization or contributing to the project. For deploying an instance on your website, see the [installation guide](INSTALLATION.md). That hosted installation uses Atlas and does not require running the application or a MongoDB server locally. Use this development guide when you want to run, customize or test the software on your computer. See the [configuration reference](CONFIGURATION.md) for local and hosted settings. For submitting changes upstream, see the [contribution guide](../CONTRIBUTING.md).
+Start by [installing Simple Comment locally](INSTALLATION_LOCAL.md). That guide covers obtaining the source code, installing dependencies, configuring your database and running the application on your computer.
+
+This guide covers development, testing and customization. If you want to contribute changes upstream, see the [contribution guide](../CONTRIBUTING.md). For individual settings, see the [configuration reference](CONFIGURATION.md).
+
+## Production build dependencies
+
+Code that runs during a Netlify production build can read credentials available to that build, including the MongoDB connection string. This includes dependency install scripts and transitive dependencies that execute during install or build.
+
+Prefer existing dependencies and Node built-ins in build scripts. When reviewing a build dependency change, check why the dependency is needed, what code runs during install or build, and what the lockfile adds or changes.
 
 ## Local development
 
-Assumes a unix-like environment, like Ubuntu.
-
 ### Contributor quick-start (canonical)
 
-- Use this section as the canonical contributor entry point for install, run, and validation commands.
-- Use deeper docs as secondary references when needed:
-  - [CI parity norms](norms/ci-parity.md) for CI/local parity governance details.
-  - [Cypress guide](CYPRESS.md) for Cypress configuration and troubleshooting specifics.
+Once your local installation is working, use the commands below to develop and validate your changes. The required GitHub checks use the same Node.js and Yarn versions specified in the local installation guide.
 
-### Installation
-
-Use the exact Node.js 24 release in [`.nvmrc`](../.nvmrc) and Yarn Classic 1.22.22. The required GitHub jobs use the same versions.
-
-1. Install [nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-1. `nvm install`
-1. `npm install --global yarn@1.22.22`
-1. `yarn install --frozen-lockfile --production=false`
-1. `yarn run build`
-1. Install and run [MongoDB Community Edition](https://www.mongodb.com/docs/manual/administration/install-community/)
-   - This is for local application runtime/development workflows such as `yarn run start`.
-   - Backend Jest tests use the repo's `@shelf/jest-mongodb` + `mongodb-memory-server` bootstrap and do not require a separately running local `mongod`.
+For CI requirements, see the [CI parity norms](norms/ci-parity.md). For browser testing, see the [Cypress guide](CYPRESS.md).
 
 ### Test
 
-`yarn run test:environment` checks notification settings directly in `process.env`. For local development, it also loads an optional `.env` file. It does not supply test defaults. The check runs as part of `yarn test` in local and GitHub CI, and Netlify runs it explicitly before building. Leaving every provider unconfigured is valid; notifications stay off. This check does not send email.
+Start with:
 
-After changing local notification settings, run this check before starting or restarting the backend. Notification settings are checked here rather than revalidated when the function starts. In Netlify, give **Builds** and **Functions** the same notification settings for each deployment, as described in the [notification guide](NOTIFICATIONS.md).
+```sh
+yarn test
+```
 
-1. `yarn run test:backend`
-   - Backend tests do not require `.env` on disk. Test env values are injected from `example.env` during Jest setup.
-   - Backend tests use the repo-managed Mongo test harness via `@shelf/jest-mongodb` and `jest-mongodb-config.js`; contributors do not need to export the old `MONGOMS_*` workaround variables.
-   - The repo is intentionally staying on the modernized memory-server path for now while the broader "should tests later move to an actual local replica set?" question remains open in [issue #167](https://github.com/rendall/simple-comment/issues/167).
-2. `yarn run test:frontend`
-   - Frontend locale/date tests run under `TZ=UTC` for deterministic output while preserving full locale matrix coverage.
-3. `yarn run test`
-4. `yarn run ci:local`
-   - Canonical parity reference for contributors: this command mirrors the required PR-gate validation path in `.github/workflows/netlify-api-test.yml`.
-   - CI bootstraps the same tool versions using `actions/setup-node` and `npm install --global yarn@1.22.22`. CodeQL runs as a separate workflow.
-5. `yarn run test:cypress`
+This runs the environment, backend and frontend test suites in order.
+
+To run a particular suite on its own:
+
+- `yarn test:environment` — Checks the actual environment, including owner ID and notification settings, with an optional local `.env` file. No test defaults are supplied. Run it after changing notification settings and before restarting the backend. Leaving notifications unconfigured is valid; this check does not send email. See [Notifications](NOTIFICATIONS.md) for deployment scope requirements.
+- `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
+- `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
+
+Before submitting a pull request, run:
+
+```sh
+yarn run ci:local
+```
+
+This runs the required local CI parity checks, including dependency installation, linting, formatting, type checking, production build and asset checks, and the test suites. It mirrors the required PR gates in [GitHub Actions](../.github/workflows/netlify-api-test.yml). CodeQL runs separately.
+
+For additional browser testing, run:
+
+```sh
+yarn test:cypress
+```
+
+Cypress requires a running local instance of Simple Comment. Start it with `yarn run start` in a separate terminal if it is not already running, and make sure both the frontend and backend servers are ready.
+
+If you run `yarn run ci:local` while the local instance is running, the build temporarily replaces the compiled backend functions. Give Netlify time to rediscover them before running Cypress. Running Cypress immediately after local CI may fail even though CI passed. If the backend does not recover, stop and restart the local instance.
+
+See the [Cypress guide](CYPRESS.md).
 
 ### Validation matrix
 
@@ -53,12 +63,6 @@ After changing local notification settings, run this check before starting or re
 - **Intentionally excluded from parity path:**
   - CodeQL/security-analysis workflows.
   - CI runner/bootstrap setup steps, including checkout, Node setup, and global Yarn installation.
-
-### Usage
-
-1. `sudo systemctl start mongod` (q.v. [Linux](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/#run-mongodb-community-edition))
-1. `yarn run start`
-1. open http://localhost:5000/
 
 ### Installation Assistant
 
@@ -77,7 +81,7 @@ Try each step at desktop and mobile widths. Check that values survive moving bet
 ### Frontend build/dev workflow
 
 - Current frontend stack:
-  - `svelte@^5.55.0`
+  - `svelte@^5.55.7`
   - `@sveltejs/vite-plugin-svelte@^4.0.0`
   - `vite@^6.4.5`
   - `svelte-preprocess@^6.0.3`

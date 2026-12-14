@@ -1,11 +1,20 @@
-import { spawnSync } from "node:child_process"
+import { execFile, spawnSync } from "node:child_process"
 import { resolve } from "node:path"
+import { setTimeout as sleep } from "node:timers/promises"
 import { MongoClient } from "mongodb"
 import type { CreateIndexesOptions, Db, IndexSpecification } from "mongodb"
+import {
+  failMongoCommand,
+  proxyMongoCommands,
+} from "./setup-database-connection-fixture"
 
 declare const global: { __MONGO_URI__: string; __MONGO_DB_NAME__: string }
 
 const projectRoot = resolve(__dirname, "../../..")
+// Allow all three five-second probes, their backoff, and the fixture index work.
+const setupCommandTimeoutMs = 22_000
+// Some manual regression cases make four sequential setup calls.
+jest.setTimeout(4 * setupCommandTimeoutMs + 4_000)
 const runSetup = (
   databaseName: string,
   args: string[] = [],
@@ -14,7 +23,7 @@ const runSetup = (
   spawnSync("yarn", ["--silent", "setup:database", ...args], {
     cwd: projectRoot,
     encoding: "utf8",
-    timeout: 10_000,
+    timeout: setupCommandTimeoutMs,
     env: {
       ...process.env,
       DB_CONNECTION_STRING: global.__MONGO_URI__,
@@ -22,6 +31,30 @@ const runSetup = (
       ...env,
     },
   })
+
+const runSetupOverTcp = (databaseName: string, uri: string) =>
+  new Promise<{ status: number; stdout: string; stderr: string }>(
+    (resolve, reject) => {
+      execFile(
+        "yarn",
+        ["--silent", "setup:database"],
+        {
+          cwd: projectRoot,
+          timeout: setupCommandTimeoutMs,
+          env: {
+            ...process.env,
+            DB_CONNECTION_STRING: uri,
+            DATABASE_NAME: databaseName,
+          },
+        },
+        (error, stdout, stderr) => {
+          const status = error ? error.code : 0
+          if (typeof status === "number") resolve({ status, stdout, stderr })
+          else reject(error)
+        }
+      )
+    }
+  )
 
 describe("Database setup command", () => {
   let client: MongoClient
@@ -217,11 +250,182 @@ describe("Database setup command", () => {
     })
 
     expect(result.status).toBe(1)
-    expect(result.stdout).toMatch(/comments\.parentId.*unknown/)
+    expect(result.stdout).toBe("")
+    expect(result.stderr).toMatch(/Could not connect to MongoDB/)
     const output = result.stdout + result.stderr
     expect(output).not.toContain(connection.href)
     expect(output).not.toContain(connection.password)
   })
+})
+
+describe("Database setup connectivity probe", () => {
+  const fixtureUri = (port: number) =>
+    `mongodb://127.0.0.1:${port}/?directConnection=true`
+  let client: MongoClient
+  let db: Db
+
+  beforeAll(() => {
+    client = new MongoClient(global.__MONGO_URI__)
+    db = client.db(`${global.__MONGO_DB_NAME__}-setup-connectivity`)
+  })
+
+  afterEach(async () => {
+    await db.dropDatabase()
+  })
+
+  afterAll(async () => {
+    await client.close()
+  })
+
+  test("bounds the whole attempt after a slow handshake and a stalled ping", async () => {
+    const pings: { sentAt: number; closedAt?: number }[] = []
+    const openedConnections: number[] = []
+    const commands: string[] = []
+    const proxy = await proxyMongoCommands(
+      global.__MONGO_URI__,
+      (name, socket) => {
+        commands.push(name)
+        if (name !== "ping") return
+        const ping: (typeof pings)[number] = { sentAt: performance.now() }
+        pings.push(ping)
+        socket.once("close", () => {
+          ping.closedAt = performance.now()
+        })
+        return false
+      },
+      {
+        handshakeDelayMs: 800,
+        onConnection: () => openedConnections.push(performance.now()),
+      }
+    )
+    const privateLabel = "fixture-stalled-client"
+    const uri = `${fixtureUri(proxy.port)}&appName=${privateLabel}`
+    const startedAt = performance.now()
+    try {
+      const result = await runSetupOverTcp(db.databaseName, uri)
+      expect(result.status).toBe(1)
+      expect(result.stdout).toBe("")
+      expect(result.stderr).toMatch(/Could not connect to MongoDB/)
+      expect(result.stderr).toMatch(/Builds scope/)
+      expect(result.stderr).toMatch(/Atlas credentials/)
+      expect(result.stderr).toMatch(/network access/)
+      expect(result.stderr).not.toContain(privateLabel)
+      expect(result.stderr).not.toContain(uri)
+      expect(result.stderr).not.toMatch(/MongoServerSelectionError|\n\s+at /)
+      expect(pings).toHaveLength(3)
+      for (const [index, { sentAt, closedAt }] of pings.entries()) {
+        expect(closedAt).toBeDefined()
+        // The slow handshakes have already used part of the five-second budget.
+        const duration = Number(closedAt) - sentAt
+        expect(duration).toBeGreaterThan(1_500)
+        expect(duration).toBeLessThan(4_000)
+        if (index < pings.length - 1) {
+          const nextOpen = openedConnections.find(openedAt => openedAt > sentAt)
+          expect(nextOpen).toBeGreaterThan(Number(closedAt))
+        }
+      }
+      const elapsed = performance.now() - startedAt
+      expect(elapsed).toBeGreaterThan(15_500)
+      expect(elapsed).toBeLessThan(20_000)
+      expect(commands).not.toContain("listCollections")
+      expect(commands).not.toContain("createIndexes")
+      expect(await db.listCollections().toArray()).toEqual([])
+    } finally {
+      await proxy.close()
+    }
+  }, 24_000)
+
+  test("retries a transient server error before inspecting indexes", async () => {
+    const commands: string[] = []
+    const proxy = await proxyMongoCommands(
+      global.__MONGO_URI__,
+      (name, socket, request) => {
+        commands.push(name)
+        if (
+          name === "ping" &&
+          commands.filter(name => name === "ping").length === 1
+        ) {
+          failMongoCommand(socket, request, 189)
+          return false
+        }
+      }
+    )
+    try {
+      const result = await runSetupOverTcp(
+        db.databaseName,
+        fixtureUri(proxy.port)
+      )
+      const relevant = commands.filter(name =>
+        ["ping", "listCollections"].includes(name)
+      )
+      expect(result.status).toBe(0)
+      expect(relevant.slice(0, 3)).toEqual(["ping", "ping", "listCollections"])
+      expect(result.stdout).toMatch(/id_unique.*Verified present/)
+      expect(result.stdout + result.stderr).not.toContain(
+        "fixture-driver-error"
+      )
+    } finally {
+      await proxy.close()
+    }
+  }, 12_000)
+
+  test("stops on a definitive ping failure without attempting index work", async () => {
+    const commands: string[] = []
+    const proxy = await proxyMongoCommands(
+      global.__MONGO_URI__,
+      (name, socket, request) => {
+        commands.push(name)
+        if (name === "ping") {
+          failMongoCommand(socket, request, 18)
+          return false
+        }
+      }
+    )
+    try {
+      const result = await runSetupOverTcp(
+        db.databaseName,
+        fixtureUri(proxy.port)
+      )
+      expect(result.status).toBe(1)
+      expect(result.stdout).toBe("")
+      expect(result.stderr).toMatch(/Could not connect to MongoDB/)
+      expect(result.stderr).not.toContain("fixture-driver-error")
+      expect(
+        commands.filter(
+          name => !["endSessions", "hello", "ismaster"].includes(name)
+        )
+      ).toEqual(["ping"])
+      expect(await db.listCollections().toArray()).toEqual([])
+    } finally {
+      await proxy.close()
+    }
+  }, 12_000)
+
+  test("lets legitimate index builds finish beyond the probe deadline", async () => {
+    let delayApplied = false
+    const proxy = await proxyMongoCommands(global.__MONGO_URI__, async name => {
+      if (name === "createIndexes" && !delayApplied) {
+        delayApplied = true
+        await sleep(5_250)
+      }
+    })
+    try {
+      const result = await runSetupOverTcp(
+        db.databaseName,
+        fixtureUri(proxy.port)
+      )
+      expect(delayApplied).toBe(true)
+      expect(result.status).toBe(0)
+      expect(result.stdout).toMatch(/parentId_1.*Verified present/)
+      expect(await db.collection("comments").indexes()).toMatchObject([
+        { key: { _id: 1 } },
+        { key: { parentId: 1 } },
+        { key: { id: 1 } },
+      ])
+    } finally {
+      await proxy.close()
+    }
+  }, 12_000)
 })
 
 describe("Comment ID index setup", () => {

@@ -144,7 +144,7 @@ If you do not set them, the defaults from the stylesheet will be used.
 
 ### Create a scrollable discussion window
 
-The [live demo](https://simple-comment.netlify.app/) constrains the threaded comments using host-page CSS. This is optional customization, not the widget's default layout.
+A host page can constrain threaded comments using CSS. This is optional customization, not the widget's default layout.
 
 Load this rule after the default stylesheet:
 
@@ -161,7 +161,7 @@ This assumes your widget container has the ID `simple-comment`. The direct-child
 
 Adjust the height to suit your layout, or remove the rule to restore normal page scrolling. Check keyboard access, focus visibility, inline reply and edit controls, and touch scrolling on narrow screens. Where needed, make the rendered root list keyboard-focusable with `tabindex="0"` and give it an accessible name.
 
-The demo also provides an optional expand/restore button. That button uses a small amount of host-page JavaScript to toggle a class on the widget container, with an override that sets `max-height: none` and `overflow: visible`. Neither the button nor JavaScript is required for the CSS-only layout.
+A host page can also provide an optional expand/restore button. That button uses a small amount of host-page JavaScript to toggle a class on the widget container, with an override that sets `max-height: none` and `overflow: visible`. Neither the button nor JavaScript is required for the CSS-only layout.
 
 ### Support dark mode
 
