@@ -112,16 +112,6 @@ flowchart TD
 
 The supplied frontend is built with Svelte and TypeScript, using Vite. The backend runs on Node.js and Netlify Functions. An [OpenAPI 3 specification](src/schema/simple-comment-openapi3.json) describes the interface between client and server, so you can build your own client or integrate discussions into another application.
 
-## Is Simple Comment right for you?
-
-Simple Comment is for people who want to look after their own online communities, from personal websites and blogs to independent publications, community projects and commercial services.
-
-Your comments and accounts are stored in your own MongoDB database. You can query, export and back up that data independently of this project. You choose how your community participates, how the comment section looks and when to update the software.
-
-The recommended setup takes care of much of the infrastructure, but Simple Comment is not a fully managed commenting service. You still look after access to your hosting and database accounts, moderation, backups and updates. The [maintenance guide](docs/MAINTENANCE.md) and [security guide](docs/INSTALLATION_SECURITY.md) explain what this involves.
-
-If you prefer someone else to operate your comment service for you, or need extensive social-login integrations or a dedicated moderation dashboard, the [alternatives survey](docs/ALTERNATIVES.md) describes other approaches.
-
 ## Documentation
 
 ### Install and operate
@@ -188,6 +178,10 @@ You do not need to be a developer to contribute. An unclear instruction, a confu
 If you use Simple Comment, you are welcome to display this badge on your website:
 
 [![Powered by Simple Comment](docs/simple-comment-badge.svg)](https://simple-comment.netlify.app/)
+
+## Alternatives
+
+Simple Comment is one of many approaches to website commenting. Our [alternatives survey](docs/ALTERNATIVES.md) explores other commenting platforms and their approaches to hosting, participation and data ownership.
 
 ## All features
 
