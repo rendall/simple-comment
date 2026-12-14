@@ -150,15 +150,48 @@ Try posting your first comment.
 
 ### Add comments to your website
 
-Paste the HTML snippet supplied by the Installation Assistant into the page or template where you want your comment section to appear.
+The Installation Assistant provides three HTML elements that connect your website to your Simple Comment service.
 
-The snippet contains three elements:
+Add them to your website's HTML as follows:
 
-- A link to your server site's stylesheet.
-- A place for the discussion to appear.
-- A link to the Simple Comment JavaScript module.
+1. Place the stylesheet link inside the `<head>` section.
+2. Place the `<div id="simple-comment"></div>` wherever you want the discussion to appear inside the `<body>`.
+3. Place the script element near the end of the page, just before `</body>`.
 
-Your server site supplies everything the widget needs. You do not need to download or upload any additional Simple Comment files.
+Here is a complete example of a simple web page with a comment section:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My website</title>
+
+    <link
+      rel="stylesheet"
+      href="https://comments.example.com/css/simple-comment-style.css"
+    />
+  </head>
+
+  <body>
+    <h1>My first article</h1>
+    <p>Welcome to my website!</p>
+
+    <!-- Your discussion appears here -->
+    <div id="simple-comment"></div>
+
+    <script
+      type="module"
+      src="https://comments.example.com/js/simple-comment.js"
+    ></script>
+  </body>
+</html>
+```
+
+If you are not using the Installation Assistant, you can use the three elements from this example. Replace `https://comments.example.com` in both resource URLs with the HTTPS address of your own Simple Comment server site. Make sure your client site is authorized in your [configuration](CONFIGURATION.md#website-and-api).
+
+You do not need to download or upload any additional JavaScript, stylesheets or fonts. Your server site supplies everything the comment section needs.
 
 Publish the updated page and open it in your browser. Try signing in and posting a comment on your website. Reload the page to confirm that your comment was saved.
 
