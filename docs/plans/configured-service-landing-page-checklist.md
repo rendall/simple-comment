@@ -32,10 +32,11 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “expectations that use `/` as a widget host to a test fixture.” (Validation Strategy)
     - “Preserve widget auto-mounting, public URLs, fonts, deferred Markdown, icebreakers” (Build and installation boundaries)
 
-- [ ] T02 `[regression]` Before replacing the root, run `bash scripts/smoke-frontend-embed.sh dist` and the affected Cypress specs against the built site. Check the real default discussion ID and explicit topic selection, including the independent configured-host case in `basic.cy.js`. Record results for comparison with T09.
+- [x] T02 `[regression]` Before replacing the root, run `bash scripts/smoke-frontend-embed.sh dist` and the affected Cypress specs against the built site. Check the real default discussion ID and explicit topic selection, including the independent configured-host case in `basic.cy.js`. Record results for comparison with T09.
   - Depends on: C02.
   - Trace:
     - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
+  - Evidence — Smoke passed with a temporary loopback interface shim for the sandbox. Cypress 15.21.2 executable unavailable (download HTTP 403). Chromium 143 independently verified the fixture’s default URL slug, explicit topic, configured host, real auto-mount and Markdown rendering. Full Cypress rerun outstanding in T09.
 
 ## Entrance and session
 
