@@ -1,0 +1,250 @@
+# Configured-service landing page checklist
+
+Source plan: [Configured-service landing page](configured-service-landing-page.md) · [Approved revision](https://github.com/rendall/simple-comment/blob/4852a222b1ecedca97bb23e17cc125621193ac8a/docs/plans/configured-service-landing-page.md) · [#466](https://github.com/rendall/simple-comment/issues/466)
+
+**Status** · Proposed for collaborative review · December 15, 2026
+
+The plan is approved. Implementation awaits checklist approval. Continue on `plan-service-home` under [the implementation conventions](../norms/implementation.md). Work in slice order, one item per commit. Prepare a focused check before changing behavior. Each “Verify with” reference points to the evidence for that change.
+
+**Scope** · Use the existing authentication service and ordinary commenting stack. The signed-in home requires administrator or owner access. The topic follows normal discussion policy. No new endpoint, collection, model, composer, retrieval limit, authentication system, routing framework or topic restrictions. The referring website is a possible subject for later design work. Preserve existing referrer checks. If reuse fails an approved criterion, document the failing case and review the smallest remedy before expanding scope.
+
+**File references** · `ServiceHome.svelte` below means the administrative component at `src/entry/ServiceHome.svelte`. Component tests belong in `src/tests/frontend/components/ServiceHome.test.ts`. Browser spec names below are relative to `cypress/e2e/generic/` and end in `.cy.js`. Reuse the current Vitest, Jest, Cypress and script fixtures.
+
+## Baseline and widget coverage
+
+- [ ] T01 `[performance]` Record the pre-change production widget report and initial and deferred browser requests from the plan-only branch. Build with the Node version in `.nvmrc`. Compare the same public API setting and existing `/cypress/configured-discussion-host.html` page before and after. Save the base SHA and `yarn run perf:assets dist --check-budget` result for T10.
+  - Trace:
+    - “Compare production widget imports and requests with the baseline” (Validation Strategy)
+
+- [ ] C01 `[browser tests]` Isolate the existing widget visits using a Cypress-only HTML fixture at `cypress/fixtures/widget-host.html`. Use a scoped document intercept for the affected specs so the real widget still auto-mounts at the expected URL and honors explicit topic selection. Keep the fixture out of published assets. Leave actual home visits unmocked.
+  - Affected specs — `auth-draft-dismissal`, `authenticated-reply`, `auto-login`, `basic`, `comment-markdown-loading`, `comment-markdown`, `delete`, `edit`, `error-recovery`, `input-validation`, `login`, `logout`, `manual-hold`, `public-comment`, `reply`, `rtl` and `signup`.
+  - Depends on: T01.
+  - Verify with T02 and T09.
+  - Trace:
+    - “expectations that use `/` as a widget host to a test fixture.” (Validation Strategy)
+    - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
+
+- [ ] C02 `[smoke]` Move the `#simple-comment` host assertion in `scripts/smoke-frontend-embed.sh` to the widget fixture. Keep the served index entry, public asset and icebreaker checks. Validate the real widget’s API requests in Cypress if shared compiled modules move an API string out of the entry file.
+  - Depends on: C01.
+  - Verify with T02 and T09.
+  - Trace:
+    - “expectations that use `/` as a widget host to a test fixture.” (Validation Strategy)
+    - “Preserve widget auto-mounting, public URLs, fonts, deferred Markdown, icebreakers” (Build and installation boundaries)
+
+- [ ] T02 `[regression]` Before replacing the root, run `bash scripts/smoke-frontend-embed.sh dist` and the affected Cypress specs against the built site. Check the real default discussion ID and explicit topic selection, including the independent configured-host case in `basic.cy.js`. Record results for comparison with T09.
+  - Depends on: C02.
+  - Trace:
+    - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
+
+## Entrance and session
+
+- [ ] C03 `[frontend]` Mount `ServiceHome.svelte` from `src/entry/index.ts` in the existing `src/entry/index.html` entry. Replace the showcase metadata, public auto-start and `demo-layout.ts` wiring with the Simple Comment name, logo, established colors and local typography, a short service description, neutral loading state and [official website](https://simplecomment.org/) link. Keep imports one-way from home to shared components.
+  - Depends on: T02.
+  - Verify with T03, T07, T09 and T10.
+  - Trace:
+    - “Keep the Simple Comment name, logo, colors, local typography” (The configured entrance)
+    - “The configured root opens the entrance without loading or creating a discussion until an authorized user opens Test.” (Acceptance Criteria)
+
+- [ ] C04 `[session]` Gate `ServiceHome.svelte` with one `createAuthService` from `src/lib/auth-service.ts`. Call `init()` without an initial user. Use the existing `verifySelf` flow in `src/apiClient.ts` to match the verified identity to its profile. Admit administrators (2) and the configured owner (3). Distinguish signed out, signed in without access, and a failed check with safe retry. Never use cached profiles as proof of access. Keep the configured API destination independent of page parameters.
+  - Depends on: C03.
+  - Verify with T03 and T07.
+  - Trace:
+    - “Only a successful verification and matching administrator or owner profile open the home.” (One existing session)
+    - “A stored profile, public user lookup or URL alone cannot establish access.” (One existing session)
+
+- [ ] C05 `[session]` Wire the labeled username and password form in `ServiceHome.svelte` to the same service’s `login()`. Use `InputField.svelte` and `PasswordInput.svelte` in `src/components/low-level/`. Offer **Sign in** and a clear retry on bad credentials. Leave guest access and registration on client websites.
+  - Depends on: C04.
+  - Verify with T03 and T07.
+  - Trace:
+    - “Use the existing `InputField` and `PasswordInput` components for the two-field form.” (One existing session)
+    - “Give invalid credentials a clear retry message.” (One existing session)
+
+- [ ] C06 `[session]` Connect **Sign out** in both authorized and denied states in `ServiceHome.svelte` to the existing `logout()`. Hide the home immediately, offer retry on failure and allow another account to sign in after success.
+  - Depends on: C04.
+  - Verify with T03 and T07.
+  - Trace:
+    - “If sign-out fails, keep the administrative view hidden and offer retry.” (One existing session)
+    - “Guests, ordinary users and moderators can sign out of a denied session.” (One existing session)
+
+- [ ] C07 `[session]` Invalidate the previous viewer’s state in `ServiceHome.svelte` on sign-out, expiry or observed account or role change. Reuse the viewer revision pattern in `src/components/SimpleComment.svelte` and tear down obsolete subscriptions and views. Recheck on tab or history return. If expiry must be exposed, pass the verified `exp` through the existing `verifyCurrentUser` callback in `src/lib/auth-service.ts`. Preserve the API contract and both existing cookie modes.
+  - Depends on: C06.
+  - Verify with T03, T04 and T07.
+  - Trace:
+    - “Use the existing viewer revision and component teardown behavior to discard late results.” (One existing session)
+    - “If needed, pass that value through the same verification flow for the home’s expiry check.” (One existing session)
+
+- [ ] T03 `[components]` Exercise the entrance state transitions in `ServiceHome.test.ts`. Verify neutral loading, no initial topic calls, first owner login, existing sessions, all role outcomes, bad credentials, mismatched profiles, retry, failed logout, expiry and delayed results after switching accounts. Run the existing auth-service tests if the shared callback changes.
+  - Depends on: C05 and C07.
+  - Trace:
+    - “Check role decisions, invalid credentials, mismatched profiles, verification errors, expiry, sign-out failure and late results after a viewer change.” (Validation Strategy)
+
+## Test your installation
+
+- [ ] C08 `[frontend]` Add in-page navigation in `ServiceHome.svelte` for **Test your installation**, **Connect your website**, **Help and documentation** and return home. Resolve `#test` only after successful verification. Ignore `?topicId` and preserve the ordinary widget’s topic selection on client sites.
+  - Depends on: T03.
+  - Verify with T04 and T07.
+  - Trace:
+    - “Use simple in-page navigation and a way home.” (The configured entrance)
+    - “Neither a fragment nor `?topicId` can grant access or select a different discussion.” (The configured entrance)
+
+- [ ] C09 `[discussion]` Render `src/components/DiscussionDisplay.svelte` only inside the authorized Test view in `ServiceHome.svelte`. Use the widget stylesheet and `.simple-comment` wrapper. Supply the existing service, current user, viewer revision and getter, ID `simple-comment-installation-test` and title “Test your installation”. Let the component load or create the topic normally. Leave stored records and settings intact. Place this exact notice above the composer on every visit.
+  - **Approved text** — This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information.
+  - Depends on: C08.
+  - Verify with T04, T05, T07 and R02.
+  - Trace:
+    - “Display this guidance above the existing composer whenever Test opens.” (Test your installation)
+    - “This keeps the existing composer, thread, replies, editing, deletion, moderation and loading behavior.” (Test your installation)
+    - “Reuse an existing topic at that ID without replacing its records or changing its settings.” (Test your installation)
+
+- [ ] T04 `[components]` Verify the Test lifecycle in `ServiceHome.test.ts`. Check the exact visible notice and its order, single session, fixed ID, initial missing-topic creation and reuse on return. Verify that leaving Test unmounts the discussion and losing access clears drafts and privileged data. Late responses must not restore the former viewer’s controls or data.
+  - Depends on: C09.
+  - Trace:
+    - “Confirm the warning precedes the composer. Opening Test must reuse the signed-in session.” (Validation Strategy)
+    - “Expired sessions and late responses cannot restore privileged controls or data.” (Acceptance Criteria)
+
+- [ ] T05 `[API parity]` Compare the fixed ID with an ordinary control topic through `src/functions/topic.ts` and `src/functions/comment.ts` on disposable MongoDB. Reuse the Jest setup in `src/tests/backend/comment.moderation.test.ts` for any missing cases. Check public listing and direct reads under the default policy, authenticated posts and replies, author edits and deletion, rejected edits by others and role-based moderation. Compare statuses and visible fields. Confirm parent links and unrelated records in `comments`.
+  - Depends on: C09.
+  - Trace:
+    - “On disposable MongoDB, compare equivalent requests against Test and a normal topic using the existing handlers.” (Validation Strategy)
+    - “Verify the same policy outcomes and field visibility for both topics.” (Validation Strategy)
+
+## Connect and help
+
+- [ ] C10 `[embed]` Present the three-element embed in `ServiceHome.svelte` using the HTTPS origin of the configured absolute `SIMPLE_COMMENT_API_URL`. Match `renderEmbed` in `src/deployment-pages/installation-assistant/assistant.js`. Explain placement of the stylesheet, container and module. For a relative or uncertain address, direct the installer to configuration guidance without guessing a production host.
+  - Depends on: C08.
+  - Verify with T06 and T13.
+  - Trace:
+    - “Use the HTTPS origin of the standard absolute `SIMPLE_COMMENT_API_URL`.” (Connect and help)
+    - “Never silently substitute localhost or a preview address.” (Connect and help)
+
+- [ ] C11 `[embed]` Make the generated HTML in `ServiceHome.svelte` copyable. Follow the assistant’s `bindCopy` behavior with manual selection if clipboard access fails. Avoid importing the assistant’s page initialization into the home.
+  - Depends on: C10.
+  - Verify with T06.
+  - Trace:
+    - “Offer copy and manual selection.” (Connect and help)
+
+- [ ] C12 `[help]` Link `ServiceHome.svelte` to version-appropriate installation, configuration and recovery guidance, including exact origins, referrers and session mode for Connect. Use working documentation links until #447 provides hosted help. Keep recovery reachable without sign-in or a working API.
+  - Depends on: C08.
+  - Verify with T06 and T07.
+  - Trace:
+    - “Keep help and recovery available even when signed out or the API is unavailable.” (Connect and help)
+    - “Reuse its embed contract and link to guidance on exact origins, referrers and session mode.” (Dependencies and conflicts)
+
+- [ ] T06 `[components]` Verify Connect and help in `ServiceHome.test.ts`. Compare copied and manually selected HTML with the assistant’s output for the same production address. Check relative, local and preview guidance. Confirm that documentation and recovery links resolve when signed out or verification fails.
+  - Depends on: C11 and C12.
+  - Trace:
+    - “Compare copied HTML with the assistant for the same production address.” (Validation Strategy)
+    - “Help links work without a session.” (Acceptance Criteria)
+
+- [ ] T07 `[browser]` Exercise the actual root in `service-home.cy.js`, outside the widget fixture. Check keyboard navigation, focus, errors and narrow and desktop layouts. Verify that only an authorized visit to Test loads its topic, the approved warning precedes posting and a hard reload of Test fetches the saved post and reply. Cover denied access, sign-out, tab and history return and account changes.
+  - Depends on: T04 and T06.
+  - Trace:
+    - “Test the new root separately, including keyboard use, mobile layout, hard reload, history navigation and account changes.” (Validation Strategy)
+    - “Owners and administrators can sign in, reach all three destinations and sign out.” (Acceptance Criteria)
+
+## Installation handoff
+
+- [ ] C13 `[assistant]` Change only the final handoff paragraph of `src/deployment-pages/installation-assistant/index.html`. Direct the owner to **Sign in → Test your installation**, post a harmless comment and reload before connecting their website. Preserve the existing owner credentials guidance.
+  - Depends on: C09.
+  - Verify with T08.
+  - Trace:
+    - “to the final handoff directing owners to **Sign in → Test your installation**.” (Build and installation boundaries)
+
+- [ ] C14 `[docs]` Update the first-comment checkpoint in `docs/INSTALLATION.md` and `docs/INSTALLATION_LOCAL.md` to match C13 and the ordinary visibility of Test. Keep each guide’s existing setup route. Check that the hosted guide links to [simplecomment.org](https://simplecomment.org/).
+  - Depends on: C13 and T07.
+  - Verify both guides against the screens exercised in T07 and the final handoff in T08.
+  - Trace:
+    - “Align the affected handoffs and README with the entrance and official website.” (Dependencies and conflicts)
+
+- [ ] C15 `[docs]` Align the descriptions of the service home and official demonstration in `README.md` and `docs/INSTALLATION_VISION.md`, especially §§9.6–11. Distinguish the three available destinations from future management features. Check the links and descriptions against C08 and T07.
+  - Depends on: T07.
+  - Trace:
+    - “Align the affected handoffs and README with the entrance and official website.” (Dependencies and conflicts)
+
+- [ ] T08 `[deployment]` Run `node scripts/build-netlify.mjs` with configured, empty and configured settings in an isolated checkout using a disposable database. Verify the configured validation and preparation sequence, the assistant-only output with no Functions or stale service assets, and the return to the entrance. Check the static assistant locally, including settings, session recommendations and both copy actions. Run `node --test scripts/build-netlify.test.mjs scripts/installation-assistant.test.mjs`.
+  - Depends on: C13.
+  - Trace:
+    - “Exercise the real launcher with configured, empty and configured settings in sequence.” (Validation Strategy)
+    - “Preserve local inspection, configuration, session recommendations and both copy actions.” (Build and installation boundaries)
+
+## Build and integration evidence
+
+- [ ] T09 `[regression]` Verify the production build with `bash scripts/validate-frontend-artifacts.sh dist` and `bash scripts/smoke-frontend-embed.sh dist`. Use a build made with `SIMPLE_COMMENT_API_URL=/.netlify/functions`. Serve it at `http://localhost:5000` and run `yarn run test:cypress`. Compare with T02. Check the distinct entry points and that shipped assets contain no credentials or user data.
+  - Depends on: T02 and T07.
+  - Trace:
+    - “Keep credentials and user data out of static output.” (Build and installation boundaries)
+    - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
+
+- [ ] T10 `[performance]` Compare the production widget’s module imports and browser requests to T01. Run `yarn run perf:assets dist --check-budget` under the same conditions. Verify no home, navigation or test configuration reaches initial or deferred widget assets and all existing budgets pass.
+  - Depends on: T01 and T09.
+  - Trace:
+    - “Confirm that initial and deferred widget assets exclude administrative code.” (Validation Strategy)
+
+- [ ] T11 `[build]` In a disposable checkout, build the existing `vite.custom.config.ts` example from `docs/DEVELOPMENT.md` with `yarn run build:frontend`. Confirm the custom pages still replace the default HTML and retain the public widget assets.
+  - Depends on: C03.
+  - Trace:
+    - “Existing widget budgets and custom builds still pass.” (Acceptance Criteria)
+
+- [ ] T12 `[CI]` Run `yarn run ci:local` on the pinned Node version with Yarn 1.22.22. Record the revision and result. Keep any unresolved failure visible in the PR evidence.
+  - Depends on: T05, C14, C15, T08, T09, T10 and T11.
+  - Trace:
+    - “Run `yarn run ci:local`, affected browser suites and `yarn run perf:assets dist --check-budget` on pinned Node.” (Validation Strategy)
+
+- [ ] T13 `[integration]` Paste the actual Connect output from an absolute production API configuration into a separate HTTPS client page. Exercise both supported session modes in their respective arrangements. Verify CSS, rendered fonts and deferred Markdown load from the server, API requests reach the intended installation, and sign-in, posting, reload and logout work. Reuse the #388 rehearsal where available. Record sanitized observations for each mode.
+  - Depends on: T06 and T09.
+  - Trace:
+    - “Verify remote CSS, fonts, Markdown, API destination, posting, reload and logout on an external HTTPS client.” (Validation Strategy)
+    - “Cover both supported session modes.” (Validation Strategy)
+
+## Review and phase closeout
+
+The engineer records evidence in the implementation PR. For any outstanding hosted or maintainer check, leave the item open and document what remains, its owner or tracking issue and the evidence needed. For post-merge checks, carry the open items into the PR handoff. Only a maintainer’s explicit disposition can defer an acceptance requirement. Record its rationale, owner and follow-up link where available.
+
+- [ ] R01 `[evidence]` Prepare the implementation PR for #466 with the tested SHA, build and browser results, asset comparison, sanitized hosted observations and any outstanding acceptance work. Keep secrets and personal data out of the evidence.
+  - Depends on: T12 and T13, subject to the recorded disposition rule above.
+  - Trace:
+    - “The engineer records the tested revision, build and browser results, asset comparison and sanitized hosted evidence in the implementation PR.” (Phase Closeout)
+
+- [ ] R02 `[hosted review]` Record the maintainer’s disposable deployment rehearsal. Sign in as owner, post a harmless comment and reply, and confirm the same IDs and parent links after a hard reload and another configured deployment. Record both deploy IDs, the unchanged topic ID and the result.
+  - Depends on: R01.
+  - Trace:
+    - “A hard reload and a subsequent deployment retrieve the same records from the same topic.” (Acceptance Criteria)
+    - “verifies test persistence across disposable deployments” (Phase Closeout)
+
+- [ ] R03 `[maintainer review]` Record the maintainer’s desktop and mobile review of the entrance and all three destinations, including confirmation of the external posting result from T13. Record the resolution and recheck of any in-scope review findings.
+  - Depends on: R01.
+  - Trace:
+    - “The maintainer reviews desktop and mobile, verifies test persistence across disposable deployments and confirms external commenting.” (Phase Closeout)
+
+- [ ] R04 `[production review]` After the corresponding production deployment, record the maintainer’s confirmation that the default server shows the same entrance and [simplecomment.org](https://simplecomment.org/) uses the ordinary widget and intended API. Identify the deployed revision. Record the result without making any production changes.
+  - Depends on: R01 and the corresponding production deployment.
+  - Trace:
+    - “After the corresponding production deployment, the maintainer checks the default server entrance” (Phase Closeout)
+
+- [ ] G01 `[governance]` Archive the completed implementation plan and checklist in `docs/archive/`. Preserve approval history, validation evidence and explicitly deferred items with their dispositions and follow-up links. Update affected repository references and mark this item complete in the archived copy.
+  - Depends on: final acceptance of R01, R02, R03 and R04, including any explicit maintainer dispositions. While acceptance is pending, keep both files in `docs/plans/` and leave this item unchecked. Merge alone does not close the phase.
+  - Trace:
+    - “Then archive the plan and checklist together under `docs/archive/`.” (Phase Closeout)
+
+## Behavior Slices
+
+| Goal                                                                  | Items                        | Type       |
+| --------------------------------------------------------------------- | ---------------------------- | ---------- |
+| Preserve existing widget coverage independently of the homepage       | T01, C01, C02, T02           | mechanical |
+| Verify the session and limit the home to administrators and the owner | C03, C04, C05, C06, C07, T03 | behavior   |
+| Test through an ordinary discussion with the approved notice          | C08, C09, T04, T05           | behavior   |
+| Connect a client and reach help from the service                      | C10, C11, C12, T06, T07      | behavior   |
+| Lead installers from the assistant and guides to the configured home  | C13, C14, C15, T08           | behavior   |
+| Verify default and custom builds, widget isolation and CI             | T09, T10, T11, T12           | mechanical |
+| Prove the copied embed works on a separate website                    | T13                          | behavior   |
+| Record the implementation PR evidence                                 | R01                          | mechanical |
+| Record hosted acceptance and maintainer review                        | R02, R03, R04                | mechanical |
+| Archive only after final acceptance                                   | G01                          | mechanical |
+
+## Conformance QC
+
+- **Missing from plan** — None. The entrance, shared session, ordinary topic, embed, help, installation handoff and release checks cover all five acceptance criteria.
+- **Extra beyond plan** — None. Topic restrictions, including referrer-based rules, remain deferred.
+- **Atomicity fixes needed** — None. Each item has one commit-sized outcome. Slices define execution order only.
+- **Validation mapping gaps** — None. Implementation items name their checks. Hosted and production evidence have named owners.
+- **Pass/Fail: checklist achieves plan goals** — Pass for collaborative review. Implementation remains unapproved.
