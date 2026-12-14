@@ -78,12 +78,13 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Use the existing viewer revision and component teardown behavior to discard late results.” (One existing session)
     - “If needed, pass that value through the same verification flow for the home’s expiry check.” (One existing session)
 
-- [ ] T03 `[components]` Exercise the access decision in `ServiceHome.test.ts` and the real verification path in `src/tests/frontend/auth-service.transport.test.ts`. Cover neutral startup without topic requests, first owner login, existing sessions, all role outcomes, bad credentials, failed logout, expiry and delayed results after account changes.
+- [x] T03 `[components]` Exercise the access decision in `ServiceHome.test.ts` and the real verification path in `src/tests/frontend/auth-service.transport.test.ts`. Cover neutral startup without topic requests, first owner login, existing sessions, all role outcomes, bad credentials, failed logout, expiry and delayed results after account changes.
   - Deny entry for a malformed or expired claim, including expiry during the profile request. Test an unsuccessful profile response whose body claims administrator privileges, a malformed 200 response (HTML, null or missing required fields), a mismatched ID and insufficient privileges. No failure may expose administrative controls or start a discussion request.
   - Prove retry after a failed check, tab return and history restoration each issue a new `/verify` request and fetch the matching profile on success. Exercise recovery and a changed or revoked session. Keep the one-time initialization behavior and existing widget auth tests passing.
   - Depends on: C05 and C07.
   - Trace:
     - “Check role decisions, invalid credentials, mismatched profiles, verification errors, expiry, sign-out failure and late results after a viewer change.” (Validation Strategy)
+  - Evidence — 97 auth-service unit tests and 14 service home component cases passed, including repeated verification and rejection of expired, malformed and unsuccessful responses.
 
 ## Test your installation
 
