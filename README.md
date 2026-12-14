@@ -1,4 +1,4 @@
-<a href="https://simple-comment.netlify.app"><img src="docs/simple-comment-logo.svg" alt="Simple Comment logo" height="72"></a>
+<a href="https://simple-comment-org.netlify.app"><img src="docs/simple-comment-logo.svg" alt="Simple Comment logo" height="72"></a>
 
 # Simple Comment
 
@@ -12,7 +12,7 @@ Run your own independent comment service, store comments and accounts in a datab
 [![Netlify Status](https://api.netlify.com/api/v1/badges/fb816766-6f5b-4dff-9c27-3f5948ac9705/deploy-status)](https://app.netlify.com/sites/simple-comment/deploys)
 [![OpenAPI 3.0 Validator](https://img.shields.io/swagger/valid/3.0?label=OpenAPI%203.0&specUrl=https%3A%2F%2Fraw.githubusercontent.com%2Frendall%2Fsimple-comment%2Fmaster%2Fsrc%2Fschema%2Fsimple-comment-openapi3.json)](src/schema/simple-comment-openapi3.json)
 
-**[Try the live demo](https://simple-comment.netlify.app/)** · **[Install Simple Comment](docs/INSTALLATION.md)** · [Documentation](#documentation)
+**[Try the live demo](https://simple-comment-org.netlify.app/)** · **[Install Simple Comment](docs/INSTALLATION.md)** · [Documentation](#documentation)
 
 Try posting a comment, replying to a discussion, or formatting a comment with Markdown in the live demo.
 
@@ -55,7 +55,7 @@ Simple Comment is:
 | <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | **Moderate discussions.** Simple Comment automatically holds comments containing links or words and phrases you specify. Review, approve, hide or delete comments directly in the discussion.                                                                                                                                                  |
 | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340">           | **Customize the appearance.** Readers can write comments in their own languages, using Unicode text and emoji. The supplied stylesheet accommodates mobile and desktop screens out of the box. Use ordinary [CSS](docs/STYLING.md) to adapt colors, typography, spacing and layout to suit your website, or replace the stylesheet altogether. |
 
-Explore the [live demo](https://simple-comment.netlify.app/) yourself.
+Explore the [live demo](https://simple-comment-org.netlify.app/) yourself.
 
 ## Getting started
 
@@ -188,7 +188,7 @@ You do not need to be a developer to contribute. An unclear instruction, a confu
 
 If you use Simple Comment, you are welcome to display this badge on your website:
 
-[![Powered by Simple Comment](docs/simple-comment-badge.svg)](https://simple-comment.netlify.app/)
+[![Powered by Simple Comment](docs/simple-comment-badge.svg)](https://simple-comment-org.netlify.app/)
 
 ## Alternatives
 
