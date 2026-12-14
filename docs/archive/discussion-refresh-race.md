@@ -27,7 +27,7 @@ An isolated Vitest component run at `5c0f283` used the real Svelte widget and co
 
 ## Out of Scope
 
-- Change-only refresh requests, polling, initial batching, and the server contract for reporting or ordering changes. Track these under #282 and its draft design. Edit timestamps remain under #279. [Incremental endpoint #282](https://github.com/rendall/simple-comment/issues/282) · [Incremental fetch draft](incremental-fetch.md#changes-during-loading-and-saved-state) · [Edit timestamps #279](https://github.com/rendall/simple-comment/issues/279)
+- Change-only refresh requests, polling, initial batching, and the server contract for reporting or ordering changes. Track these under #282 and its draft design. Edit timestamps remain under #279. [Incremental endpoint #282](https://github.com/rendall/simple-comment/issues/282) · [Incremental fetch draft](../plans/incremental-fetch.md#changes-during-loading-and-saved-state) · [Edit timestamps #279](https://github.com/rendall/simple-comment/issues/279)
 - Backend and database changes, new dependencies, a client cache, changes to moderation policy, and unrelated Cypress fixes.
 
 ## Acceptance Criteria
@@ -45,4 +45,4 @@ An isolated Vitest component run at `5c0f283` used the real Svelte widget and co
 
 ## Fit with Change-Only Refresh
 
-A future refresh can apply the current authorized version of each changed comment by ID. A change response needs an explicit way to remove or redact a comment, with a deleted-parent placeholder where surviving replies need it. The client can leave unmentioned comments as they are and advance the server-issued checkpoint after applying the response. The #282 design needs to settle how that checkpoint covers writes that commit near a refresh boundary. The request-order guard in this plan has no role in assigning that server checkpoint. [Changes during loading and saved state](incremental-fetch.md#changes-during-loading-and-saved-state)
+A future refresh can apply the current authorized version of each changed comment by ID. A change response needs an explicit way to remove or redact a comment, with a deleted-parent placeholder where surviving replies need it. The client can leave unmentioned comments as they are and advance the server-issued checkpoint after applying the response. The #282 design needs to settle how that checkpoint covers writes that commit near a refresh boundary. The request-order guard in this plan has no role in assigning that server checkpoint. [Changes during loading and saved state](../plans/incremental-fetch.md#changes-during-loading-and-saved-state)

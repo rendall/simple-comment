@@ -72,11 +72,20 @@ Do not rely on tool-internal assertions when behavior-level evidence is availabl
 
 - Before opening a PR, run the repository local CI parity command (currently `yarn run ci:local`).
 - If lint/format checks fail, run `yarn run fix` (or targeted fixes), then re-run `yarn run ci:local`.
-- Approved checklist items are completed or explicitly deferred with rationale.
+- Approved checklist items are completed or explicitly deferred with rationale. If final acceptance must follow merge, the phase closeout item stays open and the PR names the remaining work and its owner or tracking issue.
 - Local CI parity command (`yarn run ci:local`) passes, or a concrete blocker is documented in PR validation notes.
 - Formatting/lint issues are resolved (`yarn run fix` only when needed).
 - Branch is clean and commits are pushed.
 - PR description includes scope summary and validation evidence.
+
+## Phase Closeout
+
+Complete the [standard closeout item](checklist.md#mandatory-phase-closeout) once all acceptance requirements are met or the maintainer has recorded an explicit disposition. A merge alone does not establish final acceptance.
+
+- If required hosted verification or maintainer review remains outstanding, keep the plan and checklist in `docs/plans/`. Leave closeout unchecked and record the missing evidence, who owns the work or where it is tracked, and the condition for closing it.
+- Once accepted, move the plan and checklist into `docs/archive/`. Include the moves in the implementation PR if acceptance is already recorded, or submit a documentation follow-up when acceptance is recorded after merge.
+- Preserve approval history, validation evidence, recorded exceptions, and explicitly deferred or superseded items. Keep their completion status accurate and link outstanding work to its tracking issue.
+- Repair affected repository links and mark the closeout item complete only in the archived copy.
 
 ## Commit Hygiene
 

@@ -2,19 +2,24 @@ import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { delimiter, dirname, join } from "node:path"
 import { test } from "node:test"
 
-const welcome = new URL("../src/deployment-pages/welcome.html", import.meta.url)
+const assistant = new URL(
+  "../src/deployment-pages/installation-assistant/",
+  import.meta.url
+)
 const terms = "synthetic private terms fixture\n"
 const configuredSteps = ["test:environment", "fetch-moderation-terms", "build"]
 const databaseSettings = {
@@ -42,7 +47,9 @@ const createFixture = t => {
     new URL("./build-netlify.mjs", import.meta.url),
     join(root, "scripts/build-netlify.mjs")
   )
-  copyFileSync(welcome, join(root, "src/deployment-pages/welcome.html"))
+  cpSync(assistant, join(root, "src/deployment-pages/installation-assistant"), {
+    recursive: true,
+  })
   writeFileSync(join(root, "dist/js/simple-comment.js"), "old widget")
   writeFileSync(join(root, "functions/verify.cjs"), "old function")
   writeFileSync(join(root, ".netlify/functions/verify.zip"), "old archive")
@@ -107,15 +114,26 @@ const welcomeCases = {
 }
 
 for (const [scenario, settings] of Object.entries(welcomeCases)) {
-  test("publishes only the welcome page with " + scenario, t => {
+  test("publishes only the installation assistant with " + scenario, t => {
     const root = createFixture(t)
     const result = run(root, settings)
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(readdirSync(join(root, "dist")), ["index.html"])
-    assert.deepEqual(
-      readFileSync(join(root, "dist/index.html")),
-      readFileSync(welcome)
+    const dist = join(root, "dist")
+    const entries = readdirSync(assistant, { recursive: true }).sort()
+    assert.deepEqual(readdirSync(dist, { recursive: true }).sort(), entries)
+    assert.ok(
+      readdirSync(join(dist, "vendor")).some(file =>
+        /^tldts-\d+\.\d+\.\d+\.js$/.test(file)
+      ),
+      "the published assistant needs a local classifier asset"
     )
+    for (const entry of entries) {
+      if (statSync(join(dist, entry)).isDirectory()) continue
+      assert.deepEqual(
+        readFileSync(join(dist, entry)),
+        readFileSync(new URL(entry.replaceAll("\\", "/"), assistant))
+      )
+    }
     assert.deepEqual(readdirSync(join(root, "functions")), [])
     assert.equal(existsSync(join(root, ".netlify/functions")), false)
     assert.equal(readFileSync(join(root, ".netlify/state.json"), "utf8"), "{}")
