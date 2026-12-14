@@ -4,15 +4,15 @@
 
 **Your community. Your website. Your data.**
 
-Simple Comment is a free, open-source commenting system for websites and blogs. Give readers a place to ask questions, exchange ideas and get to know one another, with conversations stored in a database you control.
+Simple Comment is a free, open-source commenting system for websites and blogs. Give your readers a place to ask questions, exchange ideas and get to know one another — without handing their conversations over to someone else's platform.
 
-Run your own independent comment service, decide how people participate, and make the comment section feel at home on your website.
+Run your own independent comment service, store comments and accounts in a database you control, and make the discussion feel at home on your website. You can get started in your browser, and a small installation may cost nothing to host.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/fb816766-6f5b-4dff-9c27-3f5948ac9705/deploy-status)](https://app.netlify.com/sites/simple-comment/deploys)
 [![OpenAPI 3.0 Validator](https://img.shields.io/swagger/valid/3.0?label=OpenAPI%203.0&specUrl=https%3A%2F%2Fraw.githubusercontent.com%2Frendall%2Fsimple-comment%2Fmaster%2Fsrc%2Fschema%2Fsimple-comment-openapi3.json)](src/schema/simple-comment-openapi3.json)
 
-**[Try the live demo](https://simple-comment.netlify.app/)** · [Install Simple Comment](docs/INSTALLATION.md) · [Documentation](#documentation)
+**[Try the live demo](https://simple-comment.netlify.app/)** · **[Install Simple Comment](docs/INSTALLATION.md)** · [Documentation](#documentation)
 
 Try posting a comment, replying to a discussion, or formatting a comment with Markdown in the live demo.
 
@@ -28,7 +28,7 @@ A comment section should be part of your website, not someone else's platform.
 
 A website can be more than a place to publish. It can be a place where people meet, share their experiences and build relationships. Personal blogs, independent publications, local communities and small projects should be able to host those conversations without needing the resources of a large organization.
 
-We want to make independent online communities practical to establish. Simple Comment is a small contribution to that kind of web: software that anyone can use, adapt and run, with discussions governed by the people who look after them.
+We want to make independent online communities practical to establish, not just technically possible. Simple Comment is a small contribution to that kind of web: software that anyone can use, adapt and run, with discussions governed by the people who look after them.
 
 **Free as in freedom.** You can inspect, modify and share Simple Comment under its open-source license.
 
@@ -36,12 +36,12 @@ We want to make independent online communities practical to establish. Simple Co
 
 ## Highlighted features
 
-|                                            | Feature                   | What it means for you                                                                       |
-| :----------------------------------------: | ------------------------- | ------------------------------------------------------------------------------------------- |
-|    ![](docs/images/icons/database.svg)     | Your community, your data | Run your own independent installation with comments and accounts in a database you control. |
-|      ![](docs/images/icons/plug.svg)       | Simple to install         | Set up your service in your browser and connect your website with three HTML elements.      |
-| ![](docs/images/icons/messages-square.svg) | Built for conversation    | Threaded discussions, guest participation, registered accounts and human moderation.        |
-|    ![](docs/images/icons/code-xml.svg)     | Free and open source      | Inspect, modify and share the software. Get started with free hosting and database plans.   |
+|                                            | Feature                   | What it means for you                                                                                       |
+| :----------------------------------------: | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+|    ![](docs/images/icons/database.svg)     | Your community, your data | Run your own independent installation with comments and accounts in a database you control.                 |
+|      ![](docs/images/icons/plug.svg)       | Simple to install         | Set up your service in your browser and connect your website with three HTML elements.                      |
+| ![](docs/images/icons/messages-square.svg) | Built for conversation    | Threaded discussions, guest participation, registered accounts and human moderation.                        |
+|    ![](docs/images/icons/code-xml.svg)     | Free and open source      | Inspect, modify and share the software. Small installations may fit within free hosting and database plans. |
 
 [Explore all features ↓](#all-features)
 
@@ -56,14 +56,6 @@ We want to make independent online communities practical to establish. Simple Co
 | <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340"> |
 
 Explore the [live demo](https://simple-comment.netlify.app/) yourself.
-
-## Road to 1.0
-
-Simple Comment is approaching its first stable release. Until then, breaking changes are possible.
-
-If you are interested in adopting Simple Comment before 1.0, please get in touch. We'd be happy to help you navigate any breaking changes.
-
-Want to help us reach 1.0? See our [roadmap to 1.0](docs/RELEASE_READINESS.md).
 
 ## Getting started
 
@@ -172,6 +164,14 @@ Security-related behavior includes server-side input validation, authentication,
 
 Before updating an existing installation, follow the [maintenance guide](docs/MAINTENANCE.md) and review the [moderation upgrade guidance](docs/MODERATION.md#upgrading-an-existing-installation). In particular, older versions do not respect moderation holds, so rolling back across the moderation release can expose unpublished comments.
 
+## Road to 1.0
+
+Simple Comment is approaching its first stable release. Until then, breaking changes are possible.
+
+If you are interested in adopting Simple Comment before 1.0, please get in touch. We'd be happy to help you navigate any breaking changes.
+
+Want to help us reach 1.0? See our [roadmap to 1.0](docs/RELEASE_READINESS.md).
+
 ## Contributing
 
 You do not need to be a developer to contribute. An unclear instruction, a confusing interaction or a description of a problem can help us understand where the project needs work. Feedback from people installing Simple Comment for the first time is especially useful as we approach 1.0.
@@ -186,6 +186,8 @@ If you use Simple Comment, you are welcome to display this badge on your website
 [![Powered by Simple Comment](docs/simple-comment-badge.svg)](https://simple-comment.netlify.app/)
 
 ## All features
+
+For a closer look at what Simple Comment offers, here is the complete feature catalogue.
 
 |                                               | Feature                             | What it offers                                                                                          |
 | :-------------------------------------------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
