@@ -4,9 +4,9 @@
 
 **Your community. Your website. Your data.**
 
-Simple Comment is a free, open-source commenting platform for websites and blogs. Give your readers a place to ask questions, exchange ideas and get to know one another — without handing their conversations over to someone else's platform.
+Simple Comment is a free, open-source commenting platform for websites and online communities. Give your readers a place to ask questions, exchange ideas and get to know one another — without handing their conversations over to someone else's platform.
 
-Run your own independent comment service, store comments and accounts in a database you control, and make the discussion feel at home on your website. You can get started in your browser, and a small installation may cost nothing to host.
+Run your own independent comment service, store comments and accounts in a database you control, and make the discussion feel at home on your website. Get started in your browser, with hosting options ranging from free plans to scalable commercial infrastructure.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/fb816766-6f5b-4dff-9c27-3f5948ac9705/deploy-status)](https://app.netlify.com/sites/simple-comment/deploys)
@@ -31,18 +31,18 @@ Simple Comment is:
 - **Under your control.** Your installation stores comments and accounts in a MongoDB database you control. You decide how to host and operate your comment service.
 - **Easy to install and run.** Set up Simple Comment in your web browser. The recommended deployment uses serverless functions and a hosted database, so there is no traditional application server to maintain.
 - **Adaptable.** Choose who can participate and how discussions are moderated, customize the appearance of your comment section, or build your own client against the documented API.
-- **Built to grow.** Start with a handful of readers and increase your hosting and database capacity as your community grows. Simple Comment can support a personal project or form part of a commercial service, without requiring you to adopt a different commenting platform simply because your audience grows.
+- **Built to grow.** Scale your hosting and database resources to meet the needs of your audience, whether you are establishing a new community or serving an existing one. Simple Comment can support a personal project or form part of a commercial service, without requiring you to adopt a different commenting platform simply because your audience grows.
 - **Free as in freedom.** You can inspect, modify, run and share the software under its open-source license, including for commercial purposes.
 - **Free as in beer.** Simple Comment costs nothing to use. Start with the recommended providers' free plans if they meet your needs, and pay for additional hosting and database resources as needed.
 
 ## Highlighted features
 
-|                                            | Feature                   | What it means for you                                                                                       |
-| :----------------------------------------: | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-|    ![](docs/images/icons/database.svg)     | Your community, your data | Run your own independent installation with comments and accounts in a database you control.                 |
-|      ![](docs/images/icons/plug.svg)       | Simple to install         | Set up your service in your browser and connect your website with three HTML elements.                      |
-| ![](docs/images/icons/messages-square.svg) | Built for conversation    | Threaded discussions, guest participation, registered accounts and human moderation.                        |
-|    ![](docs/images/icons/code-xml.svg)     | Free and open source      | Inspect, modify and share the software. Small installations may fit within free hosting and database plans. |
+|                                            | Feature                   | What it means for you                                                                                     |
+| :----------------------------------------: | ------------------------- | --------------------------------------------------------------------------------------------------------- |
+|    ![](docs/images/icons/database.svg)     | Your community, your data | Run your own independent installation with comments and accounts in a database you control.               |
+|      ![](docs/images/icons/plug.svg)       | Simple to install         | Set up your service in your browser and connect your website with three HTML elements.                    |
+| ![](docs/images/icons/messages-square.svg) | Built for conversation    | Threaded discussions, guest participation, registered accounts and human moderation.                      |
+|    ![](docs/images/icons/code-xml.svg)     | Free and open source      | Inspect, modify and share the software. No licensing fees, regardless of audience size or commercial use. |
 
 [Explore all features ↓](#all-features)
 
@@ -86,7 +86,11 @@ You can connect multiple authorized websites to your service. Sign-in across unr
 
 ### What does it cost?
 
-Simple Comment is free software. The recommended free plans can be enough for a small website or community. Hosting, database storage, backups and optional email services have usage limits and may involve costs as your community grows. See the [provider limits in the installation guide](docs/INSTALLATION.md#before-you-begin).
+Simple Comment is free, whether you use it for a personal website or a commercial service.
+
+The recommended providers' free plans may be enough for a small website or community. Scale up your hosting and database resources through their paid plans as needed. There are no additional licensing fees for using Simple Comment.
+
+See the [provider limits in the installation guide](docs/INSTALLATION.md#before-you-begin) for information on hosting and database usage. Backups and optional email services may also involve costs.
 
 ### Run Simple Comment locally
 
@@ -197,7 +201,8 @@ For a closer look at what Simple Comment offers, here is the complete feature ca
 |       ![](docs/images/icons/house.svg)        | Self-hosted                         | Run your own independent installation with your own hosting and database accounts.                      |
 |      ![](docs/images/icons/database.svg)      | Data ownership                      | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
 |  ![](docs/images/icons/cloud-lightning.svg)   | Serverless architecture             | No traditional application server to maintain.                                                          |
-|       ![](docs/images/icons/wallet.svg)       | Free-tier deployment                | Small installations may fit within the providers' free plans.                                           |
+|       ![](docs/images/icons/wallet.svg)       | Flexible hosting costs              | Start with free plans or choose paid hosting and database resources to accommodate a larger audience.   |
+|  ![](docs/images/icons/cloud-lightning.svg)   | Scalable architecture               | Scale hosting and database capacity to suit your audience without changing commenting platforms.        |
 |      ![](docs/images/icons/code-xml.svg)      | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                            |
 |     ![](docs/images/icons/lock-open.svg)      | Data portability                    | Export and restore your data independently of Simple Comment; adapt the open-source software as needed. |
 | ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                          |
