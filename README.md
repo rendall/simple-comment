@@ -35,17 +35,6 @@ Simple Comment is:
 - **Free as in freedom.** You can inspect, modify, run and share the software under its open-source license, including for commercial purposes.
 - **Free as in beer.** Simple Comment costs nothing to use. Start with the recommended providers' free plans if they meet your needs, and pay for additional hosting and database resources as needed.
 
-## Highlighted features
-
-|                                            | Feature                   | What it means for you                                                                                     |
-| :----------------------------------------: | ------------------------- | --------------------------------------------------------------------------------------------------------- |
-|    ![](docs/images/icons/database.svg)     | Your community, your data | Run your own independent installation with comments and accounts in a database you control.               |
-|      ![](docs/images/icons/plug.svg)       | Simple to install         | Set up your service in your browser and connect your website with three HTML elements.                    |
-| ![](docs/images/icons/messages-square.svg) | Built for conversation    | Threaded discussions, guest participation, registered accounts and human moderation.                      |
-|    ![](docs/images/icons/code-xml.svg)     | Free and open source      | Inspect, modify and share the software. No licensing fees, regardless of audience size or commercial use. |
-
-[Explore all features ↓](#all-features)
-
 ## A closer look
 
 | Illustration                                                                                                   | What you can do                                                                                                                                                                                                                                                                                                                                |
@@ -231,8 +220,6 @@ For a closer look at what Simple Comment offers, here is the complete feature ca
 |     ![](docs/images/icons/smartphone.svg)     | Responsive layout                   | Accommodate mobile and desktop readers.                                                                 |
 |        ![](docs/images/icons/plug.svg)        | Installation Assistant              | Browser-based guidance for preparing your installation settings and embed elements.                     |
 |       ![](docs/images/icons/shield.svg)       | Cross-site sessions                 | Opt-in partitioned sessions for unrelated websites, subject to browser support.                         |
-
-[↑ Back to highlighted features](#highlighted-features)
 
 ## License
 
