@@ -4,7 +4,7 @@ Add a comment section to your own website, with comments and user accounts store
 
 Complete the installation in your web browser. No programming experience or development tools required.
 
-You can try the [live demo](https://simple-comment.netlify.app/) before installing anything. Your own installation will be independent of that demo.
+You can try the [live demo](https://simple-comment-org.netlify.app/) before installing anything. Your own installation will be independent of that demo.
 
 ## Before you begin
 
