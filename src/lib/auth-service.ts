@@ -232,14 +232,24 @@ export const createAuthService = (
   }
 
   const verifyCurrentUser = (operation: AuthOperation, expectedId?: UserId) =>
-    runStep(operation, () =>
-      verifySelf(claim => {
+    runStep(operation, async () => {
+      let expiresAt = 0
+      const user = await verifySelf(claim => {
         requireCurrent(operation)
-        options.onSessionExpiry?.(claim.exp * 1000)
+        expiresAt = claim.exp * 1000
+        if (options.onSessionExpiry && expiresAt <= Date.now())
+          throw { status: 401 }
         if (expectedId !== undefined && claim.user !== expectedId)
           throw new Error("Guest session did not match the expected identity")
       })
-    )
+      requireCurrent(operation)
+      if (options.onSessionExpiry) {
+        // The claim can expire while the profile request is in flight.
+        if (expiresAt <= Date.now()) throw { status: 401 }
+        options.onSessionExpiry(expiresAt)
+      }
+      return user
+    })
 
   const send = (
     operation: AuthOperation,
@@ -370,7 +380,6 @@ export const createAuthService = (
   }
 
   const checkSession = async (operation: AuthOperation) => {
-    currentUserStore.set(undefined)
     try {
       const verifiedUser = await verifyCurrentUser(operation)
       completeSignIn(operation, verifiedUser)
@@ -380,6 +389,7 @@ export const createAuthService = (
       const { status } = (error ?? {}) as { status?: number }
 
       if (status === 401) {
+        currentUserStore.set(undefined)
         if (
           !hasReusableGuestCredentials(persistence.loadStoredGuestIdentity())
         ) {

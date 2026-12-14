@@ -70,7 +70,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “If sign-out fails, keep the administrative view hidden and offer retry.” (One existing session)
     - “Guests, ordinary users and moderators can sign out of a denied session.” (One existing session)
 
-- [ ] C07 `[session]` Invalidate the previous viewer’s state in `ServiceHome.svelte` on sign-out, expiry or observed account or role change. Reuse the viewer revision pattern in `src/components/SimpleComment.svelte` and tear down obsolete subscriptions and views. On tab or browser history return, use C04’s fresh check through the same service. Do not call `init()` again or start a second authentication flow. Ignore superseded results. If needed, pass `exp` from the existing `verifySelf` callback in `src/lib/auth-service.ts` to the home. Preserve the API contract and both cookie modes.
+- [x] C07 `[session]` Invalidate the previous viewer’s state in `ServiceHome.svelte` on sign-out, expiry or observed account or role change. Reuse the viewer revision pattern in `src/components/SimpleComment.svelte` and tear down obsolete subscriptions and views. On tab or browser history return, use C04’s fresh check through the same service. Do not call `init()` again or start a second authentication flow. Ignore superseded results. If needed, pass `exp` from the existing `verifySelf` callback in `src/lib/auth-service.ts` to the home. Preserve the API contract and both cookie modes.
   - Depends on: C04 and C06.
   - Verify with T03, T04 and T07.
   - Trace:

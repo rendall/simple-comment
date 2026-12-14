@@ -31,20 +31,77 @@
   }
 
   let expiresAt = 0
+  let viewerRevision = 0
+  let hidden = false
+  let rechecking = false
+  let pendingCheck = false
   const auth = createAuthService({
-    onSessionExpiry: value => {
-      expiresAt = value
-      if (value <= Date.now()) throw new Error("Expired session")
-    },
+    onSessionExpiry: value => (expiresAt = value),
   })
   const { currentUser, sessionState } = auth
-  $: authorized = $sessionState === "loggedIn" && $currentUser?.isAdmin === true &&
+  $: authorized = $currentUser?.isAdmin === true &&
     ($currentUser.privilege === Privilege.Admin || $currentUser.privilege === Privilege.Owner) &&
     expiresAt > Date.now()
 
+  // Keep the same viewer’s draft mounted but hidden during a background check.
+  const recheck = async () => {
+    if (logoutFailed || $sessionState === "loggingOut") return
+    loginError = false
+    rechecking = true
+    pendingCheck = false
+    const result = await auth.reverify()
+    if (result === "busy") {
+      pendingCheck = true
+      return
+    }
+    rechecking = false
+  }
+
+  $: if (pendingCheck && !["loggingIn", "verifying"].includes($sessionState))
+    void recheck()
+
   onMount(() => {
+    let identity = ""
+    let timer: ReturnType<typeof setTimeout>
+    const watchExpiry = () => {
+      const remaining = expiresAt - Date.now()
+      // Long sessions exceed the browser's maximum timeout.
+      if (remaining > 0) timer = setTimeout(watchExpiry, Math.min(remaining, 2147483647))
+      else {
+        expiresAt = 0
+        viewerRevision++
+        void recheck()
+      }
+    }
+    const unsubscribe = currentUser.subscribe(user => {
+      const next = user ? user.id + ":" + user.privilege : ""
+      if (identity !== next) {
+        viewerRevision++
+        identity = next
+        password = ""
+      }
+      clearTimeout(timer)
+      if (user) watchExpiry()
+    })
+    const hide = () => { hidden = true }
+    const restore = () => {
+      if (!hidden) return
+      hidden = false
+      void recheck()
+    }
+    const visibility = () => document.hidden ? hide() : restore()
+    document.addEventListener("visibilitychange", visibility)
+    window.addEventListener("pagehide", hide)
+    window.addEventListener("pageshow", restore)
     void auth.init()
-    return () => auth.destroy()
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", visibility)
+      window.removeEventListener("pagehide", hide)
+      window.removeEventListener("pageshow", restore)
+      unsubscribe()
+      auth.destroy()
+    }
   })
 </script>
 
@@ -58,7 +115,9 @@
 <main>
   <section class="panel">
     <h1>Your comment service</h1>
-    {#if $sessionState === "loggedOut" || loginError || signingIn}
+    {#if rechecking && !$currentUser}
+      <p role="status">Checking your session…</p>
+    {:else if $sessionState === "loggedOut" || loginError || signingIn}
       <p>Sign in with your administrator or owner account.</p>
       <form class="simple-comment" on:submit|preventDefault={signIn}>
         <InputField id="username" labelText="Username" bind:value={username} required />
@@ -77,14 +136,17 @@
       <p role="status">Signing out…</p>
     {:else if $sessionState === "error"}
       <p role="alert">We couldn’t verify your session. Please try again.</p>
-      <button class="action" on:click={() => auth.reverify()}>Try again</button>
-    {:else if $sessionState === "loggedIn"}
+      <button class="action" on:click={recheck}>Try again</button>
+    {:else if $sessionState === "loggedIn" || (rechecking && $currentUser)}
+      {#if rechecking}<p role="status">Checking your session…</p>{/if}
+      <div hidden={hidden || rechecking}>
       {#if authorized}
         <p>Signed in as <strong>@{$currentUser?.id}</strong></p>
       {:else}
         <p role="alert">You need an administrator or owner account to access this page.</p>
       {/if}
       <button class="sign-out" on:click={signOut}>Sign out</button>
+      </div>
     {:else}
       <p role="status">Checking your session…</p>
     {/if}
