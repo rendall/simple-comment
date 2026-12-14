@@ -1,4 +1,7 @@
 /// <reference types="cypress" />
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const buildDiscussion = (discussionId, commentText) => ({
   _id: discussionId,

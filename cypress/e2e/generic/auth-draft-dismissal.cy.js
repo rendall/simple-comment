@@ -1,4 +1,7 @@
 /// <reference types="cypress" />
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const api = "/.netlify/functions"
 const cookie = "simple_comment_token"

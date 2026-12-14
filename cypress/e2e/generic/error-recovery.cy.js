@@ -1,4 +1,8 @@
 /// <reference types="cypress" />
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
+
 import {
   generateRandomCopy,
   generateRandomName,

@@ -1,4 +1,7 @@
 /// <reference types="cypress" />
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const discussionId = "http-localhost-5000"
 const userId = "testuser"
