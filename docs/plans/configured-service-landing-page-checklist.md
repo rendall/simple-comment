@@ -2,9 +2,9 @@
 
 Source plan: [Configured-service landing page](configured-service-landing-page.md) · [Approved revision](https://github.com/rendall/simple-comment/blob/4852a222b1ecedca97bb23e17cc125621193ac8a/docs/plans/configured-service-landing-page.md) · [#466](https://github.com/rendall/simple-comment/issues/466)
 
-**Status** · Proposed for collaborative review · December 15, 2026
+**Status** · Approved for implementation · December 15, 2026
 
-The plan is approved. Implementation awaits checklist approval. Continue on `plan-service-home` under [the implementation conventions](../norms/implementation.md). Work in slice order, one item per commit. Prepare a focused check before changing behavior. Each “Verify with” reference points to the evidence for that change.
+The maintainer approved [the revised checklist](https://github.com/rendall/simple-comment/blob/5377c378cf8be687eac52fff4ef8fe33873e529e/docs/plans/configured-service-landing-page-checklist.md) in the implementation thread. Continue on `plan-service-home` under [the implementation conventions](../norms/implementation.md). Work in slice order, one item per commit. Prepare a focused check before changing behavior. Each “Verify with” reference points to the evidence for that change.
 
 **Scope** · Use the existing authentication service and ordinary commenting stack. The signed-in home requires administrator or owner access. The topic follows normal discussion policy. No new endpoint, collection, model, composer, retrieval limit, authentication system, routing framework or topic restrictions. The referring website is a possible subject for later design work. Preserve existing referrer checks. If reuse fails an approved criterion, document the failing case and review the smallest remedy before expanding scope.
 
@@ -252,4 +252,4 @@ The engineer records evidence in the implementation PR. For any outstanding host
 - **Extra beyond plan** — None. Topic restrictions, including referrer-based rules, remain deferred.
 - **Atomicity fixes needed** — None. Each item has one commit-sized outcome. Slices define execution order only.
 - **Validation mapping gaps** — None. T03 verifies fresh session checks and unsuccessful or malformed profiles. T08 precedes C14 in both the item list and the handoff slice.
-- **Pass/Fail: checklist achieves plan goals** — Pass for collaborative review. Implementation remains unapproved.
+- **Pass/Fail: checklist achieves plan goals** — Pass. Maintainer approval recorded December 15, 2026.
