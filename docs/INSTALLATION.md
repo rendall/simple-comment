@@ -2,13 +2,13 @@
 
 Add a comment section to your own website, with comments and user accounts stored in a database you control.
 
+Complete the installation in your web browser. No programming experience or development tools required.
+
 You can try the [live demo](https://simple-comment.netlify.app/) before installing anything. Your own installation will be independent of that demo.
 
 ## Before you begin
 
-You don't need to be a software developer to install Simple Comment. You can complete the installation in your web browser without installing any development tools.
-
-We recommend three online services:
+The recommended installation uses three online services, each of which offers a free plan:
 
 | Service                                        | Purpose                                |
 | ---------------------------------------------- | -------------------------------------- |
@@ -16,7 +16,7 @@ We recommend three online services:
 | [Netlify](https://www.netlify.com/)            | Run your comment service.              |
 | [MongoDB Atlas](https://www.mongodb.com/atlas) | Store your comments and user accounts. |
 
-All three offer free plans suitable for getting started. You can create accounts as you go or use accounts you already have.
+You can create your accounts now or as you work through this guide. If you already have accounts with these services, you can use them.
 
 Simple Comment itself is free and open source. Hosting and database usage are subject to the providers' respective [Netlify allowances](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [Atlas limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/).
 
