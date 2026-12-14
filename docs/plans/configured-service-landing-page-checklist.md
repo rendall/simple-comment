@@ -63,7 +63,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Use the existing `InputField` and `PasswordInput` components for the two-field form.” (One existing session)
     - “Give invalid credentials a clear retry message.” (One existing session)
 
-- [ ] C06 `[session]` Connect **Sign out** in both authorized and denied states in `ServiceHome.svelte` to the existing `logout()`. Hide the home immediately, offer retry on failure and allow another account to sign in after success.
+- [x] C06 `[session]` Connect **Sign out** in both authorized and denied states in `ServiceHome.svelte` to the existing `logout()`. Hide the home immediately, offer retry on failure and allow another account to sign in after success.
   - Depends on: C04.
   - Verify with T03 and T07.
   - Trace:

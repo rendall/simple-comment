@@ -8,6 +8,15 @@
 
   let username = ""
   let password = ""
+  let logoutFailed = false
+  const signOut = async () => {
+    logoutFailed = false
+    username = ""
+    password = ""
+    await auth.logout()
+    logoutFailed = $sessionState === "error"
+  }
+
   let signingIn = false
   let loginError = false
 
@@ -61,6 +70,11 @@
           {signingIn ? "Signing in…" : "Sign in"}
         </button>
       </form>
+    {:else if logoutFailed}
+      <p role="alert">Sign-out failed. Your session may still be active.</p>
+      <button class="action" on:click={signOut}>Retry sign out</button>
+    {:else if $sessionState === "loggingOut"}
+      <p role="status">Signing out…</p>
     {:else if $sessionState === "error"}
       <p role="alert">We couldn’t verify your session. Please try again.</p>
       <button class="action" on:click={() => auth.reverify()}>Try again</button>
@@ -70,6 +84,7 @@
       {:else}
         <p role="alert">You need an administrator or owner account to access this page.</p>
       {/if}
+      <button class="sign-out" on:click={signOut}>Sign out</button>
     {:else}
       <p role="status">Checking your session…</p>
     {/if}
@@ -158,6 +173,16 @@
     background: #136ac2;
     padding: .65rem 1rem;
     cursor: pointer;
+  }
+  .sign-out {
+    color: #125fae;
+    background: none;
+    border: 0;
+    padding: .5rem 0;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .2em;
   }
   .action:hover { background: #0e559f; }
   footer {
