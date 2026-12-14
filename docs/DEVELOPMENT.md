@@ -4,6 +4,12 @@ Start by [installing Simple Comment locally](INSTALLATION_LOCAL.md). That guide 
 
 This guide covers development, testing and customization. If you want to contribute changes upstream, see the [contribution guide](../CONTRIBUTING.md). For individual settings, see the [configuration reference](CONFIGURATION.md).
 
+## Production build dependencies
+
+Code that runs during a Netlify production build can read credentials available to that build, including the MongoDB connection string. This includes dependency install scripts and transitive dependencies that execute during install or build.
+
+Prefer existing dependencies and Node built-ins in build scripts. When reviewing a build dependency change, check why the dependency is needed, what code runs during install or build, and what the lockfile adds or changes.
+
 ## Local development
 
 ### Contributor quick-start (canonical)

@@ -33,13 +33,13 @@ For a fresh installation, prepare the settings described below as text, with one
 
 Keep private copies of secrets: Netlify will not allow you to retrieve their full saved production values after marking them secret. If updating an existing secret, preserve its required scopes and contexts.
 
-See [Netlify's environment variable instructions](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui) for additional details.
+See [Netlify's environment variable instructions](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui) for additional details. See [Netlify’s secret settings](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-environment-variable-secrets) for details on marking private values as secrets.
 
 #### Scopes and deploy contexts
 
 A scope determines where a setting is available. **Builds** is the environment used to build the service; **Functions** is the environment used by the running API. The reference below identifies the availability each setting needs.
 
-The standard installation uses All scopes and All deploy contexts for simplicity. This can share database credentials and other settings across production and nonproduction deploys. Only run trusted build code and do not give untrusted previews access to live credentials. If you manage separate contexts or scopes, keep production settings available where required and use isolated databases and credentials for preview testing. See [Netlify's environment variable overview](https://docs.netlify.com/build/environment-variables/overview/).
+The standard installation uses All scopes and All deploy contexts for simplicity. This can share database credentials and other settings across production and nonproduction deploys. Only run trusted build code and do not give untrusted previews access to live credentials. For projects that run previews, scope production credentials to **Production** and give previews isolated settings. Both `DATABASE_NAME` and `DB_CONNECTION_STRING` need **Builds** and **Functions** in Production. If an existing installation gave them Functions scope only, add Builds before redeploying. See [Netlify's environment variable overview](https://docs.netlify.com/build/environment-variables/overview/).
 
 #### Apply your changes
 
@@ -63,7 +63,7 @@ The quotes are part of the file syntax, not the value itself. Do not execute or 
 
 Settings already defined in your terminal take precedence over dotenv values for the database setup command, non-production backend and Vite build. Check for conflicting settings. Use a separate database for local experimentation rather than your live installation.
 
-A local `.env` file does not configure Netlify. Rebuild and restart the local application after changing its configuration.
+A local frontend build needs the API URL setting described below. Running the application locally also requires a reachable database. A local `.env` file does not configure Netlify. Rebuild and restart the local application after changing its configuration.
 
 ## Required settings
 
@@ -118,7 +118,7 @@ Use the resulting 64 hexadecimal characters as your private `JWT_SECRET`. Do not
 
 Use the configured owner handle and password to sign in on your server site. The first successful `POST /auth` creates the owner account if the ID is unused, then issues its session. Verification and profile reads use the stored active account. You do not need to register that username separately. Keep the handle unchanged across routine updates.
 
-To change the owner password, replace `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and redeploy. New owner sign-ins use the current setting, including sign-ins by the stored account email. Changing the password does not rewrite the saved password hash or invalidate login tokens already issued.
+If you lose your owner password or want to change it, replace `SIMPLE_COMMENT_MODERATOR_PASSWORD` in Netlify and redeploy. New owner sign-ins use the current setting, including sign-ins by the stored account email. Changing the password does not rewrite the saved password hash or invalidate login tokens already issued.
 
 If the signing key is exposed or you need to invalidate tokens signed with it, replace `JWT_SECRET` and redeploy. Existing tokens signed with the old key will stop working and users will need to sign in again. Rotating a database password or email API key does not rotate the signing key. Replace compromised credentials at their source as well as in your deployment.
 
@@ -205,6 +205,8 @@ The build obtains `SITE_ID` from Netlify. It fetches the private file and bundle
 ## What configuration checks tell you
 
 Netlify runs `yarn test:environment` before building. It checks the configured owner ID (required for Netlify builds) and the notification configuration, including incomplete or conflicting providers. It does not send email or prove that the configured addresses, passwords, database, network access or browser integration work. Running `yarn build` on its own does not run this pre-build check.
+
+A configured Netlify production build runs `yarn setup:database` to verify the required indexes and create any that are missing. If database setup fails, Netlify keeps the previous successful deploy published.
 
 The backend reads required settings at initialization. The required-value check detects missing variables; do not assume it detects every empty value, malformed URI or incorrect credential. The database setup/check commands verify the required indexes for the database you actually connected to. A successful local setup does not prove the hosted functions can reach it.
 

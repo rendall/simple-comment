@@ -26,7 +26,29 @@ const run = (command, args) => {
 }
 
 if (coreSettings.some(name => Object.hasOwn(process.env, name))) {
+  const isNetlifyProduction =
+    process.env.NETLIFY === "true" && process.env.CONTEXT === "production"
+  if (isNetlifyProduction) {
+    const missing = ["DB_CONNECTION_STRING", "DATABASE_NAME"].filter(
+      name => !process.env[name]?.trim()
+    )
+    if (missing.length) {
+      console.error(`Missing production build settings: ${missing.join(", ")}.`)
+      console.error(
+        "Set both database variables for the Production context, with Builds and Functions scope where available."
+      )
+      console.error(
+        "Scopes: https://docs.netlify.com/build/environment-variables/overview/#configuration-options-and-limitations"
+      )
+      console.error(
+        "Secrets: https://docs.netlify.com/build/environment-variables/secrets-controller/"
+      )
+      process.exit(1)
+    }
+  }
+
   run("yarn", ["test:environment"])
+  if (isNetlifyProduction) run("yarn", ["setup:database"])
   run(process.execPath, ["scripts/fetch-moderation-terms.mjs"])
   run("yarn", ["build"])
 } else {
