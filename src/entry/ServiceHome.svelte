@@ -2,7 +2,24 @@
   import { onMount } from "svelte"
   import { createAuthService } from "../lib/auth-service"
   import { Privilege } from "../lib/simple-comment-types"
+  import InputField from "../components/low-level/InputField.svelte"
+  import PasswordInput from "../components/low-level/PasswordInput.svelte"
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
+
+  let username = ""
+  let password = ""
+  let signingIn = false
+  let loginError = false
+
+  const signIn = async () => {
+    if (signingIn) return
+    signingIn = true
+    loginError = false
+    await auth.login({ userId: username.trim(), password })
+    password = ""
+    loginError = $sessionState === "error"
+    signingIn = false
+  }
 
   let expiresAt = 0
   const auth = createAuthService({
@@ -32,8 +49,18 @@
 <main>
   <section class="panel">
     <h1>Your comment service</h1>
-    {#if $sessionState === "loggedOut"}
+    {#if $sessionState === "loggedOut" || loginError || signingIn}
       <p>Sign in with your administrator or owner account.</p>
+      <form class="simple-comment" on:submit|preventDefault={signIn}>
+        <InputField id="username" labelText="Username" bind:value={username} required />
+        <PasswordInput id="password" labelText="Password" bind:value={password} required />
+        {#if loginError}
+          <p role="alert">We couldn’t sign you in. Check your username and password and try again.</p>
+        {/if}
+        <button class="action" disabled={signingIn} type="submit">
+          {signingIn ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
     {:else if $sessionState === "error"}
       <p role="alert">We couldn’t verify your session. Please try again.</p>
       <button class="action" on:click={() => auth.reverify()}>Try again</button>
@@ -108,6 +135,21 @@
     outline: 3px solid #2676cb;
     outline-offset: 3px;
   }
+  form.simple-comment { width: 100%; margin-top: 1.5rem; }
+  form :global(.input-label) { display: block; margin-bottom: .35rem; }
+  form :global(.input-field) { margin-bottom: 1rem; }
+  form :global(input.input-element) {
+    border: 1px solid #9db8d3;
+    border-radius: .45rem;
+    box-shadow: none;
+    padding: .65rem;
+    font: inherit;
+    min-height: 3rem;
+  }
+  form :global(button.icon) { background: transparent; cursor: pointer; }
+  form .action { width: 100%; margin-top: .5rem; }
+  form .action:disabled { opacity: .7; }
+  [role="alert"] { color: #983d2c; }
   .action {
     font: inherit;
     border: 0;

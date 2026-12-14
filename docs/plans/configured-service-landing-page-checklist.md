@@ -56,7 +56,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Only a successful verification and matching administrator or owner profile open the home.” (One existing session)
     - “A stored profile, public user lookup or URL alone cannot establish access.” (One existing session)
 
-- [ ] C05 `[session]` Wire the labeled username and password form in `ServiceHome.svelte` to the same service’s `login()`. Use `InputField.svelte` and `PasswordInput.svelte` in `src/components/low-level/`. Offer **Sign in** and a clear retry on bad credentials. Leave guest access and registration on client websites.
+- [x] C05 `[session]` Wire the labeled username and password form in `ServiceHome.svelte` to the same service’s `login()`. Use `InputField.svelte` and `PasswordInput.svelte` in `src/components/low-level/`. Offer **Sign in** and a clear retry on bad credentials. Leave guest access and registration on client websites.
   - Depends on: C04.
   - Verify with T03 and T07.
   - Trace:
