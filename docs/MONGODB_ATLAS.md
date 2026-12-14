@@ -2,9 +2,9 @@
 
 **Your goal:** Obtain a connection string that Simple Comment can use to connect to your database.
 
-MongoDB Atlas is where your comments and user accounts will be stored. By the end of this guide, you will have a database name and a completed private connection string to enter in your Installation Assistant.
+MongoDB Atlas is where your comments and user accounts will be stored. By the end of this guide, you will have a database name and a completed private connection string to configure Simple Comment.
 
-This guide accompanies [step 3 — Database](INSTALLATION.md#3-database) of the Simple Comment installation guide. Keep your Installation Assistant open in another browser tab.
+If you are installing Simple Comment for the first time, this guide accompanies [step 3 — Database](INSTALLATION.md#3-database). Keep your Installation Assistant open in another browser tab. You can also use this guide to set up a database for an existing installation.
 
 You can do everything here through the Atlas website. You do not need to install MongoDB or any command-line tools on your computer.
 
@@ -27,7 +27,7 @@ As you follow their instructions, we suggest these names:
 | Database      | `simple-comment-db`      |
 | Database user | `simple-comment-app`     |
 
-These are suggestions, not requirements. The cluster hosts your database. Choose the database name now so you can use it when assigning permissions and later in the Installation Assistant. You do not need to create the database or load sample data yourself.
+These are suggestions, not requirements. The cluster hosts your database. Choose the database name now so you can use it when assigning permissions and configuring Simple Comment. You do not need to create the database or load sample data yourself.
 
 Choose the **Free** tier and an available region appropriate for your Netlify service and your data residency needs.
 
@@ -35,7 +35,7 @@ MongoDB's walkthrough also asks you to create a database user and add an IP addr
 
 ## Give Simple Comment a database user
 
-Your Atlas account is for managing the database service. Simple Comment needs its own database username and password to connect to it. Neither is the owner login you chose in the Installation Assistant.
+Your Atlas account is for managing the database service. Simple Comment needs its own database username and password to connect to it. These credentials are separate from your Simple Comment owner login.
 
 Follow [MongoDB's database user instructions](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) using the Atlas UI and password authentication.
 
@@ -72,15 +72,34 @@ Use the actual connection string from your cluster, with its hostname and connec
 
 **Keep the entire completed connection string private.** It contains the credentials needed to access your database.
 
-## Return to your Installation Assistant
+## Connect your database to Simple Comment
 
 You now have everything you need from Atlas:
 
 - Your database name, such as `simple-comment-db`.
 - Your completed private connection string.
 
+### Using the Installation Assistant
+
 Return to the **Database** step of your Installation Assistant and enter both values. Then continue to **Connect**.
 
-Simple Comment will prepare its database and verify the required indexes when you deploy. You do not need to do that yourself.
+### Configuring Netlify directly
+
+If you are not using the Installation Assistant, open your Simple Comment project in Netlify and go to **Project configuration → Environment variables**.
+
+Add or edit these two settings:
+
+- `DATABASE_NAME` — your chosen database name.
+- `DB_CONNECTION_STRING` — your completed private connection string.
+
+Keep the connection string marked as secret. Both settings must be available to Builds and Functions for your production deployment. Leave unrelated settings and credentials unchanged. See [Configuration — On Netlify](CONFIGURATION.md#on-netlify) for further instructions.
+
+If you are replacing a database containing existing comments or accounts, first follow the [backup and recovery guidance](MAINTENANCE.md#back-up-your-data). Changing the connection settings does not transfer your existing data to the new database.
+
+Once the intended database is ready, save your settings and redeploy. Simple Comment will prepare its database and verify the required indexes during the configured production build.
+
+### Running Simple Comment locally
+
+If you are using Atlas instead of a local MongoDB server, enter the database name and connection string in your private `.env` file. Make sure Atlas permits connections from your computer, and use a database separate from your live installation. Follow the [local installation guide](INSTALLATION_LOCAL.md#4-prepare-the-database) to prepare the database before running the application.
 
 If you have trouble connecting, see [Troubleshooting](TROUBLESHOOTING.md) and [MongoDB's connection troubleshooting guide](https://www.mongodb.com/docs/atlas/troubleshoot-connection/).
