@@ -229,7 +229,7 @@ The installer begins with an accomplishment already behind them.
 
 The installation assistant is the first page of the user's own Simple Comment installation. It is effectively the product's first-run experience.
 
-It should be attractive, welcoming, restrained and visually consistent with the [Simple Comment demonstration page](https://simple-comment.netlify.app/).
+It should be attractive, welcoming, restrained and visually consistent with the [Simple Comment demonstration page](https://simple-comment-org.netlify.app/).
 
 The design should inherit the established visual identity of the demonstration page, including:
 
