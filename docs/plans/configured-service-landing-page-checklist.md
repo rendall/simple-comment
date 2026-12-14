@@ -40,7 +40,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
 
 ## Entrance and session
 
-- [ ] C03 `[frontend]` Mount `ServiceHome.svelte` from `src/entry/index.ts` in the existing `src/entry/index.html` entry. Replace the showcase metadata, public auto-start and `demo-layout.ts` wiring with the Simple Comment name, logo, established colors and local typography, a short service description, neutral loading state and [official website](https://simplecomment.org/) link. Keep imports one-way from home to shared components.
+- [x] C03 `[frontend]` Mount `ServiceHome.svelte` from `src/entry/index.ts` in the existing `src/entry/index.html` entry. Replace the showcase metadata, public auto-start and `demo-layout.ts` wiring with the Simple Comment name, logo, established colors and local typography, a short service description, neutral loading state and [official website](https://simplecomment.org/) link. Keep imports one-way from home to shared components.
   - Depends on: T02.
   - Verify with T03, T07, T09 and T10.
   - Trace:
