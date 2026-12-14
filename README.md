@@ -161,17 +161,13 @@ The frontend uses Svelte, TypeScript and CSS. The backend runs on Node.js and Ne
 | Understand performance goals                  | [Performance policy](docs/PERFORMANCE_POLICY.md) |
 | Report a problem or contribute a change       | [Contributing](CONTRIBUTING.md)                  |
 
-## Reliability and development
+## Performance, reliability and security
 
-A comment section shares a page with the content the reader came to see. Our [performance policy](docs/PERFORMANCE_POLICY.md) treats the widget's impact on that page as a product requirement. Automated checks track production widget asset sizes.
+Performance, reliability and security are core principles of Simple Comment. We enforce these principles through our architecture, development practices and automated quality checks.
 
-Simple Comment is actively developed. Pull requests are validated through automated linting, formatting checks, TypeScript type checking, builds, backend tests, and frontend unit and component tests. Contributors can run the same required validation path locally with `yarn run ci:local`. Cypress browser tests are also available as a separate check.
-
-See the [GitHub Actions validation workflow](https://github.com/rendall/simple-comment/actions/workflows/netlify-api-test.yml) and the [development guide](docs/DEVELOPMENT.md) for details.
-
-Security-related behavior includes server-side input validation, authentication, and trusted-origin checks for session cookie changes and cookie-authenticated writes. Please report vulnerabilities privately using the contact options in the [security policy](SECURITY.md).
-
-Before updating an existing installation, follow the [maintenance guide](docs/MAINTENANCE.md) and review the [moderation upgrade guidance](docs/MODERATION.md#upgrading-an-existing-installation). In particular, older versions do not respect moderation holds, so rolling back across the moderation release can expose unpublished comments.
+- **Performance.** A comment section should not interfere with the website it serves. We measure startup performance, minimize main-thread blocking and defer nonessential work to keep the page responsive. We establish asset-size budgets and automatically check builds against them. See our [performance policy](docs/PERFORMANCE_POLICY.md).
+- **Reliability.** Automated backend, frontend and component tests, type checking and build validation are part of our continuous integration process. Browser-based tests exercise the commenting experience. See our [development guide](docs/DEVELOPMENT.md) and [CI workflows](https://github.com/rendall/simple-comment/actions).
+- **Security.** We enforce authentication, authorization, input validation and trusted-origin checks on the server. Security does not depend on restrictions imposed by the user interface. Automated tests verify these protections. See our [security policy](SECURITY.md) for reporting vulnerabilities.
 
 ## Road to 1.0
 
