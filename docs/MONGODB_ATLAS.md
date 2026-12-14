@@ -1,8 +1,10 @@
 # Set up MongoDB Atlas
 
-This guide accompanies [step 3 — Database](INSTALLATION.md#3-database) of the Simple Comment installation guide. Keep your Installation Assistant open in another browser tab.
+**Your goal:** Obtain a connection string that Simple Comment can use to connect to your database.
 
-MongoDB Atlas is where your comments and user accounts will be stored. By the end of this guide, you will have an Atlas cluster, a database name and a private connection string that allows Simple Comment to access your database.
+MongoDB Atlas is where your comments and user accounts will be stored. By the end of this guide, you will have a database name and a completed private connection string to enter in your Installation Assistant.
+
+This guide accompanies [step 3 — Database](INSTALLATION.md#3-database) of the Simple Comment installation guide. Keep your Installation Assistant open in another browser tab.
 
 You can do everything here through the Atlas website. You do not need to install MongoDB or any command-line tools on your computer.
 
