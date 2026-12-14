@@ -12,9 +12,10 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
 
 ## Baseline and widget coverage
 
-- [ ] T01 `[performance]` Record the pre-change production widget report and initial and deferred browser requests from the plan-only branch. Build with the Node version in `.nvmrc`. Compare the same public API setting and existing `/cypress/configured-discussion-host.html` page before and after. Save the base SHA and `yarn run perf:assets dist --check-budget` result for T10.
+- [x] T01 `[performance]` Record the pre-change production widget report and initial and deferred browser requests from the plan-only branch. Build with the Node version in `.nvmrc`. Compare the same public API setting and existing `/cypress/configured-discussion-host.html` page before and after. Save the base SHA and `yarn run perf:assets dist --check-budget` result for T10.
   - Trace:
     - “Compare production widget imports and requests with the baseline” (Validation Strategy)
+  - Evidence — 5377c37, Node 24.23.0, relative API. Initial JS/CSS 221,446 raw and 70,939 gzip bytes. With Markdown 323,144 raw and 113,102 gzip. Chromium loaded the configured host, one widget JS, CSS, four local fonts, verify and topic calls, and one deferred Markdown module.
 
 - [ ] C01 `[browser tests]` Isolate the existing widget visits using a Cypress-only HTML fixture at `cypress/fixtures/widget-host.html`. Use a scoped document intercept for the affected specs so the real widget still auto-mounts at the expected URL and honors explicit topic selection. Keep the fixture out of published assets. Leave actual home visits unmocked.
   - Affected specs — `auth-draft-dismissal`, `authenticated-reply`, `auto-login`, `basic`, `comment-markdown-loading`, `comment-markdown`, `delete`, `edit`, `error-recovery`, `input-validation`, `login`, `logout`, `manual-hold`, `public-comment`, `reply`, `rtl` and `signup`.
