@@ -73,9 +73,15 @@ Your newly deployed site includes an Installation Assistant that guides you thro
 Once your service is working, add three HTML elements to the website where you want discussions:
 
 ```html
-<link rel="stylesheet" href="https://comments.example.com/css/simple-comment-style.css" />
+<link
+  rel="stylesheet"
+  href="https://comments.example.com/css/simple-comment-style.css"
+/>
 <div id="simple-comment"></div>
-<script type="module" src="https://comments.example.com/js/simple-comment.js"></script>
+<script
+  type="module"
+  src="https://comments.example.com/js/simple-comment.js"
+></script>
 ```
 
 Replace the example address with the HTTPS address of your own comment service. The assistant prepares these elements for you, and the [embedding instructions](docs/INSTALLATION.md#add-comments-to-your-website) show where to place them in your HTML. You do not need to copy JavaScript, CSS, fonts or other supporting files to your website: your service supplies them.
