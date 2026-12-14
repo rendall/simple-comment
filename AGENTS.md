@@ -173,6 +173,7 @@ If these documents conflict, escalate and request clarification before implement
 
 ## Implementation Style (Repository-Aligned)
 
+- Prefer reusing existing infrastructure, components, services and data models. Introduce new infrastructure only when the existing infrastructure demonstrably cannot meet an agreed requirement. If reuse fails an agreed acceptance criterion, document the failing case and review the smallest remedy before expanding scope.
 - Prefer TypeScript for new code.
 - Default style inside modules: functional-first, arrow functions over function declarations, and array methods over imperative loops when readability is equal or better.
 - Preserve existing architecture boundaries. In this repo, class-based service abstractions (for extensibility/injection, e.g. DB service interfaces) are intentional and should not be refactored unless explicitly in scope.
