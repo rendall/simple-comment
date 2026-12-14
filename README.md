@@ -4,7 +4,9 @@
 
 **Your community. Your website. Your data.**
 
-Simple Comment is a free, open-source commenting system for websites and blogs. Add threaded discussions to your site without handing your visitors' comments over to a proprietary commenting platform or maintaining a traditional application server.
+Simple Comment is a free, open-source commenting system for websites and blogs. Give readers a place to ask questions, exchange ideas and get to know one another, with conversations stored in a database you control.
+
+Run your own independent comment service, decide how people participate, and make the comment section feel at home on your website.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/fb816766-6f5b-4dff-9c27-3f5948ac9705/deploy-status)](https://app.netlify.com/sites/simple-comment/deploys)
@@ -24,40 +26,26 @@ Try posting a comment, replying to a discussion, or formatting a comment with Ma
 
 A comment section should be part of your website, not someone else's platform.
 
-- **Keep control of your data.** Your installation stores comments and accounts in a MongoDB database you control. You choose where to host the software and how to operate it.
-- **No server to maintain.** The default deployment uses serverless functions and a hosted database, making it a practical option even for static websites.
-- **Make it your own.** Configure participation and moderation policies, customize the frontend, or build your own client against the documented API.
-- **Free as in freedom.** You can inspect, modify, and run the software under its open-source license.
-- **Free as in beer.** Simple Comment costs nothing to use. The recommended hosting and database providers offer free plans that may be enough for a small installation.
+A website can be more than a place to publish. It can be a place where people meet, share their experiences and build relationships. Personal blogs, independent publications, local communities and small projects should be able to host those conversations without needing the resources of a large organization.
 
-## Features
+We want to make independent online communities practical to establish. Simple Comment is a small contribution to that kind of web: software that anyone can use, adapt and run, with discussions governed by the people who look after them.
 
-|                                               | Feature                             | What it offers                                                                                          |
-| :-------------------------------------------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Add Simple Comment to a website you control, subject to the hosting requirements below.                 |
-|  ![](docs/images/icons/messages-square.svg)   | Threaded discussions                | Nested replies, comment editing and deletion.                                                           |
-|       ![](docs/images/icons/shield.svg)       | Privacy-conscious design            | Your users' data stays with you, not with an opaque third-party service.                                |
-|       ![](docs/images/icons/house.svg)        | Self-hosted                         | Run your own independent installation. Choose your own hosting and database providers.                  |
-|      ![](docs/images/icons/database.svg)      | Data ownership                      | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
-|  ![](docs/images/icons/cloud-lightning.svg)   | Serverless architecture             | No traditional application server to maintain.                                                          |
-|       ![](docs/images/icons/wallet.svg)       | Free-tier deployment                | Small installations may fit within the providers' free plans.                                           |
-|      ![](docs/images/icons/code-xml.svg)      | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                            |
-|     ![](docs/images/icons/lock-open.svg)      | No vendor lock-in                   | Change hosting providers or move your installation without losing your community.                       |
-| ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                          |
-|    ![](docs/images/icons/shield-check.svg)    | Human moderation                    | Manually review, hide, approve and remove comments directly in discussions.                             |
-|        ![](docs/images/icons/link.svg)        | Link moderation                     | Automatically hold comments for review if they contain links.                                           |
-|       ![](docs/images/icons/funnel.svg)       | Custom moderation filters           | Automatically hold comments for review if they contain words or phrases you specify.                    |
-|     ![](docs/images/icons/user-round.svg)     | Guest participation                 | Optionally let readers comment without registering.                                                     |
-|       ![](docs/images/icons/users.svg)        | Registered accounts                 | Give regular contributors a persistent identity and control over their own comments.                    |
-|      ![](docs/images/icons/contact.svg)       | User account management             | Let registered users manage their own profiles, data, and participation.                                |
-|      ![](docs/images/icons/feather.svg)       | Lightweight frontend                | Minimize the overhead imposed on your host website.                                                     |
-|     ![](docs/images/icons/file-json.svg)      | OpenAPI 3 specification             | Integrate with the well documented REST API to develop your own alternative frontends and backends.     |
-|      ![](docs/images/icons/palette.svg)       | Full customizability                | Adapt the appearance, functionality and behavior to suit your website.                                  |
-|      ![](docs/images/icons/pilcrow.svg)       | Markdown formatting                 | Format comments with emphasis, lists, quotations, inline code, visible links and Unicode emoji.         |
-|        ![](docs/images/icons/mail.svg)        | Email notifications                 | Optionally receive notifications about new comments and edits through Resend or SendGrid.               |
-|     ![](docs/images/icons/smartphone.svg)     | Responsive layout                   | Accommodate mobile and desktop readers.                                                                 |
+**Free as in freedom.** You can inspect, modify and share Simple Comment under its open-source license.
 
-### A closer look
+**Free as in beer.** Simple Comment costs nothing to use. Our recommended hosting and database providers offer free plans that may be enough for a small installation.
+
+## Highlighted features
+
+|                                            | Feature                   | What it means for you                                                                       |
+| :----------------------------------------: | ------------------------- | ------------------------------------------------------------------------------------------- |
+|    ![](docs/images/icons/database.svg)     | Your community, your data | Run your own independent installation with comments and accounts in a database you control. |
+|      ![](docs/images/icons/plug.svg)       | Simple to install         | Set up your service in your browser and connect your website with three HTML elements.      |
+| ![](docs/images/icons/messages-square.svg) | Built for conversation    | Threaded discussions, guest participation, registered accounts and human moderation.        |
+|    ![](docs/images/icons/code-xml.svg)     | Free and open source      | Inspect, modify and share the software. Get started with free hosting and database plans.   |
+
+[Explore all features ↓](#all-features)
+
+## A closer look
 
 | Joining the conversation                                                                            | Formatting comments                                                                                         |
 | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -73,33 +61,44 @@ Explore the [live demo](https://simple-comment.netlify.app/) yourself.
 
 Simple Comment is approaching its first stable release. Until then, breaking changes are possible.
 
-If you are interested in adopting Simple Comment before 1.0, please get in touch. We'd be happy to help ameliorate any breaking changes.
+If you are interested in adopting Simple Comment before 1.0, please get in touch. We'd be happy to help you navigate any breaking changes.
 
 Want to help us reach 1.0? See our [roadmap to 1.0](docs/RELEASE_READINESS.md).
 
 ## Getting started
 
-The [installation guide](docs/INSTALLATION.md) walks you through setting up your own independent installation with GitHub, Netlify and MongoDB Atlas. You will need accounts with those services, a computer where you can install Git, Node.js and Yarn, and a website where you can add HTML and publish widget files.
+You don't need to be a software developer to install Simple Comment. The [installation guide](docs/INSTALLATION.md) walks you through the recommended setup in your web browser, without installing local development tools or administering a traditional application server.
 
-**Check your hosting first.** For the recommended installation, you must be able to give Simple Comment a subdomain of your website's own domain, or publish your website and Simple Comment from the same Netlify project. Two separate `netlify.app` projects do not meet that requirement. This avoids dependence on third-party cookies. See [Before you install](docs/INSTALLATION.md#before-you-install) before creating accounts or provisioning services.
+You will use GitHub to keep your own copy of Simple Comment, Netlify to run your comment service, and MongoDB Atlas to store your comments and user accounts. All three offer free plans for getting started.
 
-1. Fork this repository and prepare your local tools.
-2. Create and initialize your MongoDB Atlas database.
-3. Configure and deploy your comment service on Netlify. Sign in and post on your own demonstration page to confirm it works.
-4. Connect your website and add the widget to a test page.
-5. Verify the installation before adding it to your other pages.
+Your newly deployed site includes an Installation Assistant that guides you through four steps:
 
-Once your installation is configured, include the widget's stylesheet, container, and JavaScript module on your page:
+1. **Deploy** — Fork Simple Comment and publish your own copy on Netlify.
+2. **Configure** — Choose your owner credentials and the websites you want to connect.
+3. **Database** — Set up your database and obtain its connection string.
+4. **Connect** — Apply your settings, deploy your configured service and add comments to your website.
+
+Once your service is working, add three HTML elements to the website where you want discussions:
 
 ```html
-<link rel="stylesheet" href="/css/simple-comment-style.css" />
+<link rel="stylesheet" href="https://comments.example.com/css/simple-comment-style.css" />
 <div id="simple-comment"></div>
-<script type="module" src="/js/simple-comment.js"></script>
+<script type="module" src="https://comments.example.com/js/simple-comment.js"></script>
 ```
 
-These paths assume that the generated frontend assets are available on your website. Keep the module's supporting files from the same build alongside it. See the [installation guide](docs/INSTALLATION.md#embed-the-widget) for asset placement and the appropriate API settings for your hosting arrangement. You can customize the appearance with your own CSS.
+Replace the example address with the HTTPS address of your own comment service. The assistant prepares these elements for you, and the [embedding instructions](docs/INSTALLATION.md#add-comments-to-your-website) show where to place them in your HTML. You do not need to copy JavaScript, CSS, fonts or other supporting files to your website: your service supplies them.
 
-**Hosting costs:** Simple Comment is free software. Netlify and MongoDB Atlas offer free plans that may be sufficient for smaller sites. Storage, traffic, backups and optional email have limits and may incur costs; a service may pause when its allowance is exhausted. Check the [provider limits in the installation guide](docs/INSTALLATION.md#before-you-install).
+You can connect multiple authorized websites to your service. Sign-in across unrelated sites depends on browser support for partitioned sessions; see [website and API configuration](docs/CONFIGURATION.md#website-and-api).
+
+**[Install Simple Comment →](docs/INSTALLATION.md)**
+
+### What does it cost?
+
+Simple Comment is free software. The recommended free plans can be enough for a small website or community. Hosting, database storage, backups and optional email services have usage limits and may involve costs as your community grows. See the [provider limits in the installation guide](docs/INSTALLATION.md#before-you-begin).
+
+### Run Simple Comment locally
+
+If you want to experiment, customize the software or contribute code, follow [Run Simple Comment locally](docs/INSTALLATION_LOCAL.md). You do not need a local installation to deploy Simple Comment on Netlify.
 
 ## How it works
 
@@ -115,48 +114,55 @@ flowchart TD
     API -.-> Email["Email provider (optional)"]
 ```
 
-The supplied frontend is built with Svelte and TypeScript, using Vite. The backend runs on Node.js and Netlify Functions. An [OpenAPI 3 specification](src/schema/simple-comment-openapi3.json) describes the interface between client and server.
+The supplied frontend is built with Svelte and TypeScript, using Vite. The backend runs on Node.js and Netlify Functions. An [OpenAPI 3 specification](src/schema/simple-comment-openapi3.json) describes the interface between client and server, so you can build your own client or integrate discussions into another application.
 
 ## Is Simple Comment right for you?
 
-Simple Comment is designed for website owners and developers who want to run their own comment section, particularly personal websites, blogs, static sites and smaller online communities.
+Simple Comment is for people who want to look after their own online communities, particularly owners of personal websites, blogs, static sites, independent publications and smaller community projects.
 
-It is not a fully managed commenting service. You are responsible for configuring your installation, managing access to your hosting and database accounts, moderating your community, and arranging backups and upgrades. If you need a point-and-click hosted service, extensive social-login integrations or a dedicated moderation dashboard, another solution may suit your needs better.
+Your comments and accounts are stored in your own MongoDB database. You can query, export and back up that data independently of this project. You choose how your community participates, how the comment section looks and when to update the software.
 
-See the [alternatives survey](docs/ALTERNATIVES.md) for other approaches to website commenting.
+The recommended setup takes care of much of the infrastructure, but Simple Comment is not a fully managed commenting service. You still look after access to your hosting and database accounts, moderation, backups and updates. The [maintenance guide](docs/MAINTENANCE.md) and [security guide](docs/INSTALLATION_SECURITY.md) explain what this involves.
+
+If you prefer someone else to operate your comment service for you, or need extensive social-login integrations or a dedicated moderation dashboard, the [alternatives survey](docs/ALTERNATIVES.md) describes other approaches.
 
 ## Documentation
 
 ### Install and operate
 
-| Guide                                                  | Description                                                                           |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| [Installation](docs/INSTALLATION.md)                   | The first-time installation journey, from prerequisites to a working comment section. |
-| [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)           | Provision your hosted database.                                                       |
-| [Configuration reference](docs/CONFIGURATION.md)       | Environment variables, secrets, scopes and website/API settings.                      |
-| [Troubleshooting](docs/TROUBLESHOOTING.md)             | Diagnose installation problems and report them safely.                                |
-| [Maintenance](docs/MAINTENANCE.md)                     | Backups, updates, existing database upgrades and recovery.                            |
-| [Installation security](docs/INSTALLATION_SECURITY.md) | Protect your credentials and data, and recover from a disclosure.                     |
+| I want to…                                 | Guide                                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------------- |
+| Install Simple Comment on the web          | [Installation](docs/INSTALLATION.md)                                        |
+| Try it on my computer                      | [Local installation](docs/INSTALLATION_LOCAL.md)                            |
+| Provision my hosted database               | [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)                                |
+| Manage or change settings directly         | [Configuration](docs/CONFIGURATION.md)                                      |
+| Add comments to an HTML page               | [Embedding instructions](docs/INSTALLATION.md#add-comments-to-your-website) |
+| Work out why something is not working      | [Troubleshooting](docs/TROUBLESHOOTING.md)                                  |
+| Back up, update or recover my installation | [Maintenance](docs/MAINTENANCE.md)                                          |
+| Protect credentials and data               | [Installation security](docs/INSTALLATION_SECURITY.md)                      |
 
 ### Customize and moderate
 
-| Guide                                               | Description                                                           |
-| --------------------------------------------------- | --------------------------------------------------------------------- |
-| [Moderation](docs/MODERATION.md)                    | Automatic holds, review controls, private terms and upgrade guidance. |
-| [Participation and access policies](docs/POLICY.md) | Configure guest access, account permissions and comment length.       |
-| [Styling](docs/STYLING.md)                          | Customize the widget with ordinary CSS.                               |
-| [Email notifications](docs/NOTIFICATIONS.md)        | Optionally configure Resend or SendGrid.                              |
-| [Comment formatting](docs/FORMATTING.md)            | Supported Markdown syntax and rendering behavior.                     |
+| I want to…                           | Guide                                               |
+| ------------------------------------ | --------------------------------------------------- |
+| Manage what is published             | [Moderation](docs/MODERATION.md)                    |
+| Decide who can read and participate  | [Participation and access policies](docs/POLICY.md) |
+| Change how the comment section looks | [Styling](docs/STYLING.md)                          |
+| Receive email alerts about comments  | [Email notifications](docs/NOTIFICATIONS.md)        |
+| Learn the supported Markdown syntax  | [Comment formatting](docs/FORMATTING.md)            |
 
 ### Develop and contribute
 
-| Guide                                    | Description                                                       |
-| ---------------------------------------- | ----------------------------------------------------------------- |
-| [API reference](docs/API.md)             | Endpoint overview and links to the API specification.             |
-| [Development guide](docs/DEVELOPMENT.md) | Local development, testing and build workflows.                   |
-| [Contributing](CONTRIBUTING.md)          | Reporting issues, proposing changes and submitting pull requests. |
+| I want to…                                    | Guide                                            |
+| --------------------------------------------- | ------------------------------------------------ |
+| Build my own client or integrate with the API | [API reference](docs/API.md)                     |
+| Develop, customize or test the software       | [Development guide](docs/DEVELOPMENT.md)         |
+| Understand performance goals                  | [Performance policy](docs/PERFORMANCE_POLICY.md) |
+| Report a problem or contribute a change       | [Contributing](CONTRIBUTING.md)                  |
 
 ## Reliability and development
+
+A comment section shares a page with the content the reader came to see. Our [performance policy](docs/PERFORMANCE_POLICY.md) treats the widget's impact on that page as a product requirement. Automated checks track production widget asset sizes.
 
 Simple Comment is actively developed. Pull requests are validated through automated linting, formatting checks, TypeScript type checking, builds, backend tests, and frontend unit and component tests. Contributors can run the same required validation path locally with `yarn run ci:local`. Cypress browser tests are also available as a separate check.
 
@@ -168,7 +174,7 @@ Before updating an existing installation, follow the [maintenance guide](docs/MA
 
 ## Contributing
 
-Bug reports, suggestions, documentation improvements and code contributions are welcome.
+You do not need to be a developer to contribute. An unclear instruction, a confusing interaction or a description of a problem can help us understand where the project needs work. Feedback from people installing Simple Comment for the first time is especially useful as we approach 1.0.
 
 - [Open an issue or browse existing discussions](https://github.com/rendall/simple-comment/issues).
 - Read the [contribution guide](CONTRIBUTING.md) for how to participate and submit changes.
@@ -178,6 +184,37 @@ Bug reports, suggestions, documentation improvements and code contributions are 
 If you use Simple Comment, you are welcome to display this badge on your website:
 
 [![Powered by Simple Comment](docs/simple-comment-badge.svg)](https://simple-comment.netlify.app/)
+
+## All features
+
+|                                               | Feature                             | What it offers                                                                                          |
+| :-------------------------------------------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Connect authorized websites using a stylesheet link, discussion placeholder and JavaScript module.      |
+|  ![](docs/images/icons/messages-square.svg)   | Threaded discussions                | Nested replies, comment editing and deletion.                                                           |
+|       ![](docs/images/icons/shield.svg)       | Privacy-conscious design            | Independent installations store comments and accounts in a database controlled by the operator.         |
+|       ![](docs/images/icons/house.svg)        | Self-hosted                         | Run your own independent installation with your own hosting and database accounts.                      |
+|      ![](docs/images/icons/database.svg)      | Data ownership                      | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
+|  ![](docs/images/icons/cloud-lightning.svg)   | Serverless architecture             | No traditional application server to maintain.                                                          |
+|       ![](docs/images/icons/wallet.svg)       | Free-tier deployment                | Small installations may fit within the providers' free plans.                                           |
+|      ![](docs/images/icons/code-xml.svg)      | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                            |
+|     ![](docs/images/icons/lock-open.svg)      | Data portability                    | Export and restore your data independently of Simple Comment; adapt the open-source software as needed. |
+| ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                          |
+|    ![](docs/images/icons/shield-check.svg)    | Human moderation                    | Manually review, hide, approve and remove comments directly in discussions.                             |
+|        ![](docs/images/icons/link.svg)        | Link moderation                     | Automatically hold ordinary authors' comments containing links for human review.                        |
+|       ![](docs/images/icons/funnel.svg)       | Custom moderation filters           | Hold ordinary authors' comments matching your private list of words or phrases.                         |
+|     ![](docs/images/icons/user-round.svg)     | Guest participation                 | Optionally let readers comment without registering.                                                     |
+|       ![](docs/images/icons/users.svg)        | Registered accounts                 | Give regular contributors a persistent identity and control over their own comments.                    |
+|      ![](docs/images/icons/contact.svg)       | User account management             | Let users manage their profiles and, subject to policy, delete their own accounts.                      |
+|      ![](docs/images/icons/feather.svg)       | Lightweight frontend                | Minimize the overhead imposed on your host website.                                                     |
+|     ![](docs/images/icons/file-json.svg)      | OpenAPI 3 specification             | Use the documented HTTP API to develop alternative clients and compatible implementations.              |
+|      ![](docs/images/icons/palette.svg)       | Customizable software               | Adapt the appearance, functionality and behavior to suit your website.                                  |
+|      ![](docs/images/icons/pilcrow.svg)       | Markdown formatting                 | Format comments with emphasis, lists, quotations, inline code, visible links and Unicode emoji.         |
+|        ![](docs/images/icons/mail.svg)        | Email notifications                 | Optionally receive notifications about new comments and edits through Resend or SendGrid.               |
+|     ![](docs/images/icons/smartphone.svg)     | Responsive layout                   | Accommodate mobile and desktop readers.                                                                 |
+|        ![](docs/images/icons/plug.svg)        | Installation Assistant              | Browser-based guidance for preparing your installation settings and embed elements.                     |
+|       ![](docs/images/icons/shield.svg)       | Cross-site sessions                 | Opt-in partitioned sessions for unrelated websites, subject to browser support.                         |
+
+[↑ Back to highlighted features](#highlighted-features)
 
 ## License
 
