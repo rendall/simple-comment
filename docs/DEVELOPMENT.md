@@ -2,6 +2,12 @@
 
 This guide explains how to set up, run, build, and test Simple Comment locally, whether you are working on your own customization or contributing to the project. For deploying an instance on your website, see the [installation guide](INSTALLATION.md). That hosted installation uses Atlas and does not require running the application or a MongoDB server locally. Use this development guide when you want to run, customize or test the software on your computer. See the [configuration reference](CONFIGURATION.md) for local and hosted settings. For submitting changes upstream, see the [contribution guide](../CONTRIBUTING.md).
 
+## Production build dependencies
+
+Code that runs during a Netlify production build can read credentials available to that build, including the MongoDB connection string. This includes dependency install scripts and transitive dependencies that execute during install or build.
+
+Prefer existing dependencies and Node built-ins in build scripts. When reviewing a build dependency change, check why the dependency is needed, what code runs during install or build, and what the lockfile adds or changes.
+
 ## Local development
 
 Assumes a unix-like environment, like Ubuntu.
