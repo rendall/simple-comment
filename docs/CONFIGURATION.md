@@ -154,6 +154,8 @@ An origin consists of the scheme, hostname and any non-default port, without a p
 
 The relative API address `/.netlify/functions` remains useful for local development and arrangements where the API is available at the same origin as the page, including a deliberate proxy. A remotely loaded widget using this relative address would send requests to the client site, not necessarily to the server site.
 
+Once your configured service is published, follow [Add comments to your website](INSTALLATION.md#add-comments-to-your-website) for the three HTML elements and an example showing where to place them.
+
 #### Allowed origins and new discussions
 
 `ALLOW_ORIGIN` configures cross-origin API access, trusted embed origins, and automatic discussion creation.
