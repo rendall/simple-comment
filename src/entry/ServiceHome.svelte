@@ -1,5 +1,25 @@
 <script lang="ts">
+  import { onMount } from "svelte"
+  import { createAuthService } from "../lib/auth-service"
+  import { Privilege } from "../lib/simple-comment-types"
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
+
+  let expiresAt = 0
+  const auth = createAuthService({
+    onSessionExpiry: value => {
+      expiresAt = value
+      if (value <= Date.now()) throw new Error("Expired session")
+    },
+  })
+  const { currentUser, sessionState } = auth
+  $: authorized = $sessionState === "loggedIn" && $currentUser?.isAdmin === true &&
+    ($currentUser.privilege === Privilege.Admin || $currentUser.privilege === Privilege.Owner) &&
+    expiresAt > Date.now()
+
+  onMount(() => {
+    void auth.init()
+    return () => auth.destroy()
+  })
 </script>
 
 <header>
@@ -12,7 +32,20 @@
 <main>
   <section class="panel">
     <h1>Your comment service</h1>
-    <p role="status">Checking your session…</p>
+    {#if $sessionState === "loggedOut"}
+      <p>Sign in with your administrator or owner account.</p>
+    {:else if $sessionState === "error"}
+      <p role="alert">We couldn’t verify your session. Please try again.</p>
+      <button class="action" on:click={() => auth.reverify()}>Try again</button>
+    {:else if $sessionState === "loggedIn"}
+      {#if authorized}
+        <p>Signed in as <strong>@{$currentUser?.id}</strong></p>
+      {:else}
+        <p role="alert">You need an administrator or owner account to access this page.</p>
+      {/if}
+    {:else}
+      <p role="status">Checking your session…</p>
+    {/if}
   </section>
 </main>
 
@@ -75,6 +108,16 @@
     outline: 3px solid #2676cb;
     outline-offset: 3px;
   }
+  .action {
+    font: inherit;
+    border: 0;
+    border-radius: .5rem;
+    color: white;
+    background: #136ac2;
+    padding: .65rem 1rem;
+    cursor: pointer;
+  }
+  .action:hover { background: #0e559f; }
   footer {
     flex-wrap: wrap;
     margin-block: 1.5rem 3rem;

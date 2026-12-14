@@ -31,6 +31,7 @@ type LoginMachineEvent =
   | { type: "LOGIN" }
   | { type: "LOGOUT" }
   | { type: "RESET" }
+  | { type: "REVERIFY" }
   | { type: "SIGNUP" }
   | { type: "SUCCESS" }
 export const loginMachine = createMachine<
@@ -75,7 +76,7 @@ export const loginMachine = createMachine<
       },
 
       loggedIn: {
-        on: { LOGOUT: "loggingOut" },
+        on: { LOGOUT: "loggingOut", REVERIFY: "verifying" },
       },
 
       loggingOut: {
@@ -106,6 +107,7 @@ export const loginMachine = createMachine<
 
       loggedOut: {
         on: {
+          REVERIFY: "verifying",
           LOGIN: "loggingIn",
           SIGNUP: "signingUp",
           GUEST: { target: "guestLoggingIn", actions: "assignGuest" },
@@ -115,6 +117,7 @@ export const loginMachine = createMachine<
 
       error: {
         on: {
+          REVERIFY: "verifying",
           "*": "idle",
           GUEST: { target: "guestLoggingIn", actions: "assignGuest" },
           LOGIN: "loggingIn",

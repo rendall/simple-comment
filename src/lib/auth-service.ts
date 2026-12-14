@@ -54,7 +54,7 @@ import type {
 type LoginMachineState = StateValueFrom<typeof loginMachine>
 type SessionCommand = Extract<
   EventFrom<typeof loginMachine>,
-  { type: "LOGIN" | "SIGNUP" | "GUEST" | "LOGOUT" }
+  { type: "LOGIN" | "SIGNUP" | "GUEST" | "LOGOUT" | "REVERIFY" }
 >
 type CommandRejection = "busy" | "unavailable"
 type AuthOperation = Readonly<{ requestId?: string }>
@@ -142,6 +142,7 @@ export type ReportLocalValidationErrorInput = {
 export type CreateAuthServiceOptions = {
   initialUser?: User
   persistence?: AuthPersistence
+  onSessionExpiry?: (expiresAt: number) => void
 }
 
 export type AuthService = {
@@ -170,7 +171,7 @@ export type AuthService = {
 
 export const createAuthService = (
   options: CreateAuthServiceOptions = {}
-): AuthService => {
+): AuthService & { reverify: AuthService["init"] } => {
   const { initialUser, persistence = authPersistence } = options
 
   let requestSequence = 0
@@ -234,6 +235,7 @@ export const createAuthService = (
     runStep(operation, () =>
       verifySelf(claim => {
         requireCurrent(operation)
+        options.onSessionExpiry?.(claim.exp * 1000)
         if (expectedId !== undefined && claim.user !== expectedId)
           throw new Error("Guest session did not match the expected identity")
       })
@@ -367,6 +369,28 @@ export const createAuthService = (
       })
   }
 
+  const checkSession = async (operation: AuthOperation) => {
+    currentUserStore.set(undefined)
+    try {
+      const verifiedUser = await verifyCurrentUser(operation)
+      completeSignIn(operation, verifiedUser)
+    } catch (error) {
+      requireCurrent(operation)
+
+      const { status } = (error ?? {}) as { status?: number }
+
+      if (status === 401) {
+        if (
+          !hasReusableGuestCredentials(persistence.loadStoredGuestIdentity())
+        ) {
+          requireCurrent(operation)
+          persistence.clearStoredUser()
+        }
+        send(operation, "FIRST_VISIT")
+      } else failSignIn(operation, error)
+    }
+  }
+
   return {
     sessionState: {
       subscribe: sessionStateStore.subscribe,
@@ -389,30 +413,9 @@ export const createAuthService = (
           publishVerifiedUser(operation, initialUser)
           return
         }
-
-        currentUserStore.set(undefined)
-
-        try {
-          const verifiedUser = await verifyCurrentUser(operation)
-          completeSignIn(operation, verifiedUser)
-        } catch (error) {
-          requireCurrent(operation)
-
-          const { status } = (error ?? {}) as { status?: number }
-
-          if (status === 401) {
-            if (
-              !hasReusableGuestCredentials(
-                persistence.loadStoredGuestIdentity()
-              )
-            ) {
-              requireCurrent(operation)
-              persistence.clearStoredUser()
-            }
-            send(operation, "FIRST_VISIT")
-          } else failSignIn(operation, error)
-        }
+        await checkSession(operation)
       }),
+    reverify: () => runOperation({ type: "REVERIFY" }, checkSession),
     requestAuth,
     clearAuthOutcome,
     cancelAuthRequest,
