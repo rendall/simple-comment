@@ -1,10 +1,12 @@
 # Configured-service landing page
 
-**Status** · Revised for collaborative review · December 15, 2026
+**Status** · Approved for checklist authoring · December 15, 2026
 
 [Issue #466](https://github.com/rendall/simple-comment/issues/466) · [Inspected master at fb27cb6](https://github.com/rendall/simple-comment/tree/fb27cb60473d414f7a4bd3bc04be13f4b2b24344) · [Plan conventions](../norms/plan.md)
 
-**Scope correction.** The maintainer’s December 15 clarification supersedes the December 14 requirement for a private test discussion. Administrative access controls who sees the service home. The test topic follows the same API policies as every other discussion. The official website is [simplecomment.org](https://simplecomment.org/).
+**Approval record.** On December 15, 2026 the maintainer approved the [revised plan](https://github.com/rendall/simple-comment/blob/68deca0ed1bae4da5359279fc22bdd1ca90caab0/docs/plans/configured-service-landing-page.md) with the final warning below. Approval covers the intent, boundaries, acceptance criteria, validation strategy, deferrals and closeout responsibilities. Administrators (2) and the configured owner (3) may enter the home. The stable topic `simple-comment-installation-test` uses ordinary discussion behavior and API policies. This supersedes the December 14 privacy requirement.
+
+The engineer records verification evidence. The maintainer owns visual review, hosted acceptance and the post-deployment check described in [Phase Closeout](#phase-closeout). Implementation requires separate checklist approval.
 
 ## Goal
 
@@ -42,11 +44,11 @@ Use one [`createAuthService`](../../src/lib/auth-service.ts) instance for the ho
 
 ### Test your installation
 
-Use one ordinary topic with the proposed ID `simple-comment-installation-test` and title “Test your installation”. The ID stays the same across hosts, reloads and deployments of the installation. It has no special server meaning. Reuse an existing topic at that ID without replacing its records or changing its settings. Keep earlier demo discussions intact.
+Use one ordinary topic with the stable ID `simple-comment-installation-test` and title “Test your installation”. The ID stays the same across hosts, reloads and deployments of the installation. It has no special server meaning. Reuse an existing topic at that ID without replacing its records or changing its settings. Keep earlier demo discussions intact.
 
 Display this guidance above the existing composer whenever Test opens.
 
-> This discussion uses your usual comment settings. By default, anyone can read it. Moderators may also receive comments by email. Try “Hello, world!” Keep passwords, keys and other sensitive information out of your post.
+> This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information.
 
 Mount [DiscussionDisplay](../../src/components/DiscussionDisplay.svelte) with the existing widget stylesheet and `.simple-comment` wrapper only while an authorized operator is viewing Test. Pass the fixed topic ID, title, current user, auth service and viewer revision as [SimpleComment](../../src/components/SimpleComment.svelte) already does. That wrapper creates its own session, so use the discussion component directly. This keeps the existing composer, thread, replies, editing, deletion, moderation and loading behavior.
 
@@ -68,7 +70,7 @@ Preserve [the launcher](../../scripts/build-netlify.mjs). With no core settings 
 
 ## Dependencies and conflicts
 
-- **#466 and #445.** The issue still calls for private API access. The PM can reconcile that wording with the maintainer’s decision to use an ordinary topic. Restricted topics are deferred below.
+- **#466 and #445.** The administrative entrance and the ordinary test topic have different access rules. Keep this distinction in installation guidance and release checks.
 - **#435, #447 and #400.** The [vision](../INSTALLATION_VISION.md#96-successful-deployment), [hosted guide](../INSTALLATION.md), [local guide](../INSTALLATION_LOCAL.md) and older release checks refer to the demo at the server root. Align the affected handoffs and README with the entrance and official website. Leave the wider documentation refresh with its owners.
 - **#448, #470 and #388.** The assistant already generates an absolute API address. Reuse its embed contract and link to guidance on exact origins, referrers and session mode. Coordinate an external posting check. Advanced connection guidance can proceed independently.
 - **#432 and #386.** Use the existing comment flow and deployed database preparation. Keep general error-handling changes in #432. Verify a save by retrieving the same comment after reload. Share disposable hosted infrastructure where available.
@@ -79,7 +81,7 @@ No new commenting endpoint, collection, data model, composer, retrieval limit or
 
 ### Future enhancement candidate — restricted topics
 
-The PM can evaluate per-topic visibility and participation rules in a separate planning phase. Any future confidentiality promise would require server enforcement across listing, direct reads and mutations. This work can proceed independently of #466.
+The PM can evaluate per-topic visibility and participation rules in a separate planning phase, including whether the referring website should influence access. No topic-specific or referrer-based restriction is added in #466. Any future confidentiality promise would require server enforcement across listing, direct reads and mutations. This work can proceed independently of #466.
 
 ## Acceptance Criteria
 
@@ -104,7 +106,7 @@ The engineer records the tested revision, build and browser results, asset compa
 
 - **Intent clarity issues** — None identified. Operators test with an ordinary discussion whose visibility is explained before posting.
 - **Missing required sections** — None.
-- **Ambiguities/assumptions to resolve** — Confirm the administrator and owner threshold, proposed stable topic ID, visibility wording and acceptance responsibilities during review.
+- **Ambiguities/assumptions to resolve** — None outstanding for #466. The access threshold, fixed ID, warning and acceptance ownership are approved. Restricted topics remain deferred.
 - **Validation strategy gaps** — None identified for the revised scope. Hosted evidence is due during delivery.
 - **Traceability readiness** — The scope headings, acceptance criteria and validation categories provide direct references.
-- **Pass/Fail: ready for checklist authoring** — Fail (approval pending). Repeat QC after the maintainer and PM confirm the intent, boundaries, acceptance criteria and deferments.
+- **Pass/Fail: ready for checklist authoring** — Pass. Collaborative approval and final conformance review recorded December 15, 2026.
