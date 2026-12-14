@@ -10,7 +10,7 @@
 
 ## 1. Vision
 
-Simple Comment is a free, open-source commenting system that allows website owners to establish and operate their own independent commenting service without surrendering their community, their data or their autonomy to a proprietary commenting platform.
+Simple Comment is a free, open-source commenting platform that allows website owners to establish and operate their own independent commenting service without surrendering their community, their data or their autonomy to a proprietary commenting platform.
 
 Its serverless architecture allows website owners to enjoy many of the benefits of self-hosting without the burden of maintaining a traditional application server.
 
