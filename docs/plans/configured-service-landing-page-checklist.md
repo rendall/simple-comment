@@ -45,7 +45,9 @@ The plan is approved. Implementation awaits checklist approval. Continue on `pla
     - “Keep the Simple Comment name, logo, colors, local typography” (The configured entrance)
     - “The configured root opens the entrance without loading or creating a discussion until an authorized user opens Test.” (Acceptance Criteria)
 
-- [ ] C04 `[session]` Gate `ServiceHome.svelte` with one `createAuthService` from `src/lib/auth-service.ts`. Call `init()` without an initial user. Use the existing `verifySelf` flow in `src/apiClient.ts` to match the verified identity to its profile. Admit administrators (2) and the configured owner (3). Distinguish signed out, signed in without access, and a failed check with safe retry. Never use cached profiles as proof of access. Keep the configured API destination independent of page parameters.
+- [ ] C04 `[session]` Gate `ServiceHome.svelte` with one `createAuthService` from `src/lib/auth-service.ts`. Call `init()` once without an initial user. For a retry, run a fresh check through the same `verifyCurrentUser` → `verifySelf` flow. `runOperation` rejects a second `init()` on a started instance. Make the smallest change needed to reuse the existing verification and operation guards.
+  - In `src/apiClient.ts`, retain `resolveBody`’s HTTP error handling. Require a successful `GET /verify` with a nonempty user ID and a finite, unexpired `exp` in seconds. In `getSelf`, check the profile request succeeded and returned a well-formed matching identity before accepting its body. A type assertion alone cannot verify the result.
+  - Grant access only while the claim is still valid and the matching profile confirms administrator (2) or owner (3). Keep the privilege gate in the home. Preserve normal widget access for lower roles. Distinguish signed out, signed in without access and verification failure with retry. Never trust a cached profile or a URL parameter for access or the API destination.
   - Depends on: C03.
   - Verify with T03 and T07.
   - Trace:
@@ -66,14 +68,17 @@ The plan is approved. Implementation awaits checklist approval. Continue on `pla
     - “If sign-out fails, keep the administrative view hidden and offer retry.” (One existing session)
     - “Guests, ordinary users and moderators can sign out of a denied session.” (One existing session)
 
-- [ ] C07 `[session]` Invalidate the previous viewer’s state in `ServiceHome.svelte` on sign-out, expiry or observed account or role change. Reuse the viewer revision pattern in `src/components/SimpleComment.svelte` and tear down obsolete subscriptions and views. Recheck on tab or history return. If expiry must be exposed, pass the verified `exp` through the existing `verifyCurrentUser` callback in `src/lib/auth-service.ts`. Preserve the API contract and both existing cookie modes.
-  - Depends on: C06.
+- [ ] C07 `[session]` Invalidate the previous viewer’s state in `ServiceHome.svelte` on sign-out, expiry or observed account or role change. Reuse the viewer revision pattern in `src/components/SimpleComment.svelte` and tear down obsolete subscriptions and views. On tab or browser history return, use C04’s fresh check through the same service. Do not call `init()` again or start a second authentication flow. Ignore superseded results. If needed, pass `exp` from the existing `verifySelf` callback in `src/lib/auth-service.ts` to the home. Preserve the API contract and both cookie modes.
+  - Depends on: C04 and C06.
   - Verify with T03, T04 and T07.
   - Trace:
+    - “Recheck the session on return from browser history or a different tab.” (One existing session)
     - “Use the existing viewer revision and component teardown behavior to discard late results.” (One existing session)
     - “If needed, pass that value through the same verification flow for the home’s expiry check.” (One existing session)
 
-- [ ] T03 `[components]` Exercise the entrance state transitions in `ServiceHome.test.ts`. Verify neutral loading, no initial topic calls, first owner login, existing sessions, all role outcomes, bad credentials, mismatched profiles, retry, failed logout, expiry and delayed results after switching accounts. Run the existing auth-service tests if the shared callback changes.
+- [ ] T03 `[components]` Exercise the access decision in `ServiceHome.test.ts` and the real verification path in `src/tests/frontend/auth-service.transport.test.ts`. Cover neutral startup without topic requests, first owner login, existing sessions, all role outcomes, bad credentials, failed logout, expiry and delayed results after account changes.
+  - Deny entry for a malformed or expired claim, including expiry during the profile request. Test an unsuccessful profile response whose body claims administrator privileges, a malformed 200 response (HTML, null or missing required fields), a mismatched ID and insufficient privileges. No failure may expose administrative controls or start a discussion request.
+  - Prove retry after a failed check, tab return and history restoration each issue a new `/verify` request and fetch the matching profile on success. Exercise recovery and a changed or revoked session. Keep the one-time initialization behavior and existing widget auth tests passing.
   - Depends on: C05 and C07.
   - Trace:
     - “Check role decisions, invalid credentials, mismatched profiles, verification errors, expiry, sign-out failure and late results after a viewer change.” (Validation Strategy)
@@ -150,8 +155,14 @@ The plan is approved. Implementation awaits checklist approval. Continue on `pla
   - Trace:
     - “to the final handoff directing owners to **Sign in → Test your installation**.” (Build and installation boundaries)
 
+- [ ] T08 `[deployment]` Run `node scripts/build-netlify.mjs` with configured, empty and configured settings in an isolated checkout using a disposable database. Verify the configured validation and preparation sequence, the assistant-only output with no Functions or stale service assets, and the return to the entrance. Check the static assistant locally, including settings, session recommendations and both copy actions. Run `node --test scripts/build-netlify.test.mjs scripts/installation-assistant.test.mjs`.
+  - Depends on: C13.
+  - Trace:
+    - “Exercise the real launcher with configured, empty and configured settings in sequence.” (Validation Strategy)
+    - “Preserve local inspection, configuration, session recommendations and both copy actions.” (Build and installation boundaries)
+
 - [ ] C14 `[docs]` Update the first-comment checkpoint in `docs/INSTALLATION.md` and `docs/INSTALLATION_LOCAL.md` to match C13 and the ordinary visibility of Test. Keep each guide’s existing setup route. Check that the hosted guide links to [simplecomment.org](https://simplecomment.org/).
-  - Depends on: C13 and T07.
+  - Depends on: T07 and T08.
   - Verify both guides against the screens exercised in T07 and the final handoff in T08.
   - Trace:
     - “Align the affected handoffs and README with the entrance and official website.” (Dependencies and conflicts)
@@ -160,12 +171,6 @@ The plan is approved. Implementation awaits checklist approval. Continue on `pla
   - Depends on: T07.
   - Trace:
     - “Align the affected handoffs and README with the entrance and official website.” (Dependencies and conflicts)
-
-- [ ] T08 `[deployment]` Run `node scripts/build-netlify.mjs` with configured, empty and configured settings in an isolated checkout using a disposable database. Verify the configured validation and preparation sequence, the assistant-only output with no Functions or stale service assets, and the return to the entrance. Check the static assistant locally, including settings, session recommendations and both copy actions. Run `node --test scripts/build-netlify.test.mjs scripts/installation-assistant.test.mjs`.
-  - Depends on: C13.
-  - Trace:
-    - “Exercise the real launcher with configured, empty and configured settings in sequence.” (Validation Strategy)
-    - “Preserve local inspection, configuration, session recommendations and both copy actions.” (Build and installation boundaries)
 
 ## Build and integration evidence
 
@@ -234,7 +239,7 @@ The engineer records evidence in the implementation PR. For any outstanding host
 | Verify the session and limit the home to administrators and the owner | C03, C04, C05, C06, C07, T03 | behavior   |
 | Test through an ordinary discussion with the approved notice          | C08, C09, T04, T05           | behavior   |
 | Connect a client and reach help from the service                      | C10, C11, C12, T06, T07      | behavior   |
-| Lead installers from the assistant and guides to the configured home  | C13, C14, C15, T08           | behavior   |
+| Lead installers from the assistant and guides to the configured home  | C13, T08, C14, C15           | behavior   |
 | Verify default and custom builds, widget isolation and CI             | T09, T10, T11, T12           | mechanical |
 | Prove the copied embed works on a separate website                    | T13                          | behavior   |
 | Record the implementation PR evidence                                 | R01                          | mechanical |
@@ -246,5 +251,5 @@ The engineer records evidence in the implementation PR. For any outstanding host
 - **Missing from plan** — None. The entrance, shared session, ordinary topic, embed, help, installation handoff and release checks cover all five acceptance criteria.
 - **Extra beyond plan** — None. Topic restrictions, including referrer-based rules, remain deferred.
 - **Atomicity fixes needed** — None. Each item has one commit-sized outcome. Slices define execution order only.
-- **Validation mapping gaps** — None. Implementation items name their checks. Hosted and production evidence have named owners.
+- **Validation mapping gaps** — None. T03 verifies fresh session checks and unsuccessful or malformed profiles. T08 precedes C14 in both the item list and the handoff slice.
 - **Pass/Fail: checklist achieves plan goals** — Pass for collaborative review. Implementation remains unapproved.
