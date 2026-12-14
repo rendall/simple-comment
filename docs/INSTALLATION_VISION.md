@@ -10,7 +10,7 @@
 
 ## 1. Vision
 
-Simple Comment is a free, open-source commenting system that allows website owners to establish and operate their own independent commenting service without surrendering their community, their data or their autonomy to a proprietary commenting platform.
+Simple Comment is a free, open-source commenting platform that allows website owners to establish and operate their own independent commenting service without surrendering their community, their data or their autonomy to a proprietary commenting platform.
 
 Its serverless architecture allows website owners to enjoy many of the benefits of self-hosting without the burden of maintaining a traditional application server.
 
@@ -229,7 +229,7 @@ The installer begins with an accomplishment already behind them.
 
 The installation assistant is the first page of the user's own Simple Comment installation. It is effectively the product's first-run experience.
 
-It should be attractive, welcoming, restrained and visually consistent with the [Simple Comment demonstration page](https://simple-comment.netlify.app/).
+It should be attractive, welcoming, restrained and visually consistent with the [Simple Comment demonstration page](https://simple-comment-org.netlify.app/).
 
 The design should inherit the established visual identity of the demonstration page, including:
 
