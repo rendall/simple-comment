@@ -98,19 +98,34 @@ If you want to experiment, customize the software or contribute code, follow [Ru
 
 ## How it works
 
-The widget runs in the reader's browser and communicates with the Simple Comment API. Your database stores comments and accounts, while the optional email provider delivers notifications.
+Your Simple Comment installation serves both your readers and you as the website owner.
+
+Readers participate through a lightweight comment widget embedded in your website (the client site). The widget communicates with your Simple Comment service (the server site), which handles discussions, accounts and moderation.
+
+Sign in to your server site's landing page to manage your installation, test your service and connect your websites.
+
+Your database stores comments and accounts. An optional email provider sends notifications.
 
 ```mermaid
 flowchart TD
-    subgraph Browser["Your website — in the browser"]
-        Widget["Simple Comment widget"]
+    subgraph Reader["Reader's browser"]
+        subgraph Client["Your website — client site"]
+            Widget["Simple Comment widget"]
+        end
     end
-    Widget <-->|HTTPS / JSON| API["Simple Comment API<br/>Netlify Functions"]
+    subgraph Owner["Owner's browser"]
+        Landing["Service landing page<br/>Sign in · Test · Connect · Manage"]
+    end
+    subgraph Server["Your Simple Comment service — server site"]
+        API["HTTP API<br/>Netlify Functions"]
+    end
+    Widget <-->|HTTPS / JSON| API
+    Landing <-->|HTTPS / JSON| API
     API <--> DB[("MongoDB<br/>Your database")]
     API -.-> Email["Email provider (optional)"]
 ```
 
-The supplied frontend is built with Svelte and TypeScript, using Vite. The backend runs on Node.js and Netlify Functions. An [OpenAPI 3 specification](src/schema/simple-comment-openapi3.json) describes the interface between client and server, so you can build your own client or integrate discussions into another application.
+The frontend uses Svelte, TypeScript and CSS. The backend runs on Node.js and Netlify Functions. An [OpenAPI 3 specification](src/schema/simple-comment-openapi3.json) documents the interface between client and server, allowing you to build your own clients and integrations.
 
 ## Documentation
 
