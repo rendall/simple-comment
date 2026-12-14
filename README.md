@@ -4,7 +4,7 @@
 
 **Your community. Your website. Your data.**
 
-Simple Comment is a free, open-source commenting system for websites and blogs. Give your readers a place to ask questions, exchange ideas and get to know one another — without handing their conversations over to someone else's platform.
+Simple Comment is a free, open-source commenting platform for websites and blogs. Give your readers a place to ask questions, exchange ideas and get to know one another — without handing their conversations over to someone else's platform.
 
 Run your own independent comment service, store comments and accounts in a database you control, and make the discussion feel at home on your website. You can get started in your browser, and a small installation may cost nothing to host.
 
