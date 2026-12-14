@@ -25,7 +25,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “expectations that use `/` as a widget host to a test fixture.” (Validation Strategy)
     - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
 
-- [ ] C02 `[smoke]` Move the `#simple-comment` host assertion in `scripts/smoke-frontend-embed.sh` to the widget fixture. Keep the served index entry, public asset and icebreaker checks. Validate the real widget’s API requests in Cypress if shared compiled modules move an API string out of the entry file.
+- [x] C02 `[smoke]` Move the `#simple-comment` host assertion in `scripts/smoke-frontend-embed.sh` to the widget fixture. Keep the served index entry, public asset and icebreaker checks. Validate the real widget’s API requests in Cypress if shared compiled modules move an API string out of the entry file.
   - Depends on: C01.
   - Verify with T02 and T09.
   - Trace:

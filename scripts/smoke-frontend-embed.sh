@@ -45,13 +45,15 @@ curl -fsS "${BASE_URL}/js/simple-comment-icebreakers.js" >"$icebreakers_js"
 curl -fsS "${BASE_URL}/js/index.js" >"$index_entry_js"
 curl -fsS "${BASE_URL}/js/icebreakers.js" >"$icebreakers_entry_js"
 
-grep -q 'id="simple-comment"' "$index_html"
+widget_host="$(dirname "$0")/../cypress/fixtures/widget-host.html"
+grep -q 'id="simple-comment"' "$widget_host"
+grep -q 'src="/js/simple-comment.js"' "$widget_host"
 grep -q 'src="/js/index.js"' "$index_html"
 grep -q 'src="/js/icebreakers.js"' "$icebreakers_html"
 
 # Baseline runtime wiring checks
 grep -q 'window\.loadSimpleComment' "$simple_comment_js"
-grep -Eq '/verify|/topic/|/auth|/comment/' "$simple_comment_js"
+# Cypress checks actual topic requests, including when Vite splits shared JS.
 grep -q 'window\.getQuestion' "$icebreakers_js"
 
 echo "Frontend embed smoke check passed (${BASE_URL})"
