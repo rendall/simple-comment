@@ -38,7 +38,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
   - Depends on: C02.
   - Trace:
     - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
-  - Evidence — Smoke passed with a temporary loopback interface shim for the sandbox. Cypress 15.21.2 executable unavailable (download HTTP 403). Chromium 143 independently verified the fixture’s default URL slug, explicit topic, configured host, real auto-mount and Markdown rendering. Full Cypress rerun outstanding in T09.
+  - Evidence — Smoke passed with a temporary loopback interface shim for the sandbox. Cypress 15.21.2 executable unavailable (download HTTP 403). Chromium 143 independently verified the fixture’s default URL slug, explicit topic, configured host, real auto-mount and Markdown rendering. The subsequent Cypress run is recorded in T09.
 
 ## Entrance and session
 
@@ -154,7 +154,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
   - Trace:
     - “Test the new root separately, including keyboard use, mobile layout, hard reload, history navigation and account changes.” (Validation Strategy)
     - “Owners and administrators can sign in, reach all three destinations and sign out.” (Acceptance Criteria)
-  - Evidence — Chromium 143 at 1140 and 375 px against locally built Functions and disposable MongoDB. Checked credential retry, keyboard navigation, all three panels, topic create, saved post and reply IDs after reload, back navigation and logout. Component tests cover denied sessions and tab changes. Cypress execution remains blocked in T09.
+  - Evidence — Chromium 143 at 1140 and 375 px against locally built Functions and disposable MongoDB. Checked credential retry, keyboard navigation, all three panels, topic create, saved post and reply IDs after reload, back navigation and logout. Component tests cover denied sessions and tab changes. T09 records the later Cypress results.
 
 ## Installation handoff
 
@@ -205,12 +205,18 @@ The maintainer authorized these test corrections and verification on December 15
 
 ## Build and integration evidence
 
-- [ ] T09 `[regression]` Verify the production build with `bash scripts/validate-frontend-artifacts.sh dist` and `bash scripts/smoke-frontend-embed.sh dist`. Use a build made with `SIMPLE_COMMENT_API_URL=/.netlify/functions`. Serve it at `http://localhost:5000` and run `yarn run test:cypress`. Compare with T02. Check the distinct entry points and that shipped assets contain no credentials or user data.
+- [x] T09 `[regression]` Verify the production build with `bash scripts/validate-frontend-artifacts.sh dist` and `bash scripts/smoke-frontend-embed.sh dist`. Use a build made with `SIMPLE_COMMENT_API_URL=/.netlify/functions`. Serve it at `http://localhost:5000` and run `yarn run test:cypress`. Compare with T02. Check the distinct entry points and that shipped assets contain no credentials or user data.
   - Depends on: T02, T07 and C17–C20.
   - Trace:
     - “Keep credentials and user data out of static output.” (Build and installation boundaries)
     - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
   - First run — After the download returned HTTP 403, the maintainer supplied Cypress 15.21.2. At `8142f79`, 50 of 54 tests passed with no skips. Markdown editing, Service Home keyboard activation, deletion and guest validation failed. See C17–C20 and the PR evidence.
+  - Final verification — [9790ff2](https://github.com/rendall/simple-comment/commit/9790ff2bf74656bec253ba7d40a6f240934307db) on Node 24.23.0, Yarn 1.22.22, Cypress 15.21.2 and headless Electron 138. The 13 affected specs passed three complete runs of 27 tests each. The full suite then passed all 54 tests across 21 specs with zero pending or skipped against the fresh production output from `yarn run ci:local`. Served at `http://localhost:5000` with the relative API, offline Netlify Functions and disposable MongoDB 7.0.24 over loopback TCP. A harmless moderation term enabled the optional display-name case. No retries, added sleeps, timeout increases or relaxed assertions.
+  - During investigation, Markdown editing exposed the same refresh race as deletion. Both now wait for verification, the matching self profile, the authenticated topic refresh and rendered readiness. The guest recovery test waits for signed-out verification and the visible guest form. Service Home activates its focused link with native Enter. Success claims use current timestamps and private email appears only in the Markdown self responses.
+  - Artifact and embed smoke passed. Chromium 143 reproduced T02’s default and explicit topic selection and configured auto-mount. The signed-out home issued only verification and had no widget global. Checked icebreakers, deferred Markdown, public styles and fonts, source maps and output for test data. The fresh `dist` matched the verified 8142f79 output byte for byte.
+  - Local CI passed all 1,563 tests with the T14 environment. The asset gate passed at 222,123 raw and 71,159 gzip bytes initially, 323,821 raw and 113,322 gzip with Markdown. One initial script. The old split build failed the request check. Under T14 conditions, median topic request start was 870 ms at 3df2a21 and 698 ms at 9790ff2 over five cold visits each. Paired empty and small diagnostics also passed with the disposable WOFF2 fixture correction tracked in [#491](https://github.com/rendall/simple-comment/issues/491).
+  - Separate runtime findings — Controlled Chromium clicks on both 48bef7c and 8142f79 confirmed [#492](https://github.com/rendall/simple-comment/issues/492) and [#493](https://github.com/rendall/simple-comment/issues/493). Releasing the same author’s refreshed topic closed the open menu. Releasing a pending verification with 401 left stale progress text after early submission. Draft preserved, no unintended writes. Both fixes remain outside #485.
+  - Environment notes — Preliminary runs were interrupted by blocked external background requests. A proxy misconfiguration also left one local API unavailable (500 on verification). The successful full run used offline Functions and a signed-out 401 preflight before Cypress.
 
 - [x] T10 `[performance]` Compare the production widget’s module imports and browser requests to T01. Run `yarn run perf:assets dist --check-budget` under the same conditions. Verify no home, navigation or test configuration reaches initial or deferred widget assets and all existing budgets pass.
   - Depends on: T01 and T09.
@@ -245,7 +251,7 @@ The engineer records evidence in the implementation PR. For any outstanding host
   - Depends on: T12 and T13, subject to the recorded disposition rule above.
   - Trace:
     - “The engineer records the tested revision, build and browser results, asset comparison and sanitized hosted evidence in the implementation PR.” (Phase Closeout)
-  - Evidence — Draft PR prepared for #466. See the PR body for the tested SHA, asset comparison, local HTTPS evidence and pending browser and hosted checks. T09, R02–R04 and G01 remain open.
+  - Evidence — Draft PR prepared for #466. See the PR body for the tested SHA, asset comparison, local HTTPS evidence and browser and hosted checks. T09 subsequently passed. R02–R04 and G01 remain open.
 
 ## Independent bundles
 
@@ -263,7 +269,7 @@ The engineer records evidence in the implementation PR. For any outstanding host
   - Evidence — [bd12d65](https://github.com/rendall/simple-comment/commit/bd12d654e8ad4d4ebb142660de0bb7ab1f2b5089) against 3df2a21 with T01 inputs. Initial JS requests fell from two to one. JS/CSS measured 222,123 raw and 71,159 gzip bytes, or 323,821 raw and 113,322 gzip with deferred Markdown. The new check rejected the old build. All four byte budgets are unchanged and pass. The three widget files match 48bef7c with the revised API and authentication sources byte for byte. Source maps exclude administrative sources. Distributed JS grew by 65,194 gzip bytes across all outputs.
   - Chromium 143, 1280 × 900, five alternating cold visits per build to the 20-comment fixture, cache disabled, CDP latency 150 ms, down/up 1.6/0.75 Mbps. With fonts served, median topic request start from navigation fell from **856 ms** (852–867) to **689 ms** (682–703), 167 ms earlier. The first series without fonts measured 846 → 691 ms. These are local simulations. The stock `perf:browser` stopped on the baseline because its fixture omits WOFF2. A disposable copy serving WOFF2 passed paired empty and small diagnostics twice and supplied the font-enabled timing series. No fixture changes in this PR.
   - Artifact and embed smoke, custom pages, manifests and independent watch rebuilds passed. Chromium verified signed-out startup without a widget global or discussion request, default and explicit topics, configured host and icebreakers. Repeated T13 with the generated embed in both local HTTPS modes, including CSS, fonts, deferred Markdown, posting, reload and logout.
-  - `yarn run ci:local` passed all 1,563 tests (51 scripts, 10 environment, 1,118 backend, 291 frontend unit and 93 component) on three CPUs. As in the original evidence, local tests used a loopback interface shim and MongoDB 7.0.24. The sandbox blocked the first database startup. Disabling the Unix socket for the disposable server and using loopback TCP resolved it. No thresholds changed. The Cypress download still returned HTTP 403 (T09).
+  - `yarn run ci:local` passed all 1,563 tests (51 scripts, 10 environment, 1,118 backend, 291 frontend unit and 93 component) on three CPUs. As in the original evidence, local tests used a loopback interface shim and MongoDB 7.0.24. The sandbox blocked the first database startup. Disabling the Unix socket for the disposable server and using loopback TCP resolved it. No thresholds changed. The Cypress download returned HTTP 403 at this stage. See T09 for the later archive-based run.
 
 ## Remaining review and phase closeout
 
