@@ -186,7 +186,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
 
 The maintainer authorized these test corrections and verification on December 15, 2026 after the first T09 run at `8142f79`. Keep application changes outside this work. Report user-visible races separately. Preserve assertions and time limits. Run the affected specs repeatedly before a full fresh production run.
 
-- [ ] C17 `[browser tests]` Correct the successful verification claims in the generic Cypress specs using `cypress/fixtures/session.js`. Return an email only on the mocked self profile in both Markdown specs. Verify with T09.
+- [x] C17 `[browser tests]` Correct the successful verification claims in the generic Cypress specs using `cypress/fixtures/session.js`. Return an email only on the mocked self profile in both Markdown specs. Verify with T09.
   - Trace:
     - “A missing or expired session leads to sign-in.” (One existing session)
     - “Follow `GET /verify` with the matching user profile.” (One existing session)

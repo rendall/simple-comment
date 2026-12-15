@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { sessionClaim } from "../../fixtures/session"
 import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
@@ -44,11 +45,11 @@ describe("Comment Markdown in the browser", () => {
 
     cy.intercept("GET", "/.netlify/functions/verify", {
       statusCode: 200,
-      body: { user: user.id, exp: 1721980130, iat: 1690444137 },
+      body: sessionClaim(user.id),
     })
     cy.intercept("GET", `/.netlify/functions/user/${user.id}`, {
       statusCode: 200,
-      body: user,
+      body: { ...user, email: "author@example.test" },
     }).as("getSelf")
     cy.intercept("POST", `/.netlify/functions/comment/${discussionId}`, req => {
       expect(req.body).to.equal(posted)

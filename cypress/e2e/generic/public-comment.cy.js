@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { sessionClaim } from "../../fixtures/session"
 import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
@@ -54,7 +55,7 @@ describe("Guest comment baseline", () => {
             }
           : {
               statusCode: 200,
-              body: { user: guestUserId, exp: 1721980130, iat: 1690444137 },
+              body: sessionClaim(guestUserId),
             }
       )
     }).as("verifyUser")

@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { sessionClaim } from "../../fixtures/session"
 import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
@@ -32,7 +33,7 @@ describe("Explicit logout", () => {
       expect(req.method).to.equal("GET")
       req.reply({
         statusCode: 200,
-        body: { user: userId, exp: 1721980130, iat: 1690444137 },
+        body: sessionClaim(userId),
       })
     }).as("verifyUser")
 
