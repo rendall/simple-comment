@@ -116,7 +116,8 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C11, C12, T03 and T04.
   - Trace
     - “Verify installer output, environment fixtures, diagnostics and API/schema parity.” (Validation strategy)
-- [ ] T07 `[browser]` Rehearse the production widget and real Functions on controlled HTTPS origins with disposable storage in both cookie modes. Record browser, tested revision, preflight, readable signed-out 401, sign-in, nested creation, comment/reply IDs after reload and logout. Confirm restricted and untrusted failures in storage as well as the browser.
+- [x] T07 `[browser]` Rehearse the production widget and real Functions on controlled HTTPS origins with disposable storage in both cookie modes. Record browser, tested revision, preflight, readable signed-out 401, sign-in, nested creation, comment/reply IDs after reload and logout. Confirm restricted and untrusted failures in storage as well as the browser.
+  - Evidence — Chromium 158.0.8127.0, local HTTPS adapter, compiled Functions and production widget at a8bc86a. Signed-out own root and nested pages returned 201 with an empty list. Restricting to /blog/** gave 403 and 201 respectively. Both Strict and Partitioned runs showed a readable 401, auth preflight 200, login, post and reply 201, persisted parent links after reload, logout 202 and cookie removal. Strict parent/reply IDs were https-a-preview-examp_ipp-4rms-c29kr and ipp-4rms-c29kr_vii-4rms-c29kr. Partitioned IDs were https-a-preview-examp_o98-4rmv-c29kr and o98-4rmv-c29kr_r0z-4rmw-c29kr. Each disallowed sibling sent the active cookie on guest replacement and comment POST. Both returned 403 without a grant. Session unchanged, no extra comment. A separate denied topic POST left no record. These are local results only.
   - Depends on T02–T05.
   - Trace
     - “Verify denials independently of browser CORS errors.” (Validation strategy)
