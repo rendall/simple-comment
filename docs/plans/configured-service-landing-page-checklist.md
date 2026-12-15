@@ -201,10 +201,11 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Existing widget budgets and custom builds still pass.” (Acceptance Criteria)
   - Evidence — The documented example produced Field Notes and Site notes, both widget entries, stylesheet and font in an isolated checkout.
 
-- [ ] T12 `[CI]` Run `yarn run ci:local` on the pinned Node version with Yarn 1.22.22. Record the revision and result. Keep any unresolved failure visible in the PR evidence.
+- [x] T12 `[CI]` Run `yarn run ci:local` on the pinned Node version with Yarn 1.22.22. Record the revision and result. Keep any unresolved failure visible in the PR evidence.
   - Depends on: T05, C14, C15, T08, T09, T10 and T11.
   - Trace:
     - “Run `yarn run ci:local`, affected browser suites and `yarn run perf:assets dist --check-budget` on pinned Node.” (Validation Strategy)
+  - Evidence — 8744c3c passed yarn run ci:local on Node 24.23.0 and Yarn 1.22.22 with three CPUs. All 50 script, 10 environment, 1,118 backend, 291 frontend unit and 93 component tests passed. Two earlier runs had timing or database fixture failures. No thresholds changed. Local host used a loopback interface shim and MongoDB 7.0.24 in place of 8.2.1. Cypress is separate (T09).
 
 - [ ] T13 `[integration]` Paste the actual Connect output from an absolute production API configuration into a separate HTTPS client page. Exercise both supported session modes in their respective arrangements. Verify CSS, rendered fonts and deferred Markdown load from the server, API requests reach the intended installation, and sign-in, posting, reload and logout work. Reuse the #388 rehearsal where available. Record sanitized observations for each mode.
   - Depends on: T06 and T09.
