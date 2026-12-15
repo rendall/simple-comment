@@ -234,11 +234,15 @@ The engineer records evidence in the implementation PR. For any outstanding host
     - “Bundle the widget and Service Home independently.” (Build and installation boundaries)
     - “Check the initial JavaScript count in the production asset gate.” (Validation Strategy)
 
-- [ ] T14 `[performance]` Compare `3df2a21` with C16 under T01 conditions. Record browser requests, matched timings, distributed size, comparison with the authentication control and the unchanged asset budgets. Repeat artifact and embed smoke checks, inspect both widget asset groups, check signed-out startup and repeat the custom build and relevant CI checks.
+- [x] T14 `[performance]` Compare `3df2a21` with C16 under T01 conditions. Record browser requests, matched timings, distributed size, comparison with the authentication control and the unchanged asset budgets. Repeat artifact and embed smoke checks, inspect both widget asset groups, check signed-out startup and repeat the custom build and relevant CI checks.
   - Depends on: C16. T09 and maintainer acceptance remain separate.
   - Trace:
     - “Compare matched builds and cold browser requests before and after the correction.” (Validation Strategy)
     - “Neither initial nor deferred widget assets include administrative code or styles.” (Acceptance Criteria)
+  - Evidence — [bd12d65](https://github.com/rendall/simple-comment/commit/bd12d654e8ad4d4ebb142660de0bb7ab1f2b5089) against 3df2a21 with T01 inputs. Initial JS requests fell from two to one. JS/CSS measured 222,123 raw and 71,159 gzip bytes, or 323,821 raw and 113,322 gzip with deferred Markdown. The new check rejected the old build. All four byte budgets are unchanged and pass. The three widget files match 48bef7c with the revised API and authentication sources byte for byte. Source maps exclude administrative sources. Distributed JS grew by 65,194 gzip bytes across all outputs.
+  - Chromium 143, 1280 × 900, five alternating cold visits per build to the 20-comment fixture, cache disabled, CDP latency 150 ms, down/up 1.6/0.75 Mbps. With fonts served, median topic request start from navigation fell from **856 ms** (852–867) to **689 ms** (682–703), 167 ms earlier. The first series without fonts measured 846 → 691 ms. These are local simulations. The stock `perf:browser` stopped on the baseline because its fixture omits WOFF2. A disposable copy serving WOFF2 passed paired empty and small diagnostics twice and supplied the font-enabled timing series. No fixture changes in this PR.
+  - Artifact and embed smoke, custom pages, manifests and independent watch rebuilds passed. Chromium verified signed-out startup without a widget global or discussion request, default and explicit topics, configured host and icebreakers. Repeated T13 with the generated embed in both local HTTPS modes, including CSS, fonts, deferred Markdown, posting, reload and logout.
+  - `yarn run ci:local` passed all 1,563 tests (51 scripts, 10 environment, 1,118 backend, 291 frontend unit and 93 component) on three CPUs. As in the original evidence, local tests used a loopback interface shim and MongoDB 7.0.24. The sandbox blocked the first database startup. Disabling the Unix socket for the disposable server and using loopback TCP resolved it. No thresholds changed. The Cypress download still returned HTTP 403 (T09).
 
 ## Remaining review and phase closeout
 
