@@ -289,6 +289,33 @@ export const isAllowedReferer = (
     ].filter(pattern => pattern.length > 0)
   )
 
+// A browser may reduce a nested URL to its origin. Never infer a path from "/".
+export const isTopicPageAllowed = (
+  referer: string | undefined,
+  pages: string | undefined
+) => {
+  if (pages === undefined) return true
+  if (!referer) return false
+  try {
+    const patterns = pages.split(",").map(entry => entry.trim())
+    for (const pattern of patterns) {
+      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern)) return false
+      picomatch.makeRe(pattern, { strictBrackets: true })
+      normalizeAllowedOrigin(pattern)
+    }
+    const root = new URL(referer).pathname === "/"
+    const eligible = root
+      ? patterns.filter(
+          pattern => !pattern.replace(/^https?:\/\//i, "").includes("/")
+        )
+      : patterns
+    return isAllowedReferer(referer, eligible)
+  } catch {
+    // Invalid configuration must never disable the restriction.
+    return false
+  }
+}
+
 /** Returns the proper headers for Access-Control-Allow-Origin
  * as set in .env and as determined by the Request Origin header
  *

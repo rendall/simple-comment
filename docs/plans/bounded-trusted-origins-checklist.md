@@ -33,7 +33,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on T01.
   - Trace
     - “Optional backend setting. Omit for all authorized origins.” (Operator contract)
-- [ ] C02 `[backend]` Define the optional page check alongside `isAllowedReferer` in `src/lib/backend-utilities.ts` using explicit normalized patterns. Cover omitted, empty, whitespace, malformed, mixed invalid, host-only and path lists in `src/tests/backend/utilities.test.ts`. A root or origin-only referrer cannot satisfy a path rule, even `/**`. Verify in T03.
+- [x] C02 `[backend]` Define the optional page check alongside `isAllowedReferer` in `src/lib/backend-utilities.ts` using explicit normalized patterns. Cover omitted, empty, whitespace, malformed, mixed invalid, host-only and path lists in `src/tests/backend/utilities.test.ts`. A root or origin-only referrer cannot satisfy a path rule, even `/**`. Verify in T03.
   - Depends on C01.
   - Trace
     - “Require a non-root path for path rules.” (First-visit decisions)

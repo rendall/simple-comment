@@ -7,6 +7,7 @@ import {
   hasTokenCookie,
   isApiError,
   isAllowedReferer,
+  isTopicPageAllowed,
   isTokenClaim,
   parseQuery,
   toApiError,
@@ -406,3 +407,34 @@ describe("Session claim shape", () => {
 // toSafeUser
 // toTopic
 // toUpdatedUser
+
+describe("optional topic page restrictions", () => {
+  const article = "https://www.example.org/blog/first/index.html?draft=1"
+  test("omission needs no page evidence", () => {
+    expect(isTopicPageAllowed(undefined, undefined)).toBe(true)
+  })
+  test.each([
+    "",
+    "  ",
+    ",",
+    "example.org/blog/**,",
+    "example.org/blog/**,bad host",
+    "example.org/blog/**,example.org/[",
+    "!other.example.org/**",
+  ])("rejects invalid list %s", list => {
+    expect(isTopicPageAllowed(article, list)).toBe(false)
+  })
+  test("uses the existing page normalization only for a supplied list", () => {
+    const pages = "example.org/news/**, example.org/blog/first"
+    expect(isTopicPageAllowed(article, pages)).toBe(true)
+    expect(isTopicPageAllowed("https://example.org/about", pages)).toBe(false)
+    expect(isTopicPageAllowed(undefined, pages)).toBe(false)
+  })
+  test("an origin alone can satisfy a host rule but never a path glob", () => {
+    const origin = "https://example.org/"
+    expect(isTopicPageAllowed(origin, "example.org")).toBe(true)
+    expect(isTopicPageAllowed(origin, "example.org/**")).toBe(false)
+    expect(isTopicPageAllowed(origin, "example.org/blog/**")).toBe(false)
+    expect(isTopicPageAllowed(article, "example.org/blog/**")).toBe(true)
+  })
+})
