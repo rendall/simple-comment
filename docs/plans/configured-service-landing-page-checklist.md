@@ -162,11 +162,12 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
   - Trace:
     - “to the final handoff directing owners to **Sign in → Test your installation**.” (Build and installation boundaries)
 
-- [ ] T08 `[deployment]` Run `node scripts/build-netlify.mjs` with configured, empty and configured settings in an isolated checkout using a disposable database. Verify the configured validation and preparation sequence, the assistant-only output with no Functions or stale service assets, and the return to the entrance. Check the static assistant locally, including settings, session recommendations and both copy actions. Run `node --test scripts/build-netlify.test.mjs scripts/installation-assistant.test.mjs`.
+- [x] T08 `[deployment]` Run `node scripts/build-netlify.mjs` with configured, empty and configured settings in an isolated checkout using a disposable database. Verify the configured validation and preparation sequence, the assistant-only output with no Functions or stale service assets, and the return to the entrance. Check the static assistant locally, including settings, session recommendations and both copy actions. Run `node --test scripts/build-netlify.test.mjs scripts/installation-assistant.test.mjs`.
   - Depends on: C13.
   - Trace:
     - “Exercise the real launcher with configured, empty and configured settings in sequence.” (Validation Strategy)
     - “Preserve local inspection, configuration, session recommendations and both copy actions.” (Build and installation boundaries)
+  - Evidence — Two configured production-context builds each ran setup once. The empty build between them matched the standalone assistant directory exactly with zero Functions. All 40 launcher and assistant tests passed. Chromium verified local cross-site recommendation, settings copy, embed copy and final handoff.
 
 - [ ] C14 `[docs]` Update the first-comment checkpoint in `docs/INSTALLATION.md` and `docs/INSTALLATION_LOCAL.md` to match C13 and the ordinary visibility of Test. Keep each guide’s existing setup route. Check that the hosted guide links to [simplecomment.org](https://simplecomment.org/).
   - Depends on: T07 and T08.
