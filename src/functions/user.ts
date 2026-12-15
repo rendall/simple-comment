@@ -15,7 +15,6 @@ import type {
 } from "../lib/simple-comment-types"
 import {
   addHeaders,
-  getAllowedOrigins,
   getCookieWriteError,
   getAllowOriginHeaders,
   getNewUserInfo,
@@ -36,20 +35,11 @@ const service: MongodbService = new MongodbService(
   databaseName
 )
 
-const getAllowHeaders = (event: NetlifyRequest) => {
-  const allowedMethods = {
-    "Access-Control-Allow-Methods": "POST,GET,PUT,DELETE,OPTIONS",
-    "Access-Control-Allow-Credentials": "true",
-    "Access-Control-Allow-Headers": "Cookie",
-  }
-  const eventHeaders = toDefinedHeaders(event.headers)
-  const allowedOriginHeaders = getAllowOriginHeaders(
-    eventHeaders,
-    getAllowedOrigins()
-  )
-  const headers = { ...allowedMethods, ...allowedOriginHeaders }
-  return headers
-}
+const getAllowHeaders = (event: NetlifyRequest) => ({
+  "Access-Control-Allow-Methods": "POST,GET,PUT,DELETE,OPTIONS",
+  "Access-Control-Allow-Headers": "Cookie",
+  ...getAllowOriginHeaders(event),
+})
 
 export const handler = async (event: NetlifyRequest) => {
   const eventHeaders = toDefinedHeaders(event.headers)

@@ -35,6 +35,18 @@ export const error403UntrustedSessionOrigin: Error = {
   statusCode: 403,
   body: "Session cookie changes require a trusted origin",
 }
+export const errorTopicCreationDisabled = (authenticated: boolean): Error => ({
+  statusCode: authenticated ? 403 : 401,
+  body: "Only administrators can create topics",
+})
+export const error403TopicOrigin: Error = {
+  statusCode: 403,
+  body: "Topic creation requires a trusted origin",
+}
+export const error403TopicPage: Error = {
+  statusCode: 403,
+  body: "Topic creation is restricted on this page",
+}
 export const error403ForbiddenToModify: Error = {
   statusCode: 403,
   body: "Forbidden to modify",

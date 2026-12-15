@@ -2,7 +2,7 @@
   "openapi": "3.0.2",
   "info": {
     "title": "Simple Comment API",
-    "description": "A REST OpenAPI 3.0 Comment API. Cookie operations and cookie-authenticated writes require a trusted origin. Exact embed origins in ALLOW_ORIGIN are trusted in either cookie mode.",
+    "description": "A REST OpenAPI 3.0 Comment API. Cookie operations and cookie-authenticated writes require a trusted origin. Exact origins and bounded hostname matches in ALLOW_ORIGIN are trusted in both cookie modes. CORS varies by Origin. Explicit matches receive credentialed access, while a literal * only permits public CORS.",
     "contact": {
       "name": "Rendall Koski",
       "url": "https://github.com/rendall/simple-comment/issues"
@@ -104,7 +104,7 @@
             }
           },
           "401": {
-            "description": "An active account is required for this request.",
+            "description": "An administrator must create topics when first visits are disabled.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -114,7 +114,7 @@
             }
           },
           "403": {
-            "description": "User is not authorized to create topics. Cookie-authenticated writes from untrusted origins are forbidden.",
+            "description": "Account, origin or page restrictions prohibit creation. Cookie-authenticated writes still require a trusted source.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -168,12 +168,12 @@
             }
           }
         },
-        "description": "When the first-visit creation policy is enabled, anonymous visitors and non-admin callers can create topics with an allowed Referer. When disabled, topic creation requires an authenticated administrator.",
+        "description": "Administrators can create topics directly. Other callers require canFirstVisitCreateTopic and a trusted source, including for anonymous and Bearer-only creation. TOPIC_CREATION_ALLOWED_PAGES can further restrict eligible pages. Explicit topic IDs do not bypass these checks.",
         "parameters": [
           {
             "name": "Referer",
             "in": "header",
-            "description": "Required for callers without an authenticated administrator account when first-visit creation is enabled.",
+            "description": "Required for non-administrator creation when page restrictions are set. An origin alone cannot satisfy a path rule. Otherwise optional with trusted origin evidence. Conflicting, malformed or repeated referrers fail automatic creation.",
             "schema": {
               "type": "string"
             }
