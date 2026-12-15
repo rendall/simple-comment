@@ -16,6 +16,17 @@ Source plan: [Bounded trusted origins](bounded-trusted-origins.md) · [Approved 
   - Trace
     - “Before replacing the mixed syntax, inventory the actual project and official demo settings with the maintainer.” (Configuration review and rollout)
 
+## Grant inventory (T01)
+
+| Context | Evidence before #494 | Proposed interpretation |
+| --- | --- | --- |
+| Local example | Exact localhost plus redundant all-page glob | Same exact client. Omit optional list. |
+| Installer | Exact server and client origins only | Keep exact output. Check that creation on nested pages is intended. |
+| [#495 pilot](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) | PR and branch primary hosts listed exactly. Permalinks recognized their own origin. Nested creation returned 403. | Defined empty list for the isolated same-origin check. No wildcard or production client added. Verify in [T10 handoff](https://github.com/rendall/simple-comment/issues/495#issuecomment-7748243872). |
+| Production API and official demo | Live list and intended restrictions requested from maintainer. Neither repository nor pilot establishes these values. | **Unverified. Hold rollout.** Retain only confirmed clients, review any previously untrusted bare wildcard and explicitly map any page restrictions, including root-only behavior. No production edit authorized. |
+
+The initial inventory records missing evidence. The maintainer must confirm the redacted production comparison before rollout and final acceptance. The isolated candidate cannot establish those grants.
+
 ## Automatic creation
 
 - [ ] C01 `[backend]` Expose `TOPIC_CREATION_ALLOWED_PAGES` in `src/lib/env.ts` (`BackendEnv`, `getBackendEnv`). Preserve the distinction between absent and empty for both variables. A missing required `ALLOW_ORIGIN` remains an error. Verify with isolated environment cases and T02.
