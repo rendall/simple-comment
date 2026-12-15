@@ -187,6 +187,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
   - Trace:
     - “Keep credentials and user data out of static output.” (Build and installation boundaries)
     - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
+  - Status — Artifact checks, entry smoke, bundle inspection and independent Chromium widget checks passed. Cypress could not launch. Its binary is absent and the installer returned HTTP 403. Engineer to rerun yarn run test:cypress against the built site with Cypress 15.21.2 installed and record results before final acceptance.
 
 - [ ] T10 `[performance]` Compare the production widget’s module imports and browser requests to T01. Run `yarn run perf:assets dist --check-budget` under the same conditions. Verify no home, navigation or test configuration reaches initial or deferred widget assets and all existing budgets pass.
   - Depends on: T01 and T09.
