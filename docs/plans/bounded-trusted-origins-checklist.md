@@ -126,7 +126,8 @@ The initial inventory preceded the isolated implementation. The maintainer suppl
   - Depends on C09 and T07.
   - Trace
     - “Keep suffix data out of widget assets and budgets unchanged.” (Validation strategy)
-- [ ] T09 `[CI]` Run `yarn run ci:local` on the pinned toolchain for the final candidate. Record the tested revision, results and any concrete blocker. Repeat affected checks after changes.
+- [x] T09 `[CI]` Run `yarn run ci:local` on the pinned toolchain for the final candidate. Record the tested revision, results and any concrete blocker. Repeat affected checks after changes.
+  - Evidence — The full yarn run ci:local passed on a8bc86a using Node 24.23.0, Yarn 1.22.22 and four CPUs. All 51 build, 10 environment, 1,190 backend, 284 frontend unit and 75 component checks passed. Earlier workers received SIGKILL and two unrelated array-ID checks failed in a separate run. Both passed in isolation on master and candidate, then in the complete run. The sandbox required a process-only loopback interface fallback and MongoDB 7.0.24 with Unix sockets disabled. No project test or budget was relaxed.
   - Depends on T06 and T08.
   - Trace
     - “The engineer records evidence against the tested revision in a separate PR.” (Closeout)
