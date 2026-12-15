@@ -175,7 +175,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
   - Trace:
     - “Align the affected handoffs and README with the entrance and official website.” (Dependencies and conflicts)
 
-- [ ] C15 `[docs]` Align the descriptions of the service home and official demonstration in `README.md` and `docs/INSTALLATION_VISION.md`, especially §§9.6–11. Distinguish the three available destinations from future management features. Check the links and descriptions against C08 and T07.
+- [x] C15 `[docs]` Align the descriptions of the service home and official demonstration in `README.md` and `docs/INSTALLATION_VISION.md`, especially §§9.6–11. Distinguish the three available destinations from future management features. Check the links and descriptions against C08 and T07.
   - Depends on: T07.
   - Trace:
     - “Align the affected handoffs and README with the entrance and official website.” (Dependencies and conflicts)
