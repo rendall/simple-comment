@@ -195,7 +195,7 @@ The maintainer authorized these test corrections and verification on December 15
   - Trace:
     - “Test the new root separately, including keyboard use, mobile layout, hard reload, history navigation and account changes.” (Validation Strategy)
 
-- [ ] C19 `[browser tests]` Wait for the authenticated discussion response and rendered viewer in `delete.cy.js` before using the menu or checking a reload. Verify with T09.
+- [x] C19 `[browser tests]` Wait for the authenticated discussion response and rendered viewer in `delete.cy.js`, `edit.cy.js` and `comment-markdown.cy.js` via `waitForSignedInDiscussion` before using the menu or checking a reload. Verify with T09.
   - Trace:
     - “This keeps the existing composer, thread, replies, editing, deletion, moderation and loading behavior.” (Test your installation)
 

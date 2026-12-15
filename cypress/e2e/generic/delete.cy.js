@@ -1,5 +1,5 @@
 /// <reference types="cypress" />
-import { sessionClaim } from "../../fixtures/session"
+import { sessionClaim, waitForSignedInDiscussion } from "../../fixtures/session"
 import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
@@ -74,9 +74,7 @@ describe("Comment delete", () => {
 
     cy.visit("/")
 
-    cy.wait("@verifyUser")
-    cy.wait("@getSelf")
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
 
     cy.get(`#${commentId}`).contains("article.comment-body p", commentText)
     cy.get(`#${commentId} .overflow-menu-button`).click()
@@ -125,9 +123,7 @@ describe("Comment delete", () => {
     }).as("deleteReply")
 
     cy.visit("/")
-    cy.wait("@verifyUser")
-    cy.wait("@getSelf")
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
 
     cy.get(`#${parent.id}`).contains("This comment was deleted")
     cy.get(`#${parent.id} #${reply.id}`).contains(
@@ -142,7 +138,7 @@ describe("Comment delete", () => {
     cy.get(`#${parent.id}`).should("not.exist")
 
     cy.reload()
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
     cy.get(`#${unrelatedComment.id}`).should("be.visible")
     cy.get(`#${reply.id}`).should("not.exist")
     cy.get(`#${parent.id}`).should("not.exist")

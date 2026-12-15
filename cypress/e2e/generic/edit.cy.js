@@ -1,5 +1,5 @@
 /// <reference types="cypress" />
-import { sessionClaim } from "../../fixtures/session"
+import { sessionClaim, waitForSignedInDiscussion } from "../../fixtures/session"
 import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
@@ -81,11 +81,7 @@ describe("Comment edit", () => {
 
     cy.visit("/")
 
-    cy.wait("@verifyUser")
-    cy.wait("@getSelf")
-    cy.wait("@getTopic")
-    // Signing in reloads the discussion and closes any open comment menu.
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
 
     cy.get(`#${commentId} .overflow-menu-button`).click()
     cy.get(`#${commentId} .comment-edit-button`).click()
