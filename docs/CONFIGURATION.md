@@ -186,6 +186,8 @@ ALLOW_ORIGIN=https://blog.example.org,https://*.preview.example.org
 TOPIC_CREATION_ALLOWED_PAGES=blog.example.org/articles/**,blog.example.org/news/**
 ```
 
+A referring URL can contain commas in its path or query, as in `https://blog.example.org/articles/one,two?tags=a,b`. In `TOPIC_CREATION_ALLOWED_PAGES`, every comma separates patterns, so a pattern cannot unambiguously specify a literal comma. A broader pattern such as `blog.example.org/articles/**` covers this URL if you intend to allow the whole section. Query parameters are ignored during page matching. `ALLOW_ORIGIN` remains a comma-separated list of origins.
+
 The list applies across all sites, including the server itself. Other sites and pages retain ordinary access to existing discussions. This setting grants no session or site permissions. A defined empty, whitespace-only or malformed list blocks automatic creation. To reserve creation for administrators, set `canFirstVisitCreateTopic` to `false` in [the policy](POLICY.md).
 
 Page rules match the browser’s `Referer` after the trust check. Matching ignores the scheme, `www.`, query and directory index. For example, `www.example.org/blog/index.html` and `example.org/blog` normalize alike. A missing referrer fails a configured restriction. An origin alone can satisfy a host-only rule, never a path rule, even `/**`. Browsers often omit paths across origins. Test with your [referrer policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy). Referrers cannot prove identity or establish that a topic ID belongs to a page.
