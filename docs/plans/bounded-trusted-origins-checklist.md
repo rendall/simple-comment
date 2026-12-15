@@ -82,7 +82,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C05, C09 and C10.
   - Trace
     - “Explain conditional Referer requirements, wildcard risks, the breaking change and cookie limitations.” (Configuration review and rollout)
-- [ ] C12 `[contract]` Align `docs/API.md` and `src/schema/simple-comment-openapi3.json` with actual CORS, provenance and `POST /topic` decisions, including conditional Referer, administrator exceptions and error statuses. Verify in T06.
+- [x] C12 `[contract]` Align `docs/API.md` and `src/schema/simple-comment-openapi3.json` with actual CORS, provenance and `POST /topic` decisions, including conditional Referer, administrator exceptions and error statuses. Verify in T06.
   - Depends on C07 and C08.
   - Trace
     - “Verify installer output, environment fixtures, diagnostics and API/schema parity.” (Validation strategy)
