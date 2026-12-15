@@ -91,7 +91,7 @@ Try each step at desktop and mobile widths. Check that values survive moving bet
 - `yarn run start` runs `start:backend` and `start:frontend` concurrently, so it serves the built `dist` frontend on `http://localhost:5000/` and proxies backend function requests to `http://localhost:9999/` without HMR.
 - `yarn run dev` runs the backend webpack bundle watcher together with Netlify Dev at `http://localhost:5000/`; Netlify Dev starts the Vite dev server on `http://localhost:5173/`, so frontend HMR remains enabled while backend function bundles rebuild on change.
 - Vite-managed HTML entry pages now live under `src/entry`; `src/static` is reserved for copied public assets.
-- For local first-visit topic creation, `ALLOW_ORIGIN` must include the frontend origin you are using, for example `http://localhost:5000` for both `start` and `dev`.
+- For local development, use `ALLOW_ORIGIN=http://localhost:5000`. The relative API URL also works with a defined empty `ALLOW_ORIGIN` through the same-origin proxy. Leave `TOPIC_CREATION_ALLOWED_PAGES` unset for all pages.
 - Embed integration paths remain unchanged for host pages:
   - `./js/simple-comment.js`
   - `/js/simple-comment.js`

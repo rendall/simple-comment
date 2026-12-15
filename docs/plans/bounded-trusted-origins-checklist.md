@@ -74,7 +74,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C08.
   - Trace
     - “Operators receive consistent examples and diagnostics.” (Acceptance criteria)
-- [ ] C10 `[installation]` Align `example.env`, `docs/INSTALLATION_LOCAL.md` and `docs/DEVELOPMENT.md` with the single local origin. Correct the obsolete glob guidance in `src/deployment-pages/installation-assistant/settings.js` (`normalizeOrigin`). Preserve exact-only `deploymentSettings` output and the welcome build. Verify in T02 and T06.
+- [x] C10 `[installation]` Align `example.env`, `docs/INSTALLATION_LOCAL.md` and `docs/DEVELOPMENT.md` with the single local origin. Correct the obsolete glob guidance in `src/deployment-pages/installation-assistant/settings.js` (`normalizeOrigin`). Preserve exact-only `deploymentSettings` output and the welcome build. Verify in T02 and T06.
   - Depends on C03.
   - Trace
     - “replace `http://localhost:5000,localhost:5000/**` with `http://localhost:5000`” (Configuration review and rollout)
