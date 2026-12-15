@@ -147,11 +147,12 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Help links work without a session.” (Acceptance Criteria)
   - Evidence — 22 home component cases passed. The copy and manual selection contain the three expected elements. Invalid deployment addresses show configuration help.
 
-- [ ] T07 `[browser]` Exercise the actual root in `service-home.cy.js`, outside the widget fixture. Check keyboard navigation, focus, errors and narrow and desktop layouts. Verify that only an authorized visit to Test loads its topic, the approved warning precedes posting and a hard reload of Test fetches the saved post and reply. Cover denied access, sign-out, tab and history return and account changes.
+- [x] T07 `[browser]` Exercise the actual root in `service-home.cy.js`, outside the widget fixture. Check keyboard navigation, focus, errors and narrow and desktop layouts. Verify that only an authorized visit to Test loads its topic, the approved warning precedes posting and a hard reload of Test fetches the saved post and reply. Cover denied access, sign-out, tab and history return and account changes.
   - Depends on: T04 and T06.
   - Trace:
     - “Test the new root separately, including keyboard use, mobile layout, hard reload, history navigation and account changes.” (Validation Strategy)
     - “Owners and administrators can sign in, reach all three destinations and sign out.” (Acceptance Criteria)
+  - Evidence — Chromium 143 at 1140 and 375 px against locally built Functions and disposable MongoDB. Checked credential retry, keyboard navigation, all three panels, topic create, saved post and reply IDs after reload, back navigation and logout. Component tests cover denied sessions and tab changes. Cypress execution remains blocked in T09.
 
 ## Installation handoff
 

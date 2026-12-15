@@ -415,6 +415,7 @@
     outline-offset: 3px;
   }
   form.simple-comment {
+    background: transparent;
     width: 100%;
     margin-top: 1.5rem;
   }
@@ -438,6 +439,8 @@
     cursor: pointer;
   }
   form .action {
+    height: auto;
+    min-height: 3rem;
     width: 100%;
     margin-top: 0.5rem;
   }
@@ -463,6 +466,9 @@
     margin-block: 0.4rem;
   }
   textarea {
+    field-sizing: content;
+    min-height: 10rem;
+    max-height: 24rem;
     box-sizing: border-box;
     display: block;
     width: 100%;
@@ -540,7 +546,7 @@
     flex-wrap: wrap;
     margin-block: 1.5rem 3rem;
     font-size: 0.9375rem;
-    gap: 1.5rem;
+    gap: 0.75rem 1.5rem;
   }
   footer a {
     gap: 0.25rem;
