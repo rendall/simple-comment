@@ -133,7 +133,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
   - Trace:
     - “Offer copy and manual selection.” (Connect and help)
 
-- [ ] C12 `[help]` Link `ServiceHome.svelte` to version-appropriate installation, configuration and recovery guidance, including exact origins, referrers and session mode for Connect. Use working documentation links until #447 provides hosted help. Keep recovery reachable without sign-in or a working API.
+- [x] C12 `[help]` Link `ServiceHome.svelte` to version-appropriate installation, configuration and recovery guidance, including exact origins, referrers and session mode for Connect. Use working documentation links until #447 provides hosted help. Keep recovery reachable without sign-in or a working API.
   - Depends on: C08.
   - Verify with T06 and T07.
   - Trace:
