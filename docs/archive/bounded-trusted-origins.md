@@ -1,6 +1,10 @@
 # Trusted embed origins and automatic discussion creation
 
-**Approved for checklist preparation** · [Approved revision ce485b1](https://github.com/rendall/simple-comment/commit/ce485b1d4ac05f3992e12f8802acd8f9c78848b3) · [#494 scope decision](https://github.com/rendall/simple-comment/issues/494#issuecomment-7732733232) · [Inspected master](https://github.com/rendall/simple-comment/tree/58e13366f72383f9c0a5afcbf9991984a4e79fb0)
+**Accepted and archived December 15, 2026** · [Approved revision ce485b1](https://github.com/rendall/simple-comment/commit/ce485b1d4ac05f3992e12f8802acd8f9c78848b3) · [#494 scope decision](https://github.com/rendall/simple-comment/issues/494#issuecomment-7732733232) · [Inspected master](https://github.com/rendall/simple-comment/tree/58e13366f72383f9c0a5afcbf9991984a4e79fb0)
+
+## Final acceptance
+
+The maintainer accepted all five criteria and the [hosted #495 evidence](https://github.com/rendall/simple-comment/pull/504#issuecomment-7749723094) for [PR #504](https://github.com/rendall/simple-comment/pull/504) at [5f81077](https://github.com/rendall/simple-comment/commit/5f8107784f27a4fab8f31efd7274d9460e2cb62a). The [completed checklist](bounded-trusted-origins-checklist.md) preserves the approvals, configuration review, local and hosted results, and closeout. No implementation or verification items remain open. No production settings were changed during this phase.
 
 ## Goal
 
@@ -70,7 +74,7 @@ Apply these rules only when creating a topic. Preserve explicit IDs and validati
 
 **Breaking pre-1.0 change.** Master uses `ALLOW_ORIGIN` both for exact session trust and normalized creation globs. A bare `https://*.preview.example.com` formerly used for creation could now grant sessions. Removing a page pattern without replacing an intended restriction could also open creation across a trusted site.
 
-- Before replacing the mixed syntax, inventory the actual project and official demo settings with the maintainer. Record the intended browser clients and creation restrictions per deployment context, including the API used by `simplecomment.org`. [#495](https://github.com/rendall/simple-comment/issues/495) records the preview’s production API dependency. [`netlify.toml`](../../netlify.toml) contains no live allowlist. Hosted values are unverified. Require a redacted before/after comparison and maintainer confirmation before rollout. Leave production settings untouched without separate approval.
+- Before replacing the mixed syntax, inventory the actual project and official demo settings with the maintainer. Record the intended browser clients and creation restrictions per deployment context, including the API used by `simplecomment.org`. [#495](https://github.com/rendall/simple-comment/issues/495) records the preview’s production API dependency. [`netlify.toml`](../../netlify.toml) contains no live allowlist. Hosted values were unverified at planning time. The [grant inventory](bounded-trusted-origins-checklist.md#grant-inventory-t01) records the completed review. Require a redacted before/after comparison and maintainer confirmation before rollout. Leave production settings untouched without separate approval.
 - Retain reviewed exact clients. Remove redundant all-page globs. Move intended page limits to the optional setting and include every intended site when that list is present. Never promote a creation-only host to session trust automatically. If that host lacks authorization, flag the changed behavior for the maintainer. No automatic migration or compatibility syntax.
 - In [`example.env`](../../example.env) and [local setup](../INSTALLATION_LOCAL.md), replace `http://localhost:5000,localhost:5000/**` with `http://localhost:5000`. Read the optional setting in [`env.ts`](../../src/lib/env.ts). Keep the [assistant](../../src/deployment-pages/installation-assistant/settings.js) exact-only and the welcome build unchanged. Correct obsolete guidance and verify generated settings and fixtures.
 - Align [configuration](../CONFIGURATION.md), [policy](../POLICY.md), [API](../API.md), [OpenAPI](../../src/schema/simple-comment-openapi3.json), installation, security, development and troubleshooting guidance. Explain conditional Referer requirements, wildcard risks, the breaking change and cookie limitations. Replace the [widget’s misleading origin advice](../../src/components/DiscussionDisplay.svelte) for page denials. Distinguish invalid origin, page restriction and disabled creation without exposing full referrers or configured lists.
@@ -98,7 +102,7 @@ No new policy engine or UI, broader authentication changes, cookie or JWT change
 
 The engineer records evidence against the tested revision in a separate PR. The maintainer confirms the project/demo permission comparison and security boundaries before acceptance. Hosted preview isolation belongs to #495. Archive the plan and checklist together only after final acceptance under the [phase conventions](../norms/plan.md).
 
-## Conformance review
+## Conformance review at plan approval
 
 | Check | Result |
 | --- | --- |

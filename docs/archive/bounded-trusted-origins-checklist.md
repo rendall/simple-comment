@@ -4,6 +4,8 @@ Source plan: [Bounded trusted origins](bounded-trusted-origins.md) · [Approved 
 
 **Plan approved December 15, 2026. Checklist [1a6e64b](https://github.com/rendall/simple-comment/commit/1a6e64bc3e79713588ddd29aecd91694c2a1713c) approved for implementation by the maintainer on December 15, 2026.** The maintainer explicitly requested evidence for a defined, empty `ALLOW_ORIGIN` from validation through deployment. [Approval record](https://github.com/rendall/simple-comment/commit/a8615d8bdbb7c260e96f0db1e1b41930a051fb93).
 
+**Accepted and archived December 15, 2026.** See [hosted evidence](https://github.com/rendall/simple-comment/pull/504#issuecomment-7749723094) and [phase closeout](#phase-closeout).
+
 ## Scope and execution
 
 - Implement the plan’s origin, participation and optional page rules together. Preserve authentication, cookie modes, stored data, existing discussions and installer defaults. No policy UI, compatibility syntax, deployment infrastructure or live configuration edits. Leave #485 and #495 independent.
@@ -25,7 +27,7 @@ Source plan: [Bounded trusted origins](bounded-trusted-origins.md) · [Approved 
 | [#495 pilot](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) | PR and branch primary hosts listed exactly. Permalinks recognized their own origin. Nested creation returned 403. | Defined empty list for the isolated same-origin check. No wildcard or production client added. Verify in [T10 handoff](https://github.com/rendall/simple-comment/issues/495#issuecomment-7748243872). |
 | Production API and official demo | Maintainer supplied six entries on December 15. Four exact HTTPS clients (including the server itself) and two equivalent forms of one page-only glob. No bare hostname wildcard or global star. | Retain the same four exact clients. Remove both path entries. Leave the optional page list absent. The maintainer confirmed unrestricted first visits on authorized sites. Full nested referrers previously outside the glob now qualify intentionally. No additional origin gains session access. |
 
-The initial inventory preceded the isolated implementation. The maintainer supplied live values during validation. A local replay through the built verify handler gave exactly four credentialed origins with both lists. Sibling hosts, lookalikes and page patterns were denied. No production settings changed. Confirm the proposed cleanup before rollout.
+The initial inventory preceded the isolated implementation. The maintainer supplied live values during validation. A local replay through the built verify handler gave exactly four credentialed origins with both lists. Sibling hosts, lookalikes and page patterns were denied. No production settings changed. The production list cleanup remains a deployment step.
 
 ## Automatic creation
 
@@ -152,11 +154,12 @@ Use `ALLOW_ORIGIN=` and `SIMPLE_COMMENT_API_URL=/.netlify/functions` with otherw
 | Build | Exercise `scripts/build-netlify.mjs` for both branch and preview contexts. Confirm an empty key counts as present, configured builds reach the app, no preview database preparation runs and an entirely unconfigured build still serves the assistant. |
 | Deployed candidate | On an isolated deployment, confirm the relative client uses its own Functions. Test fresh signed-out root and nested creation with independent IDs and no configured client. Expect 201 for both. Confirm an applicable page restriction still returns 403 on that same origin. An unlisted external site receives no credentialed grant or automatic creation. Do not rely on an administrator session. |
 
-Reuse [#495’s hosted rehearsal](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) where it covers the same candidate. The earlier root 201 and nested 403 are baseline evidence only. Supply the tested SHA to the #495 engineer, who owns the branch/preview primary and immutable URL matrix. Record matching build and deploy IDs, settings presence without secrets, and observed outcomes. If hosting drops the empty key, report the failing boundary. Do not invent a fallback or change production. Keep missing hosted evidence open for maintainer disposition and distinguish it from local results.
+The [#495 rehearsal](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) supplied the hosted results in T10. The local results in T02 and T07 are independent evidence.
 
 ## Phase closeout
 
-- [ ] G01 `[governance]` Archive the completed plan and checklist together in `docs/archive/` after final acceptance. Preserve approvals, evidence, explicit deferments and links. Repair references and check this item only in the archived copy.
+- [x] G01 `[governance]` Archive the completed plan and checklist together in `docs/archive/` after final acceptance. Preserve approvals, evidence, explicit deferments and links. Repair references and check this item only in the archived copy.
+  - **Final acceptance recorded December 15, 2026.** The maintainer accepted the hosted evidence and requested closeout of [PR #504](https://github.com/rendall/simple-comment/pull/504). All 12 implementation items and 10 verification items are complete. No phase requirements remain deferred. The production rollout is a separate operator action.
   - Depends on T01–T10 or explicit maintainer dispositions, confirmed project/demo grant comparison and maintainer acceptance of the security boundaries. Keep both documents active until then.
   - Trace
     - “Archive the plan and checklist together only after final acceptance” (Closeout)
