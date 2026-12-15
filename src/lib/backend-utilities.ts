@@ -225,23 +225,29 @@ export const addHeaders = (
   },
   headers: Headers
 ) => {
-  const resHeaders = res?.headers ?? {}
-
-  if (res?.body) {
-    const isJSON = typeof res.body === "object"
-    const contentType = isJSON ? "application/json" : "text/plain"
-    const body = isJSON ? JSON.stringify(res.body) : res.body
-
-    return {
-      ...res,
-      body,
-      headers: { ...resHeaders, ...headers, "Content-Type": contentType },
+  const merged: Headers = { ...res.headers, ...headers }
+  if (headers.Vary && res.headers) {
+    const fields = new Map<string, string>()
+    for (const source of [res.headers, headers]) {
+      for (const [name, value] of Object.entries(source)) {
+        if (name.toLowerCase() !== "vary") continue
+        delete merged[name]
+        for (const token of value.split(",").map(field => field.trim())) {
+          const key = token.toLowerCase()
+          if (key && !fields.has(key)) fields.set(key, token)
+        }
+      }
     }
-  } else
-    return {
-      ...res,
-      headers: { ...resHeaders, ...headers },
-    }
+    merged.Vary = fields.has("*") ? "*" : [...fields.values()].join(", ")
+  }
+  if (!res.body) return { ...res, headers: merged }
+  const isJSON = typeof res.body === "object"
+  merged["Content-Type"] = isJSON ? "application/json" : "text/plain"
+  return {
+    ...res,
+    headers: merged,
+    body: isJSON ? JSON.stringify(res.body) : res.body,
+  }
 }
 
 export const getAllowedOrigins = () =>
@@ -387,7 +393,7 @@ export const getAllowOriginHeaders = (
     "origin"
   )
   const url = origin && parseOrigin(origin)
-  if (!url) return {}
+  if (!url) return { Vary: "Origin" }
   if (matchesOrigin(url, allowedOrigins))
     return {
       "Access-Control-Allow-Origin": url.origin,
@@ -395,8 +401,8 @@ export const getAllowOriginHeaders = (
       Vary: "Origin",
     }
   return allowedOrigins.includes("*")
-    ? { "Access-Control-Allow-Origin": "*" }
-    : {}
+    ? { "Access-Control-Allow-Origin": "*", Vary: "Origin" }
+    : { Vary: "Origin" }
 }
 
 const parseAuthHeaderValue = (

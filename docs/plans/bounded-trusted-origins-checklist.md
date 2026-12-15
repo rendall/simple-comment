@@ -55,7 +55,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Trace
     - “In mixed lists an explicit match wins regardless of order” (Browser requests and authorization)
     - “Use one pure matcher” (Trusted origins)
-- [ ] C06 `[backend]` Merge `Vary: Origin` through `getAllowOriginHeaders` and `addHeaders` in `src/lib/backend-utilities.ts` for all outcomes. Preserve unrelated fields and `Vary: *` without case-duplicate tokens. Verify in T04.
+- [x] C06 `[backend]` Merge `Vary: Origin` through `getAllowOriginHeaders` and `addHeaders` in `src/lib/backend-utilities.ts` for all outcomes. Preserve unrelated fields and `Vary: *` without case-duplicate tokens. Verify in T04.
   - Depends on C05.
   - Trace
     - “Merge `Origin` into `Vary` case-insensitively on allowed, denied and absent-Origin responses.” (Browser requests and authorization)

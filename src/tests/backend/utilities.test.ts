@@ -35,14 +35,16 @@ describe("test the `getAllowOriginHeaders` function", () => {
     })
   })
 
-  it("should return {} if there is no header match", () => {
+  it("varies without a grant if there is no match", () => {
     const headers = {
       "Origin": "https://blog.example.com",
       "Pragma": "no-cache",
       "referer": "https://blog.example.com/",
     }
     const allowedOrigin = ["https://blog.no-example.com"]
-    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({})
+    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({
+      Vary: "Origin",
+    })
   })
 
   it("should return { 'Access-Control-Allow-Origin': '*' } if allowed origin includes *", () => {
@@ -54,6 +56,7 @@ describe("test the `getAllowOriginHeaders` function", () => {
     const allowedOrigin = ["*"]
     expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({
       "Access-Control-Allow-Origin": "*",
+      Vary: "Origin",
     })
   })
 })
@@ -578,5 +581,37 @@ test("grants credentials only to explicit matches even in a mixed list", () => {
         entries
       )
     ).not.toHaveProperty("Access-Control-Allow-Origin")
+  }
+})
+
+test.each([
+  ["Accept-Encoding", "Accept-Encoding, Origin"],
+  ["Accept-Encoding, origin", "Accept-Encoding, origin"],
+  ["*", "*"],
+])(
+  "merges Vary with %s on responses with or without a body",
+  (vary, expected) => {
+    for (const body of [undefined, "error"]) {
+      const response = addHeaders(
+        { statusCode: 403, headers: { vArY: vary }, body },
+        { Vary: "Origin" }
+      )
+      expect(response.headers).toMatchObject({ Vary: expected })
+      expect(response.headers).not.toHaveProperty("vArY")
+    }
+  }
+)
+
+test("varies cached grants independently of request order", () => {
+  const site = "https://blog.example.org"
+  const origins = [site, "https://other.example.org", undefined]
+  for (const order of [origins, origins.slice().reverse()]) {
+    for (const Origin of order) {
+      const headers = getAllowOriginHeaders({ headers: { Origin } }, [site])
+      expect(headers.Vary).toBe("Origin")
+      expect(headers["Access-Control-Allow-Origin"]).toBe(
+        Origin === site ? site : undefined
+      )
+    }
   }
 })
