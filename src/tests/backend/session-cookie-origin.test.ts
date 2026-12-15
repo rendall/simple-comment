@@ -580,3 +580,37 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
     expect(response).toMatchObject(error500InternalServerError)
   })
 })
+
+test.each([true, false])(
+  "uses bounded trust for session changes (partitioned %s)",
+  async partitioned => {
+    const { request } = setup(
+      partitioned,
+      " https://*.preview.example.org , * "
+    )
+    const origin = "https://a.preview.example.org"
+    for (const [route, method, , status] of routes) {
+      const allowed = await request(
+        route,
+        method,
+        { Origin: origin, Authorization: basic },
+        { multiValueHeaders: { origin: [origin] } }
+      )
+      expect(allowed.statusCode).toBe(status)
+      expect(allowed.headers).toMatchObject({
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
+      })
+      const denied = await request(route, method, {
+        Origin: siblingOrigin,
+        Authorization: basic,
+      })
+      expect(denied.statusCode).toBe(403)
+      expect(denied.headers?.["Access-Control-Allow-Origin"]).toBe("*")
+      expect(
+        denied.headers?.["Access-Control-Allow-Credentials"]
+      ).toBeUndefined()
+      expect(denied.headers?.["Set-Cookie"]).toBeUndefined()
+    }
+  }
+)

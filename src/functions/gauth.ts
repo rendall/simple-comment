@@ -11,7 +11,6 @@ import {
 } from "../lib/messages"
 import {
   getAllowOriginHeaders,
-  getAllowedOrigins,
   getRequestProvenance,
   isError,
   parseQuery,
@@ -31,14 +30,10 @@ const service: MongodbService = new MongodbService(
 
 const allowedMethods = "POST, OPTIONS"
 
-const getAllowHeaders = (event: NetlifyRequest) => {
-  const eventHeaders = toDefinedHeaders(event.headers)
-  return {
-    "Access-Control-Allow-Methods": allowedMethods,
-    "Access-Control-Allow-Credentials": "true",
-    ...getAllowOriginHeaders(eventHeaders, getAllowedOrigins()),
-  }
-}
+const getAllowHeaders = (event: NetlifyRequest) => ({
+  "Access-Control-Allow-Methods": allowedMethods,
+  ...getAllowOriginHeaders(event),
+})
 
 export const handler = async (event: NetlifyRequest) => {
   const dirs = event.path.split("/")

@@ -244,8 +244,6 @@ export const addHeaders = (
     }
 }
 
-const getOrigin = (headers: Headers) => getHeaderValue(headers, "origin")
-
 export const getAllowedOrigins = () =>
   allowOrigin
     .split(",")
@@ -377,34 +375,28 @@ export const isTopicPageAllowed = (
   }
 }
 
-/** Returns the proper headers for Access-Control-Allow-Origin
- * as set in .env and as determined by the Request Origin header
- *
- * If allowed origin is '*" will return that header
- *
- * If allowed origin list matches origin, will return that header + vary:origin
- *
- * If no match will return {}
- *
- * @param headers
- * @param allowedOrigins
- * @returns
- */
+// A public CORS grant never authorizes credentials or request provenance.
 export const getAllowOriginHeaders = (
-  headers: Headers,
-  allowedOrigins: string[] = []
-):
-  | Record<string, never>
-  | { "Access-Control-Allow-Origin": string; Vary?: "Origin" } => {
-  // This function needs to return two headers if there
-  // is an exact match and *no* headers if there is not!
-  if (allowedOrigins.includes("*"))
-    return { "Access-Control-Allow-Origin": "*" }
-
-  const origin = getOrigin(headers)
-  if (isDefined(origin) && allowedOrigins.includes(origin))
-    return { "Access-Control-Allow-Origin": origin, Vary: "Origin" }
-  return {}
+  event: Pick<NetlifyRequest, "headers"> &
+    Partial<Pick<NetlifyRequest, "multiValueHeaders">>,
+  allowedOrigins = getAllowedOrigins()
+): Headers => {
+  const origin = readProvenanceHeader(
+    toDefinedHeaders(event.headers),
+    event.multiValueHeaders,
+    "origin"
+  )
+  const url = origin && parseOrigin(origin)
+  if (!url) return {}
+  if (matchesOrigin(url, allowedOrigins))
+    return {
+      "Access-Control-Allow-Origin": url.origin,
+      "Access-Control-Allow-Credentials": "true",
+      Vary: "Origin",
+    }
+  return allowedOrigins.includes("*")
+    ? { "Access-Control-Allow-Origin": "*" }
+    : {}
 }
 
 const parseAuthHeaderValue = (
@@ -573,7 +565,7 @@ const httpOrigin = (value?: string) => {
 const refererOrigin = (value: string) => {
   if (/[\\\s,#]/.test(value)) return undefined
   const authority = /^https?:\/\/[^/?]+/.exec(value)?.[0]
-  return authority && authority === httpOrigin(value) ? authority : undefined
+  return authority && parseOrigin(authority)?.origin
 }
 
 type ProvenanceRequest = Pick<NetlifyRequest, "rawUrl"> &
@@ -611,10 +603,7 @@ export const getRequestProvenance = (
 ): "trusted" | "absent" | "untrusted" => {
   const { multiValueHeaders } = event
   const origin = readProvenanceHeader(headers, multiValueHeaders, "origin")
-  if (
-    origin === null ||
-    (origin !== undefined && origin !== httpOrigin(origin))
-  )
+  if (origin === null || (origin !== undefined && !parseOrigin(origin)))
     return "untrusted"
 
   // This browser header also works when a local reverse proxy changes the host.
@@ -630,7 +619,7 @@ export const getRequestProvenance = (
   if (
     source &&
     (source === httpOrigin(event.rawUrl) ||
-      getAllowedOrigins().includes(source))
+      matchesTrustedOrigin(source, getAllowedOrigins()))
   )
     return "trusted"
 

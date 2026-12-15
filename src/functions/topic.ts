@@ -1,7 +1,6 @@
 import type { NetlifyRequest } from "../lib/backend-utilities"
 import {
   addHeaders,
-  getAllowedOrigins,
   getCookieWriteError,
   getAllowOriginHeaders,
   getTopicCreationSource,
@@ -37,20 +36,11 @@ const service: MongodbService = new MongodbService(
   databaseName
 )
 
-const getAllowHeaders = (event: NetlifyRequest) => {
-  const allowHeaders = {
-    "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "Access-Control-Allow-Credentials": "true",
-    "Access-Control-Allow-Headers": "Cookie,Authorization",
-  }
-  const eventHeaders = toDefinedHeaders(event.headers)
-  const allowedOriginHeaders = getAllowOriginHeaders(
-    eventHeaders,
-    getAllowedOrigins()
-  )
-  const headers = { ...allowHeaders, ...allowedOriginHeaders }
-  return headers
-}
+const getAllowHeaders = (event: NetlifyRequest) => ({
+  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+  "Access-Control-Allow-Headers": "Cookie,Authorization",
+  ...getAllowOriginHeaders(event),
+})
 
 export const handler = async (event: NetlifyRequest) => {
   const dirs = event.path.split("/")

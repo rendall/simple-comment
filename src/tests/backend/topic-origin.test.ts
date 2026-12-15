@@ -136,3 +136,11 @@ test("administrator exception respects the cookie guard and disabled policy", as
   await post({ Origin: site, Cookie }, 403)
   await post({ Origin: api, Cookie }, 201)
 })
+
+test("bounded siblings can create nested topics but a lookalike cannot", async () => {
+  const post = setup("https://*.example.org")
+  await post({ Origin: site, Referer: site + "/blog/1" }, 201)
+  await post({ Origin: site + ".evil.org" }, 403)
+  await post({ Origin: site }, 403, { origin: [site, site] })
+  await post({ Referer: "https://user@blog.example.org/blog/1" }, 403)
+})

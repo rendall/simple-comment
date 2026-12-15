@@ -28,8 +28,9 @@ describe("test the `getAllowOriginHeaders` function", () => {
       "referer": "https://blog.example.com/",
     }
     const allowedOrigin = ["https://blog.example.com"]
-    expect(getAllowOriginHeaders(headers, allowedOrigin)).toEqual({
+    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({
       "Access-Control-Allow-Origin": "https://blog.example.com",
+      "Access-Control-Allow-Credentials": "true",
       Vary: "Origin",
     })
   })
@@ -41,7 +42,7 @@ describe("test the `getAllowOriginHeaders` function", () => {
       "referer": "https://blog.example.com/",
     }
     const allowedOrigin = ["https://blog.no-example.com"]
-    expect(getAllowOriginHeaders(headers, allowedOrigin)).toEqual({})
+    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({})
   })
 
   it("should return { 'Access-Control-Allow-Origin': '*' } if allowed origin includes *", () => {
@@ -51,7 +52,7 @@ describe("test the `getAllowOriginHeaders` function", () => {
       "referer": "https://blog.example.com/",
     }
     const allowedOrigin = ["*"]
-    expect(getAllowOriginHeaders(headers, allowedOrigin)).toEqual({
+    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({
       "Access-Control-Allow-Origin": "*",
     })
   })
@@ -547,4 +548,35 @@ describe("bounded trusted origins", () => {
       ])
     ).toBe(false)
   })
+})
+
+test("grants credentials only to explicit matches even in a mixed list", () => {
+  const Origin = "https://a.preview.example.org"
+  const explicit = "https://*.preview.example.org"
+  for (const entries of [
+    [explicit, "*"],
+    ["*", explicit],
+    ["*", Origin],
+  ]) {
+    expect(
+      getAllowOriginHeaders({ headers: { Origin } }, entries)
+    ).toMatchObject({
+      "Access-Control-Allow-Origin": Origin,
+      "Access-Control-Allow-Credentials": "true",
+    })
+    for (const invalid of ["null", Origin + "/", Origin + ", " + Origin, ""]) {
+      expect(
+        getAllowOriginHeaders({ headers: { Origin: invalid } }, entries)
+      ).not.toHaveProperty("Access-Control-Allow-Origin")
+    }
+    expect(
+      getAllowOriginHeaders(
+        {
+          headers: { Origin },
+          multiValueHeaders: { origin: [Origin, Origin] },
+        },
+        entries
+      )
+    ).not.toHaveProperty("Access-Control-Allow-Origin")
+  }
 })

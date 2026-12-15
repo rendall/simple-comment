@@ -310,3 +310,32 @@ test("keeps public reads and preflight requests available", async () => {
   expect(read).toHaveBeenNthCalledWith(2, "entry", cookieUser)
   expect(write).not.toHaveBeenCalled()
 })
+
+test.each(["true", "false"])(
+  "bounds writes and CORS together (partitioned %s)",
+  async enabled => {
+    const { request, write } = setup(enabled, "https://*.preview.example.org")
+    const Origin = "https://review.preview.example.org"
+    for (const [route, method, suffix] of writeRoutes) {
+      const accepted = await request(route, method, suffix, {
+        Origin,
+        Cookie: cookie(enabled),
+      })
+      expect(accepted.statusCode).toBe(200)
+      expect(accepted.headers).toMatchObject({
+        "Access-Control-Allow-Origin": Origin,
+        "Access-Control-Allow-Credentials": "true",
+      })
+      const denied = await request(route, method, suffix, {
+        Origin: Origin + ".evil.org",
+        Cookie: cookie(enabled),
+      })
+      expect(denied.statusCode).toBe(403)
+      expect(denied.headers).not.toHaveProperty("Access-Control-Allow-Origin")
+      expect(denied.headers).not.toHaveProperty(
+        "Access-Control-Allow-Credentials"
+      )
+    }
+    expect(write).toHaveBeenCalledTimes(writeRoutes.length)
+  }
+)

@@ -1,7 +1,6 @@
 import type { Handler, APIGatewayEvent } from "aws-lambda"
 import {
   addHeaders,
-  getAllowedOrigins,
   getAllowOriginHeaders,
   getAuthCredentials,
   getAuthHeaderValue,
@@ -28,20 +27,11 @@ const service: MongodbService = new MongodbService(
   databaseName
 )
 
-const getAllowHeaders = (event: APIGatewayEvent) => {
-  const allowedHeaders = {
-    "Access-Control-Allow-Methods": "GET,OPTIONS",
-    "Access-Control-Allow-Credentials": "true",
-    "Cache-Control": "no-store",
-  }
-  const eventHeaders = toDefinedHeaders(event.headers)
-  const allowedOriginHeaders = getAllowOriginHeaders(
-    eventHeaders,
-    getAllowedOrigins()
-  )
-  const headers = { ...allowedHeaders, ...allowedOriginHeaders }
-  return headers
-}
+const getAllowHeaders = (event: APIGatewayEvent) => ({
+  "Access-Control-Allow-Methods": "GET,OPTIONS",
+  "Cache-Control": "no-store",
+  ...getAllowOriginHeaders(event),
+})
 
 export const handler: Handler = async (event: APIGatewayEvent) => {
   const dirs = event.path.split("/")

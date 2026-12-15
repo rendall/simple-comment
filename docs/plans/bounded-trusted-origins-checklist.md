@@ -50,7 +50,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Trace
     - “Accept exact HTTP(S) origins and two bounded forms without a prefix.” (Trusted origins)
     - “Reject wildcards on public suffixes, under known private suffixes or on unknown suffixes.” (Trusted origins)
-- [ ] C05 `[backend]` Apply the same matcher in `getRequestProvenance` and `getAllowOriginHeaders` in `src/lib/backend-utilities.ts`. Reuse `readProvenanceHeader` with both header maps. Route `getAllowHeaders` in `src/functions/{auth,gauth,verify,comment,topic,user}.ts` through that decision and remove unconditional credentials. Explicit matches echo the validated origin with credentials. Other valid origins get public `*` only if configured. Preserve same-origin and local proxy evidence, Origin priority and strict absent-Origin fallback. Verify in T02–T05.
+- [x] C05 `[backend]` Apply the same matcher in `getRequestProvenance` and `getAllowOriginHeaders` in `src/lib/backend-utilities.ts`. Reuse `readProvenanceHeader` with both header maps. Route `getAllowHeaders` in `src/functions/{auth,gauth,verify,comment,topic,user}.ts` through that decision and remove unconditional credentials. Explicit matches echo the validated origin with credentials. Other valid origins get public `*` only if configured. Preserve same-origin and local proxy evidence, Origin priority and strict absent-Origin fallback. Verify in T02–T05.
   - Depends on C04.
   - Trace
     - “In mixed lists an explicit match wins regardless of order” (Browser requests and authorization)
