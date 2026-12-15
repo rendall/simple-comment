@@ -4,7 +4,7 @@ Add a comment section to your own website, with comments and user accounts store
 
 Complete the installation in your web browser. No programming experience or development tools required.
 
-You can try the [live demo](https://simple-comment-org.netlify.app/) before installing anything. Your own installation will be independent of that demo.
+You can try the [live demo](https://simplecomment.org/) before installing anything. Your own installation will be independent of that demo.
 
 ## Before you begin
 
@@ -142,15 +142,17 @@ If anything goes wrong, consult our [troubleshooting guide](TROUBLESHOOTING.md).
 
 Once Netlify has successfully published your configured service, open your server site.
 
-Select **Login** and enter the owner username and password you chose during configuration.
+Select **Sign in** and enter the owner username and password you chose during configuration.
 
 Your owner account is already configured. You do not need to sign up.
 
-Try posting your first comment.
+Open **Test your installation**. This is a regular discussion. By default, anyone can read it, and posts may trigger email notifications. Keep sensitive information out of your comment.
+
+Post a message like “Hello, world!” and reload the page to see it again.
 
 ### Add comments to your website
 
-The Installation Assistant provides three HTML elements that connect your website to your Simple Comment service.
+Return to **Service home** and select **Connect your website**. Copy the embed HTML. These are the same three elements the Installation Assistant provided.
 
 Add them to your website's HTML as follows:
 

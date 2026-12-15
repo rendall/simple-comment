@@ -169,7 +169,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Preserve local inspection, configuration, session recommendations and both copy actions.” (Build and installation boundaries)
   - Evidence — Two configured production-context builds each ran setup once. The empty build between them matched the standalone assistant directory exactly with zero Functions. All 40 launcher and assistant tests passed. Chromium verified local cross-site recommendation, settings copy, embed copy and final handoff.
 
-- [ ] C14 `[docs]` Update the first-comment checkpoint in `docs/INSTALLATION.md` and `docs/INSTALLATION_LOCAL.md` to match C13 and the ordinary visibility of Test. Keep each guide’s existing setup route. Check that the hosted guide links to [simplecomment.org](https://simplecomment.org/).
+- [x] C14 `[docs]` Update the first-comment checkpoint in `docs/INSTALLATION.md` and `docs/INSTALLATION_LOCAL.md` to match C13 and the ordinary visibility of Test. Keep each guide’s existing setup route. Check that the hosted guide links to [simplecomment.org](https://simplecomment.org/).
   - Depends on: T07 and T08.
   - Verify both guides against the screens exercised in T07 and the final handoff in T08.
   - Trace:

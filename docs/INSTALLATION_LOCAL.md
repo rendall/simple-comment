@@ -113,7 +113,7 @@ This starts the frontend and backend servers. The frontend is often ready before
 
 Keep the terminal open and open [http://localhost:5000/](http://localhost:5000/) in your browser. You should see your local Simple Comment page.
 
-Select **Login**, enter the owner username and password from your `.env` file, and post a test comment. Reload the page to confirm it was saved.
+Select **Sign in** and enter the owner username and password from your `.env` file. Open **Test your installation**, post “Hello, world!” and reload the page to see your comment again. This discussion follows the usual access and notification settings. Use a message that is safe to share.
 
 To stop Simple Comment, press Ctrl+C in the terminal. Your database and its comments remain on disk.
 
