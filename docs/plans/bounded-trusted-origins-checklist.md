@@ -89,7 +89,8 @@ The initial inventory records missing evidence. The maintainer must confirm the 
 
 ## Validation and release evidence
 
-- [ ] T02 `[environment]` Verify the environment and build rows of the empty-origin contract below using `src/tests/backend/setup-env.contract.test.ts`, `scripts/build-netlify.test.mjs` and a fresh configured build with real Functions. Distinguish launcher fixtures from runtime proof.
+- [x] T02 `[environment]` Verify the environment and build rows of the empty-origin contract below using `src/tests/backend/setup-env.contract.test.ts`, `scripts/build-netlify.test.mjs` and a fresh configured build with real Functions. Distinguish launcher fixtures from runtime proof.
+  - Evidence — Node 24.23.0. Empty ALLOW_ORIGIN and relative API with disposable settings passed 10 environment checks and 8 bootstrap tests. All 41 launcher/assistant checks passed, including both preview contexts and the welcome case. Built production Functions and widget with the empty key. Hosted proof remains T10.
   - Depends on C05 and C10.
   - Trace
     - “The API still recognizes same-origin requests.” (Operator contract)

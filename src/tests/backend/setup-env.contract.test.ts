@@ -124,3 +124,18 @@ describe("origin environment contract", () => {
     )
   })
 })
+
+test("a defined empty origin list grants no configured clients", () => {
+  const previous = process.env
+  try {
+    process.env = { ...previous, ALLOW_ORIGIN: "" }
+    jest.isolateModules(() => {
+      const { getAllowedOrigins } = jest.requireActual<
+        typeof import("../../lib/backend-utilities")
+      >("../../lib/backend-utilities")
+      expect(getAllowedOrigins()).toEqual([])
+    })
+  } finally {
+    process.env = previous
+  }
+})
