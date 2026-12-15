@@ -1,12 +1,12 @@
 # Configured-service landing page
 
-**Status** · Approved for checklist authoring · December 15, 2026
+**Status** · Approved for implementation · December 15, 2026
 
 [Issue #466](https://github.com/rendall/simple-comment/issues/466) · [Inspected master at fb27cb6](https://github.com/rendall/simple-comment/tree/fb27cb60473d414f7a4bd3bc04be13f4b2b24344) · [Plan conventions](../norms/plan.md)
 
 **Approval record.** On December 15, 2026 the maintainer approved the [revised plan](https://github.com/rendall/simple-comment/blob/68deca0ed1bae4da5359279fc22bdd1ca90caab0/docs/plans/configured-service-landing-page.md) with the final warning below. Approval covers the intent, boundaries, acceptance criteria, validation strategy, deferrals and closeout responsibilities. Administrators (2) and the configured owner (3) may enter the home. The stable topic `simple-comment-installation-test` uses ordinary discussion behavior and API policies. This supersedes the December 14 privacy requirement.
 
-The engineer records verification evidence. The maintainer owns visual review, hosted acceptance and the post-deployment check described in [Phase Closeout](#phase-closeout). Implementation requires separate checklist approval.
+The engineer records verification evidence. The maintainer owns visual review, hosted acceptance and the post-deployment check described in [Phase Closeout](#phase-closeout). The [checklist](configured-service-landing-page-checklist.md) records implementation approval. On December 15, 2026 the maintainer also approved the independent bundle correction for [PR #485](https://github.com/rendall/simple-comment/pull/485) and its verification below.
 
 ## Goal
 
@@ -66,6 +66,8 @@ Keep help and recovery available even when signed out or the API is unavailable.
 
 Keep the administrative UI in the existing [Vite](../../vite.default.config.ts) `index` entry. It can import shared components. The [embedded widget](../../src/simple-comment.ts) must never import the home, its navigation or its test topic configuration. Preserve widget auto-mounting, public URLs, fonts, deferred Markdown, icebreakers and [custom build configuration](../../vite.config.ts). Keep credentials and user data out of static output.
 
+**Bundle the widget and Service Home independently.** At `3df2a21`, sharing one Vite graph made readers wait for a second JavaScript request before discussion retrieval. Keep one frontend build command and configuration. Compile shared authentication, API validation and discussion sources into each application. Accept the extra distributed bytes to keep the reader path fast. Keep widget auto-start with the widget and icebreakers. Service Home must never run that startup code.
+
 Preserve [the launcher](../../scripts/build-netlify.mjs). With no core settings it publishes the standalone assistant and no Functions. Configured deployments keep their current validation and preparation steps. Limit [assistant changes](../../src/deployment-pages/installation-assistant/index.html) to the final handoff directing owners to **Sign in → Test your installation**. Preserve local inspection, configuration, session recommendations and both copy actions.
 
 ## Dependencies and conflicts
@@ -90,6 +92,7 @@ The PM can evaluate per-topic visibility and participation rules in a separate p
 3. Test explains visibility before posting. The usual commenting UI saves a post and a reply. A hard reload and a subsequent deployment retrieve the same records from the same topic. Other topics remain intact.
 4. Requests to the test topic and an ordinary topic obey the same policies, including permitted public reads and denied unauthorized mutations.
 5. Connect produces the expected embed for a supported installation. A separate website can load it and post successfully. Help links work without a session. Existing widget budgets and custom builds still pass.
+6. The regular embed starts with one JavaScript request. Neither initial nor deferred widget assets include administrative code or styles. Retain the improved authentication and API checks. Target 71,159 initial gzip bytes with the relative API on the pinned runtime. Keep all four budgets unchanged.
 
 ## Validation Strategy
 
@@ -97,6 +100,7 @@ The PM can evaluate per-topic visibility and participation rules in a separate p
 - **API and database parity.** On disposable MongoDB, compare equivalent requests against Test and a normal topic using the existing handlers. Check anonymous listing and reads under the default policy, authenticated posting, replies, author edits and deletion, denied edits by other users and role-based moderation. Verify the same policy outcomes and field visibility for both topics. Confirm stored IDs and parents after reload.
 - **Browser and build regressions.** Exercise the real launcher with configured, empty and configured settings in sequence. Check output and assistant behavior. Move [smoke](../../scripts/smoke-frontend-embed.sh) and [Cypress](../../cypress/e2e/generic/) expectations that use `/` as a widget host to a test fixture. Retain topic selection and auto-mount coverage. Test the new root separately, including keyboard use, mobile layout, hard reload, history navigation and account changes.
 - **Performance and integration.** Run `yarn run ci:local`, affected browser suites and `yarn run perf:assets dist --check-budget` on pinned Node. Compare production widget imports and requests with the baseline under the [performance policy](../PERFORMANCE_POLICY.md). Confirm that initial and deferred widget assets exclude administrative code. Verify remote CSS, fonts, Markdown, API destination, posting, reload and logout on an external HTTPS client. Cover both supported session modes.
+- **Independent bundles.** Check the initial JavaScript count in the production asset gate. Compare matched builds and cold browser requests before and after the correction. Verify deferred Markdown, stylesheet and font requests, sign-in without widget startup or topic traffic, and the documented custom build. Compare the widget files with master plus the revised authentication and API sources. Record the distributed size trade-off.
 
 ## Phase Closeout
 

@@ -6,6 +6,8 @@ Source plan: [Configured-service landing page](configured-service-landing-page.m
 
 The maintainer approved [the revised checklist](https://github.com/rendall/simple-comment/blob/5377c378cf8be687eac52fff4ef8fe33873e529e/docs/plans/configured-service-landing-page-checklist.md) in the implementation thread. Continue on `plan-service-home` under [the implementation conventions](../norms/implementation.md). Work in slice order, one item per commit. Prepare a focused check before changing behavior. Each “Verify with” reference points to the evidence for that change.
 
+**Amendment** · December 15, 2026. The maintainer authorized C16 and T14 in the PR #485 performance handoff. T10 records the original regression. Preserve that evidence and all outstanding acceptance work.
+
 **Scope** · Use the existing authentication service and ordinary commenting stack. The signed-in home requires administrator or owner access. The topic follows normal discussion policy. No new endpoint, collection, model, composer, retrieval limit, authentication system, routing framework or topic restrictions. The referring website is a possible subject for later design work. Preserve existing referrer checks. If reuse fails an approved criterion, document the failing case and review the smallest remedy before expanding scope.
 
 **File references** · `ServiceHome.svelte` below means the administrative component at `src/entry/ServiceHome.svelte`. Component tests belong in `src/tests/frontend/components/ServiceHome.test.ts`. Browser spec names below are relative to `cypress/e2e/generic/` and end in `.cy.js`. Reuse the current Vitest, Jest, Cypress and script fixtures.
@@ -214,7 +216,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Cover both supported session modes.” (Validation Strategy)
   - Evidence — Chromium 143 with production-built assets and compiled Functions. Separate HTTPS origins were routed to a local server via Playwright. Both same-site and partitioned cross-site client pages loaded remote fonts, CSS and Markdown, posted to the expected API, retained sign-in and comment IDs on reload and signed out. Hosted acceptance remains R02–R04.
 
-## Review and phase closeout
+## Implementation review
 
 The engineer records evidence in the implementation PR. For any outstanding hosted or maintainer check, leave the item open and document what remains, its owner or tracking issue and the evidence needed. For post-merge checks, carry the open items into the PR handoff. Only a maintainer’s explicit disposition can defer an acceptance requirement. Record its rationale, owner and follow-up link where available.
 
@@ -223,6 +225,22 @@ The engineer records evidence in the implementation PR. For any outstanding host
   - Trace:
     - “The engineer records the tested revision, build and browser results, asset comparison and sanitized hosted evidence in the implementation PR.” (Phase Closeout)
   - Evidence — Draft PR prepared for #466. See the PR body for the tested SHA, asset comparison, local HTTPS evidence and pending browser and hosted checks. T09, R02–R04 and G01 remain open.
+
+## Independent bundles
+
+- [ ] C16 `[build]` Isolate Service Home in `vite.default.config.ts` using Vite's existing build environments. Preserve the widget and icebreakers graph, HTML and CSS paths, watch rebuilds and the custom configuration contract. Guard the regular embed's initial JavaScript count in `checkBudgets` in `scripts/measure-embed-assets.ts` and cover it in `scripts/measure-embed-assets.test.ts`. Document the check in `docs/PERFORMANCE.md`.
+  - Depends on: T10 and T11. Verify the failure on the old graph and the passing production build with T14.
+  - Trace:
+    - “Bundle the widget and Service Home independently.” (Build and installation boundaries)
+    - “Check the initial JavaScript count in the production asset gate.” (Validation Strategy)
+
+- [ ] T14 `[performance]` Compare `3df2a21` with C16 under T01 conditions. Record browser requests, matched timings, distributed size, comparison with the authentication control and the unchanged asset budgets. Repeat artifact and embed smoke checks, inspect both widget asset groups, check signed-out startup and repeat the custom build and relevant CI checks.
+  - Depends on: C16. T09 and maintainer acceptance remain separate.
+  - Trace:
+    - “Compare matched builds and cold browser requests before and after the correction.” (Validation Strategy)
+    - “Neither initial nor deferred widget assets include administrative code or styles.” (Acceptance Criteria)
+
+## Remaining review and phase closeout
 
 - [ ] R02 `[hosted review]` Record the maintainer’s disposable deployment rehearsal. Sign in as owner, post a harmless comment and reply, and confirm the same IDs and parent links after a hard reload and another configured deployment. Record both deploy IDs, the unchanged topic ID and the result.
   - Depends on: R01.
@@ -257,12 +275,13 @@ The engineer records evidence in the implementation PR. For any outstanding host
 | Verify default and custom builds, widget isolation and CI             | T09, T10, T11, T12           | mechanical |
 | Prove the copied embed works on a separate website                    | T13                          | behavior   |
 | Record the implementation PR evidence                                 | R01                          | mechanical |
+| Restore single-request widget startup and verify both builds          | C16, T14                     | behavior   |
 | Record hosted acceptance and maintainer review                        | R02, R03, R04                | mechanical |
 | Archive only after final acceptance                                   | G01                          | mechanical |
 
 ## Conformance QC
 
-- **Missing from plan** — None. The entrance, shared session, ordinary topic, embed, help, installation handoff and release checks cover all five acceptance criteria.
+- **Missing from plan** — None. The entrance, shared session, ordinary topic, embed, help, installation handoff and release checks cover all six acceptance criteria.
 - **Extra beyond plan** — None. Topic restrictions, including referrer-based rules, remain deferred.
 - **Atomicity fixes needed** — None. Each item has one commit-sized outcome. Slices define execution order only.
 - **Validation mapping gaps** — None. T03 verifies fresh session checks and unsuccessful or malformed profiles. T08 precedes C14 in both the item list and the handoff slice.
