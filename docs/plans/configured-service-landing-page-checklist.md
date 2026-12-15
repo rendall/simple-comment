@@ -207,11 +207,12 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Run `yarn run ci:local`, affected browser suites and `yarn run perf:assets dist --check-budget` on pinned Node.” (Validation Strategy)
   - Evidence — 8744c3c passed yarn run ci:local on Node 24.23.0 and Yarn 1.22.22 with three CPUs. All 50 script, 10 environment, 1,118 backend, 291 frontend unit and 93 component tests passed. Two earlier runs had timing or database fixture failures. No thresholds changed. Local host used a loopback interface shim and MongoDB 7.0.24 in place of 8.2.1. Cypress is separate (T09).
 
-- [ ] T13 `[integration]` Paste the actual Connect output from an absolute production API configuration into a separate HTTPS client page. Exercise both supported session modes in their respective arrangements. Verify CSS, rendered fonts and deferred Markdown load from the server, API requests reach the intended installation, and sign-in, posting, reload and logout work. Reuse the #388 rehearsal where available. Record sanitized observations for each mode.
+- [x] T13 `[integration]` Paste the actual Connect output from an absolute production API configuration into a separate HTTPS client page. Exercise both supported session modes in their respective arrangements. Verify CSS, rendered fonts and deferred Markdown load from the server, API requests reach the intended installation, and sign-in, posting, reload and logout work. Reuse the #388 rehearsal where available. Record sanitized observations for each mode.
   - Depends on: T06 and T09.
   - Trace:
     - “Verify remote CSS, fonts, Markdown, API destination, posting, reload and logout on an external HTTPS client.” (Validation Strategy)
     - “Cover both supported session modes.” (Validation Strategy)
+  - Evidence — Chromium 143 with production-built assets and compiled Functions. Separate HTTPS origins were routed to a local server via Playwright. Both same-site and partitioned cross-site client pages loaded remote fonts, CSS and Markdown, posted to the expected API, retained sign-in and comment IDs on reload and signed out. Hosted acceptance remains R02–R04.
 
 ## Review and phase closeout
 
