@@ -274,6 +274,13 @@ const checkBudgets = (directory: string) => {
       `${label}: ${measuredBytes} bytes measured, limit ${limitBytes} bytes${excess}`
     )
   }
+  const initialScripts = initial.files.filter(file => /\.m?js$/.test(file.path))
+  if (initialScripts.length !== 1) {
+    console.error(
+      `Expected one initial widget JavaScript file, found ${initialScripts.length}. Check for static imports in the production embed.`
+    )
+    process.exitCode = 1
+  }
   if (comparisons.some(({ excessBytes }) => excessBytes > 0)) {
     console.error(
       "Widget asset budget exceeded. Compare the listed assets with the base revision using yarn run perf:assets. See docs/PERFORMANCE.md for the budget policy."

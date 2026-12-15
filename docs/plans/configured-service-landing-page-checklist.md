@@ -228,7 +228,7 @@ The engineer records evidence in the implementation PR. For any outstanding host
 
 ## Independent bundles
 
-- [ ] C16 `[build]` Isolate Service Home in `vite.default.config.ts` using Vite's existing build environments. Preserve the widget and icebreakers graph, HTML and CSS paths, watch rebuilds and the custom configuration contract. Guard the regular embed's initial JavaScript count in `checkBudgets` in `scripts/measure-embed-assets.ts` and cover it in `scripts/measure-embed-assets.test.ts`. Document the check in `docs/PERFORMANCE.md`.
+- [x] C16 `[build]` Isolate Service Home in `vite.default.config.ts` using Vite's existing build environments. Preserve the widget and icebreakers graph, HTML and CSS paths, watch rebuilds and the custom configuration contract. Guard the regular embed's initial JavaScript count in `checkBudgets` in `scripts/measure-embed-assets.ts` and cover it in `scripts/measure-embed-assets.test.ts`. Document the check in `docs/PERFORMANCE.md`.
   - Depends on: T10 and T11. Verify the failure on the old graph and the passing production build with T14.
   - Trace:
     - “Bundle the widget and Service Home independently.” (Build and installation boundaries)
