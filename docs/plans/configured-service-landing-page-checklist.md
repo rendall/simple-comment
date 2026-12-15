@@ -111,11 +111,12 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Expired sessions and late responses cannot restore privileged controls or data.” (Acceptance Criteria)
   - Evidence — 16 home component cases passed, including topic creation, navigation, exact notice and stale reads.
 
-- [ ] T05 `[API parity]` Compare the fixed ID with an ordinary control topic through `src/functions/topic.ts` and `src/functions/comment.ts` on disposable MongoDB. Reuse the Jest setup in `src/tests/backend/comment.moderation.test.ts` for any missing cases. Check public listing and direct reads under the default policy, authenticated posts and replies, author edits and deletion, rejected edits by others and role-based moderation. Compare statuses and visible fields. Confirm parent links and unrelated records in `comments`.
+- [x] T05 `[API parity]` Compare the fixed ID with an ordinary control topic through `src/functions/topic.ts` and `src/functions/comment.ts` on disposable MongoDB. Reuse the Jest setup in `src/tests/backend/comment.moderation.test.ts` for any missing cases. Check public listing and direct reads under the default policy, authenticated posts and replies, author edits and deletion, rejected edits by others and role-based moderation. Compare statuses and visible fields. Confirm parent links and unrelated records in `comments`.
   - Depends on: C09.
   - Trace:
     - “On disposable MongoDB, compare equivalent requests against Test and a normal topic using the existing handlers.” (Validation Strategy)
     - “Verify the same policy outcomes and field visibility for both topics.” (Validation Strategy)
+  - Evidence — 53 moderation tests passed against disposable MongoDB 7.0.24. Both IDs allowed the same reads, replies, author updates and moderation, and rejected unauthorized changes. The 8.2.1 binary could not initialize its CPU allocator in this environment.
 
 ## Connect and help
 
