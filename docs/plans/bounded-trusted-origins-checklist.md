@@ -121,7 +121,8 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on T02–T05.
   - Trace
     - “Verify denials independently of browser CORS errors.” (Validation strategy)
-- [ ] T08 `[performance]` Compare matching master and candidate production builds using `yarn run perf:assets dist --check-budget` and browser request traces. Record widget transfer and request deltas, backend bundle cost and diagnostic copy impact. Confirm no suffix data in widget assets, extra widget request or raised budget.
+- [x] T08 `[performance]` Compare matching master and candidate production builds using `yarn run perf:assets dist --check-budget` and browser request traces. Record widget transfer and request deltas, backend bundle cost and diagnostic copy impact. Confirm no suffix data in widget assets, extra widget request or raised budget.
+  - Evidence — Matched relative-API builds on Node 24.23.0, master 58e1336 versus a8bc86a. Initial JS/CSS went from 221,446 to 221,164 raw bytes and 70,939 to 70,796 gzip. Combined gzip went from 113,102 to 112,959. Chromium requested one initial widget script on both builds. CSS and deferred Markdown were byte-identical. No suffix modules in the widget source map. Six compiled Functions totaled 6,277,342 versus 6,892,744 raw bytes (+615,402 across the six files). Existing budgets passed.
   - Depends on C09 and T07.
   - Trace
     - “Keep suffix data out of widget assets and budgets unchanged.” (Validation strategy)
