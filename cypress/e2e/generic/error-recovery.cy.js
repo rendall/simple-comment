@@ -32,7 +32,10 @@ const randomNumber = (min = 1, max = 10) =>
 
 context("Error recovery", () => {
   beforeEach(() => {
+    cy.intercept("GET", "/.netlify/functions/verify").as("initialVerify")
     cy.visit("/")
+    cy.wait("@initialVerify").its("response.statusCode").should("eq", 401)
+    cy.get("#guest-name").should("be.visible")
   })
 
   afterEach(() => {

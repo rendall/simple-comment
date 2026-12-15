@@ -199,7 +199,7 @@ The maintainer authorized these test corrections and verification on December 15
   - Trace:
     - “This keeps the existing composer, thread, replies, editing, deletion, moderation and loading behavior.” (Test your installation)
 
-- [ ] C20 `[browser tests]` Wait for the initial verification response and visible guest controls in `error-recovery.cy.js` before exercising validation. Verify with T09.
+- [x] C20 `[browser tests]` Wait for the initial verification response and visible guest controls in `error-recovery.cy.js` before exercising validation. Verify with T09.
   - Trace:
     - “Preserve those choices on client websites.” (One existing session)
 
