@@ -95,7 +95,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Use simple in-page navigation and a way home.” (The configured entrance)
     - “Neither a fragment nor `?topicId` can grant access or select a different discussion.” (The configured entrance)
 
-- [ ] C09 `[discussion]` Render `src/components/DiscussionDisplay.svelte` only inside the authorized Test view in `ServiceHome.svelte`. Use the widget stylesheet and `.simple-comment` wrapper. Supply the existing service, current user, viewer revision and getter, ID `simple-comment-installation-test` and title “Test your installation”. Let the component load or create the topic normally. Leave stored records and settings intact. Place this exact notice above the composer on every visit.
+- [x] C09 `[discussion]` Render `src/components/DiscussionDisplay.svelte` only inside the authorized Test view in `ServiceHome.svelte`. Use the widget stylesheet and `.simple-comment` wrapper. Supply the existing service, current user, viewer revision and getter, ID `simple-comment-installation-test` and title “Test your installation”. Let the component load or create the topic normally. Leave stored records and settings intact. Place this exact notice above the composer on every visit.
   - **Approved text** — This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information.
   - Depends on: C08.
   - Verify with T04, T05, T07 and R02.

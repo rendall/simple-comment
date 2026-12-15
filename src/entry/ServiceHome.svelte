@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte"
   import { createAuthService } from "../lib/auth-service"
   import { Privilege } from "../lib/simple-comment-types"
+  import DiscussionDisplay from "../components/DiscussionDisplay.svelte"
   import InputField from "../components/low-level/InputField.svelte"
   import PasswordInput from "../components/low-level/PasswordInput.svelte"
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
@@ -51,6 +52,7 @@
 
   let expiresAt = 0
   let viewerRevision = 0
+  const getViewerRevision = () => viewerRevision
   let hidden = false
   let rechecking = false
   let pendingCheck = false
@@ -176,6 +178,20 @@
               </a>
             {/each}
           </nav>
+        {:else if page.hash === "#test"}
+          <p class="notice">This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information.</p>
+          <div class="simple-comment">
+            {#key viewerRevision}
+              <DiscussionDisplay
+                discussionId="simple-comment-installation-test"
+                title={page.title}
+                authService={auth}
+                currentUser={$currentUser}
+                {viewerRevision}
+                {getViewerRevision}
+              />
+            {/key}
+          </div>
         {/if}
       {:else}
         <p role="alert">You need an administrator or owner account to access this page.</p>
@@ -270,6 +286,13 @@
     background: #136ac2;
     padding: .65rem 1rem;
     cursor: pointer;
+  }
+  .notice {
+    padding: .875rem 1rem;
+    margin-bottom: 1.5rem;
+    background: #edf6ff;
+    border-radius: .5rem;
+    font-size: 1rem;
   }
   .wide { width: min(100% - 2rem, 43rem); }
   .back { display: inline-block; margin-bottom: 1.25rem; }
