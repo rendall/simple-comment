@@ -189,10 +189,11 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
   - Status — Artifact checks, entry smoke, bundle inspection and independent Chromium widget checks passed. Cypress could not launch. Its binary is absent and the installer returned HTTP 403. Engineer to rerun yarn run test:cypress against the built site with Cypress 15.21.2 installed and record results before final acceptance.
 
-- [ ] T10 `[performance]` Compare the production widget’s module imports and browser requests to T01. Run `yarn run perf:assets dist --check-budget` under the same conditions. Verify no home, navigation or test configuration reaches initial or deferred widget assets and all existing budgets pass.
+- [x] T10 `[performance]` Compare the production widget’s module imports and browser requests to T01. Run `yarn run perf:assets dist --check-budget` under the same conditions. Verify no home, navigation or test configuration reaches initial or deferred widget assets and all existing budgets pass.
   - Depends on: T01 and T09.
   - Trace:
     - “Confirm that initial and deferred widget assets exclude administrative code.” (Validation Strategy)
+  - Evidence — Node 24.23.0. Initial JS/CSS 223,130 raw and 71,990 gzip bytes. With Markdown 324,828 raw and 114,153 gzip. All budgets pass. Vite adds one shared DiscussionDisplay module request. No service home, test topic, navigation or assistant imports in the widget graph.
 
 - [ ] T11 `[build]` In a disposable checkout, build the existing `vite.custom.config.ts` example from `docs/DEVELOPMENT.md` with `yarn run build:frontend`. Confirm the custom pages still replace the default HTML and retain the public widget assets.
   - Depends on: C03.
