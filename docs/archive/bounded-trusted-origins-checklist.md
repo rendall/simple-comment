@@ -164,6 +164,16 @@ The [#495 rehearsal](https://github.com/rendall/simple-comment/issues/495#issuec
   - Trace
     - “Archive the plan and checklist together only after final acceptance” (Closeout)
 
+## PR review correction — comma-bearing referrers
+
+The maintainer authorized a narrow correction to [PR #504’s referrer validation](https://github.com/rendall/simple-comment/pull/504#discussion_r4936946240) after the original acceptance. [Runtime fix](https://github.com/rendall/simple-comment/commit/cee2982d1e06646dfd95b0c9b97e3071cfc53ebe) · [Tested revision](https://github.com/rendall/simple-comment/commit/3d2fb3c6df9d23d9592c539bafc9923daa7d7635) · [Configuration guidance](../CONFIGURATION.md#allowed-origins-and-new-discussions).
+
+- **T03 and T05.** Four positive regression cases failed with 403 before the fix. All 289 focused tests across five suites passed afterward. Coverage includes Origin and Referer agreement, trusted Referer fallback, same-origin metadata, malformed authorities, repeated or conflicting headers and apparent joined URLs. The comma-separated configuration syntax is unchanged.
+- **T06 and T07.** Local Chromium 158 sent full referrers containing literal commas in the path, query and both. The production widget and compiled Functions over HTTPS returned 201 for all three cases both without restrictions and under a matching blog rule. A path outside that rule returned 403 and left no MongoDB record. Both cookie modes passed the sign-in, reply, persistence, sibling denial and logout checks.
+- **T08 and T09.** The initial widget script, stylesheet and deferred Markdown were byte-identical to the previous candidate. Initial JS/CSS remained 70,796 gzip bytes with a single initial script. `yarn run ci:local` passed on Node 24.23.0 and Yarn 1.22.22 with the T09 sandbox setup, including local MongoDB 7.0.24. All 51 build, 10 environment, 1,196 backend, 284 frontend unit and 75 component checks passed, along with lint, formatting, types and asset budgets.
+
+The earlier hosted T10 evidence applies to its recorded revision. These additional comma cases used local HTTPS and disposable storage. No deployment configuration changed.
+
 ## Behavior Slices
 
 | Goal | Items | Type |
