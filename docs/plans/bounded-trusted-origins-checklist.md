@@ -66,7 +66,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
 
 ## Operator experience
 
-- [ ] C08 `[backend]` Return distinct safe creation-denial messages from `src/lib/MongodbService.ts` (`topicPOST`) using `src/lib/messages.ts`. Keep the approved status codes and omit raw referrers and configured lists. Verify in T03.
+- [x] C08 `[backend]` Return distinct safe creation-denial messages from `src/lib/MongodbService.ts` (`topicPOST`) using `src/lib/messages.ts`. Keep the approved status codes and omit raw referrers and configured lists. Verify in T03.
   - Depends on C03.
   - Trace
     - “Distinguish invalid origin, page restriction and disabled creation without exposing full referrers or configured lists.” (Configuration review and rollout)

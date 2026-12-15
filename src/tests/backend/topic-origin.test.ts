@@ -144,3 +144,26 @@ test("bounded siblings can create nested topics but a lookalike cannot", async (
   await post({ Origin: site }, 403, { origin: [site, site] })
   await post({ Referer: "https://user@blog.example.org/blog/1" }, 403)
 })
+
+test("denial messages distinguish origin, page and policy without disclosing settings", async () => {
+  const headers = { Origin: site, Referer: site + "/confidential" }
+  const denied = setup(site, "blog.example.org/private/**")
+  expect(
+    (await denied({ Origin: "https://other.example.org" }, 403)).body
+  ).toBe("Topic creation requires a trusted origin")
+  expect((await denied(headers, 403)).body).toBe(
+    "Topic creation is restricted on this page"
+  )
+  const disabled = setup(site, undefined, false)
+  expect((await disabled(headers, 401)).body).toBe(
+    "Only administrators can create topics"
+  )
+  expect(
+    (
+      await disabled(
+        { ...headers, Authorization: "Bearer " + getAuthToken("member") },
+        403
+      )
+    ).body
+  ).toBe("Only administrators can create topics")
+})

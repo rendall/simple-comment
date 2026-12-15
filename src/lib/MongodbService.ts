@@ -59,6 +59,9 @@ import {
   error401BadCredentials,
   error401UserNotAuthenticated,
   error403Forbidden,
+  error403TopicOrigin,
+  error403TopicPage,
+  errorTopicCreationDisabled,
   error403ForbiddenToModify,
   error403UserNotAuthorized,
   error404CommentNotFound,
@@ -1365,16 +1368,12 @@ export class MongodbService extends AbstractDbService {
   ): Promise<Success<Topic> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
 
-    if (!authUser && !policy.canFirstVisitCreateTopic) {
-      return error401UserNotAuthenticated
+    if (!getUserRole(authUser).isAdmin) {
+      if (!policy.canFirstVisitCreateTopic)
+        return errorTopicCreationDisabled(!!authUser)
+      if (source === "restricted") return error403TopicPage
+      if (source !== "allowed") return error403TopicOrigin
     }
-
-    const { isAdmin } = getUserRole(authUser)
-    if (!policy.canFirstVisitCreateTopic && !isAdmin) {
-      return error403UserNotAuthorized
-    }
-
-    if (!isAdmin && source !== "allowed") return error403UserNotAuthorized
 
     const hasInvalidCharacters = newTopic.id.match(/[^a-z0-9-]/)
     if (hasInvalidCharacters) {
