@@ -35,7 +35,8 @@ import { getBackendEnv } from "./env"
 import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
 import { SESSION_COOKIE_NAME } from "./session-cookie"
 
-const { allowOrigin, jwtSecret, moderatorId } = getBackendEnv()
+const { allowOrigin, jwtSecret, moderatorId, topicCreationAllowedPages } =
+  getBackendEnv()
 
 export type NetlifyRequest = APIGatewayEvent & { rawUrl?: string }
 
@@ -277,10 +278,7 @@ export const normalizeAllowedOrigin = (allowedOriginPattern: string) =>
  * @param {string[]} allowedPatterns
  * @returns {boolean}
  */
-export const isAllowedReferer = (
-  url: string,
-  allowedPatterns: string[] = getAllowedOrigins()
-) =>
+export const isAllowedReferer = (url: string, allowedPatterns: string[]) =>
   picomatch.isMatch(
     normalizeUrl(url),
     [
@@ -299,7 +297,8 @@ export const isTopicPageAllowed = (
   try {
     const patterns = pages.split(",").map(entry => entry.trim())
     for (const pattern of patterns) {
-      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern)) return false
+      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern))
+        return false
       picomatch.makeRe(pattern, { strictBrackets: true })
       normalizeAllowedOrigin(pattern)
     }
@@ -509,6 +508,12 @@ const httpOrigin = (value?: string) => {
   }
 }
 
+const refererOrigin = (value: string) => {
+  if (/[\\\s,#]/.test(value)) return undefined
+  const authority = /^https?:\/\/[^/?]+/.exec(value)?.[0]
+  return authority && authority === httpOrigin(value) ? authority : undefined
+}
+
 type ProvenanceRequest = Pick<NetlifyRequest, "rawUrl"> &
   Partial<Pick<NetlifyRequest, "multiValueHeaders">>
 
@@ -559,7 +564,7 @@ export const getRequestProvenance = (
   if (fetchSite === "same-origin") return "trusted"
 
   const referer = readProvenanceHeader(headers, multiValueHeaders, "referer")
-  const source = origin ?? httpOrigin(referer ?? undefined)
+  const source = origin ?? (referer && refererOrigin(referer))
   if (
     source &&
     (source === httpOrigin(event.rawUrl) ||
@@ -572,6 +577,32 @@ export const getRequestProvenance = (
     fetchSite === undefined
     ? "absent"
     : "untrusted"
+}
+
+// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
+export const getTopicCreationSource = (
+  event: ProvenanceRequest,
+  headers: Headers
+): "untrusted" | "restricted" | "allowed" => {
+  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+  const referer = readProvenanceHeader(
+    headers,
+    event.multiValueHeaders,
+    "referer"
+  )
+  if (referer === null) return "untrusted"
+  if (referer !== undefined) {
+    const source = refererOrigin(referer)
+    const origin = readProvenanceHeader(
+      headers,
+      event.multiValueHeaders,
+      "origin"
+    )
+    if (!source || (origin && source !== origin)) return "untrusted"
+  }
+  return isTopicPageAllowed(referer, topicCreationAllowedPages)
+    ? "allowed"
+    : "restricted"
 }
 
 export const getCookieWriteError = (

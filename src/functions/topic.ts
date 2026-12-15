@@ -4,7 +4,7 @@ import {
   getAllowedOrigins,
   getCookieWriteError,
   getAllowOriginHeaders,
-  getHeaderValue,
+  getTopicCreationSource,
   getNewTopicInfo,
   getTargetId,
   getUpdateTopicInfo,
@@ -88,9 +88,11 @@ export const handler = async (event: NetlifyRequest) => {
             })
           )
         if (isDefined(event.body)) {
-          const referer = getHeaderValue(eventHeaders, "Referer")
-          const newTopic = { ...getNewTopicInfo(event.body), referer }
-          return service.topicPOST(newTopic, authUserId)
+          return service.topicPOST(
+            getNewTopicInfo(event.body),
+            authUserId,
+            getTopicCreationSource(event, eventHeaders)
+          )
         } else return new Promise<Error>(resolve => resolve(error400BadRequest))
       }
       case "PUT":

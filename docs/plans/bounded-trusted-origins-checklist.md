@@ -37,7 +37,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C01.
   - Trace
     - “Require a non-root path for path rules.” (First-visit decisions)
-- [ ] C03 `[backend]` Replace mixed-list creation checks in `src/functions/topic.ts` (`handler`) and `src/lib/MongodbService.ts` (`topicPOST`) with the approved first-visit decision. Pass validated header evidence separately from `NewTopic` in `src/lib/simple-comment-types.ts`. Remove the implicit `getAllowedOrigins` fallback in `isAllowedReferer`. Require trusted provenance and the optional page check for every non-admin. Reject malformed, repeated or conflicting referrers even without page restrictions. Preserve the existing policy, role checks and cookie guard. Verify in T02 and T03.
+- [x] C03 `[backend]` Replace mixed-list creation checks in `src/functions/topic.ts` (`handler`) and `src/lib/MongodbService.ts` (`topicPOST`) with the approved first-visit decision. Pass validated header evidence separately from `NewTopic` in `src/lib/simple-comment-types.ts`. Remove the implicit `getAllowedOrigins` fallback in `isAllowedReferer`. Require trusted provenance and the optional page check for every non-admin. Reject malformed, repeated or conflicting referrers even without page restrictions. Preserve the existing policy, role checks and cookie guard. Verify in T02 and T03.
   - Depends on C02.
   - Trace
     - “Never accept trust or a referrer from the request body or persist request evidence.” (First-visit decisions)

@@ -15,7 +15,6 @@ import type {
   PublicSafeUser,
   UpdateUser,
   TokenClaim,
-  NewTopic,
   Email,
   CreateUserPayload,
   GuestProfile,
@@ -31,10 +30,9 @@ import {
   generateCommentId,
   generateGuestChallenge,
   generateGuestId,
-  getAllowedOrigins,
+  type getTopicCreationSource,
   getUserRole,
   hasReadOnlyUserRole,
-  isAllowedReferer,
   isComment,
   isDefined,
   isDeleted,
@@ -43,8 +41,6 @@ import {
   isError,
   isTokenClaim,
   isUser,
-  normalizeAllowedOrigin,
-  normalizeUrl,
   toAdminSafeUser,
   toErrorBody,
   toPublicSafeUser,
@@ -1363,8 +1359,9 @@ export class MongodbService extends AbstractDbService {
    * returns Success 201
    **/
   topicPOST = async (
-    newTopic: NewTopic,
-    authUserId?: UserId
+    newTopic: Topic,
+    authUserId?: UserId,
+    source?: ReturnType<typeof getTopicCreationSource>
   ): Promise<Success<Topic> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
 
@@ -1377,35 +1374,7 @@ export class MongodbService extends AbstractDbService {
       return error403UserNotAuthorized
     }
 
-    if (!isAdmin) {
-      // User is anonymous, public can create topics, and referrer restrictions are true
-      // Let's validate the topic. We do that by comparing the proposed topicId with the `referer` header
-      // They should be the same. If not, reject it
-
-      if (!newTopic.referer) {
-        return error403UserNotAuthorized
-      }
-
-      const allowedOrigins = getAllowedOrigins()
-      const normalizedAllowedOrigins = allowedOrigins.map(
-        normalizeAllowedOrigin
-      )
-      const isAllowed = isAllowedReferer(newTopic.referer, allowedOrigins)
-
-      if (!isAllowed) {
-        const normalizedReferer = normalizeUrl(newTopic.referer)
-
-        if (normalizedAllowedOrigins.length > 1) {
-          const body = `The referer '${normalizedReferer}' does not match any of the expected patterns. Allowed patterns: '${normalizedAllowedOrigins.join(
-            " or "
-          )}'. Please ensure the referer matches one of the allowed patterns.`
-          return { ...error403Forbidden, body }
-        } else {
-          const body = `The referer '${normalizedReferer}' does not match the expected pattern: '${normalizedAllowedOrigins.join()}'. Please ensure the referer matches the allowed pattern.`
-          return { ...error403Forbidden, body }
-        }
-      }
-    }
+    if (!isAdmin && source !== "allowed") return error403UserNotAuthorized
 
     const hasInvalidCharacters = newTopic.id.match(/[^a-z0-9-]/)
     if (hasInvalidCharacters) {
@@ -1416,7 +1385,6 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
-    // remove extraneous information like 'referer'
     const topic: Topic = { ...toTopic(newTopic), dateCreated: new Date() }
 
     const discussions: Collection<Discussion> = (await this.getDb()).collection(
