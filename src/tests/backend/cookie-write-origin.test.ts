@@ -167,6 +167,18 @@ test.each([
     allowed: true,
   },
   {
+    name: "a trusted Referer containing commas and no Origin",
+    enabled: "false",
+    headers: { Referer: `${embedOrigin}/a,b?tags=c,d` },
+    allowed: true,
+  },
+  {
+    name: "two joined referrer URLs and no Origin",
+    enabled: "false",
+    headers: { Referer: `${embedOrigin}/a,b,${otherOrigin}/page` },
+    allowed: false,
+  },
+  {
     name: "a request with no trusted origin evidence",
     enabled: "true",
     headers: {},
@@ -308,5 +320,53 @@ test("keeps public reads and preflight requests available", async () => {
   })
   expect(read).toHaveBeenNthCalledWith(1, "entry", undefined)
   expect(read).toHaveBeenNthCalledWith(2, "entry", cookieUser)
+  expect(write).not.toHaveBeenCalled()
+})
+
+test.each(["true", "false"])(
+  "bounds writes and CORS together (partitioned %s)",
+  async enabled => {
+    const { request, write } = setup(enabled, "https://*.preview.example.org")
+    const Origin = "https://review.preview.example.org"
+    for (const [route, method, suffix] of writeRoutes) {
+      const accepted = await request(route, method, suffix, {
+        Origin,
+        Cookie: cookie(enabled),
+      })
+      expect(accepted.statusCode).toBe(200)
+      expect(accepted.headers).toMatchObject({
+        "Access-Control-Allow-Origin": Origin,
+        "Access-Control-Allow-Credentials": "true",
+      })
+      const denied = await request(route, method, suffix, {
+        Origin: Origin + ".evil.org",
+        Cookie: cookie(enabled),
+      })
+      expect(denied.statusCode).toBe(403)
+      expect(denied.headers).not.toHaveProperty("Access-Control-Allow-Origin")
+      expect(denied.headers).not.toHaveProperty(
+        "Access-Control-Allow-Credentials"
+      )
+    }
+    expect(write).toHaveBeenCalledTimes(writeRoutes.length)
+  }
+)
+
+test("varies resource preflights for trusted and untrusted origins", async () => {
+  const { request, write } = setup("false", "https://*.example.org")
+  const site = "https://review.example.org"
+  for (const route of ["user", "comment", "topic"] as const) {
+    for (const Origin of [otherOrigin, site]) {
+      const response = await request(route, "OPTIONS", "", { Origin })
+      expect(response.statusCode).toBe(200)
+      expect(response.headers?.Vary).toBe("Origin")
+      expect(response.headers?.["Access-Control-Allow-Origin"]).toBe(
+        Origin === site ? site : undefined
+      )
+      expect(response.headers?.["Access-Control-Allow-Credentials"]).toBe(
+        Origin === site ? "true" : undefined
+      )
+    }
+  }
   expect(write).not.toHaveBeenCalled()
 })

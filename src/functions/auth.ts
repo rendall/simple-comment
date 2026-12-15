@@ -14,7 +14,6 @@ import {
   hasBasicScheme,
   REALM,
   getAllowOriginHeaders,
-  getAllowedOrigins,
   getRequestProvenance,
   addHeaders,
   toApiError,
@@ -30,21 +29,11 @@ const service: MongodbService = new MongodbService(
   databaseName
 )
 
-const getAllowHeaders = (event: NetlifyRequest) => {
-  const allowedMethods = {
-    "Access-Control-Allow-Methods": "POST,GET,OPTIONS,DELETE",
-    "Access-Control-Allow-Credentials": "true",
-    "Access-Control-Allow-Headers": "Cookie,Authorization",
-  }
-
-  const eventHeaders = toDefinedHeaders(event.headers)
-  const allowedOriginHeaders = getAllowOriginHeaders(
-    eventHeaders,
-    getAllowedOrigins()
-  )
-  const headers = { ...allowedMethods, ...allowedOriginHeaders }
-  return headers
-}
+const getAllowHeaders = (event: NetlifyRequest) => ({
+  "Access-Control-Allow-Methods": "POST,GET,OPTIONS,DELETE",
+  "Access-Control-Allow-Headers": "Cookie,Authorization",
+  ...getAllowOriginHeaders(event),
+})
 
 export const handler = async (event: NetlifyRequest) => {
   const dirs = event.path.split("/")

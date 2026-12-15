@@ -1,10 +1,9 @@
 import type { NetlifyRequest } from "../lib/backend-utilities"
 import {
   addHeaders,
-  getAllowedOrigins,
   getCookieWriteError,
   getAllowOriginHeaders,
-  getHeaderValue,
+  getTopicCreationSource,
   getNewTopicInfo,
   getTargetId,
   getUpdateTopicInfo,
@@ -37,20 +36,11 @@ const service: MongodbService = new MongodbService(
   databaseName
 )
 
-const getAllowHeaders = (event: NetlifyRequest) => {
-  const allowHeaders = {
-    "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "Access-Control-Allow-Credentials": "true",
-    "Access-Control-Allow-Headers": "Cookie,Authorization",
-  }
-  const eventHeaders = toDefinedHeaders(event.headers)
-  const allowedOriginHeaders = getAllowOriginHeaders(
-    eventHeaders,
-    getAllowedOrigins()
-  )
-  const headers = { ...allowHeaders, ...allowedOriginHeaders }
-  return headers
-}
+const getAllowHeaders = (event: NetlifyRequest) => ({
+  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+  "Access-Control-Allow-Headers": "Cookie,Authorization",
+  ...getAllowOriginHeaders(event),
+})
 
 export const handler = async (event: NetlifyRequest) => {
   const dirs = event.path.split("/")
@@ -88,9 +78,11 @@ export const handler = async (event: NetlifyRequest) => {
             })
           )
         if (isDefined(event.body)) {
-          const referer = getHeaderValue(eventHeaders, "Referer")
-          const newTopic = { ...getNewTopicInfo(event.body), referer }
-          return service.topicPOST(newTopic, authUserId)
+          return service.topicPOST(
+            getNewTopicInfo(event.body),
+            authUserId,
+            getTopicCreationSource(event, eventHeaders)
+          )
         } else return new Promise<Error>(resolve => resolve(error400BadRequest))
       }
       case "PUT":

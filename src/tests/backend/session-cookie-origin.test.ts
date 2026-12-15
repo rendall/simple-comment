@@ -580,3 +580,68 @@ describe.each([false, true])("verify sessions with partitioning=%s", mode => {
     expect(response).toMatchObject(error500InternalServerError)
   })
 })
+
+test.each([true, false])(
+  "uses bounded trust for session changes (partitioned %s)",
+  async partitioned => {
+    const { request } = setup(
+      partitioned,
+      " https://*.preview.example.org , * "
+    )
+    const origin = "https://a.preview.example.org"
+    for (const [route, method, , status] of routes) {
+      const allowed = await request(
+        route,
+        method,
+        { Origin: origin, Authorization: basic },
+        { multiValueHeaders: { origin: [origin] } }
+      )
+      expect(allowed.statusCode).toBe(status)
+      expect(allowed.headers).toMatchObject({
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
+      })
+      const denied = await request(route, method, {
+        Origin: siblingOrigin,
+        Authorization: basic,
+      })
+      expect(denied.statusCode).toBe(403)
+      expect(denied.headers?.["Access-Control-Allow-Origin"]).toBe("*")
+      expect(
+        denied.headers?.["Access-Control-Allow-Credentials"]
+      ).toBeUndefined()
+      expect(denied.headers?.["Set-Cookie"]).toBeUndefined()
+    }
+  }
+)
+
+test("allows credential-free preflight and exposes the signed-out 401", async () => {
+  const { request, expectNoServiceCalls } = setup(
+    false,
+    "https://*.example.org"
+  )
+  const Origin = "https://review.example.org"
+  for (const route of ["verify", "auth", "gauth"] as const) {
+    for (const source of [Origin, siblingOrigin]) {
+      const response = await request(route, "OPTIONS", { Origin: source })
+      expect(response.statusCode).toBe(200)
+      expect(response.headers?.Vary).toBe("Origin")
+      expect(response.headers?.["Access-Control-Allow-Origin"]).toBe(
+        source === Origin ? Origin : undefined
+      )
+      expect(response.headers?.["Access-Control-Allow-Credentials"]).toBe(
+        source === Origin ? "true" : undefined
+      )
+    }
+  }
+  expect(await request("verify", "GET", { Origin })).toMatchObject({
+    statusCode: 401,
+    headers: {
+      "Cache-Control": "no-store",
+      Vary: "Origin",
+      "Access-Control-Allow-Origin": Origin,
+      "Access-Control-Allow-Credentials": "true",
+    },
+  })
+  expectNoServiceCalls()
+})

@@ -1,6 +1,7 @@
 /** Server-side utilities.  Using any of these in the front end will lead to darkness and despair. */
 import type { APIGatewayEvent } from "aws-lambda"
 import crypto from "crypto"
+import { parse as parseDomain } from "tldts"
 import * as jwt from "jsonwebtoken"
 import * as picomatch from "picomatch"
 import type {
@@ -35,7 +36,8 @@ import { getBackendEnv } from "./env"
 import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
 import { SESSION_COOKIE_NAME } from "./session-cookie"
 
-const { allowOrigin, jwtSecret, moderatorId } = getBackendEnv()
+const { allowOrigin, jwtSecret, moderatorId, topicCreationAllowedPages } =
+  getBackendEnv()
 
 export type NetlifyRequest = APIGatewayEvent & { rawUrl?: string }
 
@@ -223,32 +225,97 @@ export const addHeaders = (
   },
   headers: Headers
 ) => {
-  const resHeaders = res?.headers ?? {}
-
-  if (res?.body) {
-    const isJSON = typeof res.body === "object"
-    const contentType = isJSON ? "application/json" : "text/plain"
-    const body = isJSON ? JSON.stringify(res.body) : res.body
-
-    return {
-      ...res,
-      body,
-      headers: { ...resHeaders, ...headers, "Content-Type": contentType },
+  const merged: Headers = { ...res.headers, ...headers }
+  if (headers.Vary && res.headers) {
+    const fields = new Map<string, string>()
+    for (const source of [res.headers, headers]) {
+      for (const [name, value] of Object.entries(source)) {
+        if (name.toLowerCase() !== "vary") continue
+        delete merged[name]
+        for (const token of value.split(",").map(field => field.trim())) {
+          const key = token.toLowerCase()
+          if (key && !fields.has(key)) fields.set(key, token)
+        }
+      }
     }
-  } else
-    return {
-      ...res,
-      headers: { ...resHeaders, ...headers },
-    }
+    merged.Vary = fields.has("*") ? "*" : [...fields.values()].join(", ")
+  }
+  if (!res.body) return { ...res, headers: merged }
+  const isJSON = typeof res.body === "object"
+  merged["Content-Type"] = isJSON ? "application/json" : "text/plain"
+  return {
+    ...res,
+    headers: merged,
+    body: isJSON ? JSON.stringify(res.body) : res.body,
+  }
 }
-
-const getOrigin = (headers: Headers) => getHeaderValue(headers, "origin")
 
 export const getAllowedOrigins = () =>
   allowOrigin
     .split(",")
     .map(origin => origin.trim())
     .filter(origin => origin.length > 0)
+
+const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
+
+// Require a serialized origin. URL alone also accepts paths, credentials and rewrites.
+const parseOrigin = (value: string) => {
+  try {
+    const url = new URL(value)
+    if (
+      !/^https?:$/.test(url.protocol) ||
+      url.origin !== value ||
+      url.port === "0"
+    )
+      return
+    const name = url.hostname.replace(/\.$/, "")
+    if (
+      name.length > 253 ||
+      (!name.startsWith("[") &&
+        !name.split(".").every(label => dnsLabel.test(label)))
+    )
+      return
+    return url
+  } catch {
+    return undefined
+  }
+}
+
+const matchesOrigin = (url: URL, entries: string[]) => {
+  if (entries.includes(url.origin)) return true
+  const dot = url.hostname.indexOf(".")
+  if (dot < 1 || url.hostname.endsWith(".")) return false
+  const label = url.hostname.slice(0, dot)
+  const parent = url.hostname.slice(dot + 1)
+  // Compare the entire literal tail, including the port, before consulting suffix data.
+  const tail = url.host.slice(dot)
+  const start = url.protocol + "//*"
+  const matches = entries.some(entry => {
+    if (!entry.startsWith(start) || !entry.endsWith(tail)) return false
+    const ending = entry.slice(start.length, -tail.length)
+    return (
+      ending === "" ||
+      (ending.startsWith("--") &&
+        dnsLabel.test(ending.slice(2)) &&
+        label.endsWith(ending) &&
+        dnsLabel.test(label.slice(0, -ending.length)))
+    )
+  })
+  if (!matches) return false
+  const base = parseDomain(parent, { allowPrivateDomains: true })
+  const candidate = parseDomain(url.hostname, { allowPrivateDomains: true })
+  return Boolean(
+    base.isIcann &&
+    candidate.isIcann &&
+    base.domain &&
+    base.domain === candidate.domain
+  )
+}
+
+export const matchesTrustedOrigin = (origin: string, entries: string[]) => {
+  const url = parseOrigin(origin)
+  return !!url && matchesOrigin(url, entries)
+}
 
 /** Normalize a url for allowedReferer test
  * - strips hash and query parameters
@@ -277,10 +344,7 @@ export const normalizeAllowedOrigin = (allowedOriginPattern: string) =>
  * @param {string[]} allowedPatterns
  * @returns {boolean}
  */
-export const isAllowedReferer = (
-  url: string,
-  allowedPatterns: string[] = getAllowedOrigins()
-) =>
+export const isAllowedReferer = (url: string, allowedPatterns: string[]) =>
   picomatch.isMatch(
     normalizeUrl(url),
     [
@@ -289,34 +353,56 @@ export const isAllowedReferer = (
     ].filter(pattern => pattern.length > 0)
   )
 
-/** Returns the proper headers for Access-Control-Allow-Origin
- * as set in .env and as determined by the Request Origin header
- *
- * If allowed origin is '*" will return that header
- *
- * If allowed origin list matches origin, will return that header + vary:origin
- *
- * If no match will return {}
- *
- * @param headers
- * @param allowedOrigins
- * @returns
- */
-export const getAllowOriginHeaders = (
-  headers: Headers,
-  allowedOrigins: string[] = []
-):
-  | Record<string, never>
-  | { "Access-Control-Allow-Origin": string; Vary?: "Origin" } => {
-  // This function needs to return two headers if there
-  // is an exact match and *no* headers if there is not!
-  if (allowedOrigins.includes("*"))
-    return { "Access-Control-Allow-Origin": "*" }
+// A browser may reduce a nested URL to its origin. Never infer a path from "/".
+export const isTopicPageAllowed = (
+  referer: string | undefined,
+  pages: string | undefined
+) => {
+  if (pages === undefined) return true
+  if (!referer) return false
+  try {
+    const patterns = pages.split(",").map(entry => entry.trim())
+    for (const pattern of patterns) {
+      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern))
+        return false
+      picomatch.makeRe(pattern, { strictBrackets: true })
+      normalizeAllowedOrigin(pattern)
+    }
+    const root = new URL(referer).pathname === "/"
+    const eligible = root
+      ? patterns.filter(
+          pattern => !pattern.replace(/^https?:\/\//i, "").includes("/")
+        )
+      : patterns
+    return isAllowedReferer(referer, eligible)
+  } catch {
+    // Invalid configuration must never disable the restriction.
+    return false
+  }
+}
 
-  const origin = getOrigin(headers)
-  if (isDefined(origin) && allowedOrigins.includes(origin))
-    return { "Access-Control-Allow-Origin": origin, Vary: "Origin" }
-  return {}
+// A public CORS grant never authorizes credentials or request provenance.
+export const getAllowOriginHeaders = (
+  event: Pick<NetlifyRequest, "headers"> &
+    Partial<Pick<NetlifyRequest, "multiValueHeaders">>,
+  allowedOrigins = getAllowedOrigins()
+): Headers => {
+  const origin = readProvenanceHeader(
+    toDefinedHeaders(event.headers),
+    event.multiValueHeaders,
+    "origin"
+  )
+  const url = origin && parseOrigin(origin)
+  if (!url) return { Vary: "Origin" }
+  if (matchesOrigin(url, allowedOrigins))
+    return {
+      "Access-Control-Allow-Origin": url.origin,
+      "Access-Control-Allow-Credentials": "true",
+      Vary: "Origin",
+    }
+  return allowedOrigins.includes("*")
+    ? { "Access-Control-Allow-Origin": "*", Vary: "Origin" }
+    : { Vary: "Origin" }
 }
 
 const parseAuthHeaderValue = (
@@ -482,6 +568,14 @@ const httpOrigin = (value?: string) => {
   }
 }
 
+const refererOrigin = (value: string) => {
+  // Commas are valid in paths and queries. Reject an apparent second URL
+  // even when a proxy joins two Referer values without a space.
+  if (/[\\\s#]/.test(value) || /,https?:\/\//i.test(value)) return undefined
+  const authority = /^https?:\/\/[^/?]+/.exec(value)?.[0]
+  return authority && parseOrigin(authority)?.origin
+}
+
 type ProvenanceRequest = Pick<NetlifyRequest, "rawUrl"> &
   Partial<Pick<NetlifyRequest, "multiValueHeaders">>
 
@@ -517,10 +611,7 @@ export const getRequestProvenance = (
 ): "trusted" | "absent" | "untrusted" => {
   const { multiValueHeaders } = event
   const origin = readProvenanceHeader(headers, multiValueHeaders, "origin")
-  if (
-    origin === null ||
-    (origin !== undefined && origin !== httpOrigin(origin))
-  )
+  if (origin === null || (origin !== undefined && !parseOrigin(origin)))
     return "untrusted"
 
   // This browser header also works when a local reverse proxy changes the host.
@@ -532,11 +623,11 @@ export const getRequestProvenance = (
   if (fetchSite === "same-origin") return "trusted"
 
   const referer = readProvenanceHeader(headers, multiValueHeaders, "referer")
-  const source = origin ?? httpOrigin(referer ?? undefined)
+  const source = origin ?? (referer && refererOrigin(referer))
   if (
     source &&
     (source === httpOrigin(event.rawUrl) ||
-      getAllowedOrigins().includes(source))
+      matchesTrustedOrigin(source, getAllowedOrigins()))
   )
     return "trusted"
 
@@ -545,6 +636,32 @@ export const getRequestProvenance = (
     fetchSite === undefined
     ? "absent"
     : "untrusted"
+}
+
+// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
+export const getTopicCreationSource = (
+  event: ProvenanceRequest,
+  headers: Headers
+): "untrusted" | "restricted" | "allowed" => {
+  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+  const referer = readProvenanceHeader(
+    headers,
+    event.multiValueHeaders,
+    "referer"
+  )
+  if (referer === null) return "untrusted"
+  if (referer !== undefined) {
+    const source = refererOrigin(referer)
+    const origin = readProvenanceHeader(
+      headers,
+      event.multiValueHeaders,
+      "origin"
+    )
+    if (!source || (origin && source !== origin)) return "untrusted"
+  }
+  return isTopicPageAllowed(referer, topicCreationAllowedPages)
+    ? "allowed"
+    : "restricted"
 }
 
 export const getCookieWriteError = (
