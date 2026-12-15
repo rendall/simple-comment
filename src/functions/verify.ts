@@ -44,6 +44,8 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
       headers
     )
 
+  if (event.httpMethod === "OPTIONS") return addHeaders(success200OK, headers)
+
   const eventHeaders = toDefinedHeaders(event.headers)
 
   const cookieToken = getCookieToken(event)
@@ -65,8 +67,6 @@ export const handler: Handler = async (event: APIGatewayEvent) => {
         return cookieToken === null
           ? Promise.resolve(error401UserNotAuthenticated)
           : service.verifyGET(token)
-      case "OPTIONS":
-        return new Promise<Success>(resolve => resolve({ ...success200OK }))
       default:
         return new Promise<Error>(resolve => resolve(error405MethodNotAllowed))
     }

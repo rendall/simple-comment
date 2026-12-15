@@ -59,7 +59,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C05.
   - Trace
     - “Merge `Origin` into `Vary` case-insensitively on allowed, denied and absent-Origin responses.” (Browser requests and authorization)
-- [ ] C07 `[backend]` Handle valid preflight before the credential guard in `src/functions/verify.ts` (`handler`). Preserve path checks, route limits, signed-out GET 401 and no-store behavior. Verify in T04 and T07.
+- [x] C07 `[backend]` Handle valid preflight before the credential guard in `src/functions/verify.ts` (`handler`). Preserve path checks, route limits, signed-out GET 401 and no-store behavior. Verify in T04 and T07.
   - Depends on C06.
   - Trace
     - “Handle valid `OPTIONS /verify` before the missing-credential rejection.” (Browser requests and authorization)

@@ -614,3 +614,34 @@ test.each([true, false])(
     }
   }
 )
+
+test("allows credential-free preflight and exposes the signed-out 401", async () => {
+  const { request, expectNoServiceCalls } = setup(
+    false,
+    "https://*.example.org"
+  )
+  const Origin = "https://review.example.org"
+  for (const route of ["verify", "auth", "gauth"] as const) {
+    for (const source of [Origin, siblingOrigin]) {
+      const response = await request(route, "OPTIONS", { Origin: source })
+      expect(response.statusCode).toBe(200)
+      expect(response.headers?.Vary).toBe("Origin")
+      expect(response.headers?.["Access-Control-Allow-Origin"]).toBe(
+        source === Origin ? Origin : undefined
+      )
+      expect(response.headers?.["Access-Control-Allow-Credentials"]).toBe(
+        source === Origin ? "true" : undefined
+      )
+    }
+  }
+  expect(await request("verify", "GET", { Origin })).toMatchObject({
+    statusCode: 401,
+    headers: {
+      "Cache-Control": "no-store",
+      Vary: "Origin",
+      "Access-Control-Allow-Origin": Origin,
+      "Access-Control-Allow-Credentials": "true",
+    },
+  })
+  expectNoServiceCalls()
+})

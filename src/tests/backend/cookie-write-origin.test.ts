@@ -339,3 +339,22 @@ test.each(["true", "false"])(
     expect(write).toHaveBeenCalledTimes(writeRoutes.length)
   }
 )
+
+test("varies resource preflights for trusted and untrusted origins", async () => {
+  const { request, write } = setup("false", "https://*.example.org")
+  const site = "https://review.example.org"
+  for (const route of ["user", "comment", "topic"] as const) {
+    for (const Origin of [otherOrigin, site]) {
+      const response = await request(route, "OPTIONS", "", { Origin })
+      expect(response.statusCode).toBe(200)
+      expect(response.headers?.Vary).toBe("Origin")
+      expect(response.headers?.["Access-Control-Allow-Origin"]).toBe(
+        Origin === site ? site : undefined
+      )
+      expect(response.headers?.["Access-Control-Allow-Credentials"]).toBe(
+        Origin === site ? "true" : undefined
+      )
+    }
+  }
+  expect(write).not.toHaveBeenCalled()
+})
