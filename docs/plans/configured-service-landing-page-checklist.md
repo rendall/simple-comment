@@ -291,7 +291,8 @@ The engineer records evidence in the implementation PR. For any outstanding host
   - Trace:
     - “The maintainer reviews desktop and mobile, verifies test persistence across disposable deployments and confirms external commenting.” (Phase Closeout)
 
-- [ ] R04 `[production review]` After the corresponding production deployment, record the maintainer’s confirmation that the default server shows the same entrance and [simplecomment.org](https://simplecomment.org/) uses the ordinary widget and intended API. Identify the deployed revision. Record the result without making any production changes.
+- [x] R04 `[production review]` After the corresponding production deployment, record the maintainer’s confirmation that the default server shows the same entrance and [simplecomment.org](https://simplecomment.org/) uses the ordinary widget and intended API. Identify the deployed revision. Record the result without making any production changes.
+  - Passed on December 16, 2026. The maintainer confirmed R04 after [PR #485](https://github.com/rendall/simple-comment/pull/485) shipped in [209fa7a](https://github.com/rendall/simple-comment/commit/209fa7a0e88316f9c6dac935db3daccfe98a6edb). The [default server](https://simple-comment.netlify.app/) showed the accepted Service Home entrance and [simplecomment.org](https://simplecomment.org/) used the ordinary widget with the intended API.
   - Depends on: R01 and the corresponding production deployment.
   - Trace:
     - “After the corresponding production deployment, the maintainer checks the default server entrance” (Phase Closeout)
