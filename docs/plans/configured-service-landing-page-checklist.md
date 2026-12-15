@@ -273,7 +273,10 @@ The engineer records evidence in the implementation PR. For any outstanding host
 
 ## Remaining review and phase closeout
 
-- [ ] R02 `[hosted review]` Record the maintainer’s disposable deployment rehearsal. Sign in as owner, post a harmless comment and reply, and confirm the same IDs and parent links after a hard reload and another configured deployment. Record both deploy IDs, the unchanged topic ID and the result.
+- [x] R02 `[hosted review]` Record the maintainer’s disposable deployment rehearsal. Sign in as owner, post a harmless comment and reply, and confirm the same IDs and parent links after a hard reload and another configured deployment. Record both deploy IDs, the unchanged topic ID and the result.
+  - Accepted using the [#495 final runbook](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063). All three disposable deployments ran [6d973b3](https://github.com/rendall/simple-comment/commit/6d973b3cb65bb5dba529fda05d7fa766c4ae3389). On [preview 6b217a91314ff605acc7f4f9](https://app.netlify.com/projects/simple-comment/deploys/6b217a91314ff605acc7f4f9) the test owner signed in, posted and replied in Test, reloaded and signed out.
+  - [Rebuild 6b217d0a3e5cf6e405392ce7](https://app.netlify.com/projects/simple-comment/deploys/6b217d0a3e5cf6e405392ce7) returned the same topic `simple-comment-installation-test`, comment `simple-comment-in_680-3qfk-c29kr` and reply `680-3qfk-c29kr_y5w-3qfq-c29kr` with both parent links intact. [Branch 6b21840bcf24853a89c10128](https://app.netlify.com/projects/simple-comment/deploys/6b21840bcf24853a89c10128) read those records. Both APIs also returned the branch's new comment and reply.
+  - On [89fb661](https://github.com/rendall/simple-comment/commit/89fb6613924da8f3accc2f4016bfbe90c2f30595) with master merged, local Chromium 158 verified a cache-disabled reload at 1440 and 390 CSS pixels. The same topic retained comment `simple-comment-inst_kd5-3j-c29ks` and reply `kd5-3j-c29ks_gmb-3j-c29ks` with the original parent links.
   - Depends on: R01.
   - Trace:
     - “A hard reload and a subsequent deployment retrieve the same records from the same topic.” (Acceptance Criteria)
