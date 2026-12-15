@@ -106,7 +106,8 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C07.
   - Trace
     - “Check OPTIONS, success, 401 and 403 responses and cache behavior in both origin orders.” (Validation strategy)
-- [ ] T05 `[security]` Verify `src/tests/backend/{session-cookie-origin,cookie-write-origin,policyEnforcement}.test.ts` for both cookie modes. Exercise login, guest issuance/replacement, logout, post/edit/delete and moderation, cookie precedence, Bearer-only permissions, the token-only guest exception and same-origin proxy. Confirm rejected sessions and writes have no side effects.
+- [x] T05 `[security]` Verify `src/tests/backend/{session-cookie-origin,cookie-write-origin,policyEnforcement}.test.ts` for both cookie modes. Exercise login, guest issuance/replacement, logout, post/edit/delete and moderation, cookie precedence, Bearer-only permissions, the token-only guest exception and same-origin proxy. Confirm rejected sessions and writes have no side effects.
+  - Evidence — Both session modes passed the session and cookie-write suites. Untrusted siblings were denied on every write route with no service call. Existing authorization, token-only, role and moderation cases remain covered. The browser check below also exercised a disallowed sibling with a live cookie.
   - Depends on C05.
   - Trace
     - “Verify denied writes leave storage and cookies unchanged.” (Validation strategy)
