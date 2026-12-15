@@ -126,7 +126,8 @@ If the signing key is exposed or you need to invalidate tokens signed with it, r
 
 | Variable                 | Value and example                                                                                                                                                            | Availability                 | Sensitivity   |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
-| `ALLOW_ORIGIN`           | Comma-separated trusted origins and, where needed, topic-creation patterns. Required. See below.                                                                             | Functions                    | Configuration |
+| `ALLOW_ORIGIN` | Required. Exact origins and optional bounded hostname wildcards. | Functions | Configuration |
+| `TOPIC_CREATION_ALLOWED_PAGES` | Optional. Additional page limits for automatic discussion creation. | Functions | Configuration |
 | `PARTITIONED_COOKIES`    | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`.                                                         | Functions                    | Configuration |
 | `SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API. | Builds; local frontend build | Public        |
 
@@ -158,14 +159,38 @@ Once your configured service is published, follow [Add comments to your website]
 
 #### Allowed origins and new discussions
 
-`ALLOW_ORIGIN` configures cross-origin API access, trusted embed origins, and automatic discussion creation.
+**Start with your websites.** For a blog at `https://blog.example.org`, this single setting lets visitors start discussions on nested articles under the default [participation policy](POLICY.md).
 
-- **Session cookies and signed-in writes.** Sign-in, guest session issuance and logout require trusted origin evidence even when the request starts without a session cookie. The same rules apply when a browser uses its session cookie to write. The API trusts its own origin and exact embed origins listed in `ALLOW_ORIGIN` in either cookie mode. Account permissions and moderation still govern the requested operation. A rejected origin check returns HTTP 403. Bearer-only resource requests use token authorization. [Authentication API](API.md#auth)
-- **Creation of new discussions.** For automatic topic creation, the server checks the referring page against allowed patterns. It normalizes the address (including removing protocol, query, hash and directory index) and matches it using glob patterns. A browser may send just an origin or the full referring address. If needed, add a pattern such as `blog.example.com/**` alongside the exact origin. A missing referrer can prevent automatic creation.
+```dotenv
+ALLOW_ORIGIN=https://blog.example.org
+```
 
-For local Vite and Netlify development, the relative API URL lets the widget use the browser's same-origin evidence through the proxy. Include the actual frontend origin in `ALLOW_ORIGIN` for local discussion creation. [Local development](DEVELOPMENT.md#frontend-builddev-workflow)
+The installer lists exact origins. Separate entries with commas. Surrounding spaces are ignored. Use the browser’s lowercase HTTP or HTTPS origin, including any nondefault port (1–65535). Omit default ports, trailing slashes, credentials, paths, queries and fragments. Use ASCII domain spelling, including punycode for international names. Invalid entries grant no access. IP literals, localhost, single-label and trailing-dot names are exact-only.
 
-See [MDN's referrer policy explanation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy). Use only your intended website origins and appropriately scoped page patterns. Do not use a blanket `*` to resolve configuration problems. Test a new nested page, not just an existing discussion.
+The API recognizes its own origin independently. For a deployment serving only its own pages, define `ALLOW_ORIGIN=` and use `SIMPLE_COMMENT_API_URL=/.netlify/functions`. An empty origin list authorizes no external clients. The key must still be present in Functions. Check that the host preserves the empty value.
+
+**Authorize a family of sites only if you control every matching host and its code.** To trust the blog and a group of review sites, set the following manually.
+
+```dotenv
+ALLOW_ORIGIN=https://blog.example.org,https://*.preview.example.org
+```
+
+- The wildcard covers one nonempty label such as `pr-42`. It excludes the parent, deeper hosts, other schemes and other ports. Labels are 1–63 ASCII letters, digits or internal hyphens, with at most 253 hostname characters.
+- A prefix rule such as `https://*--review.preview.example.org` requires a valid nonempty label prefix followed by `--review` within the same label. No other wildcard positions are supported.
+- Wildcards require a registrable domain under a known public suffix. Public suffixes themselves, unknown suffixes and known private hosting namespaces are excluded. Use exact reviewed Netlify URLs. A name ending in `--your-site.netlify.app` alone does not establish ownership. Review delegated subdomains and remove stale grants.
+- A literal `*` permits public, noncredentialed CORS only. It never authorizes session changes, cookie writes or first visits. In mixed lists an explicit match now takes priority over `*` regardless of order. Avoid mixing them unless public access is intentional. Browser cookie rules still apply. See [Partitioned sessions](#partitioned-sessions).
+
+**Optionally limit automatic creation.** Omit `TOPIC_CREATION_ALLOWED_PAGES` to allow first visits throughout authorized sites. To limit creation to articles and news on the blog, add this setting.
+
+```dotenv
+TOPIC_CREATION_ALLOWED_PAGES=blog.example.org/articles/**,blog.example.org/news/**
+```
+
+The list applies across all sites, including the server itself. Other sites and pages retain ordinary access to existing discussions. This setting grants no session or site permissions. A defined empty, whitespace-only or malformed list blocks automatic creation. To reserve creation for administrators, set `canFirstVisitCreateTopic` to `false` in [the policy](POLICY.md).
+
+Page rules match the browser’s `Referer` after the trust check. Matching ignores the scheme, `www.`, query and directory index. For example, `www.example.org/blog/index.html` and `example.org/blog` normalize alike. A missing referrer fails a configured restriction. An origin alone can satisfy a host-only rule, never a path rule, even `/**`. Browsers often omit paths across origins. Test with your [referrer policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy). Referrers cannot prove identity or establish that a topic ID belongs to a page.
+
+**Before upgrading a pre-1.0 installation**, review each deployment context. A bare hostname wildcard previously used for page matching can now grant credentialed access. Keep only reviewed clients in `ALLOW_ORIGIN`. Remove redundant all-page globs and move intentional limits to the optional setting, accounting for every intended site. Check whether an exact entry previously limited creation to the root. A root referrer alone cannot distinguish the homepage from a nested page whose path was withheld. Use administrator creation if that distinction matters. Test a new nested page, a denied page and an existing discussion before rollout.
 
 #### Partitioned sessions
 

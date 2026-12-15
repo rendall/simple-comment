@@ -78,7 +78,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C03.
   - Trace
     - “replace `http://localhost:5000,localhost:5000/**` with `http://localhost:5000`” (Configuration review and rollout)
-- [ ] C11 `[docs]` Document the three settings and the pre-1.0 transition in `docs/CONFIGURATION.md`, `docs/POLICY.md`, `docs/INSTALLATION_SECURITY.md` and `docs/TROUBLESHOOTING.md`. Cover explicit versus global grants, exact-only Netlify hosts, delegated code, equivalent page spellings, referrer limitations and cookie modes. Explain the T01 review process without publishing live settings. Verify in T06.
+- [x] C11 `[docs]` Document the three settings and the pre-1.0 transition in `docs/CONFIGURATION.md`, `docs/POLICY.md`, `docs/INSTALLATION_SECURITY.md` and `docs/TROUBLESHOOTING.md`. Cover explicit versus global grants, exact-only Netlify hosts, delegated code, equivalent page spellings, referrer limitations and cookie modes. Explain the T01 review process without publishing live settings. Verify in T06.
   - Depends on C05, C09 and C10.
   - Trace
     - “Explain conditional Referer requirements, wildcard risks, the breaking change and cookie limitations.” (Configuration review and rollout)

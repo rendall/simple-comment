@@ -40,13 +40,13 @@ Open your browser's developer tools. Most browsers offer a **Console** for messa
 
 In the Network tab, find the request to your own comment API. Check its URL and response.
 
-- **CORS error:** verify that the exact origin of your website (scheme, hostname and port) appears in `ALLOW_ORIGIN`, and that your widget uses the intended API address. Check the settings for [your chosen arrangement](INSTALLATION.md#4-add-comments-to-your-website). Redeploy and use the matching widget files.
-- **HTTP 403 on a write while signed in:** the API may have rejected the requesting origin or the user's permission. Verify the origin and cookie-write settings and read the response before changing participation policies. CORS permission and authorization to write are different checks. Wildcards and page patterns do not grant cookie-authenticated write access.
-- **An existing discussion loads, but a new page cannot create one:** confirm the page's actual referrer and topic-creation policy. If the browser sends a full page address, add the appropriate narrowly scoped pattern alongside the exact origin. A missing referrer can prevent automatic creation. See [Allowed origins and new discussions](CONFIGURATION.md#allowed-origins-and-new-discussions). Do not use a blanket wildcard.
+- **CORS error:** verify that the exact origin of your website (scheme, hostname and port) matches an entry in `ALLOW_ORIGIN`, and that your widget uses the intended API address. Check the settings for [your chosen arrangement](INSTALLATION.md#4-add-comments-to-your-website). Redeploy and use the matching widget files.
+- **HTTP 403 on a write while signed in:** the API may have rejected the requesting origin or the user's permission. Verify the origin and cookie-write settings and read the response before changing participation policies. CORS permission and authorization to write are different checks. A literal `*` and page patterns do not grant cookie-authenticated write access.
+- **A new page cannot start a discussion.** Check `canFirstVisitCreateTopic` and the origin of the request. If `TOPIC_CREATION_ALLOWED_PAGES` is set, inspect the browser’s actual `Referer`. An empty list denies creation and an origin alone cannot match a path. Avoid broadening session trust to solve a page restriction. See [Allowed origins and new discussions](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 ### Signing in does not work or does not persist
 
-If the API returns `403` with `Session cookie changes require a trusted origin`, check the API URL and the exact origin of the page starting sign-in or logout. A cross-origin embed needs that exact origin in `ALLOW_ORIGIN`. A `403` that says guest accounts are forbidden points to the site policy for new guests. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions) · [Participation policy](POLICY.md)
+If the API returns `403` with `Session cookie changes require a trusted origin`, check the API URL and the exact origin of the page starting sign-in or logout. A cross-origin embed needs an exact or bounded match in `ALLOW_ORIGIN`. A `403` that says guest accounts are forbidden points to the site policy for new guests. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions) · [Participation policy](POLICY.md)
 
 If guest sign-in returns `405` after an upgrade, check the request method in the Network tab. An older widget can still send `GET /gauth`. Publish the widget files that match the updated API, which expects `POST /gauth`. [Upgrade guide](MAINTENANCE.md#update-your-installation)
 
@@ -54,7 +54,7 @@ If sign-in fails on your own demo, check the configured owner handle and current
 
 If sign-in works on the demo but not your website, check that the widget uses the new API address rather than the original Netlify hostname. The recommended installations use either a subdomain of your own domain or one Netlify project hosting both website and API. Two separate `netlify.app` projects are not the same site.
 
-Check the exact trusted origins and try a fresh browser session. Same-site installations use the default Strict cookie. A browser may refuse to store or send a session cookie between unrelated sites. Use a same-site arrangement with ordinary browser privacy protections enabled. [Cookie mode and hosted verification](CONFIGURATION.md#partitioned-sessions)
+Check the trusted origins and try a fresh browser session. Same-site installations use the default Strict cookie. A browser may refuse to store or send a session cookie between unrelated sites. Use a same-site arrangement with ordinary browser privacy protections enabled. [Cookie mode and hosted verification](CONFIGURATION.md#partitioned-sessions)
 
 ## Comments are held or email does not arrive
 
