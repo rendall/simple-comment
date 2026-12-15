@@ -218,10 +218,11 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
 
 The engineer records evidence in the implementation PR. For any outstanding hosted or maintainer check, leave the item open and document what remains, its owner or tracking issue and the evidence needed. For post-merge checks, carry the open items into the PR handoff. Only a maintainer’s explicit disposition can defer an acceptance requirement. Record its rationale, owner and follow-up link where available.
 
-- [ ] R01 `[evidence]` Prepare the implementation PR for #466 with the tested SHA, build and browser results, asset comparison, sanitized hosted observations and any outstanding acceptance work. Keep secrets and personal data out of the evidence.
+- [x] R01 `[evidence]` Prepare the implementation PR for #466 with the tested SHA, build and browser results, asset comparison, sanitized hosted observations and any outstanding acceptance work. Keep secrets and personal data out of the evidence.
   - Depends on: T12 and T13, subject to the recorded disposition rule above.
   - Trace:
     - “The engineer records the tested revision, build and browser results, asset comparison and sanitized hosted evidence in the implementation PR.” (Phase Closeout)
+  - Evidence — Draft PR prepared for #466. See the PR body for the tested SHA, asset comparison, local HTTPS evidence and pending browser and hosted checks. T09, R02–R04 and G01 remain open.
 
 - [ ] R02 `[hosted review]` Record the maintainer’s disposable deployment rehearsal. Sign in as owner, post a harmless comment and reply, and confirm the same IDs and parent links after a hard reload and another configured deployment. Record both deploy IDs, the unchanged topic ID and the result.
   - Depends on: R01.
