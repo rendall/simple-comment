@@ -95,7 +95,8 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Trace
     - “The API still recognizes same-origin requests.” (Operator contract)
     - “explicit verification of a defined, empty `ALLOW_ORIGIN` through validation and deployment” (Conformance review)
-- [ ] T03 `[topics]` Verify `POST /topic` and persistence with `src/tests/backend/{MongodbService,policyEnforcement,utilities}.test.ts` and handler cases. Exercise first visits on/off, anonymous, guest, member, Bearer and administrator callers, fresh root/nested pages, omitted/invalid/restrictive lists, missing/duplicate/conflicting evidence, body spoofing and a matching page on an untrusted site. Confirm 401/403 distinctions, safe messages, no denied inserts, explicit IDs and unchanged existing discussions.
+- [x] T03 `[topics]` Verify `POST /topic` and persistence with `src/tests/backend/{MongodbService,policyEnforcement,utilities}.test.ts` and handler cases. Exercise first visits on/off, anonymous, guest, member, Bearer and administrator callers, fresh root/nested pages, omitted/invalid/restrictive lists, missing/duplicate/conflicting evidence, body spoofing and a matching page on an untrusted site. Confirm 401/403 distinctions, safe messages, no denied inserts, explicit IDs and unchanged existing discussions.
+  - Evidence — On [a8bc86a](https://github.com/rendall/simple-comment/commit/a8bc86ae7bec7ebc095b18fd04a383cb66f1382b), the handler and MongoDB service suites cover 201 inserts with explicit IDs, no persisted evidence, empty external trust, malformed and conflicting inputs, page denials with no inserts, disabled 401/403 and administrator cookie/Bearer behavior. The focused service and topic run passed 140 tests. MongoDB 7.0.24 was used locally because 8.2.1 could not initialize its CPU topology in this sandbox.
   - Depends on C08 and C05.
   - Trace
     - “Page rules only narrow creation.” (Acceptance criteria)
