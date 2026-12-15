@@ -1,6 +1,6 @@
 # Configured-service landing page
 
-**Status** · Approved for implementation · December 15, 2026
+**Status** · Accepted and archived on December 16, 2026 · Approved for implementation on December 15, 2026
 
 [Issue #466](https://github.com/rendall/simple-comment/issues/466) · [Inspected master at fb27cb6](https://github.com/rendall/simple-comment/tree/fb27cb60473d414f7a4bd3bc04be13f4b2b24344) · [Plan conventions](../norms/plan.md)
 
@@ -103,6 +103,8 @@ The PM can evaluate per-topic visibility and participation rules in a separate p
 - **Independent bundles.** Check the initial JavaScript count in the production asset gate. Compare matched builds and cold browser requests before and after the correction. Verify deferred Markdown, stylesheet and font requests, sign-in without widget startup or topic traffic, and the documented custom build. Compare the widget files with master plus the revised authentication and API sources. Record the distributed size trade-off.
 
 ## Phase Closeout
+
+The maintainer confirmed production acceptance after [PR #485](https://github.com/rendall/simple-comment/pull/485) merged. See the [completed review](configured-service-landing-page-checklist.md#review-and-phase-closeout) for deployment evidence and [#502](https://github.com/rendall/simple-comment/issues/502) for later polish.
 
 The engineer records the tested revision, build and browser results, asset comparison and sanitized hosted evidence in the implementation PR. The maintainer reviews desktop and mobile, verifies test persistence across disposable deployments and confirms external commenting. After the corresponding production deployment, the maintainer checks the default server entrance and [official client](https://simplecomment.org/) as an ordinary embed. Keep this review open until evidence is recorded or the maintainer explicitly defers it with an owner. Then archive the plan and checklist together under `docs/archive/`.
 

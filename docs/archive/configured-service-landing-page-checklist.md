@@ -2,7 +2,7 @@
 
 Source plan: [Configured-service landing page](configured-service-landing-page.md) · [Approved revision](https://github.com/rendall/simple-comment/blob/4852a222b1ecedca97bb23e17cc125621193ac8a/docs/plans/configured-service-landing-page.md) · [#466](https://github.com/rendall/simple-comment/issues/466)
 
-**Status** · Approved for implementation · December 15, 2026
+**Status** · Accepted and archived on December 16, 2026 · Approved for implementation on December 15, 2026
 
 The maintainer approved [the revised checklist](https://github.com/rendall/simple-comment/blob/5377c378cf8be687eac52fff4ef8fe33873e529e/docs/plans/configured-service-landing-page-checklist.md) in the implementation thread. Continue on `plan-service-home` under [the implementation conventions](../norms/implementation.md). Work in slice order, one item per commit. Prepare a focused check before changing behavior. Each “Verify with” reference points to the evidence for that change.
 
@@ -271,7 +271,7 @@ The engineer records evidence in the implementation PR. For any outstanding host
   - Artifact and embed smoke, custom pages, manifests and independent watch rebuilds passed. Chromium verified signed-out startup without a widget global or discussion request, default and explicit topics, configured host and icebreakers. Repeated T13 with the generated embed in both local HTTPS modes, including CSS, fonts, deferred Markdown, posting, reload and logout.
   - `yarn run ci:local` passed all 1,563 tests (51 scripts, 10 environment, 1,118 backend, 291 frontend unit and 93 component) on three CPUs. As in the original evidence, local tests used a loopback interface shim and MongoDB 7.0.24. The sandbox blocked the first database startup. Disabling the Unix socket for the disposable server and using loopback TCP resolved it. No thresholds changed. The Cypress download returned HTTP 403 at this stage. See T09 for the later archive-based run.
 
-## Remaining review and phase closeout
+## Review and phase closeout
 
 - [x] R02 `[hosted review]` Record the maintainer’s disposable deployment rehearsal. Sign in as owner, post a harmless comment and reply, and confirm the same IDs and parent links after a hard reload and another configured deployment. Record both deploy IDs, the unchanged topic ID and the result.
   - Accepted using the [#495 final runbook](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063). All three disposable deployments ran [6d973b3](https://github.com/rendall/simple-comment/commit/6d973b3cb65bb5dba529fda05d7fa766c4ae3389). On [preview 6b217a91314ff605acc7f4f9](https://app.netlify.com/projects/simple-comment/deploys/6b217a91314ff605acc7f4f9) the test owner signed in, posted and replied in Test, reloaded and signed out.
@@ -297,7 +297,8 @@ The engineer records evidence in the implementation PR. For any outstanding host
   - Trace:
     - “After the corresponding production deployment, the maintainer checks the default server entrance” (Phase Closeout)
 
-- [ ] G01 `[governance]` Archive the completed implementation plan and checklist in `docs/archive/`. Preserve approval history, validation evidence and explicitly deferred items with their dispositions and follow-up links. Update affected repository references and mark this item complete in the archived copy.
+- [x] G01 `[governance]` Archive the completed implementation plan and checklist in `docs/archive/`. Preserve approval history, validation evidence and explicitly deferred items with their dispositions and follow-up links. Update affected repository references and mark this item complete in the archived copy.
+  - Archived both documents after R04. The [implementation PR](https://github.com/rendall/simple-comment/pull/485) records final regression results. The approval history, hosted evidence, separate runtime observations and deferrals remain here. [#502](https://github.com/rendall/simple-comment/issues/502) covers subsequent design polish.
   - Depends on: final acceptance of R01, R02, R03 and R04, including any explicit maintainer dispositions. While acceptance is pending, keep both files in `docs/plans/` and leave this item unchecked. Merge alone does not close the phase.
   - Trace:
     - “Then archive the plan and checklist together under `docs/archive/`.” (Phase Closeout)
