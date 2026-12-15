@@ -1,4 +1,8 @@
 /// <reference types="cypress" />
+import { sessionClaim, waitForSignedInDiscussion } from "../../fixtures/session"
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const discussionId = "http-localhost-5000"
 const user = { id: "markdown-author", name: "Markdown author" }
@@ -41,11 +45,11 @@ describe("Comment Markdown in the browser", () => {
 
     cy.intercept("GET", "/.netlify/functions/verify", {
       statusCode: 200,
-      body: { user: user.id, exp: 1721980130, iat: 1690444137 },
-    })
+      body: sessionClaim(user.id),
+    }).as("verifyUser")
     cy.intercept("GET", `/.netlify/functions/user/${user.id}`, {
       statusCode: 200,
-      body: user,
+      body: { ...user, email: "author@example.test" },
     }).as("getSelf")
     cy.intercept("POST", `/.netlify/functions/comment/${discussionId}`, req => {
       expect(req.body).to.equal(posted)
@@ -61,7 +65,7 @@ describe("Comment Markdown in the browser", () => {
     }).as("editComment")
 
     cy.visit("/")
-    cy.wait(["@getSelf", "@getTopic"])
+    waitForSignedInDiscussion(user.id)
     enterText("form.comment-form .comment-field", posted)
     cy.get("form.comment-form .comment-submit-button").click()
     cy.wait("@postComment")
@@ -69,7 +73,7 @@ describe("Comment Markdown in the browser", () => {
     cy.get(`#${id} .comment-markdown`).should("contain.text", "👩🏽‍💻")
 
     cy.reload()
-    cy.wait(["@getSelf", "@getTopic"])
+    waitForSignedInDiscussion(user.id)
     cy.get(`#${id} .overflow-menu-button`).click()
     cy.get(`#${id} .comment-edit-button`).click()
     const editField = `#${id} form.comment-form .comment-field`

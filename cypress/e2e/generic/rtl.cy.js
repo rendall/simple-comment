@@ -1,4 +1,8 @@
 /// <reference types="cypress" />
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
+
 describe("Simple Comment right-to-left rendering", () => {
   beforeEach(() => cy.visit("/"))
 

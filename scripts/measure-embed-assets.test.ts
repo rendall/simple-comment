@@ -127,8 +127,19 @@ test("deferred growth exceeds a combined cap with startup within limits", contex
   )
 })
 
-test("check mode passes a valid graph and identifies a missing asset", context => {
+test("check mode rejects a second initial JS request within byte limits", context => {
   const { directory } = fixture(context)
+  const result = runReporter(directory, "--check-budget")
+  assert.equal(result.status, 1)
+  assert.match(
+    result.stderr,
+    /Expected one initial widget JavaScript file, found 2/
+  )
+})
+
+test("check mode passes a valid graph and identifies a missing asset", context => {
+  const { directory, write } = fixture(context)
+  write("js/simple-comment.js", 'import("./deferred.js")')
   const passing = runReporter(directory, "--check-budget")
   assert.equal(passing.status, 0, passing.stderr)
   assert.match(

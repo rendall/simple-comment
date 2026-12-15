@@ -171,7 +171,7 @@ These steps represent meaningful conceptual milestones.
 
 They are not necessarily separate deployments.
 
-The four steps should be communicated consistently through the installation assistant, documentation, demonstration page and subsequent website-connection experience where appropriate.
+The four steps should be communicated consistently through the installation assistant, documentation, service home and subsequent website-connection experience where appropriate.
 
 ### 3.1 Visual progress indicator
 
@@ -229,7 +229,7 @@ The installer begins with an accomplishment already behind them.
 
 The installation assistant is the first page of the user's own Simple Comment installation. It is effectively the product's first-run experience.
 
-It should be attractive, welcoming, restrained and visually consistent with the [Simple Comment demonstration page](https://simple-comment-org.netlify.app/).
+It should be attractive, welcoming, restrained and visually consistent with the [Simple Comment demonstration page](https://simplecomment.org/).
 
 The design should inherit the established visual identity of the demonstration page, including:
 
@@ -718,7 +718,7 @@ Rehearse a candidate deployment that fails after successful database preparation
 
 ### 9.6 Successful deployment
 
-A successful configured deployment replaces the static welcome experience at the installation's main URL with the normal Simple Comment demonstration page.
+A successful configured deployment replaces the Installation Assistant at the server’s main address with a simple sign-in page. The official demonstration lives at [simplecomment.org](https://simplecomment.org/) and uses the same widget as other client websites.
 
 The installation and help resources remain available at their own stable addresses.
 
@@ -730,24 +730,17 @@ The installer now has a running copy of Simple Comment and can sign in as its ow
 
 ## 10. Try Simple Comment
 
-The demonstration page is not merely a showcase of the software. In a newly configured installation, it is the installer's first opportunity to experience their own comment service.
+The installer selects **Sign in**, enters the owner credentials from setup and opens **Test your installation**. The service home also offers **Connect your website**, **Help and documentation** and **Sign out**.
 
-The page should encourage the installer to sign in and post their first comment.
-
-Successfully posting a comment should ordinarily be sufficient confirmation for the installer. We should not require them to prove that the application is telling the truth.
+Administrators and the owner can return to Test after an upgrade. It uses the ordinary discussion components and the stable topic `simple-comment-installation-test`. The usual API policies apply, including public reads by default. Explain visibility and possible email notifications before inviting someone to post a harmless comment and reload.
 
 If the application cannot save the comment, it should communicate that failure clearly and preserve the user's input where appropriate.
 
 The current implementation acknowledges a successful database insertion before returning a successful comment-creation response. However, the visibility and usefulness of posting-error messages require verification.
 
-Refreshing the page remains an important engineering verification step because it independently exercises the read path and session persistence.
+For engineering verification, confirm the same comment and reply return after reload and redeployment. Exercise session persistence and failure handling separately.
 
-The distinction is:
-
-- **Installation experience:** Sign in and successfully post a comment.
-- **Engineering verification:** Also reload, retrieve the saved comment, confirm session persistence and exercise the relevant failure paths.
-
-The demonstration page should provide a natural next step into Connect.
+The installer can return to the service home to copy the embed under **Connect your website**.
 
 ---
 
@@ -755,9 +748,9 @@ The demonstration page should provide a natural next step into Connect.
 
 Connecting Simple Comment to the intended website is a distinct guided task.
 
-A working demonstration does not necessarily establish that the same configuration will work on another website.
+Test confirms commenting on the server site. Verify posting and sign-in on the intended client website separately.
 
-The Connect experience should begin with a comprehensible question:
+The Installation Assistant asks for client sites during setup. Further guided connection work in #448 should start with the question below.
 
 **Where should comments appear?**
 

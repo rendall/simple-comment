@@ -431,6 +431,87 @@ describe("Comment moderation", () => {
       } as APIGatewayEvent)
   }
 
+  test("the installation topic has ordinary access and moderation rules", async () => {
+    const request = createRequest()
+    const testId = "simple-comment-installation-test"
+    await comments.insertOne({ ...discussion, id: testId })
+    const listing = await request("topic", "GET", "")
+    expect(listing.statusCode).toBe(200)
+    expect(JSON.parse(String(listing.body))).toEqual(
+      expect.arrayContaining(
+        [discussion.id, testId].map(id => expect.objectContaining({ id }))
+      )
+    )
+
+    for (const id of [discussion.id, testId]) {
+      const post = await request("comment", "POST", id, author, "Sample")
+      expect(post.statusCode).toBe(201)
+      const root = JSON.parse(String(post.body))
+      const reply = await request(
+        "comment",
+        "POST",
+        root.id,
+        outsider,
+        "A reply"
+      )
+      expect(reply.statusCode).toBe(201)
+      const child = JSON.parse(String(reply.body))
+      expect(await comments.findOne({ id: child.id })).toMatchObject({
+        parentId: root.id,
+      })
+      const read = await request("topic", "GET", id)
+      expect(read.statusCode).toBe(200)
+      expect(JSON.parse(String(read.body)).replies).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: root.id,
+            parentId: id,
+            text: "Sample",
+          }),
+          expect.objectContaining({
+            id: child.id,
+            parentId: root.id,
+            text: "A reply",
+          }),
+        ])
+      )
+      const direct = await request("comment", "GET", root.id)
+      expect(direct.statusCode).toBe(200)
+      expect(JSON.parse(String(direct.body)).user).not.toHaveProperty("email")
+      expect(
+        (await request("comment", "PUT", root.id, outsider, "Other")).statusCode
+      ).toBe(403)
+      expect(
+        (await request("comment", "PUT", root.id, author, "Edited")).statusCode
+      ).toBe(200)
+      const hold = root.id + "/hold"
+      expect(
+        (await request("comment", "POST", hold, outsider, "Review")).statusCode
+      ).toBe(403)
+      expect(
+        (await request("comment", "POST", hold, moderator, "Review")).statusCode
+      ).toBe(200)
+      expect(
+        JSON.parse(String((await request("comment", "GET", root.id)).body)).text
+      ).toBeNull()
+      expect(
+        (
+          await request(
+            "comment",
+            "POST",
+            root.id + "/approve",
+            moderator,
+            "Edited"
+          )
+        ).statusCode
+      ).toBe(200)
+      expect(
+        (await request("comment", "DELETE", child.id, outsider)).statusCode
+      ).toBe(202)
+    }
+    expect(await comments.countDocuments({ text: "Edited" })).toBe(2)
+  })
+
   test("saves edits exactly at the configured UTF-16 length limit", async () => {
     const existing = comment("maximum-length-edit")
     await comments.insertOne(existing)
