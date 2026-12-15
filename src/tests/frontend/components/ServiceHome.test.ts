@@ -159,3 +159,80 @@ test("an expired session removes the current viewer", async () => {
   await waitFor(() => expect(screen.getByLabelText("Username")).toBeVisible())
   expect(screen.queryByText("@owner")).toBeNull()
 })
+
+const topic = "simple-comment-installation-test"
+const notice =
+  "This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information."
+
+const openTest = () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+  Element.prototype.animate ??= vi.fn(() => ({
+    cancel() {},
+    finished: Promise.resolve(),
+  })) as never
+  history.replaceState(null, "", "/?topicId=another#test")
+  return render(ServiceHome)
+}
+
+test("opens one ordinary topic with the approved notice and reuses the session", async () => {
+  respond(claim())
+  respond(profile())
+  respond("Topic '" + topic + "' not found", 404)
+  respond("Created", 201)
+  respond({ id: topic, replies: [] })
+  const { container } = openTest()
+  await waitFor(() =>
+    expect(urls()).toEqual([
+      "verify",
+      "user/owner",
+      "topic/" + topic,
+      "topic",
+      "topic/" + topic,
+    ])
+  )
+  const guidance = screen.getByText(notice)
+  const composer = container.querySelector("textarea")!
+  expect(
+    guidance.compareDocumentPosition(composer) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+  expect(request.mock.calls[3][1]).toMatchObject({
+    method: "POST",
+    body: "id=" + topic + "&title=Test your installation&isLocked=false",
+  })
+  await fireEvent.input(composer, { target: { value: "sample draft" } })
+  location.hash = "#home"
+  await screen.findByText("@owner")
+  expect(container.querySelector("textarea")).toBeNull()
+  respond({ id: topic, replies: [] })
+  location.hash = "#test"
+  await screen.findByText(notice)
+  await waitFor(() => expect(urls().slice(5)).toEqual(["topic/" + topic]))
+  expect(urls().filter(url => url === "verify")).toHaveLength(1)
+})
+
+test("drops Test on account change even with a late topic read", async () => {
+  const late = Promise.withResolvers<Response>()
+  respond(claim())
+  respond(profile())
+  request.mockReturnValueOnce(late.promise)
+  respond("Expired", 401)
+  const { container } = openTest()
+  await screen.findByText(notice)
+  await waitFor(() => expect(urls()).toHaveLength(3))
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await screen.findByLabelText("Username")
+  late.resolve(Response.json({ id: topic, replies: [] }))
+  await late.promise
+  expect(screen.queryByText(notice)).toBeNull()
+  expect(container.querySelector("textarea")).toBeNull()
+  expect(urls()).toEqual(["verify", "user/owner", "topic/" + topic, "verify"])
+})

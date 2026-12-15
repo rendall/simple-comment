@@ -104,11 +104,12 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “This keeps the existing composer, thread, replies, editing, deletion, moderation and loading behavior.” (Test your installation)
     - “Reuse an existing topic at that ID without replacing its records or changing its settings.” (Test your installation)
 
-- [ ] T04 `[components]` Verify the Test lifecycle in `ServiceHome.test.ts`. Check the exact visible notice and its order, single session, fixed ID, initial missing-topic creation and reuse on return. Verify that leaving Test unmounts the discussion and losing access clears drafts and privileged data. Late responses must not restore the former viewer’s controls or data.
+- [x] T04 `[components]` Verify the Test lifecycle in `ServiceHome.test.ts`. Check the exact visible notice and its order, single session, fixed ID, initial missing-topic creation and reuse on return. Verify that leaving Test unmounts the discussion and losing access clears drafts and privileged data. Late responses must not restore the former viewer’s controls or data.
   - Depends on: C09.
   - Trace:
     - “Confirm the warning precedes the composer. Opening Test must reuse the signed-in session.” (Validation Strategy)
     - “Expired sessions and late responses cannot restore privileged controls or data.” (Acceptance Criteria)
+  - Evidence — 16 home component cases passed, including topic creation, navigation, exact notice and stale reads.
 
 - [ ] T05 `[API parity]` Compare the fixed ID with an ordinary control topic through `src/functions/topic.ts` and `src/functions/comment.ts` on disposable MongoDB. Reuse the Jest setup in `src/tests/backend/comment.moderation.test.ts` for any missing cases. Check public listing and direct reads under the default policy, authenticated posts and replies, author edits and deletion, rejected edits by others and role-based moderation. Compare statuses and visible fields. Confirm parent links and unrelated records in `comments`.
   - Depends on: C09.
