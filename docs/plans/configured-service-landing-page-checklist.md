@@ -241,7 +241,7 @@ The maintainer authorized these test corrections and verification on December 15
   - Trace:
     - “Verify remote CSS, fonts, Markdown, API destination, posting, reload and logout on an external HTTPS client.” (Validation Strategy)
     - “Cover both supported session modes.” (Validation Strategy)
-  - Evidence — Chromium 143 with production-built assets and compiled Functions. Separate HTTPS origins were routed to a local server via Playwright. Both same-site and partitioned cross-site client pages loaded remote fonts, CSS and Markdown, posted to the expected API, retained sign-in and comment IDs on reload and signed out. Hosted acceptance remains R02–R04.
+  - Evidence — Chromium 143 with production-built assets and compiled Functions. Separate HTTPS origins were routed to a local server via Playwright. Both same-site and partitioned cross-site client pages loaded remote fonts, CSS and Markdown, posted to the expected API, retained sign-in and comment IDs on reload and signed out. See R02 and R03 for the subsequent hosted checks.
 
 ## Implementation review
 
@@ -251,7 +251,7 @@ The engineer records evidence in the implementation PR. For any outstanding host
   - Depends on: T12 and T13, subject to the recorded disposition rule above.
   - Trace:
     - “The engineer records the tested revision, build and browser results, asset comparison and sanitized hosted evidence in the implementation PR.” (Phase Closeout)
-  - Evidence — Draft PR prepared for #466. See the PR body for the tested SHA, asset comparison, local HTTPS evidence and browser and hosted checks. T09 subsequently passed. R02–R04 and G01 remain open.
+  - Evidence — Draft PR prepared for #466. See the PR body for the tested SHA, asset comparison, local HTTPS evidence and browser and hosted checks. T09 subsequently passed. See R02–R04 and G01 for subsequent acceptance and closeout.
 
 ## Independent bundles
 
@@ -282,7 +282,11 @@ The engineer records evidence in the implementation PR. For any outstanding host
     - “A hard reload and a subsequent deployment retrieve the same records from the same topic.” (Acceptance Criteria)
     - “verifies test persistence across disposable deployments” (Phase Closeout)
 
-- [ ] R03 `[maintainer review]` Record the maintainer’s desktop and mobile review of the entrance and all three destinations, including confirmation of the external posting result from T13. Record the resolution and recheck of any in-scope review findings.
+- [x] R03 `[maintainer review]` Record the maintainer’s desktop and mobile review of the entrance and all three destinations, including confirmation of the external posting result from T13. Record the resolution and recheck of any in-scope review findings.
+  - The maintainer accepted the current design. [#502](https://github.com/rendall/simple-comment/issues/502) tracks later polish. The [#495 runbook](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) resolves the initial preview verification error. Both pilot permalinks showed Sign in at 1440 and 390 CSS pixels in Chrome 159 and received 401 from their own Functions. The later #504 rehearsal verified root and nested creation with an empty origin list.
+  - The [hosted external rehearsal](https://app.netlify.com/projects/simple-comment-install-rehearsal/deploys/6b215675ee86d9ed0f791c89) used the absolute API and partitioned sessions. The nested publisher signed in, posted, reloaded and signed out. The API granted the exact publisher origin and returned comment `https-gentle-paprenja_3pq-38bn-c29kr` and reply `3pq-38bn-c29kr_nyh-38d6-c29kr`.
+  - Rechecked [89fb661](https://github.com/rendall/simple-comment/commit/89fb6613924da8f3accc2f4016bfbe90c2f30595) locally at both widths. Sign-in, Test, Connect, Help and sign-out passed. No widget startup or discussion requests preceded Test. The actual Connect snippet loaded CSS, fonts and deferred Markdown and preserved a post and reply on reload in both HTTPS session modes. Cypress passed all 54 tests across 21 specs.
+  - On an empty database an automated submit before the initial topic creation completed returned 404. Submitting after the topic read returned 200 succeeded. The shared composer and discussion components are unchanged from master. This observation is separate from the hosted persistence check.
   - Depends on: R01.
   - Trace:
     - “The maintainer reviews desktop and mobile, verifies test persistence across disposable deployments and confirms external commenting.” (Phase Closeout)
