@@ -195,10 +195,11 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Confirm that initial and deferred widget assets exclude administrative code.” (Validation Strategy)
   - Evidence — Node 24.23.0. Initial JS/CSS 223,130 raw and 71,990 gzip bytes. With Markdown 324,828 raw and 114,153 gzip. All budgets pass. Vite adds one shared DiscussionDisplay module request. No service home, test topic, navigation or assistant imports in the widget graph.
 
-- [ ] T11 `[build]` In a disposable checkout, build the existing `vite.custom.config.ts` example from `docs/DEVELOPMENT.md` with `yarn run build:frontend`. Confirm the custom pages still replace the default HTML and retain the public widget assets.
+- [x] T11 `[build]` In a disposable checkout, build the existing `vite.custom.config.ts` example from `docs/DEVELOPMENT.md` with `yarn run build:frontend`. Confirm the custom pages still replace the default HTML and retain the public widget assets.
   - Depends on: C03.
   - Trace:
     - “Existing widget budgets and custom builds still pass.” (Acceptance Criteria)
+  - Evidence — The documented example produced Field Notes and Site notes, both widget entries, stylesheet and font in an isolated checkout.
 
 - [ ] T12 `[CI]` Run `yarn run ci:local` on the pinned Node version with Yarn 1.22.22. Record the revision and result. Keep any unresolved failure visible in the PR evidence.
   - Depends on: T05, C14, C15, T08, T09, T10 and T11.
