@@ -90,7 +90,7 @@ The initial inventory preceded the isolated implementation. The maintainer suppl
 ## Validation and release evidence
 
 - [x] T02 `[environment]` Verify the environment and build rows of the empty-origin contract below using `src/tests/backend/setup-env.contract.test.ts`, `scripts/build-netlify.test.mjs` and a fresh configured build with real Functions. Distinguish launcher fixtures from runtime proof.
-  - Evidence — Node 24.23.0. Empty ALLOW_ORIGIN and relative API with disposable settings passed 10 environment checks and 8 bootstrap tests. All 41 launcher/assistant checks passed, including both preview contexts and the welcome case. Built production Functions and widget with the empty key. Hosted proof remains T10.
+  - Evidence — Node 24.23.0. Empty ALLOW_ORIGIN and relative API with disposable settings passed 10 environment checks and 8 bootstrap tests. All 41 launcher/assistant checks passed, including both preview contexts and the welcome case. Built production Functions and widget with the empty key. Hosted proof is recorded in T10.
   - Depends on C05 and C10.
   - Trace
     - “The API still recognizes same-origin requests.” (Operator contract)
@@ -132,7 +132,11 @@ The initial inventory preceded the isolated implementation. The maintainer suppl
   - Trace
     - “The engineer records evidence against the tested revision in a separate PR.” (Closeout)
     - “Revision-linked tests, browser evidence and local CI pass within existing performance budgets.” (Acceptance criteria)
-- [ ] T10 `[hosted]` Confirm the deployed candidate row below against a revision containing the shared rules. Link the result or a specific outstanding hosted check and its owner in the separate #494 PR. Keep this item open until verified or explicitly dispositioned by the maintainer.
+- [x] T10 `[hosted]` Confirm the deployed candidate row below against a revision containing the shared rules. Link the result or a specific outstanding hosted check and its owner in the separate #494 PR. Keep this item open until verified or explicitly dispositioned by the maintainer.
+  - **Accepted by the maintainer on December 15, 2026.** [Hosted report on PR #504](https://github.com/rendall/simple-comment/pull/504#issuecomment-7749723094) · [#495 acceptance matrix](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) · [Tested revision 5f81077](https://github.com/rendall/simple-comment/commit/5f8107784f27a4fab8f31efd7274d9460e2cb62a).
+  - Chrome 159 loaded the deployed widget on fresh browser-local test pages. The [branch deploy](https://app.netlify.com/projects/simple-comment/deploys/6b21a99d6487675ed56dc149) and [PR preview](https://app.netlify.com/projects/simple-comment/deploys/6b21aa94611b6addfc09b81e) used their own relative API, a defined empty origin list and no page restriction. Both skipped database preparation. On both primary and immutable URLs, signed-out root and nested creation returned 201, then 200 on readback. This supersedes the earlier nested-page 403.
+  - The [restricted branch](https://app.netlify.com/projects/simple-comment/deploys/6b21ab3468b6f0693e12eb88) denied the root and allowed the matching nested page. The unlisted sibling received no CORS grant. Each denied creation returned 403 followed by 404 on readback. An explicitly authorized client could read the signed-out 401. The temporary restriction was removed.
+  - Guest sign-in, post, reply, reload, sign-out and persistence across deploys passed. The linked report records the saved IDs and parent relation. Disabled first visits are covered by T03.
   - Depends on T09. Use the #495 engineer’s nonproduction deployment evidence where applicable.
   - Trace
     - “explicit verification of a defined, empty `ALLOW_ORIGIN` through validation and deployment” (Conformance review)
