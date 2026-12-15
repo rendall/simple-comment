@@ -1,10 +1,29 @@
 <script lang="ts">
-  import { onMount } from "svelte"
+  import { onMount, tick } from "svelte"
   import { createAuthService } from "../lib/auth-service"
   import { Privilege } from "../lib/simple-comment-types"
   import InputField from "../components/low-level/InputField.svelte"
   import PasswordInput from "../components/low-level/PasswordInput.svelte"
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
+
+  import Chat from "carbon-icons-svelte/lib/Chat.svelte"
+  import Code from "carbon-icons-svelte/lib/Code.svelte"
+  import Help from "carbon-icons-svelte/lib/Help.svelte"
+  import ArrowRight from "carbon-icons-svelte/lib/ArrowRight.svelte"
+
+  const destinations = [
+    { hash: "#test", title: "Test your installation", icon: Chat },
+    { hash: "#connect", title: "Connect your website", icon: Code },
+    { hash: "#help", title: "Help and documentation", icon: Help },
+  ]
+  const destination = () => destinations.find(item => item.hash === location.hash)
+  let page = destination()
+  let heading: HTMLHeadingElement
+  const navigate = async () => {
+    page = destination()
+    await tick()
+    heading?.focus()
+  }
 
   let username = ""
   let password = ""
@@ -105,6 +124,8 @@
   })
 </script>
 
+<svelte:window on:hashchange={navigate} />
+
 <header>
   <a class="brand" href="/">
     <img alt="" src="/img/simple-comment-logo.svg" width="40" height="40" />
@@ -112,9 +133,12 @@
   </a>
 </header>
 
-<main>
+<main class:wide={authorized && !!page}>
   <section class="panel">
-    <h1>Your comment service</h1>
+    {#if authorized && page}
+      <a class="back" href="#home">← Service home</a>
+    {/if}
+    <h1 tabindex="-1" bind:this={heading}>{authorized && page ? page.title : "Your comment service"}</h1>
     {#if rechecking && !$currentUser}
       <p role="status">Checking your session…</p>
     {:else if $sessionState === "loggedOut" || loginError || signingIn}
@@ -141,7 +165,18 @@
       {#if rechecking}<p role="status">Checking your session…</p>{/if}
       <div hidden={hidden || rechecking}>
       {#if authorized}
-        <p>Signed in as <strong>@{$currentUser?.id}</strong></p>
+        {#if !page}
+          <p>Signed in as <strong>@{$currentUser?.id}</strong></p>
+          <nav aria-label="Service home">
+            {#each destinations as item}
+              <a href={item.hash}>
+                <span><svelte:component this={item.icon} size={24} /></span>
+                {item.title}
+                <ArrowRight size={20} />
+              </a>
+            {/each}
+          </nav>
+        {/if}
       {:else}
         <p role="alert">You need an administrator or owner account to access this page.</p>
       {/if}
@@ -235,6 +270,31 @@
     background: #136ac2;
     padding: .65rem 1rem;
     cursor: pointer;
+  }
+  .wide { width: min(100% - 2rem, 43rem); }
+  .back { display: inline-block; margin-bottom: 1.25rem; }
+  nav { display: grid; gap: .75rem; margin-block: 1.5rem 1rem; }
+  nav a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: .75rem;
+    color: #184a80;
+    border-radius: .75rem;
+    border: 1px solid #d5e5f4;
+    padding: .875rem;
+    text-decoration: none;
+    line-height: 1.3;
+  }
+  nav a:hover { background: #f3f9ff; border-color: #3287e6; }
+  nav span {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: #e5f2ff;
+    border-radius: .625rem;
+    color: #156bc4;
   }
   .sign-out {
     color: #125fae;

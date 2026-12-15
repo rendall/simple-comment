@@ -88,7 +88,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
 
 ## Test your installation
 
-- [ ] C08 `[frontend]` Add in-page navigation in `ServiceHome.svelte` for **Test your installation**, **Connect your website**, **Help and documentation** and return home. Resolve `#test` only after successful verification. Ignore `?topicId` and preserve the ordinary widget’s topic selection on client sites.
+- [x] C08 `[frontend]` Add in-page navigation in `ServiceHome.svelte` for **Test your installation**, **Connect your website**, **Help and documentation** and return home. Resolve `#test` only after successful verification. Ignore `?topicId` and preserve the ordinary widget’s topic selection on client sites.
   - Depends on: T03.
   - Verify with T04 and T07.
   - Trace:
