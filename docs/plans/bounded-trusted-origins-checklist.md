@@ -45,7 +45,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
 
 ## Browser trust
 
-- [ ] C04 `[backend]` Implement a pure configured-origin matcher in `src/lib/backend-utilities.ts`. Apply the plan’s canonical exact and two single-label forms. Declare locked `tldts` 6.1.86 directly in `package.json` with only necessary `yarn.lock` changes. Check both names against ICANN and private suffix data only for wildcards. Verify in `src/tests/backend/utilities.test.ts` and T04.
+- [x] C04 `[backend]` Implement a pure configured-origin matcher in `src/lib/backend-utilities.ts`. Apply the plan’s canonical exact and two single-label forms. Declare locked `tldts` 6.1.86 directly in `package.json` with only necessary `yarn.lock` changes. Check both names against ICANN and private suffix data only for wildcards. Verify in `src/tests/backend/utilities.test.ts` and T04.
   - Depends on C03 so topic creation no longer consumes the origin list as globs.
   - Trace
     - “Accept exact HTTP(S) origins and two bounded forms without a prefix.” (Trusted origins)

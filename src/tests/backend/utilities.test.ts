@@ -3,6 +3,7 @@ import {
   generateGuestId,
   getAllowOriginHeaders,
   getCookieToken,
+  matchesTrustedOrigin,
   generateCommentId,
   hasTokenCookie,
   isApiError,
@@ -436,5 +437,114 @@ describe("optional topic page restrictions", () => {
     expect(isTopicPageAllowed(origin, "example.org/**")).toBe(false)
     expect(isTopicPageAllowed(origin, "example.org/blog/**")).toBe(false)
     expect(isTopicPageAllowed(article, "example.org/blog/**")).toBe(true)
+  })
+})
+
+describe("bounded trusted origins", () => {
+  const wildcard = "https://*.preview.example.org"
+  const first = "https://a.preview.example.org"
+  test.each([
+    first,
+    "https://review-42.preview.example.org",
+    "https://xn--bcher-kva.preview.example.org",
+  ])("permits one label %s", origin => {
+    expect(matchesTrustedOrigin(origin, [wildcard])).toBe(true)
+  })
+  test.each([
+    "http://localhost:5000",
+    "http://127.0.0.1",
+    "http://[::1]:8080",
+    "https://example.org.",
+    "https://review.netlify.app",
+  ])("preserves exact %s", origin => {
+    expect(matchesTrustedOrigin(origin, [origin])).toBe(true)
+    expect(matchesTrustedOrigin(origin, ["*"])).toBe(false)
+  })
+  test.each([
+    "https://preview.example.org",
+    "https://x.y.preview.example.org",
+    first + ".evil.test",
+    first + ".",
+    first + ":8443",
+    "http://a.preview.example.org",
+    "https://xpreview.example.org",
+  ])("rejects out-of-bound %s", origin => {
+    expect(matchesTrustedOrigin(origin, [wildcard])).toBe(false)
+  })
+  test.each([
+    "null",
+    first + "/",
+    first + "?a",
+    first + "#f",
+    first + ":443",
+    first + ":0443",
+    first + ":0",
+    first + "@evil.org",
+    first + ", " + first,
+    first + " ",
+    "https://%61.preview.example.org",
+    "https://a..example.org",
+    "https://.preview.example.org",
+    "https://-a.preview.example.org",
+    "https://a_.preview.example.org",
+    "https://" + "a".repeat(64) + ".preview.example.org",
+    "https://A.preview.example.org",
+    "ftp://example.org",
+    "https://127.1",
+  ])("rejects invalid or ambiguous %s even if configured literally", origin => {
+    expect(matchesTrustedOrigin(origin, [origin, wildcard])).toBe(false)
+  })
+  test.each([
+    "netlify.app",
+    "mine.netlify.app",
+    "github.io",
+    "co.uk",
+    "test",
+    "example.test",
+    "localhost",
+    "127.0.0.1",
+  ])("excludes wildcard parent %s", parent => {
+    expect(
+      matchesTrustedOrigin("https://a." + parent, ["https://*." + parent])
+    ).toBe(false)
+  })
+  test("requires a nonempty prefix and exact label ending and port", () => {
+    const rules = ["https://*--review.preview.example.org:8443"]
+    expect(
+      matchesTrustedOrigin(
+        "https://pr-2--review.preview.example.org:8443",
+        rules
+      )
+    ).toBe(true)
+    for (const prefix of ["", "a.b", "a-", "-x"]) {
+      expect(
+        matchesTrustedOrigin(
+          "https://" + prefix + "--review.preview.example.org:8443",
+          rules
+        )
+      ).toBe(false)
+    }
+    expect(
+      matchesTrustedOrigin(
+        "https://pr--reviews.preview.example.org:8443",
+        rules
+      )
+    ).toBe(false)
+    expect(
+      matchesTrustedOrigin("https://pr--review.preview.example.org", rules)
+    ).toBe(false)
+    expect(
+      matchesTrustedOrigin("https://pr--site.netlify.app", [
+        "https://*--site.netlify.app",
+      ])
+    ).toBe(false)
+    expect(
+      matchesTrustedOrigin(first, [
+        "https://**.preview.example.org",
+        "https://*.*.example.org",
+        wildcard + "/**",
+        "trust:" + wildcard,
+      ])
+    ).toBe(false)
   })
 })
