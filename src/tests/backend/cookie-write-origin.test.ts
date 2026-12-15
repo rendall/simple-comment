@@ -167,6 +167,18 @@ test.each([
     allowed: true,
   },
   {
+    name: "a trusted Referer containing commas and no Origin",
+    enabled: "false",
+    headers: { Referer: `${embedOrigin}/a,b?tags=c,d` },
+    allowed: true,
+  },
+  {
+    name: "two joined referrer URLs and no Origin",
+    enabled: "false",
+    headers: { Referer: `${embedOrigin}/a,b,${otherOrigin}/page` },
+    allowed: false,
+  },
+  {
     name: "a request with no trusted origin evidence",
     enabled: "true",
     headers: {},

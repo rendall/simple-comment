@@ -94,6 +94,51 @@ test("empty allowlist permits only proven own-origin first visits", async () => 
   await post({ Origin: api }, 403, { Referer: [api, api] })
 })
 
+test.each([undefined, "blog.example.org/blog/**,blog.example.org/news/**"])(
+  "accepts commas in a single referrer with page list %s",
+  async pages => {
+    const post = setup(api + "," + site, pages)
+    const article = site + "/blog/a,b"
+    await post({ Origin: site, Referer: article }, 201, { referer: [article] })
+    await post({ Referer: site + "/news/article?tags=a,b" }, 201)
+    await post(
+      { Origin: site, Referer: site + "/other/a,b?tags=c,d" },
+      pages ? 403 : 201
+    )
+  }
+)
+
+test("allows a full same-origin referrer with commas and no external clients", async () => {
+  const post = setup()
+  await post(
+    { "Sec-Fetch-Site": "same-origin", Referer: api + "/article?tags=a,b" },
+    201
+  )
+})
+
+test("rejects malformed, combined and conflicting referrers despite a trusted Origin", async () => {
+  const post = setup(site)
+  const article = site + "/blog/a,b"
+  for (const Referer of [
+    site + ",other.example.org/blog",
+    "https://user,name@blog.example.org/blog",
+    site + ":443/blog/a,b",
+    site + "/a,b#fragment",
+    site + "/a,b\\other",
+    article + ", " + api,
+    article + "," + api,
+    api + "/blog/a,b",
+  ]) {
+    await post({ Origin: site, Referer }, 403)
+  }
+  await post({ Origin: site, Referer: article, referer: article }, 403)
+  await post({ Origin: site }, 403, { referer: [article, article] })
+  await post({ Origin: site, Referer: article }, 403, {
+    referer: [site + "/blog/b"],
+  })
+  await post({ Origin: site + "," + api, Referer: article }, 403)
+})
+
 test("creation can only narrow the permitted sites", async () => {
   const post = setup(site, "blog.example.org/blog/**,foreign.example.org/**")
   const article = site + "/blog/nested"

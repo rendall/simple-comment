@@ -569,7 +569,9 @@ const httpOrigin = (value?: string) => {
 }
 
 const refererOrigin = (value: string) => {
-  if (/[\\\s,#]/.test(value)) return undefined
+  // Commas are valid in paths and queries. Reject an apparent second URL
+  // even when a proxy joins two Referer values without a space.
+  if (/[\\\s#]/.test(value) || /,https?:\/\//i.test(value)) return undefined
   const authority = /^https?:\/\/[^/?]+/.exec(value)?.[0]
   return authority && parseOrigin(authority)?.origin
 }
