@@ -122,38 +122,12 @@
       return
     }
 
-    const isAllowOriginMismatch =
-      status === 403 &&
-      body.includes("referer") &&
-      body.includes("does not match")
-
-    if (isAllowOriginMismatch) {
-      const currentOrigin = window.location.origin
-      updateStatusDisplay(
-        `Oops! It looks like this discussion topic could not be created because the backend may not allow this frontend URL yet. Check that ALLOW_ORIGIN includes '${currentOrigin}', then restart the backend and try again.`,
-        true
-      )
-      return
-    }
-
-    const errorMessages = [
-      [
-        403,
-        "User not authorized",
-        "Oops! It looks like this discussion topic hasn't been created yet. The administrator needs to set it up. Please check back later or contact the site admin. Thanks for your patience!",
-      ],
-    ]
-
-    const messageTuple = errorMessages.find(
-      ([_code, text, _friendly]) => text === body
-    )
-    if (messageTuple) {
-      const [code, _text, friendly] = messageTuple as [number, string, string]
-      if (code !== status)
-        console.warn(
-          `Error response code ${status} does not match error message code ${code}`
-        )
-      updateStatusDisplay(friendly, true)
+    if (status === 403 && body === "Topic creation requires a trusted origin") {
+      updateStatusDisplay("Cannot start a discussion. Check the request origin and ALLOW_ORIGIN.", true)
+    } else if (status === 403 && body === "Topic creation is restricted on this page") {
+      updateStatusDisplay("Cannot start a discussion here. Check TOPIC_CREATION_ALLOWED_PAGES and the referrer policy.", true)
+    } else if (body === "Only administrators can create topics" || (status === 403 && body === "User not authorized")) {
+      updateStatusDisplay("An administrator needs to start this discussion.", true)
     } else updateStatusDisplay(`${status}:${statusText} ${body}`, true)
   }
 

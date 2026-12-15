@@ -10,6 +10,7 @@ import { writable } from "svelte/store"
 import { beforeEach, expect, test, vi } from "vitest"
 import {
   approveComment,
+  createNewTopic,
   deleteComment,
   getOneDiscussion,
   holdComment,
@@ -605,3 +606,43 @@ test("discards private content on logout and ignores requests from older identit
   expect(screen.queryByText(removed.deletedReason!)).not.toBeInTheDocument()
   expect(screen.queryByText(lateText)).not.toBeInTheDocument()
 })
+
+test.each([
+  [
+    403,
+    "Topic creation is restricted on this page",
+    "TOPIC_CREATION_ALLOWED_PAGES",
+  ],
+  [403, "Topic creation requires a trusted origin", "ALLOW_ORIGIN"],
+  [401, "Only administrators can create topics", "administrator"],
+  [403, "Only administrators can create topics", "administrator"],
+] as const)(
+  "explains a %s creation denial (%s)",
+  async (status, body, guidance) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      vi.mocked(getOneDiscussion).mockResolvedValue({
+        status: 404,
+        ok: false,
+        statusText: "Not Found",
+        body: "Topic missing",
+      })
+      vi.mocked(createNewTopic).mockResolvedValue({
+        status,
+        ok: false,
+        statusText: "Denied",
+        body,
+      })
+      showDiscussion()
+      await waitFor(() =>
+        expect(log).toHaveBeenCalledWith(expect.stringContaining(guidance))
+      )
+      if (guidance !== "ALLOW_ORIGIN")
+        expect(log).not.toHaveBeenCalledWith(
+          expect.stringContaining("ALLOW_ORIGIN")
+        )
+    } finally {
+      log.mockRestore()
+    }
+  }
+)

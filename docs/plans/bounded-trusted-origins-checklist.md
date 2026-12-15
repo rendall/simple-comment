@@ -70,7 +70,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C03.
   - Trace
     - “Distinguish invalid origin, page restriction and disabled creation without exposing full referrers or configured lists.” (Configuration review and rollout)
-- [ ] C09 `[widget]` Correct `errorStateHandler` in `src/components/DiscussionDisplay.svelte` so page restrictions and disabled first visits never prompt users to broaden trust. Verify all three denials in T06 and measure in T08.
+- [x] C09 `[widget]` Correct `errorStateHandler` in `src/components/DiscussionDisplay.svelte` so page restrictions and disabled first visits never prompt users to broaden trust. Verify all three denials in T06 and measure in T08.
   - Depends on C08.
   - Trace
     - “Operators receive consistent examples and diagnostics.” (Acceptance criteria)
