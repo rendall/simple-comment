@@ -120,7 +120,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
 
 ## Connect and help
 
-- [ ] C10 `[embed]` Present the three-element embed in `ServiceHome.svelte` using the HTTPS origin of the configured absolute `SIMPLE_COMMENT_API_URL`. Match `renderEmbed` in `src/deployment-pages/installation-assistant/assistant.js`. Explain placement of the stylesheet, container and module. For a relative or uncertain address, direct the installer to configuration guidance without guessing a production host.
+- [x] C10 `[embed]` Present the three-element embed in `ServiceHome.svelte` using the HTTPS origin of the configured absolute `SIMPLE_COMMENT_API_URL`. Match `renderEmbed` in `src/deployment-pages/installation-assistant/assistant.js`. Explain placement of the stylesheet, container and module. For a relative or uncertain address, direct the installer to configuration guidance without guessing a production host.
   - Depends on: C08.
   - Verify with T06 and T13.
   - Trace:

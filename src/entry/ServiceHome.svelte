@@ -12,6 +12,27 @@
   import Help from "carbon-icons-svelte/lib/Help.svelte"
   import ArrowRight from "carbon-icons-svelte/lib/ArrowRight.svelte"
 
+  import { normalizeOrigin, trustedProjectSlug } from "../deployment-pages/installation-assistant/settings.js"
+
+  const docs = "https://github.com/rendall/simple-comment/blob/master/docs"
+  const configuration = docs + "/CONFIGURATION.md"
+
+  const embedFor = (api = "") => {
+    const suffix = "/.netlify/functions"
+    if (!api.endsWith(suffix)) return ""
+    const server = normalizeOrigin(api.slice(0, -suffix.length))
+    if (!server) return ""
+    const host = new URL(server).hostname
+    if (!host.includes(".") || /(^|\.)localhost\.?$|^127\./.test(host)) return ""
+    if (host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
+    return `<link rel="stylesheet" href="${server}/css/simple-comment-style.css">
+
+<div id="simple-comment"></div>
+
+<script type="module" src="${server}/js/simple-comment.js"><\/script>`
+  }
+  const embed = embedFor(process.env.SIMPLE_COMMENT_API_URL)
+
   const destinations = [
     { hash: "#test", title: "Test your installation", icon: Chat },
     { hash: "#connect", title: "Connect your website", icon: Code },
@@ -192,6 +213,19 @@
               />
             {/key}
           </div>
+        {:else if page.hash === "#connect"}
+          {#if embed}
+            <p>Add these three elements to each page where you want comments.</p>
+            <ol>
+              <li>Put the stylesheet link in the page’s <code>&lt;head&gt;</code>.</li>
+              <li>Place the <code>&lt;div&gt;</code> where you want comments to appear.</li>
+              <li>Put the script after the <code>&lt;div&gt;</code>.</li>
+            </ol>
+            <textarea aria-label="Embed HTML" readonly rows="7" value={embed}></textarea>
+          {:else}
+            <p>To generate an embed for another website, set <code>SIMPLE_COMMENT_API_URL</code> to the full HTTPS address of your production API and redeploy.</p>
+            <p><a href={configuration}>Check your API address</a></p>
+          {/if}
         {/if}
       {:else}
         <p role="alert">You need an administrator or owner account to access this page.</p>
@@ -286,6 +320,20 @@
     background: #136ac2;
     padding: .65rem 1rem;
     cursor: pointer;
+  }
+  code { overflow-wrap: anywhere; }
+  li { margin-block: .4rem; }
+  textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: .875rem;
+    color: #233d56;
+    background: #f5faff;
+    border: 1px solid #b2cde7;
+    border-radius: .5rem;
+    font: .9375rem/1.5 "SimpleComment input", monospace;
+    resize: vertical;
   }
   .notice {
     padding: .875rem 1rem;
