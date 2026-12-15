@@ -156,7 +156,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
 
 ## Installation handoff
 
-- [ ] C13 `[assistant]` Change only the final handoff paragraph of `src/deployment-pages/installation-assistant/index.html`. Direct the owner to **Sign in → Test your installation**, post a harmless comment and reload before connecting their website. Preserve the existing owner credentials guidance.
+- [x] C13 `[assistant]` Change only the final handoff paragraph of `src/deployment-pages/installation-assistant/index.html`. Direct the owner to **Sign in → Test your installation**, post a harmless comment and reload before connecting their website. Preserve the existing owner credentials guidance.
   - Depends on: C09.
   - Verify with T08.
   - Trace:
