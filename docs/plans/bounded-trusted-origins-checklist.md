@@ -101,7 +101,8 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Trace
     - “Page rules only narrow creation.” (Acceptance criteria)
     - “Include fresh and existing topics, explicit IDs, disabled creation and a matching page on an unauthorized host.” (Validation strategy)
-- [ ] T04 `[CORS]` Verify matcher and six handler responses for exact and wildcard siblings, bounded prefixes, apex, empty/deeper labels, lookalikes, scheme/port, malformed inputs, private/public/unknown suffixes, exact-only hosts, duplicate versus mirrored headers and both mixed-star orders. Compare preflight, success, 401 and 403 grants and cache headers in both allowed/denied request orders, including absent Origin.
+- [x] T04 `[CORS]` Verify matcher and six handler responses for exact and wildcard siblings, bounded prefixes, apex, empty/deeper labels, lookalikes, scheme/port, malformed inputs, private/public/unknown suffixes, exact-only hosts, duplicate versus mirrored headers and both mixed-star orders. Compare preflight, success, 401 and 403 grants and cache headers in both allowed/denied request orders, including absent Origin.
+  - Evidence — The 275-test focused run included all six handler preflights, cache ordering, header mirrors and duplicates, global and explicit precedence and the hostname matrix. The verify OPTIONS case failed with 401 before the fix and passed with 200 afterward while GET stayed 401.
   - Depends on C07.
   - Trace
     - “Check OPTIONS, success, 401 and 403 responses and cache behavior in both origin orders.” (Validation strategy)
