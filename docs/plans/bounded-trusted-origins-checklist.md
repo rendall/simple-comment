@@ -29,7 +29,7 @@ The initial inventory records missing evidence. The maintainer must confirm the 
 
 ## Automatic creation
 
-- [ ] C01 `[backend]` Expose `TOPIC_CREATION_ALLOWED_PAGES` in `src/lib/env.ts` (`BackendEnv`, `getBackendEnv`). Preserve the distinction between absent and empty for both variables. A missing required `ALLOW_ORIGIN` remains an error. Verify with isolated environment cases and T02.
+- [x] C01 `[backend]` Expose `TOPIC_CREATION_ALLOWED_PAGES` in `src/lib/env.ts` (`BackendEnv`, `getBackendEnv`). Preserve the distinction between absent and empty for both variables. A missing required `ALLOW_ORIGIN` remains an error. Verify with isolated environment cases and T02.
   - Depends on T01.
   - Trace
     - “Optional backend setting. Omit for all authorized origins.” (Operator contract)

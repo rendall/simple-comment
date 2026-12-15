@@ -96,3 +96,31 @@ describe("backend setup env bootstrap contract", () => {
     })
   })
 })
+
+describe("origin environment contract", () => {
+  test("preserves an explicitly empty origin instead of applying example.env", () => {
+    const env = bootstrapWithEntries(
+      [{ key: "ALLOW_ORIGIN", value: "https://example.com" }],
+      { ALLOW_ORIGIN: "" }
+    )
+    expect(env.ALLOW_ORIGIN).toBe("")
+  })
+
+  test("distinguishes omitted and empty settings", () => {
+    const { getBackendEnv } =
+      jest.requireActual<typeof import("../../lib/env")>("../../lib/env")
+    const env: NodeJS.ProcessEnv = { ...process.env, ALLOW_ORIGIN: "" }
+    delete env.TOPIC_CREATION_ALLOWED_PAGES
+    expect(getBackendEnv(env)).toMatchObject({
+      allowOrigin: "",
+      topicCreationAllowedPages: undefined,
+    })
+    expect(
+      getBackendEnv({ ...env, TOPIC_CREATION_ALLOWED_PAGES: "" })
+        .topicCreationAllowedPages
+    ).toBe("")
+    expect(() => getBackendEnv({ ...env, ALLOW_ORIGIN: undefined })).toThrow(
+      "ALLOW_ORIGIN"
+    )
+  })
+})
