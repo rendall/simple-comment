@@ -140,11 +140,12 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Keep help and recovery available even when signed out or the API is unavailable.” (Connect and help)
     - “Reuse its embed contract and link to guidance on exact origins, referrers and session mode.” (Dependencies and conflicts)
 
-- [ ] T06 `[components]` Verify Connect and help in `ServiceHome.test.ts`. Compare copied and manually selected HTML with the assistant’s output for the same production address. Check relative, local and preview guidance. Confirm that documentation and recovery links resolve when signed out or verification fails.
+- [x] T06 `[components]` Verify Connect and help in `ServiceHome.test.ts`. Compare copied and manually selected HTML with the assistant’s output for the same production address. Check relative, local and preview guidance. Confirm that documentation and recovery links resolve when signed out or verification fails.
   - Depends on: C11 and C12.
   - Trace:
     - “Compare copied HTML with the assistant for the same production address.” (Validation Strategy)
     - “Help links work without a session.” (Acceptance Criteria)
+  - Evidence — 22 home component cases passed. The copy and manual selection contain the three expected elements. Invalid deployment addresses show configuration help.
 
 - [ ] T07 `[browser]` Exercise the actual root in `service-home.cy.js`, outside the widget fixture. Check keyboard navigation, focus, errors and narrow and desktop layouts. Verify that only an authorized visit to Test loads its topic, the approved warning precedes posting and a hard reload of Test fetches the saved post and reply. Cover denied access, sign-out, tab and history return and account changes.
   - Depends on: T04 and T06.

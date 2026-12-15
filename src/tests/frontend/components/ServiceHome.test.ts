@@ -236,3 +236,82 @@ test("drops Test on account change even with a late topic read", async () => {
   expect(container.querySelector("textarea")).toBeNull()
   expect(urls()).toEqual(["verify", "user/owner", "topic/" + topic, "verify"])
 })
+
+const openConnect = (api: string) => {
+  vi.stubEnv("SIMPLE_COMMENT_API_URL", api)
+  history.replaceState(null, "", "/#connect")
+  respond(claim())
+  respond(profile())
+  render(ServiceHome)
+}
+afterEach(() => vi.unstubAllEnvs())
+
+test("offers the same three elements as the assistant, with manual copy fallback", async () => {
+  const origin = "https://comments.example.org"
+  openConnect(origin + "/.netlify/functions")
+  const expected = `<link rel="stylesheet" href="${origin}/css/simple-comment-style.css">
+
+<div id="simple-comment"></div>
+
+<script type="module" src="${origin}/js/simple-comment.js"></script>`
+  const field = await screen.findByLabelText<HTMLTextAreaElement>("Embed HTML")
+  expect(field.value).toBe(expected)
+  const writeText = vi
+    .fn()
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error("denied"))
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText },
+    configurable: true,
+  })
+  try {
+    const copy = screen.getByText("Copy embed HTML")
+    await fireEvent.click(copy)
+    expect(writeText).toHaveBeenCalledWith(expected)
+    await screen.findByText("Embed HTML copied.")
+    await fireEvent.click(copy)
+    await screen.findByText(/browser’s Copy command/)
+    expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe(
+      expected
+    )
+    expect(urls()).toEqual(["verify", "user/owner"])
+  } finally {
+    Reflect.deleteProperty(navigator, "clipboard")
+  }
+})
+
+test.each([
+  "/.netlify/functions",
+  "https://localhost:5000/.netlify/functions",
+  "https://deploy-preview-4--comments.netlify.app/.netlify/functions",
+])("guides configuration without guessing an embed from %s", async api => {
+  openConnect(api)
+  expect(await screen.findByText("Check your API address")).toHaveAttribute(
+    "href",
+    expect.stringContaining("CONFIGURATION.md")
+  )
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+})
+
+test.each([401, 500])(
+  "keeps help available on verification status %s",
+  async status => {
+    respond("Unavailable", status)
+    render(ServiceHome)
+    await waitFor(() =>
+      expect(screen.queryByText("Checking your session…")).toBeNull()
+    )
+    expect(screen.getByText("Installation guide")).toHaveAttribute(
+      "href",
+      expect.stringContaining("INSTALLATION.md")
+    )
+    expect(screen.getByText("Troubleshooting")).toHaveAttribute(
+      "href",
+      expect.stringContaining("TROUBLESHOOTING.md")
+    )
+    expect(screen.getByText("Simple Comment website")).toHaveAttribute(
+      "href",
+      "https://simplecomment.org/"
+    )
+  }
+)
