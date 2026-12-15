@@ -182,14 +182,35 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
   - Trace:
     - “Align the affected handoffs and README with the entrance and official website.” (Dependencies and conflicts)
 
+## Cypress corrections
+
+The maintainer authorized these test corrections and verification on December 15, 2026 after the first T09 run at `8142f79`. Keep application changes outside this work. Report user-visible races separately. Preserve assertions and time limits. Run the affected specs repeatedly before a full fresh production run.
+
+- [ ] C17 `[browser tests]` Correct the successful verification claims in the generic Cypress specs using `cypress/fixtures/session.js`. Return an email only on the mocked self profile in both Markdown specs. Verify with T09.
+  - Trace:
+    - “A missing or expired session leads to sign-in.” (One existing session)
+    - “Follow `GET /verify` with the matching user profile.” (One existing session)
+
+- [ ] C18 `[browser tests]` Activate the focused Test link with native Enter in `service-home.cy.js`. Verify with T09.
+  - Trace:
+    - “Test the new root separately, including keyboard use, mobile layout, hard reload, history navigation and account changes.” (Validation Strategy)
+
+- [ ] C19 `[browser tests]` Wait for the authenticated discussion response and rendered viewer in `delete.cy.js` before using the menu or checking a reload. Verify with T09.
+  - Trace:
+    - “This keeps the existing composer, thread, replies, editing, deletion, moderation and loading behavior.” (Test your installation)
+
+- [ ] C20 `[browser tests]` Wait for the initial verification response and visible guest controls in `error-recovery.cy.js` before exercising validation. Verify with T09.
+  - Trace:
+    - “Preserve those choices on client websites.” (One existing session)
+
 ## Build and integration evidence
 
 - [ ] T09 `[regression]` Verify the production build with `bash scripts/validate-frontend-artifacts.sh dist` and `bash scripts/smoke-frontend-embed.sh dist`. Use a build made with `SIMPLE_COMMENT_API_URL=/.netlify/functions`. Serve it at `http://localhost:5000` and run `yarn run test:cypress`. Compare with T02. Check the distinct entry points and that shipped assets contain no credentials or user data.
-  - Depends on: T02 and T07.
+  - Depends on: T02, T07 and C17–C20.
   - Trace:
     - “Keep credentials and user data out of static output.” (Build and installation boundaries)
     - “Retain topic selection and auto-mount coverage.” (Validation Strategy)
-  - Status — Artifact checks, entry smoke, bundle inspection and independent Chromium widget checks passed. Cypress could not launch. Its binary is absent and the installer returned HTTP 403. Engineer to rerun yarn run test:cypress against the built site with Cypress 15.21.2 installed and record results before final acceptance.
+  - First run — After the download returned HTTP 403, the maintainer supplied Cypress 15.21.2. At `8142f79`, 50 of 54 tests passed with no skips. Markdown editing, Service Home keyboard activation, deletion and guest validation failed. See C17–C20 and the PR evidence.
 
 - [x] T10 `[performance]` Compare the production widget’s module imports and browser requests to T01. Run `yarn run perf:assets dist --check-budget` under the same conditions. Verify no home, navigation or test configuration reaches initial or deferred widget assets and all existing budgets pass.
   - Depends on: T01 and T09.
@@ -276,6 +297,7 @@ The engineer records evidence in the implementation PR. For any outstanding host
 | Test through an ordinary discussion with the approved notice          | C08, C09, T04, T05           | behavior   |
 | Connect a client and reach help from the service                      | C10, C11, C12, T06, T07      | behavior   |
 | Lead installers from the assistant and guides to the configured home  | C13, T08, C14, C15           | behavior   |
+| Exercise authenticated and signed-out browser flows reliably          | C17, C18, C19, C20           | mechanical |
 | Verify default and custom builds, widget isolation and CI             | T09, T10, T11, T12           | mechanical |
 | Prove the copied embed works on a separate website                    | T13                          | behavior   |
 | Record the implementation PR evidence                                 | R01                          | mechanical |
