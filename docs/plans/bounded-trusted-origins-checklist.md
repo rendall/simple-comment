@@ -111,7 +111,8 @@ The initial inventory records missing evidence. The maintainer must confirm the 
   - Depends on C05.
   - Trace
     - “Verify denied writes leave storage and cookies unchanged.” (Validation strategy)
-- [ ] T06 `[parity]` Compare installer output from `node --test scripts/installation-assistant.test.mjs`, local examples, observed widget denials and API/schema descriptions with the documented defaults and T03–T04 results. Confirm page errors never recommend expanding session trust.
+- [x] T06 `[parity]` Compare installer output from `node --test scripts/installation-assistant.test.mjs`, local examples, observed widget denials and API/schema descriptions with the documented defaults and T03–T04 results. Confirm page errors never recommend expanding session trust.
+  - Evidence — The 41 launcher and assistant checks and 14 discussion component tests passed. Verified local example and exact-only installer output, parsed OpenAPI JSON and compared POST /topic requirements and 401/403 responses with the handler cases. The new diagnostic checks failed before updating the widget.
   - Depends on C11, C12, T03 and T04.
   - Trace
     - “Verify installer output, environment fixtures, diagnostics and API/schema parity.” (Validation strategy)
