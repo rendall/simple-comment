@@ -33,6 +33,21 @@
   }
   const embed = embedFor(process.env.SIMPLE_COMMENT_API_URL)
 
+  let embedField: HTMLTextAreaElement
+  let copyStatus = ""
+  const copyEmbed = async () => {
+    const field = embedField
+    try {
+      await navigator.clipboard.writeText(embed)
+      if (field === embedField) copyStatus = "Embed HTML copied."
+    } catch {
+      if (field !== embedField) return
+      field.focus()
+      field.select()
+      copyStatus = "Use your browser’s Copy command to copy the selected HTML."
+    }
+  }
+
   const destinations = [
     { hash: "#test", title: "Test your installation", icon: Chat },
     { hash: "#connect", title: "Connect your website", icon: Code },
@@ -42,6 +57,7 @@
   let page = destination()
   let heading: HTMLHeadingElement
   const navigate = async () => {
+    copyStatus = ""
     page = destination()
     await tick()
     heading?.focus()
@@ -119,6 +135,7 @@
       const next = user ? user.id + ":" + user.privilege : ""
       if (identity !== next) {
         viewerRevision++
+        copyStatus = ""
         identity = next
         password = ""
       }
@@ -221,7 +238,9 @@
               <li>Place the <code>&lt;div&gt;</code> where you want comments to appear.</li>
               <li>Put the script after the <code>&lt;div&gt;</code>.</li>
             </ol>
-            <textarea aria-label="Embed HTML" readonly rows="7" value={embed}></textarea>
+            <textarea bind:this={embedField} aria-label="Embed HTML" readonly rows="7" value={embed}></textarea>
+            <button type="button" class="action copy" on:click={copyEmbed}>Copy embed HTML</button>
+            <p role="status">{copyStatus}</p>
           {:else}
             <p>To generate an embed for another website, set <code>SIMPLE_COMMENT_API_URL</code> to the full HTTPS address of your production API and redeploy.</p>
             <p><a href={configuration}>Check your API address</a></p>
@@ -335,6 +354,7 @@
     font: .9375rem/1.5 "SimpleComment input", monospace;
     resize: vertical;
   }
+  .copy { margin-top: 1rem; }
   .notice {
     padding: .875rem 1rem;
     margin-bottom: 1.5rem;

@@ -127,7 +127,7 @@ The maintainer approved [the revised checklist](https://github.com/rendall/simpl
     - “Use the HTTPS origin of the standard absolute `SIMPLE_COMMENT_API_URL`.” (Connect and help)
     - “Never silently substitute localhost or a preview address.” (Connect and help)
 
-- [ ] C11 `[embed]` Make the generated HTML in `ServiceHome.svelte` copyable. Follow the assistant’s `bindCopy` behavior with manual selection if clipboard access fails. Avoid importing the assistant’s page initialization into the home.
+- [x] C11 `[embed]` Make the generated HTML in `ServiceHome.svelte` copyable. Follow the assistant’s `bindCopy` behavior with manual selection if clipboard access fails. Avoid importing the assistant’s page initialization into the home.
   - Depends on: C10.
   - Verify with T06.
   - Trace:
