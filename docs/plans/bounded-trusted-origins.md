@@ -1,6 +1,6 @@
 # Trusted embed origins and automatic discussion creation
 
-**Revised proposal for maintainer approval** · [#494 scope decision](https://github.com/rendall/simple-comment/issues/494#issuecomment-7732733232) · [Inspected master](https://github.com/rendall/simple-comment/tree/58e13366f72383f9c0a5afcbf9991984a4e79fb0)
+**Approved for checklist preparation** · [Approved revision ce485b1](https://github.com/rendall/simple-comment/commit/ce485b1d4ac05f3992e12f8802acd8f9c78848b3) · [#494 scope decision](https://github.com/rendall/simple-comment/issues/494#issuecomment-7732733232) · [Inspected master](https://github.com/rendall/simple-comment/tree/58e13366f72383f9c0a5afcbf9991984a4e79fb0)
 
 ## Goal
 
@@ -104,7 +104,7 @@ The engineer records evidence against the tested revision in a separate PR. The 
 | --- | --- |
 | Intent clarity issues | None identified. Operators configure sites once by default. |
 | Missing required sections | None. |
-| Ambiguities and assumptions | Proposed setting name, absent versus empty behavior, referrer rules, mixed-star precedence and direct dependency await approval. Hosted settings require maintainer verification. |
+| Ambiguities and assumptions | The maintainer approved the proposed contract and requested explicit verification of a defined, empty `ALLOW_ORIGIN` through validation and deployment. Hosted settings require maintainer verification. |
 | Validation strategy gaps | None identified in the planned coverage. No implementation evidence claimed. |
 | Traceability readiness | Stable sections and numbered acceptance criteria map to [the revised issue](https://github.com/rendall/simple-comment/issues/494#issuecomment-7732733232). |
-| Pass/Fail for checklist authoring | Pending maintainer confirmation of this revision. |
+| Pass/Fail for checklist authoring | **Pass.** The maintainer confirmed the intent, scope, acceptance criteria and deferments on December 15, 2026. Implementation requires checklist approval. |
