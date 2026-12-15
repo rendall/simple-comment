@@ -12,7 +12,7 @@ Source plan: [Bounded trusted origins](bounded-trusted-origins.md) · [Approved 
 
 ## Configuration baseline
 
-- [ ] T01 `[review]` Inventory effective origin grants and creation limits with the maintainer before changing their interpretation. Compare the project API and `simplecomment.org` demo by context. Record a redacted current/proposed table of exact clients, creation-only patterns, newly meaningful wildcards and effective creation rights. Identify any missing evidence or grant change explicitly. Never infer live values from examples or copy a creation-only host into trust.
+- [x] T01 `[review]` Inventory effective origin grants and creation limits with the maintainer before changing their interpretation. Compare the project API and `simplecomment.org` demo by context. Record a redacted current/proposed table of exact clients, creation-only patterns, newly meaningful wildcards and effective creation rights. Identify any missing evidence or grant change explicitly. Never infer live values from examples or copy a creation-only host into trust.
   - Trace
     - “Before replacing the mixed syntax, inventory the actual project and official demo settings with the maintainer.” (Configuration review and rollout)
 
@@ -23,9 +23,9 @@ Source plan: [Bounded trusted origins](bounded-trusted-origins.md) · [Approved 
 | Local example | Exact localhost plus redundant all-page glob | Same exact client. Omit optional list. |
 | Installer | Exact server and client origins only | Keep exact output. Check that creation on nested pages is intended. |
 | [#495 pilot](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) | PR and branch primary hosts listed exactly. Permalinks recognized their own origin. Nested creation returned 403. | Defined empty list for the isolated same-origin check. No wildcard or production client added. Verify in [T10 handoff](https://github.com/rendall/simple-comment/issues/495#issuecomment-7748243872). |
-| Production API and official demo | Live list and intended restrictions requested from maintainer. Neither repository nor pilot establishes these values. | **Unverified. Hold rollout.** Retain only confirmed clients, review any previously untrusted bare wildcard and explicitly map any page restrictions, including root-only behavior. No production edit authorized. |
+| Production API and official demo | Maintainer supplied six entries on December 15. Four exact HTTPS clients (including the server itself) and two equivalent forms of one page-only glob. No bare hostname wildcard or global star. | Retain the same four exact clients. Remove both path entries. Leave the optional page list absent. The maintainer confirmed unrestricted first visits on authorized sites. Full nested referrers previously outside the glob now qualify intentionally. No additional origin gains session access. |
 
-The initial inventory records missing evidence. The maintainer must confirm the redacted production comparison before rollout and final acceptance. The isolated candidate cannot establish those grants.
+The initial inventory preceded the isolated implementation. The maintainer supplied live values during validation. A local replay through the built verify handler gave exactly four credentialed origins with both lists. Sibling hosts, lookalikes and page patterns were denied. No production settings changed. Confirm the proposed cleanup before rollout.
 
 ## Automatic creation
 
