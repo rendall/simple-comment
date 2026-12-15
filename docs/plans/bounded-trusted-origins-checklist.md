@@ -2,7 +2,7 @@
 
 Source plan: [Bounded trusted origins](bounded-trusted-origins.md) · [Approved scope at ce485b1](https://github.com/rendall/simple-comment/blob/ce485b1d4ac05f3992e12f8802acd8f9c78848b3/docs/plans/bounded-trusted-origins.md) · [#494](https://github.com/rendall/simple-comment/issues/494)
 
-**Plan approved December 15, 2026. Checklist awaiting implementation approval.** The maintainer explicitly requested evidence for a defined, empty `ALLOW_ORIGIN` from validation through deployment. [Approval record](https://github.com/rendall/simple-comment/commit/a8615d8bdbb7c260e96f0db1e1b41930a051fb93).
+**Plan approved December 15, 2026. Checklist [1a6e64b](https://github.com/rendall/simple-comment/commit/1a6e64bc3e79713588ddd29aecd91694c2a1713c) approved for implementation by the maintainer on December 15, 2026.** The maintainer explicitly requested evidence for a defined, empty `ALLOW_ORIGIN` from validation through deployment. [Approval record](https://github.com/rendall/simple-comment/commit/a8615d8bdbb7c260e96f0db1e1b41930a051fb93).
 
 ## Scope and execution
 
@@ -162,4 +162,4 @@ Reuse [#495’s hosted rehearsal](https://github.com/rendall/simple-comment/issu
 | Extra beyond plan | None. Preview infrastructure and production edits remain excluded. |
 | Atomicity fixes needed | None identified. Each item has a separate commit and completion condition. |
 | Validation mapping gaps | None identified. Each C item names its T coverage. |
-| Pass/Fail for plan goals | **Pass.** Implementation approval remains pending. |
+| Pass/Fail for plan goals | **Pass.** Implementation authorized. |
