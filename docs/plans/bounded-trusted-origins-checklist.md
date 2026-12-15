@@ -1,0 +1,165 @@
+# Trusted embed origins and automatic discussion creation — implementation checklist
+
+Source plan: [Bounded trusted origins](bounded-trusted-origins.md) · [Approved scope at ce485b1](https://github.com/rendall/simple-comment/blob/ce485b1d4ac05f3992e12f8802acd8f9c78848b3/docs/plans/bounded-trusted-origins.md) · [#494](https://github.com/rendall/simple-comment/issues/494)
+
+**Plan approved December 15, 2026. Checklist awaiting implementation approval.** The maintainer explicitly requested evidence for a defined, empty `ALLOW_ORIGIN` from validation through deployment. [Approval record](https://github.com/rendall/simple-comment/commit/a8615d8bdbb7c260e96f0db1e1b41930a051fb93).
+
+## Scope and execution
+
+- Implement the plan’s origin, participation and optional page rules together. Preserve authentication, cookie modes, stored data, existing discussions and installer defaults. No policy UI, compatibility syntax, deployment infrastructure or live configuration edits. Leave #485 and #495 independent.
+- Acceptance requires the plan’s five criteria, including a redacted review of actual grants, working nested discussions, safe denials, browser evidence and passing CI within existing budgets. Use the approved [validation strategy](bounded-trusted-origins.md#validation-strategy).
+- Follow [implementation conventions](../norms/implementation.md) on `support-bounded-origins`. Capture the clean baseline first. Link revision-specific evidence to the separate #494 PR after local CI. For each behavior change, reproduce the failing case, include its focused tests in the same commit, then check regressions. Commit one checked item at a time in the order below. Record tested SHA, commands, results and unresolved evidence without secrets. T items verify outcomes across the completed changes.
+
+## Configuration baseline
+
+- [ ] T01 `[review]` Inventory effective origin grants and creation limits with the maintainer before changing their interpretation. Compare the project API and `simplecomment.org` demo by context. Record a redacted current/proposed table of exact clients, creation-only patterns, newly meaningful wildcards and effective creation rights. Identify any missing evidence or grant change explicitly. Never infer live values from examples or copy a creation-only host into trust.
+  - Trace
+    - “Before replacing the mixed syntax, inventory the actual project and official demo settings with the maintainer.” (Configuration review and rollout)
+
+## Automatic creation
+
+- [ ] C01 `[backend]` Expose `TOPIC_CREATION_ALLOWED_PAGES` in `src/lib/env.ts` (`BackendEnv`, `getBackendEnv`). Preserve the distinction between absent and empty for both variables. A missing required `ALLOW_ORIGIN` remains an error. Verify with isolated environment cases and T02.
+  - Depends on T01.
+  - Trace
+    - “Optional backend setting. Omit for all authorized origins.” (Operator contract)
+- [ ] C02 `[backend]` Define the optional page check alongside `isAllowedReferer` in `src/lib/backend-utilities.ts` using explicit normalized patterns. Cover omitted, empty, whitespace, malformed, mixed invalid, host-only and path lists in `src/tests/backend/utilities.test.ts`. A root or origin-only referrer cannot satisfy a path rule, even `/**`. Verify in T03.
+  - Depends on C01.
+  - Trace
+    - “Require a non-root path for path rules.” (First-visit decisions)
+- [ ] C03 `[backend]` Replace mixed-list creation checks in `src/functions/topic.ts` (`handler`) and `src/lib/MongodbService.ts` (`topicPOST`) with the approved first-visit decision. Pass validated header evidence separately from `NewTopic` in `src/lib/simple-comment-types.ts`. Remove the implicit `getAllowedOrigins` fallback in `isAllowedReferer`. Require trusted provenance and the optional page check for every non-admin. Reject malformed, repeated or conflicting referrers even without page restrictions. Preserve the existing policy, role checks and cookie guard. Verify in T02 and T03.
+  - Depends on C02.
+  - Trace
+    - “Never accept trust or a referrer from the request body or persist request evidence.” (First-visit decisions)
+    - “When `TOPIC_CREATION_ALLOWED_PAGES` is absent, trusted evidence alone suffices.” (First-visit decisions)
+
+## Browser trust
+
+- [ ] C04 `[backend]` Implement a pure configured-origin matcher in `src/lib/backend-utilities.ts`. Apply the plan’s canonical exact and two single-label forms. Declare locked `tldts` 6.1.86 directly in `package.json` with only necessary `yarn.lock` changes. Check both names against ICANN and private suffix data only for wildcards. Verify in `src/tests/backend/utilities.test.ts` and T04.
+  - Depends on C03 so topic creation no longer consumes the origin list as globs.
+  - Trace
+    - “Accept exact HTTP(S) origins and two bounded forms without a prefix.” (Trusted origins)
+    - “Reject wildcards on public suffixes, under known private suffixes or on unknown suffixes.” (Trusted origins)
+- [ ] C05 `[backend]` Apply the same matcher in `getRequestProvenance` and `getAllowOriginHeaders` in `src/lib/backend-utilities.ts`. Reuse `readProvenanceHeader` with both header maps. Route `getAllowHeaders` in `src/functions/{auth,gauth,verify,comment,topic,user}.ts` through that decision and remove unconditional credentials. Explicit matches echo the validated origin with credentials. Other valid origins get public `*` only if configured. Preserve same-origin and local proxy evidence, Origin priority and strict absent-Origin fallback. Verify in T02–T05.
+  - Depends on C04.
+  - Trace
+    - “In mixed lists an explicit match wins regardless of order” (Browser requests and authorization)
+    - “Use one pure matcher” (Trusted origins)
+- [ ] C06 `[backend]` Merge `Vary: Origin` through `getAllowOriginHeaders` and `addHeaders` in `src/lib/backend-utilities.ts` for all outcomes. Preserve unrelated fields and `Vary: *` without case-duplicate tokens. Verify in T04.
+  - Depends on C05.
+  - Trace
+    - “Merge `Origin` into `Vary` case-insensitively on allowed, denied and absent-Origin responses.” (Browser requests and authorization)
+- [ ] C07 `[backend]` Handle valid preflight before the credential guard in `src/functions/verify.ts` (`handler`). Preserve path checks, route limits, signed-out GET 401 and no-store behavior. Verify in T04 and T07.
+  - Depends on C06.
+  - Trace
+    - “Handle valid `OPTIONS /verify` before the missing-credential rejection.” (Browser requests and authorization)
+
+## Operator experience
+
+- [ ] C08 `[backend]` Return distinct safe creation-denial messages from `src/lib/MongodbService.ts` (`topicPOST`) using `src/lib/messages.ts`. Keep the approved status codes and omit raw referrers and configured lists. Verify in T03.
+  - Depends on C03.
+  - Trace
+    - “Distinguish invalid origin, page restriction and disabled creation without exposing full referrers or configured lists.” (Configuration review and rollout)
+- [ ] C09 `[widget]` Correct `errorStateHandler` in `src/components/DiscussionDisplay.svelte` so page restrictions and disabled first visits never prompt users to broaden trust. Verify all three denials in T06 and measure in T08.
+  - Depends on C08.
+  - Trace
+    - “Operators receive consistent examples and diagnostics.” (Acceptance criteria)
+- [ ] C10 `[installation]` Align `example.env`, `docs/INSTALLATION_LOCAL.md` and `docs/DEVELOPMENT.md` with the single local origin. Correct the obsolete glob guidance in `src/deployment-pages/installation-assistant/settings.js` (`normalizeOrigin`). Preserve exact-only `deploymentSettings` output and the welcome build. Verify in T02 and T06.
+  - Depends on C03.
+  - Trace
+    - “replace `http://localhost:5000,localhost:5000/**` with `http://localhost:5000`” (Configuration review and rollout)
+- [ ] C11 `[docs]` Document the three settings and the pre-1.0 transition in `docs/CONFIGURATION.md`, `docs/POLICY.md`, `docs/INSTALLATION_SECURITY.md` and `docs/TROUBLESHOOTING.md`. Cover explicit versus global grants, exact-only Netlify hosts, delegated code, equivalent page spellings, referrer limitations and cookie modes. Explain the T01 review process without publishing live settings. Verify in T06.
+  - Depends on C05, C09 and C10.
+  - Trace
+    - “Explain conditional Referer requirements, wildcard risks, the breaking change and cookie limitations.” (Configuration review and rollout)
+- [ ] C12 `[contract]` Align `docs/API.md` and `src/schema/simple-comment-openapi3.json` with actual CORS, provenance and `POST /topic` decisions, including conditional Referer, administrator exceptions and error statuses. Verify in T06.
+  - Depends on C07 and C08.
+  - Trace
+    - “Verify installer output, environment fixtures, diagnostics and API/schema parity.” (Validation strategy)
+
+## Validation and release evidence
+
+- [ ] T02 `[environment]` Verify the environment and build rows of the empty-origin contract below using `src/tests/backend/setup-env.contract.test.ts`, `scripts/build-netlify.test.mjs` and a fresh configured build with real Functions. Distinguish launcher fixtures from runtime proof.
+  - Depends on C05 and C10.
+  - Trace
+    - “The API still recognizes same-origin requests.” (Operator contract)
+    - “explicit verification of a defined, empty `ALLOW_ORIGIN` through validation and deployment” (Conformance review)
+- [ ] T03 `[topics]` Verify `POST /topic` and persistence with `src/tests/backend/{MongodbService,policyEnforcement,utilities}.test.ts` and handler cases. Exercise first visits on/off, anonymous, guest, member, Bearer and administrator callers, fresh root/nested pages, omitted/invalid/restrictive lists, missing/duplicate/conflicting evidence, body spoofing and a matching page on an untrusted site. Confirm 401/403 distinctions, safe messages, no denied inserts, explicit IDs and unchanged existing discussions.
+  - Depends on C08 and C05.
+  - Trace
+    - “Page rules only narrow creation.” (Acceptance criteria)
+    - “Include fresh and existing topics, explicit IDs, disabled creation and a matching page on an unauthorized host.” (Validation strategy)
+- [ ] T04 `[CORS]` Verify matcher and six handler responses for exact and wildcard siblings, bounded prefixes, apex, empty/deeper labels, lookalikes, scheme/port, malformed inputs, private/public/unknown suffixes, exact-only hosts, duplicate versus mirrored headers and both mixed-star orders. Compare preflight, success, 401 and 403 grants and cache headers in both allowed/denied request orders, including absent Origin.
+  - Depends on C07.
+  - Trace
+    - “Check OPTIONS, success, 401 and 403 responses and cache behavior in both origin orders.” (Validation strategy)
+- [ ] T05 `[security]` Verify `src/tests/backend/{session-cookie-origin,cookie-write-origin,policyEnforcement}.test.ts` for both cookie modes. Exercise login, guest issuance/replacement, logout, post/edit/delete and moderation, cookie precedence, Bearer-only permissions, the token-only guest exception and same-origin proxy. Confirm rejected sessions and writes have no side effects.
+  - Depends on C05.
+  - Trace
+    - “Verify denied writes leave storage and cookies unchanged.” (Validation strategy)
+- [ ] T06 `[parity]` Compare installer output from `node --test scripts/installation-assistant.test.mjs`, local examples, observed widget denials and API/schema descriptions with the documented defaults and T03–T04 results. Confirm page errors never recommend expanding session trust.
+  - Depends on C11, C12, T03 and T04.
+  - Trace
+    - “Verify installer output, environment fixtures, diagnostics and API/schema parity.” (Validation strategy)
+- [ ] T07 `[browser]` Rehearse the production widget and real Functions on controlled HTTPS origins with disposable storage in both cookie modes. Record browser, tested revision, preflight, readable signed-out 401, sign-in, nested creation, comment/reply IDs after reload and logout. Confirm restricted and untrusted failures in storage as well as the browser.
+  - Depends on T02–T05.
+  - Trace
+    - “Verify denials independently of browser CORS errors.” (Validation strategy)
+- [ ] T08 `[performance]` Compare matching master and candidate production builds using `yarn run perf:assets dist --check-budget` and browser request traces. Record widget transfer and request deltas, backend bundle cost and diagnostic copy impact. Confirm no suffix data in widget assets, extra widget request or raised budget.
+  - Depends on C09 and T07.
+  - Trace
+    - “Keep suffix data out of widget assets and budgets unchanged.” (Validation strategy)
+- [ ] T09 `[CI]` Run `yarn run ci:local` on the pinned toolchain for the final candidate. Record the tested revision, results and any concrete blocker. Repeat affected checks after changes.
+  - Depends on T06 and T08.
+  - Trace
+    - “The engineer records evidence against the tested revision in a separate PR.” (Closeout)
+    - “Revision-linked tests, browser evidence and local CI pass within existing performance budgets.” (Acceptance criteria)
+- [ ] T10 `[hosted]` Confirm the deployed candidate row below against a revision containing the shared rules. Link the result or a specific outstanding hosted check and its owner in the separate #494 PR. Keep this item open until verified or explicitly dispositioned by the maintainer.
+  - Depends on T09. Use the #495 engineer’s nonproduction deployment evidence where applicable.
+  - Trace
+    - “explicit verification of a defined, empty `ALLOW_ORIGIN` through validation and deployment” (Conformance review)
+    - “The engineer records evidence against the tested revision in a separate PR.” (Closeout)
+
+## Empty-origin deployment contract for T02 and T10
+
+Use `ALLOW_ORIGIN=` and `SIMPLE_COMMENT_API_URL=/.netlify/functions` with otherwise complete disposable settings. Omit `TOPIC_CREATION_ALLOWED_PAGES` for the baseline.
+
+| Boundary | Required evidence |
+| --- | --- |
+| Environment | Compare missing and explicitly empty keys in `getBackendEnv` using otherwise identical inputs independently of Jest defaults. Missing fails. Empty survives fixture setup and `yarn test:environment` without example substitution, and `getAllowedOrigins()` yields no external entries. |
+| Build | Exercise `scripts/build-netlify.mjs` for both branch and preview contexts. Confirm an empty key counts as present, configured builds reach the app, no preview database preparation runs and an entirely unconfigured build still serves the assistant. |
+| Deployed candidate | On an isolated deployment, confirm the relative client uses its own Functions. Test fresh signed-out root and nested creation with independent IDs and no configured client. Expect 201 for both. Confirm an applicable page restriction still returns 403 on that same origin. An unlisted external site receives no credentialed grant or automatic creation. Do not rely on an administrator session. |
+
+Reuse [#495’s hosted rehearsal](https://github.com/rendall/simple-comment/issues/495#issuecomment-7746612063) where it covers the same candidate. The earlier root 201 and nested 403 are baseline evidence only. Supply the tested SHA to the #495 engineer, who owns the branch/preview primary and immutable URL matrix. Record matching build and deploy IDs, settings presence without secrets, and observed outcomes. If hosting drops the empty key, report the failing boundary. Do not invent a fallback or change production. Keep missing hosted evidence open for maintainer disposition and distinguish it from local results.
+
+## Phase closeout
+
+- [ ] G01 `[governance]` Archive the completed plan and checklist together in `docs/archive/` after final acceptance. Preserve approvals, evidence, explicit deferments and links. Repair references and check this item only in the archived copy.
+  - Depends on T01–T10 or explicit maintainer dispositions, confirmed project/demo grant comparison and maintainer acceptance of the security boundaries. Keep both documents active until then.
+  - Trace
+    - “Archive the plan and checklist together only after final acceptance” (Closeout)
+
+## Behavior Slices
+
+| Goal | Items | Type |
+| --- | --- | --- |
+| Identify changes to effective project and demo grants | T01 | mechanical |
+| Authorize first visits using independent page rules | C01, C02, C03 | behavior |
+| Apply bounded trust consistently across browser requests | C04, C05, C06, C07 | behavior |
+| Explain creation denials without exposing settings | C08, C09 | behavior |
+| Align installer examples and published contracts | C10, C11, C12 | mechanical |
+| Establish environment and server-side behavior | T02, T03, T04, T05 | behavior |
+| Confirm operator guidance matches observed responses | T06 | mechanical |
+| Establish browser behavior and delivery cost | T07, T08 | behavior |
+| Record final local CI | T09 | mechanical |
+| Confirm same-origin behavior on the hosted candidate | T10 | behavior |
+| Preserve the accepted record | G01 | mechanical |
+
+## Conformance QC
+
+| Check | Result |
+| --- | --- |
+| Missing from plan | None identified. The maintainer’s empty-origin verification is explicit in T02 and T10. |
+| Extra beyond plan | None. Preview infrastructure and production edits remain excluded. |
+| Atomicity fixes needed | None identified. Each item has a separate commit and completion condition. |
+| Validation mapping gaps | None identified. Each C item names its T coverage. |
+| Pass/Fail for plan goals | **Pass.** Implementation approval remains pending. |
