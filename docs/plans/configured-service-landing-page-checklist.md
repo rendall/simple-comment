@@ -191,7 +191,7 @@ The maintainer authorized these test corrections and verification on December 15
     - “A missing or expired session leads to sign-in.” (One existing session)
     - “Follow `GET /verify` with the matching user profile.” (One existing session)
 
-- [ ] C18 `[browser tests]` Activate the focused Test link with native Enter in `service-home.cy.js`. Verify with T09.
+- [x] C18 `[browser tests]` Activate the focused Test link with native Enter in `service-home.cy.js`. Verify with T09.
   - Trace:
     - “Test the new root separately, including keyboard use, mobile layout, hard reload, history navigation and account changes.” (Validation Strategy)
 
