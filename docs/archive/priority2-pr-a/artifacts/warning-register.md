@@ -2,7 +2,7 @@
 
 Source logs:
 - `docs/archive/priority2-pr-a/artifacts/build-backend.log`
-- `docs/archive/priority2-pr-a/artifacts/build-frontend.log`
+- [build-frontend.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-pr-a/artifacts/build-frontend.log)
 
 ## Unique Warning Signatures (Structured)
 

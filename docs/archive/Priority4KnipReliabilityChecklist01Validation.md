@@ -12,7 +12,7 @@ Known noisy areas before calibration:
 
 - config-driven unused dependency findings for ESLint-related packages referenced by `src/.eslintrc.json`
 - config-driven unused dependency findings for Jest and Mongo test-stack packages
-- unused-file findings for repo-owned entry points such as `src/simple-comment-icebreakers.ts` and `src/scss/simple-comment-style.scss`
+- unused-file findings for repo-owned entry points such as the former secondary widget helper and `src/scss/simple-comment-style.scss`
 - binary/config noise around Cypress and Netlify usage
 
 ## Configuration Changes
@@ -28,9 +28,9 @@ Known noisy areas before calibration:
 - C04:
   - added explicit top-level Knip entry points for the repo's Vite-managed frontend and build artifacts:
     - `src/entry/index.ts`
-    - `src/entry/icebreakers/index.ts`
+    - the former secondary page bootstrap
     - `src/simple-comment.ts`
-    - `src/simple-comment-icebreakers.ts`
+    - the former secondary widget helper
     - `src/scss/simple-comment-style.scss`
   - chose explicit entry modeling instead of ignore-based suppression because Knip's built-in Vite discovery only auto-reads a root `index.html`, while this repo uses a custom `src/entry` root plus additional Rollup inputs
 - C06:
@@ -54,7 +54,7 @@ Post-change local validation on 2026-03-23:
 Material improvements compared with the baseline captured in the source mini-plan:
 
 - `cypress.config.ts` no longer appears as an unused file
-- `src/simple-comment-icebreakers.ts` no longer appears as an unused file
+- the former secondary widget helper no longer appears as an unused file
 - `src/scss/simple-comment-style.scss` no longer appears as an unused file
 - ESLint-config-driven dependency noise no longer includes `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `eslint-plugin-svelte`, or `eslint-config-prettier`
 
