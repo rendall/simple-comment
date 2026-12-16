@@ -1,8 +1,8 @@
 # Priority 2 Track D Warning Before/After
 
 Source logs:
-- `docs/archive/priority2-track-d/build-frontend-baseline.log`
-- `docs/archive/priority2-track-d/build-frontend-after.log`
+- [build-frontend-baseline.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-baseline.log)
+- [build-frontend-after.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-after.log)
 
 ## Before
 
@@ -40,7 +40,7 @@ Removed signature:
 - `bash ./scripts/validate-frontend-artifacts.sh dist`: passed
 - `bash ./scripts/smoke-frontend-embed.sh dist`: passed
 - Built HTML contract check:
-  - `dist/index.html` and `dist/icebreakers/index.html` still point to `/css/simple-comment-style.css`
+  - `dist/index.html` and the old secondary HTML page still point to `/css/simple-comment-style.css`
 
 ## Loop Decision
 

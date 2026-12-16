@@ -30,7 +30,7 @@ Relevant final config state:
 
 - `src/simple-comment.ts`
   - migrated from `new SimpleComment(...)` to `mount(SimpleComment, ...)`
-- `src/simple-comment-icebreakers.ts`
+- the former secondary widget helper
   - typed previously implicit-`any` callback parameters
 - `src/components/Login.svelte`
   - `StateValue` import made type-only

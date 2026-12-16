@@ -3,12 +3,7 @@
   "cypress": {
     "config": ["cypress.config.ts"]
   },
-  "entry": [
-    "src/entry/icebreakers/index.ts",
-    "src/simple-comment.ts",
-    "src/simple-comment-icebreakers.ts",
-    "src/scss/simple-comment-style.scss"
-  ],
+  "entry": ["src/simple-comment.ts", "src/scss/simple-comment-style.scss"],
   "eslint": {
     "config": ["eslint.config.mjs"]
   },

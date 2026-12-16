@@ -8,7 +8,7 @@ Parent plan: `docs/plans/Priority2BuildAndBundleWarningReductionPlan.md`
 
 Related artifacts:
 - `docs/archive/priority2-pr-a/artifacts/warning-register.md`
-- `docs/archive/priority2-pr-a/artifacts/build-frontend.log`
+- [build-frontend.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-pr-a/artifacts/build-frontend.log)
 - `docs/plans/Priority2TrackCWarningRemediationPlan.md`
 
 Classification: formal plan artifact under `docs/norms/plan.md`
@@ -92,7 +92,7 @@ Track D should verify that this baseline still matches the current frontend buil
 The current warning/noise signatures map to these repo-local surfaces and should anchor Track D implementation/checklist authoring:
 
 - `vite.config.ts` for Vite config shape, Svelte plugin setup, and the current dev HTML transform that rewrites stylesheet links only for dev-server use.
-- `src/entry/index.html` and `src/entry/icebreakers/index.html` for the current runtime stylesheet link to `/css/simple-comment-style.css`.
+- `src/entry/index.html` and the former secondary HTML entry for the current runtime stylesheet link to `/css/simple-comment-style.css`.
 - `src/components/CommentDisplay.svelte` and `src/components/low-level/PasswordInput.svelte` for current `carbon-icons-svelte` imports that trigger the third-party package metadata warning during the Svelte/Vite build.
 - `docs/archive/priority2-pr-a/artifacts/warning-register.md` and Track D artifacts/docs for warning/noise disposition updates.
 

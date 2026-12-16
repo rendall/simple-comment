@@ -16,7 +16,7 @@ Source plan: `docs/archive/phase-05-frontend-build-modernization.md`
   - Depends on: none.
   - Trace:
     - "Switch the frontend build and local dev workflow from Webpack to Vite without changing what host sites load or how embeds behave." (Plain-Language Intent)
-    - "Validate required output artifact roles remain compatible (`simple-comment`, `simple-comment-icebreakers`, and style/static assets)." (Validation Strategy)
+    - "Validate required output artifact roles remain compatible (`simple-comment`, the legacy secondary widget bundle, and style/static assets)." (Validation Strategy)
 
 - [x] C01 `[governance]` Confirm and document Phase 05 scope boundaries: frontend bundler migration only, backend Netlify-functions bundling unchanged, and framework/runtime upgrades deferred to Phase 06.
   - Depends on: none.
@@ -31,14 +31,14 @@ Source plan: `docs/archive/phase-05-frontend-build-modernization.md`
     - "Local frontend dev startup timing is measured before/after migration using the same machine/method" (Acceptance criteria)
     - "Measure local frontend dev startup timing before and after migration using the same machine/method." (Validation Strategy)
 
-- [x] C02 `[frontend]` Add `vite.config.ts` with frontend entry/output configuration for `simple-comment` and `simple-comment-icebreakers`.
+- [x] C02 `[frontend]` Add `vite.config.ts` with frontend entry/output configuration for `simple-comment` and the legacy secondary widget bundle.
   - Depends on: C01.
   - Validation: T03.
   - Trace:
     - "Create Vite config replicating current entry/output semantics." (Implementation steps)
     - "Preserve current build outputs/entry behavior:" (In Scope)
     - "`simple-comment`" (In Scope)
-    - "`simple-comment-icebreakers`" (In Scope)
+    - "the legacy secondary widget bundle" (In Scope)
 
 - [x] C03 `[frontend]` Configure style/static asset handling in `vite.config.ts` so frontend output roles remain compatible with current embedding expectations.
   - Depends on: C02.
@@ -75,11 +75,11 @@ Source plan: `docs/archive/phase-05-frontend-build-modernization.md`
     - "Verify frontend build/dev default paths no longer depend on `webpack.frontend.js`" (Implementation steps)
     - "Keep backend Netlify-functions bundling unchanged." (In Scope)
 
-- [x] T03 `[validation]` Validate contract/parity for required artifacts: `simple-comment`, `simple-comment-icebreakers`, and style/static assets.
+- [x] T03 `[validation]` Validate contract/parity for required artifacts: `simple-comment`, the legacy secondary widget bundle, and style/static assets.
   - Depends on: C03, C07.
   - Trace:
-    - "Generated artifacts required by current embedding remain compatible: `simple-comment`, `simple-comment-icebreakers`, and frontend style/static assets." (Acceptance criteria)
-    - "Validate required output artifact roles remain compatible (`simple-comment`, `simple-comment-icebreakers`, and style/static assets)." (Validation Strategy)
+    - "Generated artifacts required by current embedding remain compatible: `simple-comment`, the legacy secondary widget bundle, and frontend style/static assets." (Acceptance criteria)
+    - "Validate required output artifact roles remain compatible (`simple-comment`, the legacy secondary widget bundle, and style/static assets)." (Validation Strategy)
 
 - [x] T04 `[validation]` Run integration/smoke checks on a sample embed page for script load, mount/render, and baseline API-call wiring.
   - Depends on: C07.

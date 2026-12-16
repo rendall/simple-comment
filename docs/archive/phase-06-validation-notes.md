@@ -81,15 +81,15 @@
   - Result: passed
   - Command: `bash ./scripts/validate-frontend-artifacts.sh dist`
   - Observed outcome:
-    - confirmed required built outputs for `js/simple-comment.js`, `js/simple-comment-icebreakers.js`, `css/simple-comment-style.css`, `css/index.css`, `index.html`, `icebreakers/index.html`, `img/*`, and `font/*`
+    - confirmed required built outputs for `js/simple-comment.js`, the legacy secondary widget bundle, `css/simple-comment-style.css`, `css/index.css`, `index.html`, the old secondary HTML page, `img/*`, and `font/*`
     - completed with `Frontend artifact contract check passed for dist`
 - Frontend embed smoke:
   - Result: passed
   - Command: `bash ./scripts/smoke-frontend-embed.sh dist`
   - Observed outcome:
     - served `dist` through the local static smoke harness
-    - confirmed `#simple-comment` host-page wiring plus `index.html` and `icebreakers/index.html` script references
-    - confirmed `window.loadSimpleComment` in the built `simple-comment` bundle, `window.getQuestion` in the built `simple-comment-icebreakers` bundle, and baseline API-path references in the built client bundle
+    - confirmed `#simple-comment` host-page wiring plus `index.html` and the old secondary HTML page script references
+    - confirmed `window.loadSimpleComment` in the built `simple-comment` bundle, the former secondary page helper in its bundle, and baseline API-path references in the built client bundle
     - completed with `Frontend embed smoke check passed`
 - `yarn run ci:local`:
   - Result: passed

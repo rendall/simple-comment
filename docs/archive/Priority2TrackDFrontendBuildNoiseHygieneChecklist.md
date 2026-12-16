@@ -19,7 +19,7 @@ QC mode: Conformance QC
 
 ## Atomic Checklist Items
 
-- [x] C01 `[baseline]` Re-run `yarn run build:frontend`, capture the raw Track D baseline in `docs/archive/priority2-track-d/build-frontend-baseline.log`, and confirm that the current frontend build still emits exactly the three in-scope noisy message signatures with no additional unique frontend warning/noise signatures.
+- [x] C01 `[baseline]` Re-run `yarn run build:frontend`, capture the raw Track D baseline in [build-frontend-baseline.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-baseline.log), and confirm that the current frontend build still emits exactly the three in-scope noisy message signatures with no additional unique frontend warning/noise signatures.
   - Depends on: none.
   - Validation: T01.
   - Trace:
@@ -34,7 +34,7 @@ QC mode: Conformance QC
     - "Every in-scope frontend build message has an explicit Track D disposition: actionable warning, informational notice, or tolerated residual notice." (Acceptance Criteria)
     - "Any frontend message that remains is intentionally documented with rationale, owner, and re-evaluation trigger." (Acceptance Criteria)
 
-- [x] C03 `[analysis]` Create `docs/archive/priority2-track-d/remediation-candidate-note.md` that ranks repo-local candidates across `vite.config.ts`, `src/entry/index.html`, `src/entry/icebreakers/index.html`, `src/components/CommentDisplay.svelte`, and `src/components/low-level/PasswordInput.svelte` using the plan's decision factors and default disposition policy.
+- [x] C03 `[analysis]` Create `docs/archive/priority2-track-d/remediation-candidate-note.md` that ranks repo-local candidates across `vite.config.ts`, `src/entry/index.html`, the former secondary HTML entry, `src/components/CommentDisplay.svelte`, and `src/components/low-level/PasswordInput.svelte` using the plan's decision factors and default disposition policy.
   - Depends on: C01, C02.
   - Validation: T03, T08.
   - Trace:
@@ -58,7 +58,7 @@ QC mode: Conformance QC
     - "Preserve current frontend runtime behavior and public embed/client expectations." (Constraints)
     - "If a candidate fix would require contract changes, broad dependency modernization, or frontend architecture reshaping, stop and return to plan refinement instead of expanding Track D implicitly." (Constraints)
 
-- [x] C06 `[loop]` Re-run `yarn run build:frontend` after the C05 slice, capture the measured result in `docs/archive/priority2-track-d/build-frontend-after.log` and `docs/archive/priority2-track-d/warning-before-after.md`, and record the loop decision as `ACCEPT`, `REVISE`, `REVERT`, or `DEFER` with exact message-signature delta.
+- [x] C06 `[loop]` Re-run `yarn run build:frontend` after the C05 slice, capture the measured result in [build-frontend-after.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-after.log) and `docs/archive/priority2-track-d/warning-before-after.md`, and record the loop decision as `ACCEPT`, `REVISE`, `REVERT`, or `DEFER` with exact message-signature delta.
   - Depends on: C05.
   - Validation: T04, T05, T06, T09.
   - Trace:
@@ -91,7 +91,7 @@ QC mode: Conformance QC
 
 ## Validation Items
 
-- [x] T01 `[validation]` Baseline validation: confirm `docs/archive/priority2-track-d/build-frontend-baseline.log` comes from `yarn run build:frontend` and captures exactly the three in-scope noisy message signatures with no extra unique frontend warning/noise signatures.
+- [x] T01 `[validation]` Baseline validation: confirm [build-frontend-baseline.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-baseline.log) comes from `yarn run build:frontend` and captures exactly the three in-scope noisy message signatures with no extra unique frontend warning/noise signatures.
   - Trace:
     - "Re-confirm the current frontend build-output messages emitted by the canonical frontend production build path." (In Scope)
     - "The current frontend build-output messages are re-confirmed from the canonical frontend production build path." (Acceptance Criteria)
@@ -106,7 +106,7 @@ QC mode: Conformance QC
     - "Rank low-risk remediation candidates using these factors..." (How We Will Execute Track D)
     - "prioritize repo-local evaluation of the stylesheet-path notice before investing in third-party warning churn" (Preferred Decision Policy)
 
-- [x] T04 `[validation]` Warning-outcome validation: compare `docs/archive/priority2-track-d/build-frontend-baseline.log` and `docs/archive/priority2-track-d/build-frontend-after.log` and record the exact frontend message count/signature delta attributable to the selected Track D candidate.
+- [x] T04 `[validation]` Warning-outcome validation: compare [build-frontend-baseline.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-baseline.log) and [build-frontend-after.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-after.log) and record the exact frontend message count/signature delta attributable to the selected Track D candidate.
   - Trace:
     - "Frontend build message count/signature before and after each accepted Track D slice is captured." (Validation Strategy)
     - "Pass: message changes are measurable, attributable to a specific candidate change, and compared against the refreshed baseline." (Validation Strategy)
