@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Widget test page</title>
+    <link rel="stylesheet" href="/css/simple-comment-style.css" />
+  </head>
+  <body>
+    <div id="simple-comment"></div>
+    <script type="module" src="/js/simple-comment.js"></script>
+    <script type="module">
+      const id = new URLSearchParams(location.search).get("topicId")
+      if (id) window.setSimpleCommentDiscussion(id)
+    </script>
+  </body>
+</html>

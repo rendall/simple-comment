@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { sessionClaim } from "../../fixtures/session"
 
 const discussionId = "configured-discussion"
 const reviewer = {
@@ -31,11 +32,11 @@ const held = {
 const loadEmbed = () => {
   cy.intercept("GET", "/.netlify/functions/verify", {
     statusCode: 200,
-    body: { user: reviewer.id, exp: 1721980130, iat: 1690444137 },
+    body: sessionClaim(reviewer.id),
   })
   cy.intercept("GET", `/.netlify/functions/user/${reviewer.id}`, {
     statusCode: 200,
-    body: reviewer,
+    body: { ...reviewer, email: "reviewer@example.test" },
   })
   cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, {
     statusCode: 200,

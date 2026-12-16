@@ -1,4 +1,7 @@
 /// <reference types="cypress" />
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const parserChunk = "**/assets/comment-markdown-*.js"
 const dateCreated = "2026-01-01T12:00:00.000Z"

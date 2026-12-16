@@ -265,3 +265,62 @@ test("destroying during token verification prevents the profile request", async 
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(get(service.currentUser)).toBeUndefined()
 })
+
+test.each([
+  null,
+  {},
+  { user: "", exp: 9999999999 },
+  { user: "owner", exp: "tomorrow" },
+  { user: "owner", exp: 1 },
+])("invalid or expired claim %j cannot start a profile request", async body => {
+  const fetch = jest
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(Response.json(body))
+  const service = createAuthService({ onSessionExpiry: jest.fn() })
+  await service.init()
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(get(service.currentUser)).toBeUndefined()
+  service.destroy()
+})
+
+test("claim expiry while waiting for the profile prevents admission", async () => {
+  const expires = Date.now() + 10000
+  const accepted = jest.fn()
+  jest
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(
+      Response.json({ user: user.id, exp: expires / 1000 })
+    )
+    .mockImplementationOnce(async () => {
+      jest.spyOn(Date, "now").mockReturnValue(expires + 1)
+      return Response.json(user)
+    })
+  const service = createAuthService({ onSessionExpiry: accepted })
+  await service.init()
+  expect(accepted).not.toHaveBeenCalled()
+  expect(get(service.currentUser)).toBeUndefined()
+  expect(get(service.sessionState)).toBe("loggedOut")
+  service.destroy()
+})
+
+test("init remains one-shot and an obsolete recheck cannot publish a viewer", async () => {
+  const profile = Promise.withResolvers<Response>()
+  const requested = Promise.withResolvers<void>()
+  jest
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(new Response("Signed out", { status: 401 }))
+    .mockResolvedValueOnce(Response.json(claim(user.id)))
+    .mockImplementationOnce(() => {
+      requested.resolve()
+      return profile.promise
+    })
+  const service = createAuthService()
+  await service.init()
+  expect(await service.init()).toBe("unavailable")
+  const pending = service.reverify()
+  await requested.promise
+  service.destroy()
+  profile.resolve(Response.json(user))
+  await pending
+  expect(get(service.currentUser)).toBeUndefined()
+})

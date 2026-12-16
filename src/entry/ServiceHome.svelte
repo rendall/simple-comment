@@ -1,0 +1,554 @@
+<script lang="ts">
+  import { onMount, tick } from "svelte"
+  import { createAuthService } from "../lib/auth-service"
+  import { Privilege } from "../lib/simple-comment-types"
+  import DiscussionDisplay from "../components/DiscussionDisplay.svelte"
+  import InputField from "../components/low-level/InputField.svelte"
+  import PasswordInput from "../components/low-level/PasswordInput.svelte"
+  import Launch from "carbon-icons-svelte/lib/Launch.svelte"
+
+  import Chat from "carbon-icons-svelte/lib/Chat.svelte"
+  import Code from "carbon-icons-svelte/lib/Code.svelte"
+  import Help from "carbon-icons-svelte/lib/Help.svelte"
+  import ArrowRight from "carbon-icons-svelte/lib/ArrowRight.svelte"
+
+  import {
+    normalizeOrigin,
+    trustedProjectSlug,
+  } from "../deployment-pages/installation-assistant/settings.js"
+
+  const docs = "https://github.com/rendall/simple-comment/blob/master/docs"
+  const configuration = docs + "/CONFIGURATION.md"
+  const installation = docs + "/INSTALLATION.md"
+  const troubleshooting = docs + "/TROUBLESHOOTING.md"
+
+  const embedFor = (api = "") => {
+    const suffix = "/.netlify/functions"
+    if (!api.endsWith(suffix)) return ""
+    const server = normalizeOrigin(api.slice(0, -suffix.length))
+    if (!server) return ""
+    const host = new URL(server).hostname
+    if (!host.includes(".") || /(^|\.)localhost\.?$|^127\./.test(host))
+      return ""
+    if (host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
+    return `<link rel="stylesheet" href="${server}/css/simple-comment-style.css">
+
+<div id="simple-comment"></div>
+
+<script type="module" src="${server}/js/simple-comment.js">\x3c/script>`
+  }
+  const embed = embedFor(process.env.SIMPLE_COMMENT_API_URL)
+
+  let embedField: HTMLTextAreaElement
+  let copyStatus = ""
+  const copyEmbed = async () => {
+    const field = embedField
+    try {
+      await navigator.clipboard.writeText(embed)
+      if (field === embedField) copyStatus = "Embed HTML copied."
+    } catch {
+      if (field !== embedField) return
+      field.focus()
+      field.select()
+      copyStatus = "Use your browser’s Copy command to copy the selected HTML."
+    }
+  }
+
+  const destinations = [
+    { hash: "#test", title: "Test your installation", icon: Chat },
+    { hash: "#connect", title: "Connect your website", icon: Code },
+    { hash: "#help", title: "Help and documentation", icon: Help },
+  ]
+  const destination = () =>
+    destinations.find(item => item.hash === location.hash)
+  let page = destination()
+  let heading: HTMLHeadingElement
+  const navigate = async () => {
+    copyStatus = ""
+    page = destination()
+    await tick()
+    heading?.focus()
+  }
+
+  let username = ""
+  let password = ""
+  let logoutFailed = false
+  const signOut = async () => {
+    logoutFailed = false
+    username = ""
+    password = ""
+    await auth.logout()
+    logoutFailed = $sessionState === "error"
+  }
+
+  let signingIn = false
+  let loginError = false
+
+  const signIn = async () => {
+    if (signingIn) return
+    signingIn = true
+    loginError = false
+    await auth.login({ userId: username.trim(), password })
+    password = ""
+    loginError = $sessionState === "error"
+    signingIn = false
+  }
+
+  let expiresAt = 0
+  let viewerRevision = 0
+  const getViewerRevision = () => viewerRevision
+  let hidden = false
+  let rechecking = false
+  let pendingCheck = false
+  const auth = createAuthService({
+    onSessionExpiry: value => (expiresAt = value),
+  })
+  const { currentUser, sessionState } = auth
+  $: authorized =
+    $currentUser?.isAdmin === true &&
+    ($currentUser.privilege === Privilege.Admin ||
+      $currentUser.privilege === Privilege.Owner) &&
+    expiresAt > Date.now()
+
+  // Keep the same viewer’s draft mounted but hidden during a background check.
+  const recheck = async () => {
+    if (logoutFailed || $sessionState === "loggingOut") return
+    loginError = false
+    rechecking = true
+    pendingCheck = false
+    const result = await auth.reverify()
+    if (result === "busy") {
+      pendingCheck = true
+      return
+    }
+    rechecking = false
+  }
+
+  $: if (pendingCheck && !["loggingIn", "verifying"].includes($sessionState))
+    void recheck()
+
+  onMount(() => {
+    let identity = ""
+    let timer: ReturnType<typeof setTimeout>
+    const watchExpiry = () => {
+      const remaining = expiresAt - Date.now()
+      // Long sessions exceed the browser's maximum timeout.
+      if (remaining > 0)
+        timer = setTimeout(watchExpiry, Math.min(remaining, 2147483647))
+      else {
+        expiresAt = 0
+        viewerRevision++
+        void recheck()
+      }
+    }
+    const unsubscribe = currentUser.subscribe(user => {
+      const next = user ? user.id + ":" + user.privilege : ""
+      if (identity !== next) {
+        viewerRevision++
+        copyStatus = ""
+        identity = next
+        password = ""
+      }
+      clearTimeout(timer)
+      if (user) watchExpiry()
+    })
+    const hide = () => {
+      hidden = true
+    }
+    const restore = () => {
+      if (!hidden) return
+      hidden = false
+      void recheck()
+    }
+    const visibility = () => (document.hidden ? hide() : restore())
+    document.addEventListener("visibilitychange", visibility)
+    window.addEventListener("pagehide", hide)
+    window.addEventListener("pageshow", restore)
+    void auth.init()
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", visibility)
+      window.removeEventListener("pagehide", hide)
+      window.removeEventListener("pageshow", restore)
+      unsubscribe()
+      auth.destroy()
+    }
+  })
+</script>
+
+<svelte:window on:hashchange={navigate} />
+
+<header>
+  <a class="brand" href="/">
+    <img alt="" src="/img/simple-comment-logo.svg" width="40" height="40" />
+    Simple Comment
+  </a>
+</header>
+
+<main class:wide={authorized && !!page}>
+  <section class="panel">
+    {#if authorized && page}
+      <a class="back" href="#home">← Service home</a>
+    {/if}
+    <h1 tabindex="-1" bind:this={heading}>
+      {authorized && page ? page.title : "Your comment service"}
+    </h1>
+    {#if rechecking && !$currentUser}
+      <p role="status">Checking your session…</p>
+    {:else if $sessionState === "loggedOut" || loginError || signingIn}
+      <p>Sign in with your administrator or owner account.</p>
+      <form class="simple-comment" on:submit|preventDefault={signIn}>
+        <InputField
+          id="username"
+          labelText="Username"
+          bind:value={username}
+          required
+        />
+        <PasswordInput
+          id="password"
+          labelText="Password"
+          bind:value={password}
+          required
+        />
+        {#if loginError}
+          <p role="alert">
+            We couldn’t sign you in. Check your username and password and try
+            again.
+          </p>
+        {/if}
+        <button class="action" disabled={signingIn} type="submit">
+          {signingIn ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+    {:else if logoutFailed}
+      <p role="alert">Sign-out failed. Your session may still be active.</p>
+      <button class="action" on:click={signOut}>Retry sign out</button>
+    {:else if $sessionState === "loggingOut"}
+      <p role="status">Signing out…</p>
+    {:else if $sessionState === "error"}
+      <p role="alert">We couldn’t verify your session. Please try again.</p>
+      <button class="action" on:click={recheck}>Try again</button>
+    {:else if $sessionState === "loggedIn" || (rechecking && $currentUser)}
+      {#if rechecking}<p role="status">Checking your session…</p>{/if}
+      <div hidden={hidden || rechecking}>
+        {#if authorized}
+          {#if !page}
+            <p>Signed in as <strong>@{$currentUser?.id}</strong></p>
+            <nav aria-label="Service home">
+              {#each destinations as item}
+                <a href={item.hash}>
+                  <span><svelte:component this={item.icon} size={24} /></span>
+                  {item.title}
+                  <ArrowRight size={20} />
+                </a>
+              {/each}
+            </nav>
+          {:else if page.hash === "#test"}
+            <p class="notice">
+              This is a regular Simple Comment discussion. By default, anyone
+              can read it, and posts may trigger email notifications. Try
+              posting “Hello, world!” Please don't include sensitive
+              information.
+            </p>
+            <div class="simple-comment">
+              {#key viewerRevision}
+                <DiscussionDisplay
+                  discussionId="simple-comment-installation-test"
+                  title={page.title}
+                  authService={auth}
+                  currentUser={$currentUser}
+                  {viewerRevision}
+                  {getViewerRevision}
+                />
+              {/key}
+            </div>
+          {:else if page.hash === "#connect"}
+            {#if embed}
+              <p>
+                Add these three elements to each page where you want comments.
+              </p>
+              <ol>
+                <li>
+                  Put the stylesheet link in the page’s <code>&lt;head&gt;</code
+                  >.
+                </li>
+                <li>
+                  Place the <code>&lt;div&gt;</code> where you want comments to appear.
+                </li>
+                <li>Put the script after the <code>&lt;div&gt;</code>.</li>
+              </ol>
+              <textarea
+                bind:this={embedField}
+                aria-label="Embed HTML"
+                readonly
+                rows="7"
+                value={embed}
+              ></textarea>
+              <button type="button" class="action copy" on:click={copyEmbed}
+                >Copy embed HTML</button
+              >
+              <p role="status">{copyStatus}</p>
+            {:else}
+              <p>
+                To generate an embed for another website, set <code
+                  >SIMPLE_COMMENT_API_URL</code
+                > to the full HTTPS address of your production API and redeploy.
+              </p>
+              <p><a href={configuration}>Check your API address</a></p>
+            {/if}
+            <p>
+              Before posting, check the <a
+                href={configuration + "#allowed-origins-and-new-discussions"}
+                >allowed origins and page addresses</a
+              >
+              and
+              <a href={configuration + "#partitioned-sessions"}
+                >session settings</a
+              > for your website.
+            </p>
+          {:else if page.hash === "#help"}
+            <p>Find instructions for your Simple Comment service on GitHub.</p>
+            <ul>
+              <li><a href={installation}>Install Simple Comment</a></li>
+              <li><a href={configuration}>Configure your service</a></li>
+              <li>
+                <a href={troubleshooting}>Troubleshoot your installation</a>
+              </li>
+              <li>
+                <a href={docs + "/MAINTENANCE.md"}
+                  >Maintain and recover your service</a
+                >
+              </li>
+            </ul>
+          {/if}
+        {:else}
+          <p role="alert">
+            You need an administrator or owner account to access this page.
+          </p>
+        {/if}
+        <button class="sign-out" on:click={signOut}>Sign out</button>
+      </div>
+    {:else}
+      <p role="status">Checking your session…</p>
+    {/if}
+  </section>
+</main>
+
+<footer>
+  <a href={installation}>Installation guide</a>
+  <a href={troubleshooting}>Troubleshooting</a>
+  <a href="https://simplecomment.org/"
+    >Simple Comment website <Launch size={16} /></a
+  >
+</footer>
+
+<style>
+  @font-face {
+    font-family: Comfortaa;
+    font-weight: 500;
+    font-display: swap;
+    src: url(/font/subset-Comfortaa-Medium.woff2) format("woff2");
+  }
+
+  :global(body) {
+    margin: 0;
+    background: #f8fcff;
+    color: #233d56;
+    font:
+      1.0625rem/1.55 "SimpleComment interface",
+      system-ui,
+      sans-serif;
+  }
+
+  header,
+  main,
+  footer {
+    width: min(100% - 2rem, 32rem);
+    margin-inline: auto;
+  }
+
+  header,
+  footer,
+  .brand,
+  footer a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  header {
+    margin-block: clamp(2rem, 11vh, 7rem) 2rem;
+  }
+  .brand {
+    color: #2073ca;
+    font:
+      500 clamp(1.45rem, 6vw, 1.9rem) Comfortaa,
+      sans-serif;
+    letter-spacing: -0.05em;
+    text-decoration: none;
+  }
+
+  .panel {
+    background: white;
+    padding: clamp(1.25rem, 5vw, 2.25rem);
+    border: 1px solid #d5e5f4;
+    border-radius: 1rem;
+    box-shadow: 0 6px 24px #18467c09;
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    line-height: 1.25;
+    font-size: clamp(1.45rem, 5vw, 1.8rem);
+    letter-spacing: -0.025em;
+  }
+  p {
+    margin: 0.75rem 0;
+  }
+  a {
+    color: #125fae;
+    text-underline-offset: 0.2em;
+  }
+  :global(#service-home :focus-visible) {
+    outline: 3px solid #2676cb;
+    outline-offset: 3px;
+  }
+  form.simple-comment {
+    background: transparent;
+    width: 100%;
+    margin-top: 1.5rem;
+  }
+  form :global(.input-label) {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  form :global(.input-field) {
+    margin-bottom: 1rem;
+  }
+  form :global(input.input-element) {
+    border: 1px solid #9db8d3;
+    border-radius: 0.45rem;
+    box-shadow: none;
+    padding: 0.65rem;
+    font: inherit;
+    min-height: 3rem;
+  }
+  form :global(button.icon) {
+    background: transparent;
+    cursor: pointer;
+  }
+  form .action {
+    height: auto;
+    min-height: 3rem;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  form .action:disabled {
+    opacity: 0.7;
+  }
+  [role="alert"] {
+    color: #983d2c;
+  }
+  .action {
+    font: inherit;
+    border: 0;
+    border-radius: 0.5rem;
+    color: white;
+    background: #136ac2;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+  li {
+    margin-block: 0.4rem;
+  }
+  textarea {
+    field-sizing: content;
+    min-height: 10rem;
+    max-height: 24rem;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 0.875rem;
+    color: #233d56;
+    background: #f5faff;
+    border: 1px solid #b2cde7;
+    border-radius: 0.5rem;
+    font:
+      0.9375rem/1.5 "SimpleComment input",
+      monospace;
+    resize: vertical;
+  }
+  .copy {
+    margin-top: 1rem;
+  }
+  .notice {
+    padding: 0.875rem 1rem;
+    margin-bottom: 1.5rem;
+    background: #edf6ff;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+  }
+  .wide {
+    width: min(100% - 2rem, 43rem);
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+  }
+  nav {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1.5rem 1rem;
+  }
+  nav a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    color: #184a80;
+    border-radius: 0.75rem;
+    border: 1px solid #d5e5f4;
+    padding: 0.875rem;
+    text-decoration: none;
+    line-height: 1.3;
+  }
+  nav a:hover {
+    background: #f3f9ff;
+    border-color: #3287e6;
+  }
+  nav span {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: #e5f2ff;
+    border-radius: 0.625rem;
+    color: #156bc4;
+  }
+  .sign-out {
+    color: #125fae;
+    background: none;
+    border: 0;
+    padding: 0.5rem 0;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .action:hover {
+    background: #0e559f;
+  }
+  footer {
+    flex-wrap: wrap;
+    margin-block: 1.5rem 3rem;
+    font-size: 0.9375rem;
+    gap: 0.75rem 1.5rem;
+  }
+  footer a {
+    gap: 0.25rem;
+  }
+</style>
