@@ -48,6 +48,7 @@
     "dev": "concurrently \"yarn run watch:backend\" \"NODE_ENV=development NODE_OPTIONS=\\\"--max-old-space-size=4096\\\" netlify dev\" --kill-others",
     "test": "yarn test:environment && yarn test:backend && yarn test:frontend",
     "test:backend": "jest --config jest.backend.config.ts",
+    "test:csp": "node ./scripts/test-widget-csp.ts",
     "test:cypress": "cross-env ELECTRON_RUN_AS_NODE= cypress run",
     "test:environment": "jest --config jest.environment.config.ts --runInBand",
     "test:frontend": "yarn test:frontend:unit && yarn test:frontend:components",
