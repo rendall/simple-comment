@@ -69,6 +69,9 @@ const build = async (directory: string, origin: string) => {
 const markerId = "csp-marker"
 const loadingSpacer = ".simple-comment-discussion .skeleton-comment + div"
 const deletionBody = ".skeleton-comment-delete article.comment-body"
+// The widget uses the body height captured at mount. In the no-CSP fixture
+// the skeleton measures 32 px and the fully rendered comment measures 66 px.
+const baselineDeletionHeight = 32
 const topForm = ".simple-comment-discussion > form.comment-form"
 const postedText = "Posting a synthetic browser test comment."
 const replyText = "Replying with a synthetic browser test comment."
@@ -252,36 +255,28 @@ const verifyWidget = async (
     policy: policy.header,
   })
   // Keep the embed unconfigured. Seed the real topic ID requested by the widget.
+  const requested = Promise.withResolvers<string | undefined>()
   const pending = Promise.withResolvers<void>()
-  let seeding: Promise<string> | undefined
   fixture.holdRequests((method, path) => {
     if (method !== "GET" || !path.startsWith(apiPath + "/topic/")) return
-    const topic = decodeURIComponent(path.slice((apiPath + "/topic/").length))
-    seeding ??= db
-      .collection("comments")
-      .insertMany([
-        {
-          id: topic,
-          title: "Publisher fixture",
-          dateCreated: new Date(),
-          isLocked: false,
-        },
-        {
-          id: markerId,
-          parentId: topic,
-          userId: "csp-reader",
-          dateCreated: new Date(),
-          text: "A **formatted CSP marker**.",
-        },
-      ])
-      .then(() => topic)
-    return Promise.all([seeding, pending.promise]).then(() => undefined)
+    requested.resolve(
+      decodeURIComponent(path.slice((apiPath + "/topic/").length))
+    )
+    return pending.promise
   })
   const from = fixture.traffic.length
+  const requestDeadline = setTimeout(() => requested.resolve(undefined), 10000)
   let header: string | undefined
+  let topic: string
   let loading: { spacer: string; animation: string }
   try {
     header = await navigate(page, url, policy.header)
+    const requestedTopic = await requested.promise
+    assert.ok(
+      requestedTopic,
+      "Timed out waiting for the intercepted topic request"
+    )
+    topic = requestedTopic
     await exists(page, loadingSpacer)
     loading = await page.evaluate(`(() => {
       const spacer = document.querySelector("${loadingSpacer}")
@@ -291,15 +286,26 @@ const verifyWidget = async (
       ).find(name => name !== "none")
       return { spacer: getComputedStyle(spacer).marginBottom, animation: animation ?? "none" }
     })()`)
+    await db.collection("comments").insertMany([
+      {
+        id: topic,
+        title: "Publisher fixture",
+        dateCreated: new Date(),
+        isLocked: false,
+      },
+      {
+        id: markerId,
+        parentId: topic,
+        userId: "csp-reader",
+        dateCreated: new Date(),
+        text: "A **formatted CSP marker**.",
+      },
+    ])
   } finally {
+    clearTimeout(requestDeadline)
     pending.resolve()
     fixture.holdRequests()
   }
-  assert.ok(
-    seeding,
-    "The widget must request a topic while its loading state is visible"
-  )
-  const topic = await seeding
   const read = await observeRead(page)
   const writes = policy.writeFlow
     ? await writeFlow(page, fixture, db, topic, partitioned)
@@ -309,16 +315,23 @@ const verifyWidget = async (
     ...(writes?.beforeReloadViolations ?? []),
     ...(await readViolations(page)),
   ]
-  const gaps = new Set(
+  const gaps = new Set<string>(
     violations.map(({ directive, blocked }) => `${directive}:${blocked}`)
   )
-  if (!read.avatarDecoded || read.avatarWidth < 1 || read.avatarRendered < 1)
-    gaps.add("avatar")
+  if (!read.avatarDecoded) gaps.add("avatar")
+  if (
+    read.avatarRendered < 1 ||
+    (read.avatarDecoded && read.avatarWidth !== 48)
+  )
+    gaps.add("avatar-dimensions")
   if (loading.spacer !== "160px") gaps.add("loading-spacer")
   if (loading.animation === "none") gaps.add("loading-animation")
   if (writes) {
     const { height, maxHeight } = writes.deletionGeometry
-    if (!(height > 0 && height === Number.parseFloat(maxHeight)))
+    if (
+      height !== baselineDeletionHeight ||
+      maxHeight !== `${baselineDeletionHeight}px`
+    )
       gaps.add("deletion-skeleton-height")
   }
 
@@ -448,7 +461,7 @@ const main = async () => {
             throw error
           }
         })
-        const gaps = result.widget.gaps
+        const gaps: string[] = result.widget.gaps
         const unexpected = gaps.filter(gap => !policy.knownGaps?.includes(gap))
         assert.deepEqual(unexpected, [], "Unexpected widget compatibility gaps")
         result.status = gaps.length ? "known-gap" : "pass"

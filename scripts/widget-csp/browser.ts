@@ -296,6 +296,18 @@ export const observeRead = async (page: Page) => {
     'document.querySelector("#csp-marker .comment-markdown strong")?.textContent === "formatted CSP marker"',
     "formatted fixture comment"
   )
+  const avatarSelector = "#csp-marker .user-avatar img"
+  const placeholder =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+  // The generated source changes even under policies that block its decoding.
+  await waitFor(
+    page,
+    `(() => {
+      const source = document.querySelector("${avatarSelector}")?.getAttribute("src")
+      return source && source !== "${placeholder}"
+    })()`,
+    "generated fixture avatar to replace the placeholder"
+  )
   const result = await page.evaluate<{
     font: string
     loadedFonts: string[]
@@ -305,7 +317,7 @@ export const observeRead = async (page: Page) => {
   }>(`(async () => {
     const comment = document.querySelector("#csp-marker .comment-markdown")
     const font = getComputedStyle(comment).fontFamily
-    const avatar = document.querySelector("#csp-marker .user-avatar img")
+    const avatar = document.querySelector("${avatarSelector}")
     const avatarDecoded = await avatar.decode().then(() => true, () => false)
     await document.fonts.ready
     return {
