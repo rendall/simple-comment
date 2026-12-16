@@ -2,7 +2,7 @@
 
 [Browser coverage #488](https://github.com/rendall/simple-comment/issues/488) · [Initialization fix #486](https://github.com/rendall/simple-comment/issues/486)
 
-**Status** — The maintainer proposed the test-first sequence. This document records the plan from that discussion. The executable checklist awaits approval. Keep the two issues independently reviewable and deliver them together.
+**Status** — The maintainer approved the [test-first plan and checklist at d607d0d](https://github.com/rendall/simple-comment/blob/d607d0d6f2245d3253b674e0fbb6966f0dbe17de/docs/plans/widget-initialization-checklist.md) in the implementation conversation. Keep the two issues independently reviewable and deliver them together.
 
 ## Plan
 
@@ -26,22 +26,36 @@ Record evidence beside each item or link to a revision-specific report. A reprod
 
 Goal — Make the two builds comparable and keep all browser writes local.
 
-- [ ] B01 `[build]` Record checklist approval. Start `test-widget-initialization` from current master with only the planning document added. Record the master SHA and clean working tree. Save an untouched production build and asset report using the [production procedure](../PERFORMANCE.md#production-asset-report). Record Node, Yarn, lockfile, build flags and API URL. Verify the initial JS inventory. AC4, AC5.
-- [ ] B02 `[browser]` Confirm the existing [generic specs](../../cypress/e2e/generic) for basic startup, embed options, manual loading and Markdown pass against that build. Record the browser and version, commands and any pre-existing failures. Use local hosts, synthetic data and intercepted API requests. AC1–AC5.
+- [x] B01 `[build]` Record checklist approval. Start `test-widget-initialization` from current master with only the planning document added. Record the master SHA and clean working tree. Save an untouched production build and asset report using the [production procedure](../PERFORMANCE.md#production-asset-report). Record Node, Yarn, lockfile, build flags and API URL. Verify the initial JS inventory. AC4, AC5.
+- [x] B02 `[browser]` Confirm the existing [generic specs](../../cypress/e2e/generic) for basic startup, embed options, manual loading and Markdown pass against that build. Record the browser and version, commands and any pre-existing failures. Use local hosts, synthetic data and intercepted API requests. AC1–AC5.
+
+**Baseline evidence.** The clean branch at `d607d0d` differed from [master `8689205`](https://github.com/rendall/simple-comment/commit/8689205daac59783a3e9ca7d3de6ef8cd8c70bfc) only by this document. Saved the unmodified production build on Debian 13.6 x64 using Node 24.23.0, Yarn 1.22.22, Vite 6.4.5 and frozen `yarn.lock` (SHA-256 `290748f559e3194dc9a2e1302d70b0fd47f8ee5a959c75ed2efb2483002355de`). Used `CI=true TZ=UTC NODE_ENV=production SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build:frontend --mode production` and Vite preview on localhost port 5000. The entry was `js/simple-comment.js` with deferred Markdown. Initial JS/CSS measured 223,431 raw and 71,748 gzip bytes. Combined totals were 325,129 and 113,911 bytes. All four passed. Cypress 15.21.2 on headless Electron 138 passed all eight [companion tests](../CYPRESS.md#widget-initialization) with intercepted responses.
 
 ### Capture the contract in #488 · behavior · T01–T09
 
 Goal — Expose defects on unchanged application code and protect working configurations.
 
-- [ ] T01 `[Cypress]` Add `cypress/e2e/generic/widget-initialization.cy.js` and reuse existing host fixtures where possible. Use isolated HTML fixtures loading the built stylesheet and `/js/simple-comment.js`. Capture event order and ready state around evaluation and mount. Assert the target, instance count and verification/topic request destinations and counts at the relevant milestones. Use controlled events and responses without sleeps. Keep fixtures separate from Service Home. Confirm traffic stays local. AC4, AC5.
-- [ ] T02 `[Cypress]` Exercise head and end-of-body scripts. Assert one widget in the placeholder, the default discussion and one initial widget script. Include a host without a placeholder to verify the existing body fallback. AC1, AC2, AC4.
-- [ ] T03 `[Cypress]` During `interactive` before `DOMContentLoaded`, insert the placeholder after module evaluation. Confirm it receives the widget instead of the body. AC1, AC2.
-- [ ] T04 `[Cypress]` Before `DOMContentLoaded`, configure a custom target and title with `setSimpleCommentOptions` and override the discussion with `setSimpleCommentDiscussion`. Verify only the intended target and topic are used. Assert the supplied title in a stubbed topic creation request. AC1, AC2.
-- [ ] T05 `[Cypress]` Load the module after `DOMContentLoaded` while the page is still `interactive` and separately insert it after `load`. Prove both event orders in the fixture. Assert one automatic mount in each case without replaying browser events. AC1.
-- [ ] T06 `[Cypress]` Set `cancel: true` in the following module. Through page load assert zero instances and zero widget API requests. Call `loadSimpleComment` deliberately and verify one working discussion. AC1, AC3.
-- [ ] T07 `[Cypress]` Cover duplicate inclusion of the same script URL, repeated manual calls and manual startup before automatic startup. Check after both paths have run that the original instance remains, with no duplicate verification or topic requests. AC3, AC4.
-- [ ] T08 `[Cypress]` Mount different discussions into two distinct elements. Assert both independently display the intended content and remain usable. Reuse `comment-markdown-loading.cy.js` for deferred loading. AC2–AC4.
-- [ ] T09 `[evidence]` Document setup and the focused `yarn run test:cypress --spec cypress/e2e/generic/widget-initialization.cy.js` command and any reused specs in [the Cypress guide](../CYPRESS.md). Run T02–T08 on the baseline with the production bundle unchanged. Record expected and actual results per case, including passes. Separate fixture errors from product defects. Commit the tests and evidence before changing application code. AC5.
+- [x] T01 `[Cypress]` Add `cypress/e2e/generic/widget-initialization.cy.js` and reuse existing host fixtures where possible. Use isolated HTML fixtures loading the built stylesheet and `/js/simple-comment.js`. Capture event order and ready state around evaluation and mount. Assert the target, instance count and verification/topic request destinations and counts at the relevant milestones. Use controlled events and responses without sleeps. Keep fixtures separate from Service Home. Confirm traffic stays local. AC4, AC5.
+- [x] T02 `[Cypress]` Exercise head and end-of-body scripts. Assert one widget in the placeholder, the default discussion and one initial widget script. Include a host without a placeholder to verify the existing body fallback. AC1, AC2, AC4.
+- [x] T03 `[Cypress]` During `interactive` before `DOMContentLoaded`, insert the placeholder after module evaluation. Confirm it receives the widget instead of the body. AC1, AC2.
+- [x] T04 `[Cypress]` Before `DOMContentLoaded`, configure a custom target and title with `setSimpleCommentOptions` and override the discussion with `setSimpleCommentDiscussion`. Verify only the intended target and topic are used. Assert the supplied title in a stubbed topic creation request. AC1, AC2.
+- [x] T05 `[Cypress]` Load the module after `DOMContentLoaded` while the page is still `interactive` and separately insert it after `load`. Prove both event orders in the fixture. Assert one automatic mount in each case without replaying browser events. AC1.
+- [x] T06 `[Cypress]` Set `cancel: true` in the following module. Through page load assert zero instances and zero widget API requests. Call `loadSimpleComment` deliberately and verify one working discussion. AC1, AC3.
+- [x] T07 `[Cypress]` Cover duplicate inclusion of the same script URL, repeated manual calls and manual startup before automatic startup. Check after both paths have run that the original instance remains, with no duplicate verification or topic requests. AC3, AC4.
+- [x] T08 `[Cypress]` Mount different discussions into two distinct elements. Assert both independently display the intended content and remain usable. Reuse `comment-markdown-loading.cy.js` for deferred loading. AC2–AC4.
+- [x] T09 `[evidence]` Document setup and the focused `yarn run test:cypress --spec cypress/e2e/generic/widget-initialization.cy.js` command and any reused specs in [the Cypress guide](../CYPRESS.md). Run T02–T08 on the baseline with the production bundle unchanged. Record expected and actual results per case, including passes. Separate fixture errors from product defects. Commit the tests and evidence before changing application code. AC5.
+
+**Baseline observations.** On the saved master build, the [focused command](../CYPRESS.md#widget-initialization) with default timeouts returned exit 5. Six passed and five failed. The failures below reproduce widget defects. The tests remain enabled. During fixture development, scoping the text assertion to the rendered paragraph fixed Cypress body selection and whitespace from the Markdown wrapper.
+
+| Case | Master result |
+| --- | --- |
+| T02 head, body, missing placeholder | All three passed. One initial script in each ordinary placement. |
+| T03 following module adds placeholder | Failed. The widget mounted outside the new placeholder. |
+| T04 options, target, ID and title | Passed. The stubbed creation request used the configured title. |
+| T05 after DOM readiness, after page load | Both failed. The script evaluated in the intended state but no widget mounted. |
+| T06/T08 cancellation and independent mounts | Passed. No initial requests, then two discussions and independent drafts. |
+| T07 same URL included twice | Passed. The browser reused the module. |
+| T07 manual then automatic, automatic then manual | Both failed. Each produced two widgets in one container. |
 
 ### Correct startup in #486 · behavior · C01–C03
 
