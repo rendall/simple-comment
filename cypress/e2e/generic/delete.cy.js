@@ -1,4 +1,8 @@
 /// <reference types="cypress" />
+import { sessionClaim, waitForSignedInDiscussion } from "../../fixtures/session"
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const discussionId = "http-localhost-5000"
 const userId = "testuser"
@@ -34,7 +38,7 @@ describe("Comment delete", () => {
   beforeEach(() => {
     cy.intercept("GET", "/.netlify/functions/verify", {
       statusCode: 200,
-      body: { user: userId, exp: 1721980130, iat: 1690444137 },
+      body: sessionClaim(userId),
     }).as("verifyUser")
 
     cy.intercept("GET", `/.netlify/functions/user/${userId}`, {
@@ -70,9 +74,7 @@ describe("Comment delete", () => {
 
     cy.visit("/")
 
-    cy.wait("@verifyUser")
-    cy.wait("@getSelf")
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
 
     cy.get(`#${commentId}`).contains("article.comment-body p", commentText)
     cy.get(`#${commentId} .overflow-menu-button`).click()
@@ -121,9 +123,7 @@ describe("Comment delete", () => {
     }).as("deleteReply")
 
     cy.visit("/")
-    cy.wait("@verifyUser")
-    cy.wait("@getSelf")
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
 
     cy.get(`#${parent.id}`).contains("This comment was deleted")
     cy.get(`#${parent.id} #${reply.id}`).contains(
@@ -138,7 +138,7 @@ describe("Comment delete", () => {
     cy.get(`#${parent.id}`).should("not.exist")
 
     cy.reload()
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
     cy.get(`#${unrelatedComment.id}`).should("be.visible")
     cy.get(`#${reply.id}`).should("not.exist")
     cy.get(`#${parent.id}`).should("not.exist")

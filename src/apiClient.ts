@@ -58,18 +58,38 @@ export const verifyUser = () =>
 
 /* getSelf
  * Request information about the current user and display it */
-export const getSelf = (claim: TokenClaim) =>
-  getOneUser(claim.user).then(res => res.body as AdminSafeUser)
+export const getSelf = async (claim: TokenClaim): Promise<AdminSafeUser> => {
+  const response = await getOneUser(claim.user)
+  if (!response.ok || response.status !== 200) throw response
+  const profile = response.body
+  if (
+    !profile ||
+    profile.id !== claim.user ||
+    typeof profile.name !== "string" ||
+    !("email" in profile) ||
+    typeof profile.email !== "string"
+  )
+    throw new Error("Could not verify the current user profile")
+  return profile
+}
 
-/** verifySelf
- * Verify token information and then retrieve self information using getSelf
- */
-export const verifySelf = (beforeProfileRequest: (claim: TokenClaim) => void) =>
-  verifyUser().then(response => {
-    if (!response.ok) throw response
-    beforeProfileRequest(response.body)
-    return getSelf(response.body)
-  })
+/** Check the server's claim before requesting the matching self profile. */
+export const verifySelf = async (
+  beforeProfileRequest: (claim: TokenClaim) => void
+) => {
+  const response = await verifyUser()
+  if (!response.ok || response.status !== 200) throw response
+  const claim = response.body
+  if (
+    !claim ||
+    typeof claim.user !== "string" ||
+    !claim.user.trim() ||
+    !Number.isFinite(claim.exp)
+  )
+    throw new Error("Invalid session claim")
+  beforeProfileRequest(claim)
+  return getSelf(claim)
+}
 
 /** Fetch all user info
  * @async

@@ -11,8 +11,7 @@ export const normalizeOrigin = value => {
   // Check the entered syntax before URL can normalize away a path or credentials.
   if (!/^https:\/\/[^/:@?#\\%\s]+(?::\d+)?\/?$/i.test(address)) return ""
   const url = parseAddress(address)
-  // ALLOW_ORIGIN also accepts glob patterns for topic creation. Only emit
-  // literal DNS names and IPv4 hosts, never pattern characters.
+  // The assistant emits exact origins only. Wildcards require manual review.
   const dnsName =
     /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)*[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.?$/i
   return url && dnsName.test(url.hostname) ? url.origin : ""

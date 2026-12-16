@@ -12,7 +12,9 @@ The comment endpoint is for the creation, reading, updating and deleting (CRUD) 
 
 ## `/topic`
 
-A topic is a root comment that groups a discussion and has no parent. By default, the first-visit creation policy allows anonymous visitors and non-admin users to create topics with an allowed `Referer`. If `canFirstVisitCreateTopic` is disabled, only authenticated administrators can create topics. See the [policy guide](POLICY.md).
+A topic is a root comment that groups a discussion and has no parent. For `POST /topic`, authenticated administrators may create directly. When `canFirstVisitCreateTopic` is disabled, anonymous callers receive 401 and authenticated non-administrators receive 403.
+
+With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit topic ID nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [policy](POLICY.md) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 The `/topic` endpoint handles CRUD for these root comments. `GET /topic` lists topics. `GET /topic/{topicId}` returns the discussion and replies visible to the requesting viewer.
 
@@ -28,7 +30,13 @@ A display name that matches the site's private moderation terms returns `400` wi
 
 `DELETE /auth` returns `202 Accepted` and expires that cookie in its current browser scope. Previously issued JWTs can still authenticate while the account is active and the tokens pass expiry and signing-key checks.
 
-Both operations accept the API’s own origin or exact trusted embed origins in either cookie mode. They require trusted request provenance, including when the client sends no session cookie. A tool using a cookie jar can send the API's exact origin in `Origin`. The origin consists of the scheme, hostname, and any non-default port. Requests without trusted evidence receive `403 Forbidden`. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions)
+Both operations accept the API’s own origin or trusted exact and bounded embed origins in either cookie mode. They require trusted request provenance, including when the client sends no session cookie. A tool using a cookie jar can send the API's exact origin in `Origin`. The origin consists of the scheme, hostname, and any non-default port. Requests without trusted evidence receive `403 Forbidden`. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions)
+
+### Browser origin checks
+
+CORS preflights and actual responses vary by Origin, including errors. A configured exact or bounded match gets its concrete origin and credentials permission. This takes precedence over a literal `*`, which grants only public CORS for other valid origins. A permitted client can read a signed-out `GET /verify` 401. Preflight requires no session.
+
+The API checks provenance separately. Invalid or repeated Origin values fail before fallback. Same-origin browser evidence works through a local proxy. Otherwise the server compares Origin with its own address or configured clients, falling back to Referer only when Origin is absent. These checks do not replace account authorization.
 
 ## Session cookies
 

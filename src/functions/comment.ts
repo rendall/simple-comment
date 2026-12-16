@@ -16,7 +16,6 @@ import {
 } from "./../lib/messages"
 import {
   addHeaders,
-  getAllowedOrigins,
   getCookieWriteError,
   getAllowOriginHeaders,
   getTargetId,
@@ -35,21 +34,10 @@ const service: MongodbService = new MongodbService(
   getNotificationService()
 )
 
-const getAllowHeaders = (event: NetlifyRequest) => {
-  const allowedMethods = {
-    "Access-Control-Allow-Methods": "POST,GET,OPTIONS,PUT,DELETE",
-    "Access-Control-Allow-Credentials": "true",
-  }
-
-  const eventHeaders = toDefinedHeaders(event.headers)
-
-  const allowedOriginHeaders = getAllowOriginHeaders(
-    eventHeaders,
-    getAllowedOrigins()
-  )
-  const headers = { ...allowedMethods, ...allowedOriginHeaders }
-  return headers
-}
+const getAllowHeaders = (event: NetlifyRequest) => ({
+  "Access-Control-Allow-Methods": "POST,GET,OPTIONS,PUT,DELETE",
+  ...getAllowOriginHeaders(event),
+})
 
 export const handler = async (event: NetlifyRequest) => {
   const dirs = event.path.split("/")

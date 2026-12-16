@@ -80,10 +80,6 @@ export type Topic = Pick<
   Discussion,
   "id" | "title" | "isLocked" | "dateCreated"
 >
-export type NewTopic = Pick<
-  Discussion,
-  "id" | "title" | "isLocked" | "dateCreated"
-> & { referer?: string }
 
 export type Comment = {
   _id?: ObjectId
