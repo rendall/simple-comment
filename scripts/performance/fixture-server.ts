@@ -175,6 +175,7 @@ const contentTypes = new Map([
   [".js", "text/javascript"],
   [".mjs", "text/javascript"],
   [".css", "text/css"],
+  [".woff2", "font/woff2"],
 ])
 
 const readAssets = async (directory: string) => {
