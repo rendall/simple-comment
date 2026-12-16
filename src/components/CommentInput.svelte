@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getPublicErrorMessage } from "../lib/public-error"
   import Login from "./Login.svelte"
   import SkeletonCommentInput from "./low-level/SkeletonCommentInput.svelte"
   import { authRejectionMessage } from "../lib/auth-service"
@@ -113,18 +114,11 @@
         break
 
       case "localValidationError":
-        authService.clearAuthOutcome(authOutcome.requestId)
-        send({ type: "ERROR", error: authOutcome.message })
-        break
-
       case "remoteError":
-        authService.clearAuthOutcome(authOutcome.requestId)
-        send({ type: "ERROR", error: authOutcome.error })
-        break
-
       case "cancelled":
+        // Login owns authentication feedback. Keep the draft for the next submission.
         authService.clearAuthOutcome(authOutcome.requestId)
-        send({ type: "ERROR", error: "Authentication cancelled" })
+        send("RESET")
         break
 
       default:
@@ -141,10 +135,10 @@
       const response = await postComment(commentId, commentText)
       if (requestViewer !== getViewerRevision()) return send("RESET")
       if (isResponseOk(response)) send({ type: "SUCCESS", response })
-      else send("ERROR", response)
+      else send({ type: "ERROR", error: response })
     } catch (error) {
       if (requestViewer !== getViewerRevision()) return send("RESET")
-      send("ERROR", error)
+      send({ type: "ERROR", error })
     }
   }
 
@@ -158,27 +152,6 @@
     if (requestViewer === getViewerRevision()) dispatch("posted", { comment: body })
     send({ type: "RESET" })
     commentText = ""
-  }
-
-  const errorStateHandler = () => {
-    const error = $state.context.error
-    if (!error) {
-      console.error("Unknown error")
-      console.trace()
-      return
-    }
-
-    if (typeof error === "string") {
-      console.error(error)
-      return
-    }
-
-    const { ok } = error as ServerResponse
-    if (ok) console.warn("Error handler caught an OK response", error)
-
-    // At this stage the error messages should already be present on the page
-
-    send({ type: "RESET" })
   }
 
   const getButtonCopy = (
@@ -232,7 +205,6 @@
       ["loggingIn", loggingInStateHandler],
       ["posting", postingStateHandler],
       ["posted", postedStateHandler],
-      ["error", errorStateHandler],
     ]
 
     stateHandlers.forEach(([stateValue, stateHandler]) => {
@@ -272,6 +244,15 @@
     {placeholder}
     dir="auto"></textarea>
   <Login {authService} {currentUser} bind:selectedTab={loginTabSelect} />
+  {#if $state.matches("error")}
+    <p class="is-error" role="alert">
+      {#if $state.context.error === "Comment is required."}
+        Comment is required.
+      {:else}
+        {getPublicErrorMessage($state.context.error, "post")} Your draft is still here.
+      {/if}
+    </p>
+  {/if}
   <div role="status">
     {#if showSessionStatus}
       <p in:fadeSessionStatus={250} out:fadeSessionStatus={150}>

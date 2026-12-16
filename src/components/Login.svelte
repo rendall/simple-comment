@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { getPublicErrorMessage, readServerError } from "../lib/public-error"
   import { fly } from "svelte/transition"
   import type {
-    ServerResponse,
     User,
     UserId,
     ValidationResult,
@@ -265,81 +265,27 @@
     if (email) userEmail = email
   }
 
-  const errorStateHandler = (error?: ServerResponse | string) => {
-    updateStatusDisplay()
-
-    if (!error) {
+  const errorStateHandler = (error: unknown) => {
+    const { status, detail } = readServerError(error)
+    const reserved = status === 403 && detail === "Cannot modify root credentials"
+    const taken = status === 409 &&
+      (detail === "UserId exists" || detail === `UserId '${userId}' exists`)
+    if (reserved || taken) {
       updateStatusDisplay(
-        "Apologies. An unknown error occurred. Please reload the page and try again. If the error persists, contact the site administrator",
+        reserved
+          ? "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle."
+          : "This handle is already taken. If it’s yours, switch to Login without retyping your handle or password. Otherwise, choose another handle.",
         true
       )
-      console.error("Unknown error")
-      console.trace()
-    } else if (typeof error === "string") {
-      updateStatusDisplay(error, true)
-    } else {
-      const { status, statusText, ok, body } = error as ServerResponse
-      if (ok) console.warn("Error handler caught an OK response", error)
-
-      const reserved = status === 403 && body === "Cannot modify root credentials"
-      const taken = status === 409 &&
-        (body === "UserId exists" || body === `UserId '${userId}' exists`)
-      if (reserved || taken) {
-        updateStatusDisplay(
-          reserved
-            ? "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle."
-            : "This handle is already taken. If it’s yours, switch to Login without retyping your handle or password. Otherwise, choose another handle.",
-          true
-        )
-        // The server's decision supersedes any pending availability check.
-        handleCheckVersion++
-        userIdHelperText = REGISTERED_HANDLE_GUIDANCE
-        userIdStatus = undefined
-        offerLogin = true
-        return
-      }
-
-      const errorMessages = [
-        [
-          401,
-          "Policy violation: no authentication and canPublicCreateUser is false",
-          "Sorry, new user registration is currently closed. Please contact the site administrator for assistance.",
-        ],
-        [
-          401,
-          "Bad credentials",
-          "Oops! The password you entered is incorrect. Please try again. If you've forgotten your password, you can reset it.",
-        ],
-        [
-          404,
-          "Unknown user",
-          "It seems we couldn't find an account associated with the provided user id. Please double-check your input for any typos. If you don't have an account yet, feel free to create one. We'd love to have you join our community!",
-        ],
-        [
-          404,
-          "Authenticating user is unknown",
-          "It seems there's an issue with your current session. Please log out and log back in again. If the problem persists, contact the site administrator for assistance.",
-        ],
-        [
-          undefined,
-          undefined,
-          "Unknown error. Possibly the comment server is unreachable. Try reloading.",
-        ],
-      ]
-
-      const messageTuple = errorMessages.find(
-        ([_code, text, _friendly]) => text === body
-      )
-      if (messageTuple) {
-        const [code, _text, friendly] = messageTuple as [number, string, string]
-        if (code !== status)
-          console.warn(
-            `Error response code ${status} does not match error message code ${code}`
-          )
-        updateStatusDisplay(friendly, true)
-      } else updateStatusDisplay(`${status}:${statusText} ${body}`, true)
+      // The server's decision supersedes any pending availability check.
+      handleCheckVersion++
+      userIdHelperText = REGISTERED_HANDLE_GUIDANCE
+      userIdStatus = undefined
+      offerLogin = true
+      return
     }
-    // send("RESET")
+
+    updateStatusDisplay(getPublicErrorMessage(error, "auth"), true)
   }
 
   const checkUserIdExists = async (id: UserId, version: number) => {

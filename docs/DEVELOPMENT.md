@@ -52,7 +52,7 @@ Cypress requires a running local instance of Simple Comment. Start it with `yarn
 
 If you run `yarn run ci:local` while the local instance is running, the build temporarily replaces the compiled backend functions. Give Netlify time to rediscover them before running Cypress. Running Cypress immediately after local CI may fail even though CI passed. If the backend does not recover, stop and restart the local instance.
 
-See the [Cypress guide](CYPRESS.md).
+See the [Cypress guide](CYPRESS.md). Run `yarn run test:csp` for the separate [widget Content Security Policy matrix](CSP_TESTING.md), which starts its own disposable services.
 
 ### Validation matrix
 
@@ -60,6 +60,7 @@ See the [Cypress guide](CYPRESS.md).
   - `yarn run ci:local`
 - **Deeper optional checks:**
   - `yarn run test:cypress`
+  - `yarn run test:csp`
 - **Intentionally excluded from parity path:**
   - CodeQL/security-analysis workflows.
   - CI runner/bootstrap setup steps, including checkout, Node setup, and global Yarn installation.

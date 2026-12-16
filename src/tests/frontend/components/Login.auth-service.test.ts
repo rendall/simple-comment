@@ -200,6 +200,46 @@ describe("Login auth-service delegation", () => {
     expect(mockPostAuth).not.toHaveBeenCalled()
   })
 
+  test.each([
+    [
+      503,
+      { message: "private details" },
+      "The comment service is temporarily unavailable.",
+    ],
+    [
+      401,
+      { message: "Bad credentials" },
+      "The password you entered is incorrect.",
+    ],
+    [500, "private details", "Something went wrong with the comment service."],
+    [
+      400,
+      "secret is too easily guessed",
+      "This password is too easily guessed.",
+    ],
+  ] as const)(
+    "shows safe authentication guidance for %s",
+    async (status, body, expected) => {
+      const { authService } = renderLogin()
+      await fireEvent.click(
+        await screen.findByRole("button", { name: "Login" })
+      )
+      await act(() =>
+        authService.authRuntimeSnapshot.set({
+          state: "error",
+          nextEvents: ["LOGIN"],
+          error: { status, body, statusText: "private details", ok: false },
+        })
+      )
+      expect(document.querySelector("#status-display")).toHaveTextContent(
+        expected
+      )
+      expect(document.body).not.toHaveTextContent(
+        /private details|object Object|secret/
+      )
+    }
+  )
+
   test("explains reserved owner signup and still lets the owner select Login", async () => {
     const { authService } = renderLogin()
     const ownerHandle = "site-owner"
