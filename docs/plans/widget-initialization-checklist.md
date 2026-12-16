@@ -61,9 +61,11 @@ Goal — Expose defects on unchanged application code and protect working config
 
 Goal — Branch `fix-widget-initialization` from the recorded T09 commit. Keep production changes separate from test authoring.
 
-- [ ] C01 `[widget]` Resolve the target in `loadSimpleComment` in [src/simple-comment.ts](../../src/simple-comment.ts) using AC2 precedence. Preserve option merging and the public setters. Verify T02–T04 and T08.
-- [ ] C02 `[widget]` Route early and late automatic startup through one cancellable, one-shot path. Preserve the pre-event configuration window. Do not infer event delivery from `interactive` alone. AC1, AC3. Verify T02–T07.
-- [ ] C03 `[widget]` Guard automatic and manual mounts by element identity. A failed mount must allow a retry. Verify T06–T08 and review the failure path for a stale guard. AC3, AC4.
+- [x] C01 `[widget]` Resolve the target in `loadSimpleComment` in [src/simple-comment.ts](../../src/simple-comment.ts) using AC2 precedence. Preserve option merging and the public setters. Verify T02–T04 and T08.
+- [x] C02 `[widget]` Route early and late automatic startup through one cancellable, one-shot path. Preserve the pre-event configuration window. Do not infer event delivery from `interactive` alone. AC1, AC3. Verify T02–T07.
+- [x] C03 `[widget]` Guard automatic and manual mounts by element identity. A failed mount must allow a retry. Verify T06–T08 and review the failure path for a stale guard. AC3, AC4.
+
+**Implementation evidence.** Branched from [T09 at `1400cf7`](https://github.com/rendall/simple-comment/commit/1400cf779ab7b57eb52b9639f1d2b2fb725c9171). All eleven focused and eight companion cases passed with the same tests and browser. The shared mount path checks the resolved element before mounting, then records it and the new options only after Svelte returns. A synchronous exception leaves the element eligible for retry. The automatic trigger checks navigation timing for late modules. If no usable timestamp exists, page load covers a missed readiness event. The first event removes both listeners even on cancellation.
 
 ### Demonstrate the correction · behavior · V01–V03
 
