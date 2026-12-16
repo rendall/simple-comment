@@ -12,6 +12,7 @@
   import { commentPostMachine } from "../lib/commentPost.xstate"
   import { createEventDispatcher, onDestroy, onMount } from "svelte"
   import { get } from "svelte/store"
+  import { fade } from "svelte/transition"
   import { isResponseOk } from "../frontend-utilities"
   import { postComment } from "../apiClient"
   import { useMachine } from "@xstate/svelte"
@@ -27,6 +28,8 @@
 
   let commentText = ""
   let authStatus = ""
+  let showSessionStatus = false
+  let sessionStatusTimer: ReturnType<typeof setTimeout> | undefined
   let buttonCopy: string
   let textareaRef: Element
   let textAreaWidth = "100%"
@@ -36,15 +39,35 @@
   let authOutcomeUser: User | undefined = undefined
 
   const { state, send } = useMachine(commentPostMachine)
+  $: sessionState = authService.sessionState
   const getViewerRevision = useViewerRevision()
   let requestViewer: number
   const dispatch = createEventDispatcher()
 
   const onSubmit = e => {
     e.preventDefault()
+    if (checkingSession) return
     authStatus = ""
     send({ type: "SUBMIT" })
   }
+
+  const updateSessionStatus = (pending: boolean) => {
+    clearTimeout(sessionStatusTimer)
+    if (pending) {
+      sessionStatusTimer = setTimeout(() => {
+        showSessionStatus = true
+      }, 2000)
+    } else {
+      showSessionStatus = false
+    }
+  }
+
+  const fadeSessionStatus = (node: Element, duration: number) =>
+    fade(node, {
+      duration: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        ? 0
+        : duration,
+    })
 
   const validatingStateHandler = () => {
     if (loginTabSelect === LoginTab.guest && !commentText.length) {
@@ -191,6 +214,7 @@
   })
 
   onDestroy(() => {
+    clearTimeout(sessionStatusTimer)
     unsubscribeAuthOutcome()
 
     if (pendingAuthRequestId) {
@@ -220,6 +244,11 @@
     ["validating", "loggingIn", "posting", "deleting"] as StateValue[]
   ).includes($state.value)
 
+  $: checkingSession =
+    currentUser === undefined &&
+    ($sessionState === "idle" || $sessionState === "verifying")
+  $: updateSessionStatus(checkingSession && !isProcessing)
+
   $: buttonCopy = getButtonCopy(
     loginTabSelect,
     commentText,
@@ -243,7 +272,15 @@
     {placeholder}
     dir="auto"></textarea>
   <Login {authService} {currentUser} bind:selectedTab={loginTabSelect} />
-  {#if authStatus}<p role="status">{authStatus}</p>{/if}
+  <div role="status">
+    {#if showSessionStatus}
+      <p in:fadeSessionStatus={250} out:fadeSessionStatus={150}>
+        Checking your session…
+      </p>
+    {:else if authStatus}
+      <p>{authStatus}</p>
+    {/if}
+  </div>
   {#if !currentUser || (commentText && commentText.length)}
     <div class="button-row">
       {#if onCancel !== null}
@@ -251,7 +288,11 @@
           >Cancel</button
         >
       {/if}
-      <button class="comment-submit-button" type="submit">{buttonCopy}</button>
+      <button
+        class="comment-submit-button"
+        type="submit"
+        disabled={checkingSession}>{buttonCopy}</button
+      >
     </div>
   {/if}
 </form>
