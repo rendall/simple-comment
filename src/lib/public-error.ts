@@ -63,8 +63,12 @@ export const getPublicErrorMessage = (
     if (status === 404 && detail === "Authenticating user is unknown")
       return "It seems there's an issue with your current session. Please log out and log back in again. If the problem persists, contact the site administrator for assistance."
     if (status === 400) {
+      if (detail === "Display name is required.")
+        return "Please enter a display name."
       if (detail === "Display name is too short.")
         return "Please enter a display name with at least two characters."
+      if (detail === "Display name is too long.")
+        return "Please enter a display name with 100 characters or fewer."
       if (detail.endsWith(" is too easily guessed"))
         return "This password is too easily guessed. Please choose another one."
       if (
