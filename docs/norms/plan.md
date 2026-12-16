@@ -4,7 +4,7 @@ Use this guide for work that requires a plan under [AGENTS.md](../../AGENTS.md#a
 
 ## Collaboration Requirement
 
-Refine the plan with the maintainer. Before drafting the checklist, obtain agreement on the intended result, scope, acceptance criteria and any deferrals. A proposal remains exploratory until approved.
+Refine the intended result, scope, acceptance criteria and any deferrals with the maintainer. A proposal remains exploratory until approved.
 
 ## Plan Sections
 
@@ -15,7 +15,7 @@ Write for someone who was absent from the discussion. Give each requirement a st
 - **In Scope** and **Out of Scope** define the boundaries.
 - **Acceptance Criteria** describe observable outcomes a reviewer can check.
 
-Include constraints, assumptions and risks where they affect decisions. Check for conflicts with existing contracts and dependencies between systems. Resolve material ambiguities before approval or record an explicit deferral with an owner or follow-up phase.
+Include constraints, assumptions and risks where they affect decisions. Check for conflicts with existing contracts and dependencies between systems. Resolve material ambiguities before approval or agree on a deferral with the maintainer and record its owner or follow-up phase.
 
 ## Validation Strategy (When Required)
 
@@ -27,8 +27,13 @@ Identify any hosted verification or maintainer review needed for acceptance, inc
 
 ## Plan QC Modes
 
-**Conformance review** is the default. Check intent, scope, required sections, risks, testable acceptance criteria and validation coverage. Report gaps and whether the plan is ready for checklist authoring. Keep optional improvements separate under **Advisory** so they do not silently become requirements.
+**Conformance review** is the default. Check intent, scope, required sections, risks, testable acceptance criteria and validation coverage. Report gaps and whether the proposal is ready for approval. Keep optional improvements separate under **Advisory** so they do not silently become requirements.
 
-## Exit Criteria for Checklist Authoring
+## Approval sequence
 
-Begin the [checklist](checklist.md) when the conformance review passes and the maintainer has approved the plan. A reviewer must be able to trace the proposed work to clear requirements and determine how success will be verified.
+Use the [authorization rules](../../AGENTS.md#authorization) to choose the process.
+
+- **Combined approval.** For a bounded, low-risk enhancement, draft one concise document with the intended outcome, scope, acceptance criteria, verification method and [executable checklist](checklist.md). Obtain a single explicit maintainer approval for both parts before implementation.
+- **Separate approvals.** For other planned changes, obtain maintainer approval of the plan before drafting the checklist. Obtain approval of the checklist before implementation.
+
+In either process, complete the conformance review before seeking approval and keep each action traceable to a verifiable outcome.

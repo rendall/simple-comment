@@ -20,15 +20,18 @@ Before 1.0, favor clean contracts over compatibility with hypothetical installat
 
 Treat questions and brainstorming as exploratory. A request for investigation or review authorizes analysis and recommendations. Change the repository only when explicitly authorized.
 
-| Work                                                                                                 | Authorization needed                                                    |
-| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Routine documentation edits that leave requirements unchanged                                        | A direct instruction                                                    |
-| A small, bounded fix that restores an existing contract                                              | An explicit instruction identifying the scope and how to verify success |
-| Other changes, including new behavior, architecture, dependencies, contracts, security or governance | Maintainer approval of both the plan and the executable checklist       |
+| Work                                                          | Authorization needed                                                    |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Routine documentation edits that leave requirements unchanged | A direct instruction                                                    |
+| A small, bounded fix that restores an existing contract       | An explicit instruction identifying the scope and how to verify success |
+| A bounded, low-risk enhancement                               | One maintainer approval of a combined plan and executable checklist     |
+| All other changes                                             | Separate maintainer approvals for the plan and the executable checklist |
 
-The first two cases need no separate plan or checklist. The maintainer can specify the change and acceptance criteria in an issue, PR or conversation. If a change spans categories, use the more rigorous process.
+The first two cases need no separate planning documents. The maintainer can specify scope and acceptance criteria in an issue, PR or conversation.
 
-For planned work, agree on the [plan](docs/norms/plan.md) before preparing the [checklist](docs/norms/checklist.md). Once the checklist is approved, follow the [implementation conventions](docs/norms/implementation.md) without seeking approval for individual edits. Active plans live in [docs/plans](docs/plans/). [Archived plans](docs/archive/) are historical records.
+Judge risk by consequences, regardless of patch size. Use separate approvals for changes to architecture, security, dependencies, public contracts or governance, and for changes with substantial cross-system effects. If categories overlap or classification is uncertain, use the more rigorous process.
+
+For planned work, follow the [approval sequence](docs/norms/plan.md#approval-sequence) and [checklist conventions](docs/norms/checklist.md). Once approved, follow the [implementation conventions](docs/norms/implementation.md) without seeking approval for individual edits. Active plans live in [docs/plans](docs/plans/). [Archived plans](docs/archive/) are historical records.
 
 ## Judgment and scope
 
@@ -46,4 +49,8 @@ Keep each PR focused on one phase or correction. Use the [branch naming conventi
 - Prefer TypeScript, arrow functions and array methods when they improve or preserve readability. Respect existing class-based service boundaries and module conventions, including CommonJS build configuration.
 - For complex lifecycles and competing asynchronous operations, prefer the existing XState infrastructure. When debugging, examine the relevant machine before adding flags. Derive controls and progress feedback from authoritative state where practical. Make guards, transitions and operation ownership explicit and testable, especially for authentication, authorization and cancellation. Keep trivial state simple and avoid speculative refactoring.
 
-When revising governance, identify the risk each rule addresses, keep its cost proportionate and link to the authoritative rule instead of repeating it.
+## Governing principle
+
+**Be rigorous about outcomes, security, scope and evidence. Allow flexibility in how agreed outcomes are achieved.**
+
+Every procedural requirement should address an identifiable risk or provide tangible value. Prefer the simplest procedure that provides equivalent assurance.

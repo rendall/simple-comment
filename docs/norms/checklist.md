@@ -4,11 +4,11 @@ Use this guide for [planned work](../../AGENTS.md#authorization). The checklist 
 
 ## Plan Prerequisite
 
-Start from an [approved plan](plan.md#exit-criteria-for-checklist-authoring). Check scope, acceptance criteria and the required evidence. If a required validation strategy is missing, resolve that gap in the plan first.
+Follow the [approval sequence](plan.md#approval-sequence). Draft the checklist alongside the plan for combined approval, or after plan approval for separate reviews. In both cases, check scope, acceptance criteria and required evidence before submission.
 
 ## Traceability (Required)
 
-Link the source plan near the top. Each implementation and validation item must identify the requirement it serves. Cite a specific section or acceptance criterion ID. Quote the plan only where the exact wording matters.
+Link the source plan near the top or refer to its section in the combined document. Each implementation and validation item must identify the requirement it serves. Cite a specific section or acceptance criterion ID. Quote the plan only where the exact wording matters.
 
 ```md
 - [ ] C01 `[frontend]` Honor the configured widget target in `src/simple-comment.ts`.

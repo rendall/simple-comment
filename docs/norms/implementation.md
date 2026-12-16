@@ -34,7 +34,7 @@ Follow [Judgment and scope](../../AGENTS.md#judgment-and-scope) when new finding
 
 Complete the [standard closeout item](checklist.md#mandatory-phase-closeout) once all acceptance requirements are met or the maintainer has recorded an explicit disposition. A merge alone does not establish final acceptance.
 
-- While required verification or review remains outstanding, keep the plan and checklist in `docs/plans/`. Record what remains, who owns it and what evidence will resolve it.
-- After acceptance, move both documents to `docs/archive/`. Include the moves in the implementation PR if possible. Submit a documentation follow-up when acceptance comes after merge.
+- While required verification or review remains outstanding, keep the planning documents in `docs/plans/`. Record what remains, who owns it and what evidence will resolve it.
+- After acceptance, move the combined document or the separate plan and checklist to `docs/archive/`. Include the moves in the implementation PR if possible. Submit a documentation follow-up when acceptance comes after merge.
 - Preserve approval history, validation evidence, exceptions and the disposition of deferred or superseded items. Link outstanding work to its tracking issue.
 - Repair affected references and mark closeout complete only in the archived copy.
