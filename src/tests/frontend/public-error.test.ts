@@ -53,6 +53,30 @@ describe("public server errors", () => {
 
   test.each([
     [
+      403,
+      "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`",
+      "This site does not allow guest comments. Select Login to comment with an account.",
+    ],
+    [
+      403,
+      "Guest account creation is disabled by `canGuestCreateUser:false`",
+      "This site is not accepting new guest accounts. Select Login to use an existing account.",
+    ],
+    [
+      400,
+      "Display name is too short.",
+      "Please enter a display name with at least two characters.",
+    ],
+  ] as const)(
+    "explains guest registration errors for %s %s",
+    (status, message, expected) => {
+      for (const body of [message, { message, stack: "private" }])
+        expect(getPublicErrorMessage({ status, body }, "auth")).toBe(expected)
+    }
+  )
+
+  test.each([
+    [
       413,
       "Comment too long",
       "Your comment is too long. Please shorten it and try again.",

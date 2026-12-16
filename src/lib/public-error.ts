@@ -39,6 +39,18 @@ export const getPublicErrorMessage = (
 
   if (operation === "auth") {
     if (
+      status === 403 &&
+      detail ===
+        "Guest accounts are forbidden according to policy `isGuestAccountAllowed:false`"
+    )
+      return "This site does not allow guest comments. Select Login to comment with an account."
+    if (
+      status === 403 &&
+      detail ===
+        "Guest account creation is disabled by `canGuestCreateUser:false`"
+    )
+      return "This site is not accepting new guest accounts. Select Login to use an existing account."
+    if (
       status === 401 &&
       detail ===
         "Policy violation: no authentication and canPublicCreateUser is false"
@@ -51,6 +63,8 @@ export const getPublicErrorMessage = (
     if (status === 404 && detail === "Authenticating user is unknown")
       return "It seems there's an issue with your current session. Please log out and log back in again. If the problem persists, contact the site administrator for assistance."
     if (status === 400) {
+      if (detail === "Display name is too short.")
+        return "Please enter a display name with at least two characters."
       if (detail.endsWith(" is too easily guessed"))
         return "This password is too easily guessed. Please choose another one."
       if (
