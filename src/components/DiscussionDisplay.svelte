@@ -48,6 +48,18 @@
 
   let discussionError = ""
 
+  const onDiscussionReadError = (error: unknown) => {
+    const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }
+    if (
+      status === 404 &&
+      (body === `Topic '${discussionId}' not found` || body === "Topic not found")
+    ) {
+      send("CREATE")
+    } else {
+      send({ type: "ERROR", error })
+    }
+  }
+
   const loadingStateHandler = async () => {
     const viewer = getViewerRevision()
     const load = ++latestLoad
@@ -61,10 +73,10 @@
         updateDiscussionDisplay(topic, topic.replies)
         send({ type: "SUCCESS" })
       } else {
-        send({ type: "ERROR", error: response })
+        onDiscussionReadError(response)
       }
     } catch (error) {
-      if (isCurrent()) send({ type: "ERROR", error })
+      if (isCurrent()) onDiscussionReadError(error)
     } finally {
       if (load === latestLoad) discussionReadPending = false
     }
@@ -86,14 +98,6 @@
 
   const errorStateHandler = () => {
     const error = $state.context.error
-    // Only the topic endpoint's missing-topic response calls for creation.
-    if (error?.status === 404 && typeof error.body === "string" &&
-        (error.body === `Topic '${discussionId}' not found` || error.body === "Topic not found")) {
-      discussionError = ""
-      setTimeout(() => send("CREATE"), 1)
-      return
-    }
-
     discussionError = getPublicErrorMessage(error, "discussion")
     console.error(discussionError)
   }

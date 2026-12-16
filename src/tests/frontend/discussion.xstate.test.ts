@@ -42,8 +42,10 @@ describe("Discussion flow state machine", () => {
     expect(nextState.value).toBe("loading")
   })
 
-  test("error with CREATE should transition to state `creating`", () => {
-    const nextState = discussionMachine.transition("error", "CREATE")
-    expect(nextState.value).toBe("creating")
+  test("CREATE starts topic creation only while loading", () => {
+    expect(discussionMachine.transition("loading", "CREATE").value).toBe(
+      "creating"
+    )
+    expect(discussionMachine.transition("error", "CREATE").value).toBe("error")
   })
 })
