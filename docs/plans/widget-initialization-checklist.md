@@ -65,7 +65,7 @@ Goal — Branch `fix-widget-initialization` from the recorded T09 commit. Keep p
 - [x] C02 `[widget]` Route early and late automatic startup through one cancellable, one-shot path. Preserve the pre-event configuration window. Do not infer event delivery from `interactive` alone. AC1, AC3. Verify T02–T07.
 - [x] C03 `[widget]` Guard automatic and manual mounts by element identity. A failed mount must allow a retry. Verify T06–T08 and review the failure path for a stale guard. AC3, AC4.
 
-**Implementation evidence.** Branched from [T09 at `1400cf7`](https://github.com/rendall/simple-comment/commit/1400cf779ab7b57eb52b9639f1d2b2fb725c9171). All eleven focused and eight companion cases passed with the same tests and browser. The shared mount path checks the resolved element before mounting, then records it and the new options only after Svelte returns. A synchronous exception leaves the element eligible for retry. The automatic trigger checks navigation timing for late modules. If no usable timestamp exists, page load covers a missed readiness event. The first event removes both listeners even on cancellation.
+**Implementation evidence.** Branched from [T09 at `1400cf7`](https://github.com/rendall/simple-comment/commit/1400cf779ab7b57eb52b9639f1d2b2fb725c9171). All eleven focused and eight companion cases passed with the same tests and browser. The shared mount path reserves the resolved element before calling Svelte. On failure it releases the reservation and rethrows the original exception. It commits options only on success. The automatic trigger checks navigation timing for late modules. If no usable timestamp exists, page load covers a missed readiness event. The first event removes both listeners even on cancellation.
 
 ### Demonstrate the correction · behavior · V01–V03
 
@@ -118,12 +118,18 @@ Ran the [paired browser procedure](../PERFORMANCE.md#compare-production-revision
 
 The first run's 37 ms later median reader frame on the small fixture prompted a repeat. The candidate was 3.1 ms earlier on the repeat. Reader and formatted frames coincided in 37 of 40 small visits. The ranges overlap and neither topic start nor reader timing showed a consistent regression. These local runs do not establish a speedup or predict hosted latency.
 
-`yarn run ci:local` passed on the candidate application and test files, including lint, formatting, type checks, production build, budgets, 53 build checks and 10 environment, 1,197 backend, 291 frontend unit and 99 component tests. Only this evidence document changed afterward. R01 remains open for review. R02 and R03 follow acceptance of the fix.
+`yarn run ci:local` passed on the candidate application and test files, including lint, formatting, type checks, production build, budgets, 53 build checks and 10 environment, 1,197 backend, 291 frontend unit and 99 component tests. These results cover the initial implementation. The review correction below followed that run.
+
+#### Review correction on [PR #519](https://github.com/rendall/simple-comment/pull/519)
+
+The maintainer accepted the timing evidence and requested one guard change before integration. Host code wrapping `fetch` can call the loader again while Svelte is mounting. In Cypress against `0f59169`, both automatic and manual startup produced two widgets. A forced insertion failure allowed a retry. With the AC3 reservation in place, all 14 cases passed in Electron 138, including one widget and one set of requests on reentry, the original exception reaching the caller and a successful retry on the same element. These three new cases extend the original eleven.
+
+The correction adds 34 gzip bytes over the reviewed build. Initial bytes are 223,845 raw and 71,961 gzip. Combined bytes are 325,543 raw and 114,124 gzip. All four budgets pass with one initial script. CSS and deferred Markdown still match the baseline.
 
 ### Review and close out · mechanical · R01–R03
 
 Goal — Keep failing baseline tests off master and preserve both review histories.
 
-- [ ] R01 `[review]` Run `yarn run ci:local` before opening the #486 PR against the #488 branch. Verify the fix diff against T09. Link the baseline, passing Cypress evidence and performance comparison. Obtain review before integrating the fix into the test branch. AC1–AC5.
+- [x] R01 `[review]` Run `yarn run ci:local` before opening the #486 PR against the #488 branch. Verify the fix diff against T09. Link the baseline, passing Cypress evidence and performance comparison. Obtain review before integrating the fix into the test branch. AC1–AC5.
 - [ ] R02 `[delivery]` Verify the combined revision against current master. Repeat affected checks after reconciliation. Follow [CI parity](../norms/ci-parity.md), run local CI and submit the combined PR against master referencing both issues. Verify its diff and required GitHub checks. Record Cypress separately because the hosted gates do not run it. Leave final merge to the maintainer. Local browser evidence and maintainer review are sufficient for this scope. No hosted deployment rehearsal is planned. AC1–AC5.
 - [ ] R03 `[governance]` After maintainer acceptance, archive this plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. Follow [phase closeout](../norms/implementation.md#phase-closeout).

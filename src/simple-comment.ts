@@ -67,11 +67,17 @@ const loadSimpleComment = (setupOptions: Options) => {
     next.target ?? document.getElementById("simple-comment") ?? document.body
   if (mounted.has(target)) return
 
-  simpleComment = mount(SimpleComment, {
-    target,
-    props: { discussionId: next.discussionId, title: next.title },
-  })
+  // Host code can call back into loadSimpleComment during mount.
   mounted.add(target)
+  try {
+    simpleComment = mount(SimpleComment, {
+      target,
+      props: { discussionId: next.discussionId, title: next.title },
+    })
+  } catch (error) {
+    mounted.delete(target)
+    throw error
+  }
   options = next
 }
 

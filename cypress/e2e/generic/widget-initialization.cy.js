@@ -213,6 +213,52 @@ describe("Production widget initialization", () => {
     expectRequests(defaultId)
   })
 
+  for (const startup of ["manual", "automatic"]) {
+    it(`ignores a nested call during ${startup} mounting`, () => {
+      // A host can wrap fetch and call back into the widget before mount returns.
+      visit(`${placeholder}${entry}<script type="module">
+        const originalFetch = window.fetch
+        window.fetch = (...args) => {
+          window.fetch = originalFetch
+          window.record("nested")
+          window.loadSimpleComment({ discussionId: "nested" })
+          return originalFetch(...args)
+        }
+        if ("${startup}" === "manual") {
+          window.loadSimpleComment({ cancel: true })
+        }
+      </script>`)
+      cy.window().its("events").should("include", "nested:interactive")
+      expectWidget()
+      expectRequests(defaultId)
+    })
+  }
+
+  it("rethrows a mount failure and lets the same element retry", () => {
+    visit(`${placeholder}${entry}<script type="module">
+      window.setSimpleCommentOptions({ cancel: true })
+    </script>`)
+    cy.window().then(win => {
+      const target = win.document.getElementById("simple-comment")
+      const error = new Error("Host rejected insertion")
+      target.appendChild = () => {
+        throw error
+      }
+      let thrown
+      try {
+        win.loadSimpleComment({ target })
+      } catch (cause) {
+        thrown = cause
+      } finally {
+        delete target.appendChild
+      }
+      expect(thrown).to.equal(error)
+      win.loadSimpleComment({ target })
+    })
+    expectWidget()
+    expectRequests(defaultId)
+  })
+
   it("allows deliberate independent mounts after cancellation", () => {
     visit(`${placeholder}<div id="second"></div>${entry}<script type="module">
       window.setSimpleCommentOptions({cancel: true})
