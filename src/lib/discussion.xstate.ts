@@ -1,7 +1,7 @@
 /** Discussion state machine deals with displaying a discussion: loading, creating and displaying */
 
 import { assign, createMachine } from "xstate"
-import type { Discussion, ServerResponse } from "./simple-comment-types"
+import type { Discussion } from "./simple-comment-types"
 
 type DiscussionMachineState =
   | "idle"
@@ -17,7 +17,7 @@ type DiscussionTypestate = {
 }
 
 type DiscussionMachineContext = {
-  error?: ServerResponse
+  error?: unknown
   discussion?: Discussion
 }
 
@@ -25,7 +25,7 @@ type DiscussionMachineEvent =
   | { type: "CREATE" }
   | { type: "RETRY" }
   | { type: "LOAD" }
-  | { type: "ERROR"; error: ServerResponse }
+  | { type: "ERROR"; error: unknown }
   | { type: "SUCCESS" }
 
 export const discussionMachine = createMachine<
@@ -49,6 +49,7 @@ export const discussionMachine = createMachine<
         on: {
           SUCCESS: { target: "loaded" },
           ERROR: { target: "error", actions: "assignErrorMessage" },
+          CREATE: "creating",
         },
       },
 
@@ -74,7 +75,6 @@ export const discussionMachine = createMachine<
       error: {
         on: {
           RETRY: "loading",
-          CREATE: "creating",
         },
       },
     },
