@@ -58,10 +58,12 @@ export const launchChromium = async ({
   executable,
   origins,
   noSandbox = false,
+  certificateSpki,
 }: {
   executable?: string
   origins: string[]
   noSandbox?: boolean
+  certificateSpki?: string
 }) => {
   const path = await resolveBrowser(executable)
   const profile = await mkdtemp(join(tmpdir(), "simple-comment-chromium-"))
@@ -74,6 +76,9 @@ export const launchChromium = async ({
     // Keep an incompatible archived build from reaching any non-fixture host.
     `--proxy-server=${origins[0]}`,
     `--proxy-bypass-list=${["<-loopback>", ...origins.map(origin => new URL(origin).host)].join(";")}`,
+    ...(certificateSpki
+      ? [`--ignore-certificate-errors-spki-list=${certificateSpki}`]
+      : []),
     ...(noSandbox ? ["--no-sandbox"] : []),
   ]
   const browser = spawn(path, [...flags, `--user-data-dir=${profile}`], {
