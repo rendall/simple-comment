@@ -50,6 +50,8 @@
   let isLoaded = false // Hide the component until isLoaded is true
 
   let statusMessage = ""
+  let offerLogin = false
+  let loginTabButton: HTMLButtonElement
 
   let displayName = ""
   let displayNameHelperText = DISPLAY_NAME_HELPER_TEXT
@@ -86,6 +88,7 @@
   let handledAuthRequestId: string | undefined = undefined
 
   const updateStatusDisplay = (message = "", error = false) => {
+    offerLogin = false
     statusMessage = message
     isError = error
   }
@@ -278,6 +281,24 @@
       const { status, statusText, ok, body } = error as ServerResponse
       if (ok) console.warn("Error handler caught an OK response", error)
 
+      const reserved = status === 403 && body === "Cannot modify root credentials"
+      const taken = status === 409 &&
+        (body === "UserId exists" || body === `UserId '${userId}' exists`)
+      if (reserved || taken) {
+        updateStatusDisplay(
+          reserved
+            ? "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle."
+            : "This handle is already taken. If it’s yours, switch to Login without retyping your handle or password. Otherwise, choose another handle.",
+          true
+        )
+        // The server's decision supersedes any pending availability check.
+        handleCheckVersion++
+        userIdHelperText = REGISTERED_HANDLE_GUIDANCE
+        userIdStatus = undefined
+        offerLogin = true
+        return
+      }
+
       const errorMessages = [
         [
           401,
@@ -288,11 +309,6 @@
           401,
           "Bad credentials",
           "Oops! The password you entered is incorrect. Please try again. If you've forgotten your password, you can reset it.",
-        ],
-        [
-          403,
-          "Cannot modify root credentials",
-          "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle.",
         ],
         [
           404,
@@ -358,6 +374,7 @@
   }
 
   const checkSignupHandle = () => {
+    if (offerLogin) updateStatusDisplay()
     const version = ++handleCheckVersion
     if (checkUserIdValid().isValid) checkUserIdExists_debounced(userId, version)
   }
@@ -485,12 +502,21 @@
     return { isValid: true }
   }
 
-  const checkPasswordValid_debounced = debounceFunc(checkPasswordValid, 500)
+  const checkPasswordValid_debounced = debounceFunc(() => {
+    if (selectedIndex === LoginTab.signup) checkPasswordValid()
+  }, 500)
   const handleSignupPasswordInput = () => checkPasswordValid_debounced()
 
   const onTabClick = (tab: LoginTab) => e => {
     e.preventDefault()
     updateStatusDisplay()
+    if (selectedIndex === LoginTab.signup && tab !== LoginTab.signup) {
+      // Ignore late availability results and leave signup validation behind.
+      handleCheckVersion++
+      userIdStatus = undefined
+      userPasswordStatus = undefined
+      userPasswordMessage = undefined
+    }
     selectedIndex = tab
     localStorage.setItem("simple_comment_login_tab", selectedIndex.toString())
     switch (selectedIndex) {
@@ -506,6 +532,11 @@
       default:
         break
     }
+  }
+
+  const switchToLogin = (event: MouseEvent) => {
+    onTabClick(LoginTab.login)(event)
+    loginTabButton.focus()
   }
 
   onMount(() => {
@@ -535,6 +566,7 @@
   {#if !self}
     <div class="selection-tabs button-row">
       <button
+        bind:this={loginTabButton}
         class:selected={selectedIndex === LoginTab.login}
         class="selection-tab selection-tab-login"
         on:click={onTabClick(LoginTab.login)}
@@ -657,6 +689,15 @@
             >
               {statusMessage}
             </p>
+            {#if offerLogin}
+              <button
+                type="button"
+                class="switch-to-login"
+                on:click={switchToLogin}
+              >
+                Switch to Login
+              </button>
+            {/if}
           {:else}
             <p class="call-to-action">
               Unlock the full power of our platform with a quick sign-up. Secure

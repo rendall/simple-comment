@@ -34,7 +34,7 @@ const buildPostedComment = () => ({
 })
 
 describe("Authenticated login baseline", () => {
-  it("logs in, verifies, fetches self, and posts an authenticated top-level comment", () => {
+  beforeEach(() => {
     let verifyCount = 0
 
     cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
@@ -96,7 +96,9 @@ describe("Authenticated login baseline", () => {
 
     cy.wait("@verifyUser")
     cy.wait("@getTopic")
+  })
 
+  it("logs in, verifies, fetches self, and posts an authenticated top-level comment", () => {
     cy.get("button.selection-tab-login").click()
     cy.get("#login-user-id").should("be.visible").type(userId)
     cy.get("#login-password").should("be.visible").type(password)
@@ -112,5 +114,39 @@ describe("Authenticated login baseline", () => {
 
     cy.get("#self-display").should("contain", "Test User")
     cy.get("#simple-comment").contains("article.comment-body p", commentText)
+  })
+
+  it("keeps a rejected signup draft until the user explicitly submits through Login", () => {
+    cy.intercept("POST", "/.netlify/functions/user", {
+      statusCode: 409,
+      body: `UserId '${userId}' exists`,
+    }).as("signup")
+    cy.get(".selection-tab-signup").click()
+    cy.get(".comment-field").type(commentText)
+    cy.get("#signup-name").type("Test User")
+    cy.get("#signup-user-id").clear().type(userId)
+    cy.get("#signup-email").type("user@example.test")
+    cy.get("#signup-password").type(password)
+    cy.get("#signup-password-confirm").type(password)
+    cy.get(".comment-submit-button").click()
+    cy.wait("@signup")
+
+    cy.get("#status-display").should("contain", "This handle is already taken.")
+    cy.contains("button", "Switch to Login").click()
+    cy.get("#login-user-id").should("have.value", userId)
+    cy.get("#login-password")
+      .should("have.value", password)
+      .and("have.attr", "type", "password")
+    cy.get(".comment-field").should("have.value", commentText)
+    cy.get("@signup.all").should("have.length", 1)
+    cy.get("@postAuth.all").should("have.length", 0)
+    cy.get("@postComment.all").should("have.length", 0)
+
+    cy.get(".comment-submit-button").click()
+    cy.wait("@postAuth")
+    cy.wait("@postComment")
+    cy.get("#simple-comment").contains("article.comment-body p", commentText)
+    cy.get("@postAuth.all").should("have.length", 1)
+    cy.get("@postComment.all").should("have.length", 1)
   })
 })
