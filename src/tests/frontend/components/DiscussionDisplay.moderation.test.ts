@@ -625,7 +625,7 @@ test.each([
         status: 404,
         ok: false,
         statusText: "Not Found",
-        body: "Topic missing",
+        body: `Topic '${discussionId}' not found`,
       })
       vi.mocked(createNewTopic).mockResolvedValue({
         status,
@@ -637,6 +637,7 @@ test.each([
       await waitFor(() =>
         expect(log).toHaveBeenCalledWith(expect.stringContaining(guidance))
       )
+      expect(screen.getByRole("alert")).toHaveTextContent(guidance)
       if (guidance !== "ALLOW_ORIGIN")
         expect(log).not.toHaveBeenCalledWith(
           expect.stringContaining("ALLOW_ORIGIN")
@@ -646,3 +647,18 @@ test.each([
     }
   }
 )
+
+test("an unrelated structured 404 shows an error without starting a topic", async () => {
+  vi.mocked(getOneDiscussion).mockRejectedValueOnce({
+    status: 404,
+    body: { message: "Topic route unavailable", stack: "private details" },
+  })
+  const { container } = showDiscussion()
+  const alert = await screen.findByRole("alert")
+  expect(alert).toHaveTextContent("(404)")
+  expect(alert).not.toHaveTextContent(
+    /private details|Topic route|object Object/
+  )
+  expect(container.querySelector(".instructions, .skeleton-comment")).toBeNull()
+  expect(createNewTopic).not.toHaveBeenCalled()
+})

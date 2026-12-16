@@ -62,10 +62,9 @@ describe("Signup Functionality", () => {
     cy.get("#signup-form").submit()
 
     cy.get("#status-display").should("have.class", "is-error")
-    cy.get("#status-display").should(
-      "contain",
-      "password123 is too easily guessed"
-    )
+    cy.get("#status-display")
+      .should("contain", "This password is too easily guessed.")
+      .and("not.contain", "password123")
   })
 
   it("Displays success when signing up with valid data", () => {
