@@ -14,7 +14,7 @@ Source plan: [Lazy-load comment Markdown](lazy-load-comment-markdown.md)
 ## Baseline
 
 - [x] T01 `[validation]` Record the actual starting commit and confirm it includes the implementation from PR #317. Before changing code, build it with `yarn build:frontend`, measure the full eager initial JavaScript graph for each embed, and record the existing Markdown unit and component results. Use the same environment and gzip method in T03. Keep the earlier size and known regression results in `docs/archive/comment-markdown-checklist.md` as historical evidence.
-  - Eager implementation base `8680fc5` (PR #317). With Node 22.22.0, the production Vite manifest, and per-file gzip for each reachable JS file, the initial regular and Icebreakers page graphs were 108,790 and 109,496 bytes respectively. The direct comment entry was 108,101 bytes. The existing Markdown suites passed 17 unit and 4 component tests.
+  - Eager implementation base `8680fc5` (PR #317). With Node 22.22.0, the production Vite manifest, and per-file gzip for each reachable JS file, the initial regular and legacy secondary page graphs were 108,790 and 109,496 bytes respectively. The direct comment entry was 108,101 bytes. The existing Markdown suites passed 17 unit and 4 component tests.
   - Trace:
     - “Use the actual eager-loading starting revision for the controlled before-and-after comparison.” (Historical reference)
     - “Measure the complete initial and incremental deferred gzipped JavaScript graphs from the same starting revision and follow-up build.” (Validation Strategy)
@@ -40,7 +40,7 @@ Source plan: [Lazy-load comment Markdown](lazy-load-comment-markdown.md)
 
 - [x] C05 `[build]` Ensure the deferred chunk and its imports resolve from the asset origin for both production embeds. Inspect the URLs emitted by `vite.config.ts` after C04. Adjust that configuration only if the emitted URLs require it, preserving the existing public entry URLs. Verify through T03.
   - Depends on C04.
-  - The production comment entry emits a relative import of the hashed chunk in `dist/assets`. Both public script URLs are preserved and the Icebreakers page imports the same comment entry. The existing Vite configuration satisfies this layout.
+  - The production comment entry emits a relative import of the hashed chunk in `dist/assets`. Both public script URLs are preserved and the secondary page imports the same comment entry. The existing Vite configuration satisfies this layout.
   - Trace:
     - “Keep the current public entry script URLs and deliver the chunk with the rest of the build.” (In Scope)
 
@@ -53,15 +53,15 @@ Source plan: [Lazy-load comment Markdown](lazy-load-comment-markdown.md)
     - “Verify current source and permissions after edits, deletion, viewer changes, and component destruction during loading.” (Validation Strategy)
     - “Retain the renderer-exception test and confirm that a later comment still formats after an exception.” (Validation Strategy)
 
-- [x] T03 `[validation]` Build the production widget with `yarn build:frontend`. For each of the regular and Icebreakers entries, verify its public filename and test at runtime that a second-origin host can load its parser chunk from the asset origin. Inventory all initial JS imports and preloads and all deferred parser chunks under `dist`, including separately emitted dependencies. Sum the gzipped size of each distinct initial file and each additional deferred file once per embed. Compare the totals against T01 and confirm that the initial graph shrinks and contains no parser or parser-only dependency.
+- [x] T03 `[validation]` Build the production widget with `yarn build:frontend`. For each of the regular and legacy secondary entries, verify its public filename and test at runtime that a second-origin host can load its parser chunk from the asset origin. Inventory all initial JS imports and preloads and all deferred parser chunks under `dist`, including separately emitted dependencies. Sum the gzipped size of each distinct initial file and each additional deferred file once per embed. Compare the totals against T01 and confirm that the initial graph shrinks and contains no parser or parser-only dependency.
   - Depends on C05.
-  - The initial production graphs dropped to 67,505 bytes gzipped for the regular page and 68,211 for Icebreakers, saving 41,285 bytes at startup on each. The additional deferred graph is one 42,163-byte parser chunk, adding 878 total gzipped bytes on a cold visit that displays a body. Both embeds rendered and requested the hashed chunk from the asset origin in separate cold-cache Chromium visits from a second origin.
+  - The initial production graphs dropped to 67,505 bytes gzipped for the regular page and 68,211 for the secondary page, saving 41,285 bytes at startup on each. The additional deferred graph is one 42,163-byte parser chunk, adding 878 total gzipped bytes on a cold visit that displays a body. Both embeds rendered and requested the hashed chunk from the asset origin in separate cold-cache Chromium visits from a second origin.
   - Trace:
     - “The production build emits a separate parser chunk.” (Acceptance Criteria 5)
-    - “The regular and Icebreakers embeds can fetch it from the script’s asset origin” (Acceptance Criteria 5)
+    - “The regular and legacy secondary embeds can fetch it from the script’s asset origin” (Acceptance Criteria 5)
     - “Count each distinct file once per graph and count a deferred dependency only if it is absent from the initial graph.” (Validation Strategy)
 
-- [x] T04 `[tests]` Add one download spec at `cypress/e2e/generic/comment-markdown-loading.cy.js`. Serve the production build and observe the emitted parser asset using a cold cache and controlled discussion fixtures. Assert zero requests before the first visible body, including while discussion data is pending and with an empty or placeholder-only discussion. Use plain text as the first visible body and assert one request. Confirm that regular and Icebreakers widgets mounted on one host page from the same build and asset origin share that load, including for later visible bodies. Delay or block the chunk to check escaped fallback and absence of a retry loop, then verify that a fresh page can request it again. Run `yarn test:cypress --spec cypress/e2e/generic/comment-markdown-loading.cy.js`.
+- [x] T04 `[tests]` Add one download spec at `cypress/e2e/generic/comment-markdown-loading.cy.js`. Serve the production build and observe the emitted parser asset using a cold cache and controlled discussion fixtures. Assert zero requests before the first visible body, including while discussion data is pending and with an empty or placeholder-only discussion. Use plain text as the first visible body and assert one request. Confirm that regular and legacy secondary widgets mounted on one host page from the same build and asset origin share that load, including for later visible bodies. Delay or block the chunk to check escaped fallback and absence of a retry loop, then verify that a fresh page can request it again. Run `yarn test:cypress --spec cypress/e2e/generic/comment-markdown-loading.cy.js`.
   - Depends on T03.
   - Trace:
     - “Add one focused Cypress spec against the production build.” (Validation Strategy)

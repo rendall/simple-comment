@@ -20,8 +20,7 @@ const independentHome = (homePage: string): Plugin => ({
     )
       return
 
-    // Top-level inputs would be merged into both graphs. Icebreakers
-    // imports the widget directly and belongs in its graph.
+    // Separate the inputs so Vite does not merge them into both graphs.
     const { index, ...widget } = inputs
     delete options.input
     return {
@@ -114,12 +113,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
       rollupOptions: {
         input: {
           index: homePage,
-          icebreakers: path.resolve(viteRoot, "icebreakers/index.html"),
           "simple-comment": path.resolve(__dirname, "src/simple-comment.ts"),
-          "simple-comment-icebreakers": path.resolve(
-            __dirname,
-            "src/simple-comment-icebreakers.ts"
-          ),
           "simple-comment-style": path.resolve(
             __dirname,
             "src/scss/simple-comment-style.scss"

@@ -3,7 +3,7 @@
 ## Scope Boundary Confirmation
 
 - In scope: frontend bundler/dev-flow migration from `webpack.frontend.js` to Vite.
-- In scope: preserve required frontend artifact roles (`simple-comment`, `simple-comment-icebreakers`, style/static assets).
+- In scope: preserve required frontend artifact roles (`simple-comment`, the legacy secondary widget bundle, style/static assets).
 - In scope: frontend scripts/docs updates required for Vite-based contributor workflows.
 - Out of scope: Svelte/framework/runtime upgrades (deferred to Phase 06).
 - Out of scope: backend Netlify-functions bundling changes (`webpack.netlify.functions.js` remains unchanged in this phase).
@@ -32,7 +32,7 @@
     - `/`
     - `/index.html`
     - `/js/simple-comment.js`
-    - `/js/simple-comment-icebreakers.js`
+    - the legacy secondary widget bundle
 - Backend bundling path:
   - `package.json` `build:netlify` remains `webpack --config ./webpack.netlify.functions.js` (unchanged in this phase).
 
@@ -46,10 +46,10 @@
   - Frontend build passed with Vite.
   - Artifact contract check passed for required outputs:
     - `js/simple-comment.js`
-    - `js/simple-comment-icebreakers.js`
+    - the legacy secondary widget bundle
     - `css/simple-comment.css`
     - `css/simple-comment-style.css`
-    - static assets (`index.html`, `icebreakers/index.html`, `css/index.css`, `img/*`, `font/*`)
+    - static assets (`index.html`, the old secondary HTML page, `css/index.css`, `img/*`, `font/*`)
 
 ## Integration/Smoke Validation
 
@@ -58,11 +58,11 @@
   - `./scripts/smoke-frontend-embed.sh dist 5051`
 - Result:
   - Sample embed pages loaded from `dist` via local static server.
-  - Frontend module bundles were fetchable (`js/simple-comment.js`, `js/simple-comment-icebreakers.js`).
+  - Frontend module bundles were fetchable (`js/simple-comment.js`, the legacy secondary widget bundle).
   - Smoke assertions passed for baseline wiring indicators:
-    - script references in `index.html` and `icebreakers/index.html`
+    - script references in `index.html` and the old secondary HTML page
     - `window.loadSimpleComment` in `simple-comment` bundle
-    - `window.getQuestion` in `simple-comment-icebreakers` bundle
+    - the former secondary page helper in its bundle
     - baseline API-path references in `simple-comment` bundle
 
 ## Local Frontend Startup Timing (Before/After)

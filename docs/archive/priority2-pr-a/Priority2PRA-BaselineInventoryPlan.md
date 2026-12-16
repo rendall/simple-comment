@@ -112,10 +112,10 @@ Required evidence types for PR A:
 
 Artifacts produced by this phase:
 
-- Full canonical build log: `docs/archive/priority2-pr-a/artifacts/build-full.log`
-- ANSI-stripped canonical build log: `docs/archive/priority2-pr-a/artifacts/build-full.clean.log`
+- Full canonical build log: [build-full.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-pr-a/artifacts/build-full.log)
+- ANSI-stripped canonical build log: [build-full.clean.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-pr-a/artifacts/build-full.clean.log)
 - Backend-only canonical segment: `docs/archive/priority2-pr-a/artifacts/build-backend.log`
-- Frontend-only canonical segment: `docs/archive/priority2-pr-a/artifacts/build-frontend.log`
+- Frontend-only canonical segment: [build-frontend.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-pr-a/artifacts/build-frontend.log)
 - Structured warning register: `docs/archive/priority2-pr-a/artifacts/warning-register.md`
 - Backend artifact-size baseline: `docs/archive/priority2-pr-a/artifacts/backend-artifact-size-baseline.md`
 - Backend composition notes: `docs/archive/priority2-pr-a/artifacts/backend-artifact-composition-notes.md`
