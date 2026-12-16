@@ -260,14 +260,17 @@ test("ignores a superseded error and keeps the saved comment when the current re
   await expect(olderRead.promise).rejects.toBe(oldError)
   await tick()
   expect(errorLog).not.toHaveBeenCalled()
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument()
   expect(loadingIndicator(widget.container)).toBeInTheDocument()
   expect(screen.getByText(posted.text)).toBeInTheDocument()
 
   await respond(replacement, unavailable("Current discussion error"))
   expect(errorLog).toHaveBeenCalledOnce()
-  expect(errorLog).toHaveBeenCalledWith(
-    expect.stringContaining("Current discussion error")
+  expect(errorLog).toHaveBeenCalledWith(expect.stringContaining("(503)"))
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "The comment service is temporarily unavailable. Please try again later. (503)"
   )
+  expect(screen.queryByText(/Current discussion error/)).not.toBeInTheDocument()
   expect(loadingIndicator(widget.container)).not.toBeInTheDocument()
   expect(screen.getByText(posted.text)).toBeInTheDocument()
   expect(getOneDiscussion).toHaveBeenCalledTimes(3)
@@ -297,6 +300,44 @@ test.each(successfulWrites)(
     await respond(await submit(), response)
     expect(screen.getByText(response.body.text)).toBeInTheDocument()
     expect(getOneDiscussion).toHaveBeenCalledTimes(1)
+  }
+)
+
+test.each(successfulWrites)(
+  "$method keeps a rejected draft and clears its error on explicit resubmission",
+  async ({ method, submit, response }) => {
+    await showDiscussion(author)
+    const write = await submit()
+    const failure = {
+      ...unavailable(""),
+      body: {
+        message: "Cannot connect to the database.",
+        stack: "private details",
+      },
+    }
+    write.reject(failure)
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent(
+      "Cannot connect to the database. If this continues, please contact the site owner. (503)"
+    )
+    expect(alert).not.toHaveTextContent("private details")
+    expect(alert).toHaveTextContent("Your draft is still here.")
+    const editing = method === "PUT"
+    const field = screen.getByPlaceholderText(
+      editing ? "Your edit" : "Your comment"
+    )
+    expect(field).toHaveValue(response.body.text)
+    const action = editing ? putComment : postComment
+    expect(action).toHaveBeenCalledTimes(1)
+    vi.mocked(action).mockResolvedValueOnce(response)
+    await fireEvent.click(
+      screen.getByRole("button", {
+        name: editing ? "Update comment" : "Add comment",
+      })
+    )
+    expect(await screen.findByText(response.body.text)).toBeVisible()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(action).toHaveBeenCalledTimes(2)
   }
 )
 
