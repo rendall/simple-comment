@@ -12,14 +12,20 @@ declare global {
 
 let simpleComment
 
-let options = {
-  cancel: false,
-  discussionId: getDefaultDiscussionId(),
-  target: document.getElementById("simple-comment") ?? document.body,
-  title: document.title,
+const mounted = new WeakSet<HTMLElement>()
+
+type Options = {
+  cancel: boolean
+  discussionId: string
+  target?: HTMLElement
+  title: string
 }
 
-type Options = typeof options
+let options: Options = {
+  cancel: false,
+  discussionId: getDefaultDiscussionId(),
+  title: document.title,
+}
 
 /**
  * Sets the options for the SimpleComment component.
@@ -56,20 +62,48 @@ window.setSimpleCommentDiscussion = (discussionId: string) =>
   window.setSimpleCommentOptions({ discussionId })
 
 const loadSimpleComment = (setupOptions: Options) => {
-  options = { ...options, ...setupOptions }
-  simpleComment = mount(SimpleComment, {
-    target: options.target,
-    props: { discussionId: options.discussionId, title: options.title },
-  })
+  const next = { ...options, ...setupOptions }
+  const target =
+    next.target ?? document.getElementById("simple-comment") ?? document.body
+  if (mounted.has(target)) return
+
+  // Host code can call back into loadSimpleComment during mount.
+  mounted.add(target)
+  try {
+    simpleComment = mount(SimpleComment, {
+      target,
+      props: { discussionId: next.discussionId, title: next.title },
+    })
+  } catch (error) {
+    mounted.delete(target)
+    throw error
+  }
+  options = next
 }
 
 window.loadSimpleComment = loadSimpleComment
 
-// Wait for DOMContentLoaded event before initializing SimpleComment
-document.addEventListener("DOMContentLoaded", () => {
-  if (options.cancel) return
-  else loadSimpleComment(options)
-})
+const autoMount = () => {
+  document.removeEventListener("DOMContentLoaded", autoMount)
+  window.removeEventListener("load", autoMount)
+  if (!options.cancel) loadSimpleComment(options)
+}
+
+// "interactive" spans both sides of DOMContentLoaded. A following module
+// can still configure or cancel startup until that event begins.
+const navigation = performance.getEntriesByType?.("navigation")[0] as
+  | PerformanceNavigationTiming
+  | undefined
+if (
+  document.readyState === "complete" ||
+  navigation?.domContentLoadedEventStart
+) {
+  autoMount()
+} else {
+  document.addEventListener("DOMContentLoaded", autoMount)
+  // Some pages have no navigation timing entry or a rounded zero timestamp.
+  window.addEventListener("load", autoMount)
+}
 
 export default {
   simpleComment,

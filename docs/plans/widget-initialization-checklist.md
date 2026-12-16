@@ -61,22 +61,75 @@ Goal — Expose defects on unchanged application code and protect working config
 
 Goal — Branch `fix-widget-initialization` from the recorded T09 commit. Keep production changes separate from test authoring.
 
-- [ ] C01 `[widget]` Resolve the target in `loadSimpleComment` in [src/simple-comment.ts](../../src/simple-comment.ts) using AC2 precedence. Preserve option merging and the public setters. Verify T02–T04 and T08.
-- [ ] C02 `[widget]` Route early and late automatic startup through one cancellable, one-shot path. Preserve the pre-event configuration window. Do not infer event delivery from `interactive` alone. AC1, AC3. Verify T02–T07.
-- [ ] C03 `[widget]` Guard automatic and manual mounts by element identity. A failed mount must allow a retry. Verify T06–T08 and review the failure path for a stale guard. AC3, AC4.
+- [x] C01 `[widget]` Resolve the target in `loadSimpleComment` in [src/simple-comment.ts](../../src/simple-comment.ts) using AC2 precedence. Preserve option merging and the public setters. Verify T02–T04 and T08.
+- [x] C02 `[widget]` Route early and late automatic startup through one cancellable, one-shot path. Preserve the pre-event configuration window. Do not infer event delivery from `interactive` alone. AC1, AC3. Verify T02–T07.
+- [x] C03 `[widget]` Guard automatic and manual mounts by element identity. A failed mount must allow a retry. Verify T06–T08 and review the failure path for a stale guard. AC3, AC4.
+
+**Implementation evidence.** Branched from [T09 at `1400cf7`](https://github.com/rendall/simple-comment/commit/1400cf779ab7b57eb52b9639f1d2b2fb725c9171). All eleven focused and eight companion cases passed with the same tests and browser. The shared mount path reserves the resolved element before calling Svelte. On failure it releases the reservation and rethrows the original exception. It commits options only on success. The automatic trigger checks navigation timing for late modules. If no usable timestamp exists, page load covers a missed readiness event. The first event removes both listeners even on cancellation.
 
 ### Demonstrate the correction · behavior · V01–V03
 
 Goal — Establish the corrected behavior and quantify the startup cost.
 
-- [ ] V01 `[browser]` Repeat the T09 runs on the candidate with the same fixtures, browser and assertions. Record the test commit, both production SHAs and results side by side. Require all supported cases to pass. If a test assumption needs correction, explain it and repeat both sides. No skips or relaxed assertions. AC1–AC5.
-- [ ] V02 `[regression]` Run the full `yarn run test:cypress` suite per the [development guide](../DEVELOPMENT.md#contributor-quick-start-canonical). Confirm existing login, guest, styling and Markdown behavior and inspect the host for unintended DOM changes. Record failures or blocked checks explicitly. AC3–AC5.
-- [ ] V03 `[performance]` Match B01 inputs. Compare raw and gzip initial and combined sizes, run `yarn --silent run perf:assets dist --check-budget` and confirm one initial JS request. Run [paired browser diagnostics](../PERFORMANCE.md#compare-production-revisions) on empty and small discussions. Record conditions, request counts, topic start, reader timings and spread. Investigate material regressions or inconclusive results before claiming acceptance. AC4, AC5.
+- [x] V01 `[browser]` Repeat the T09 runs on the candidate with the same fixtures, browser and assertions. Record the test commit, both production SHAs and results side by side. Require all supported cases to pass. If a test assumption needs correction, explain it and repeat both sides. No skips or relaxed assertions. AC1–AC5.
+- [x] V02 `[regression]` Run the full `yarn run test:cypress` suite per the [development guide](../DEVELOPMENT.md#contributor-quick-start-canonical). Confirm existing login, guest, styling and Markdown behavior and inspect the host for unintended DOM changes. Record failures or blocked checks explicitly. AC3–AC5.
+- [x] V03 `[performance]` Match B01 inputs. Compare raw and gzip initial and combined sizes, run `yarn --silent run perf:assets dist --check-budget` and confirm one initial JS request. Run [paired browser diagnostics](../PERFORMANCE.md#compare-production-revisions) on empty and small discussions. Record conditions, request counts, topic start, reader timings and spread. Investigate material regressions or inconclusive results before claiming acceptance. AC4, AC5.
+
+#### Browser results
+
+[Application revision `28665ce`](https://github.com/rendall/simple-comment/commit/28665ce67c15606eb0713e92fc578f96695adc73) used the same Cypress specs as [test revision `1400cf7`](https://github.com/rendall/simple-comment/commit/1400cf779ab7b57eb52b9639f1d2b2fb725c9171) on [master `8689205`](https://github.com/rendall/simple-comment/commit/8689205daac59783a3e9ca7d3de6ef8cd8c70bfc). The focused run and companion specs used Cypress 15.21.2, headless Electron 138 and the default timeouts.
+
+| Check | Master | Candidate |
+| --- | --- | --- |
+| Head, end of body and body fallback | 3/3 | 3/3 |
+| Placeholder inserted by a following module | 0/1 | 1/1 |
+| Target, ID and title configured while interactive | 1/1 | 1/1 |
+| Late module while interactive and after load | 0/2 | 2/2 |
+| Same URL included twice | 1/1 | 1/1 |
+| Manual then automatic, automatic then manual | 0/2 | 2/2 |
+| Cancelled startup and independent editable drafts | 1/1 | 1/1 |
+| Existing companion tests | 8/8 | 8/8 |
+
+The first full run was interrupted after guest flow timeouts. Direct `/verify` requests to the local Netlify CLI also took about five seconds. Running `netlify functions:serve --offline --functions functions --port 9999` brought the same requests down to 2–101 ms. With fresh loopback MongoDB, the prepared indexes, Strict cookies and a harmless matching local terms file, `yarn run test:cypress --env displayNameTerm=orchid-ember-486` passed **73/73 across 23 specs** with no skips or timeout changes. On Chromium 156.0.8078.79 the small fixture had one widget and 20 comments on both revisions. The host heading and paragraph markup and sampled fonts, widths and colors matched. The CSS and deferred Markdown module were byte-identical.
+
+#### Performance and local CI
+
+Matched the B01 production inputs and ran `yarn --silent run perf:assets dist --check-budget`. The cost of the new startup checks and per-element guard was 367 raw and 179 gzip bytes in the entry. All four metrics passed.
+
+| JS and CSS bytes | Master | Candidate | Limit |
+| --- | ---: | ---: | ---: |
+| Initial raw | 223,431 | 223,798 | 228,000 |
+| Initial gzip | 71,748 | 71,927 | 74,000 |
+| Combined raw | 325,129 | 325,496 | 332,000 |
+| Combined gzip | 113,911 | 114,090 | 117,000 |
+
+Ran the [paired browser procedure](../PERFORMANCE.md#compare-production-revisions) twice against the above revisions with the default ten alternating samples per build and discussion, Chromium 156.0.8078.79 on Debian 13.6 x64, 1280 × 900, fresh contexts, HTTP cache disabled, gzip level 6 and unthrottled loopback. Used `--environment sc486-debian13-loopback --no-sandbox` inside the isolated runner. All 80 samples completed. Both builds made one initial JS request, six total requests for empty discussions and nine for small discussions. Timings are median milliseconds from navigation with min–max in parentheses. The reader frame is the first resolved empty state or readable comment.
+
+| Run | Discussion | Build | Topic request start | Reader frame | Markdown formatted |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Empty | Master | 69.5 (49.8–133.2) | 124.2 (97.2–213.9) | — |
+| 1 | Empty | Candidate | 66.5 (58.9–107.6) | 122.9 (102.7–182.8) | — |
+| 1 | 20 comments | Master | 69.9 (47.2–131.6) | 209.1 (158.8–327.2) | 248.6 (165.4–615.9) |
+| 1 | 20 comments | Candidate | 64.6 (51.5–134.4) | 246.1 (152.7–287.4) | 246.1 (152.7–287.4) |
+| 2 | Empty | Master | 65.3 (56.6–128.3) | 125.6 (109.2–209.5) | — |
+| 2 | Empty | Candidate | 67.2 (59.9–105.5) | 122.2 (104.2–176.6) | — |
+| 2 | 20 comments | Master | 62.2 (50.7–88.7) | 209.7 (142.7–310.4) | 221.8 (142.7–600.6) |
+| 2 | 20 comments | Candidate | 62.1 (44.0–94.7) | 206.6 (135.2–298.7) | 236.3 (135.2–598.9) |
+
+The first run's 37 ms later median reader frame on the small fixture prompted a repeat. The candidate was 3.1 ms earlier on the repeat. Reader and formatted frames coincided in 37 of 40 small visits. The ranges overlap and neither topic start nor reader timing showed a consistent regression. These local runs do not establish a speedup or predict hosted latency.
+
+`yarn run ci:local` passed on the candidate application and test files, including lint, formatting, type checks, production build, budgets, 53 build checks and 10 environment, 1,197 backend, 291 frontend unit and 99 component tests. These results cover the initial implementation. The review correction below followed that run.
+
+#### Review correction on [PR #519](https://github.com/rendall/simple-comment/pull/519)
+
+The maintainer accepted the timing evidence and requested one guard change before integration. Host code wrapping `fetch` can call the loader again while Svelte is mounting. In Cypress against `0f59169`, both automatic and manual startup produced two widgets. A forced insertion failure allowed a retry. With the AC3 reservation in place, all 14 cases passed in Electron 138, including one widget and one set of requests on reentry, the original exception reaching the caller and a successful retry on the same element. These three new cases extend the original eleven.
+
+The correction adds 34 gzip bytes over the reviewed build. Initial bytes are 223,845 raw and 71,961 gzip. Combined bytes are 325,543 raw and 114,124 gzip. All four budgets pass with one initial script. CSS and deferred Markdown still match the baseline.
 
 ### Review and close out · mechanical · R01–R03
 
 Goal — Keep failing baseline tests off master and preserve both review histories.
 
-- [ ] R01 `[review]` Run `yarn run ci:local` before opening the #486 PR against the #488 branch. Verify the fix diff against T09. Link the baseline, passing Cypress evidence and performance comparison. Obtain review before integrating the fix into the test branch. AC1–AC5.
+- [x] R01 `[review]` Run `yarn run ci:local` before opening the #486 PR against the #488 branch. Verify the fix diff against T09. Link the baseline, passing Cypress evidence and performance comparison. Obtain review before integrating the fix into the test branch. AC1–AC5.
 - [ ] R02 `[delivery]` Verify the combined revision against current master. Repeat affected checks after reconciliation. Follow [CI parity](../norms/ci-parity.md), run local CI and submit the combined PR against master referencing both issues. Verify its diff and required GitHub checks. Record Cypress separately because the hosted gates do not run it. Leave final merge to the maintainer. Local browser evidence and maintainer review are sufficient for this scope. No hosted deployment rehearsal is planned. AC1–AC5.
 - [ ] R03 `[governance]` After maintainer acceptance, archive this plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. Follow [phase closeout](../norms/implementation.md#phase-closeout).
