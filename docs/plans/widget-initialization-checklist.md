@@ -1,0 +1,68 @@
+# Widget initialization plan and checklist
+
+[Browser coverage #488](https://github.com/rendall/simple-comment/issues/488) · [Initialization fix #486](https://github.com/rendall/simple-comment/issues/486)
+
+**Status** — The maintainer proposed the test-first sequence. This document records the plan from that discussion. The executable checklist awaits approval. Keep the two issues independently reviewable and deliver them together.
+
+## Plan
+
+The [widget entry point](../../src/simple-comment.ts) chooses its container when the module runs, waits only for `DOMContentLoaded` and mounts on every manual call. A later placeholder can be missed, a late module can wait forever and two startup paths can create duplicate discussions. Source inspection established these risks. Record actual browser outcomes before changing the widget.
+
+### Acceptance criteria
+
+- **AC1 — Timing.** The ordinary three-element embed starts once from the head or body. Late loading works after `DOMContentLoaded` and after page load. Hosts can still configure the widget in a following module before automatic startup. The browser can report `interactive` on either side of `DOMContentLoaded`.
+- **AC2 — Placement and identity.** At mount time use the explicit element, otherwise the current `#simple-comment`, otherwise `document.body`. Preserve the existing discussion ID and title defaults and overrides.
+- **AC3 — Control.** Cancellation suppresses automatic work. Explicit mounting still works. Each element accepts one successful mount. Repeated attempts leave it intact and independent elements can host different discussions.
+- **AC4 — Cost and compatibility.** Preserve public functions, sessions, styling, deferred Markdown, one initial widget JavaScript request and all four [asset budgets](../../scripts/embed-asset-budgets.json). Preserve ordinary startup performance.
+- **AC5 — Evidence.** Exercise real production bundles with repeatable Cypress tests. Compare the same cases before and after the fix and report limitations.
+
+Use one shared mount path with a small per-element guard and a one-shot automatic trigger. Choose the simplest readiness mechanism supported by the baseline. Keep the existing embed, dependencies and API. Exclude automatic CSS or placeholder insertion ([#483](https://github.com/rendall/simple-comment/issues/483)), polling, persistent observers, SPA lifecycle management and authentication changes.
+
+## Executable checklist
+
+Record evidence beside each item or link to a revision-specific report. A reproduced defect completes a baseline observation only. Leave unverified work open.
+
+### Establish the baseline · mechanical · B01–B02
+
+Goal — Make the two builds comparable and keep all browser writes local.
+
+- [ ] B01 `[build]` Record checklist approval. Start `test-widget-initialization` from current master with only the planning document added. Record the master SHA and clean working tree. Save an untouched production build and asset report using the [production procedure](../PERFORMANCE.md#production-asset-report). Record Node, Yarn, lockfile, build flags and API URL. Verify the initial JS inventory. AC4, AC5.
+- [ ] B02 `[browser]` Confirm the existing [generic specs](../../cypress/e2e/generic) for basic startup, embed options, manual loading and Markdown pass against that build. Record the browser and version, commands and any pre-existing failures. Use local hosts, synthetic data and intercepted API requests. AC1–AC5.
+
+### Capture the contract in #488 · behavior · T01–T09
+
+Goal — Expose defects on unchanged application code and protect working configurations.
+
+- [ ] T01 `[Cypress]` Add `cypress/e2e/generic/widget-initialization.cy.js` and reuse existing host fixtures where possible. Use isolated HTML fixtures loading the built stylesheet and `/js/simple-comment.js`. Capture event order and ready state around evaluation and mount. Assert the target, instance count and verification/topic request destinations and counts at the relevant milestones. Use controlled events and responses without sleeps. Keep fixtures separate from Service Home. Confirm traffic stays local. AC4, AC5.
+- [ ] T02 `[Cypress]` Exercise head and end-of-body scripts. Assert one widget in the placeholder, the default discussion and one initial widget script. Include a host without a placeholder to verify the existing body fallback. AC1, AC2, AC4.
+- [ ] T03 `[Cypress]` During `interactive` before `DOMContentLoaded`, insert the placeholder after module evaluation. Confirm it receives the widget instead of the body. AC1, AC2.
+- [ ] T04 `[Cypress]` Before `DOMContentLoaded`, configure a custom target and title with `setSimpleCommentOptions` and override the discussion with `setSimpleCommentDiscussion`. Verify only the intended target and topic are used. Assert the supplied title in a stubbed topic creation request. AC1, AC2.
+- [ ] T05 `[Cypress]` Load the module after `DOMContentLoaded` while the page is still `interactive` and separately insert it after `load`. Prove both event orders in the fixture. Assert one automatic mount in each case without replaying browser events. AC1.
+- [ ] T06 `[Cypress]` Set `cancel: true` in the following module. Through page load assert zero instances and zero widget API requests. Call `loadSimpleComment` deliberately and verify one working discussion. AC1, AC3.
+- [ ] T07 `[Cypress]` Cover duplicate inclusion of the same script URL, repeated manual calls and manual startup before automatic startup. Check after both paths have run that the original instance remains, with no duplicate verification or topic requests. AC3, AC4.
+- [ ] T08 `[Cypress]` Mount different discussions into two distinct elements. Assert both independently display the intended content and remain usable. Reuse `comment-markdown-loading.cy.js` for deferred loading. AC2–AC4.
+- [ ] T09 `[evidence]` Document setup and the focused `yarn run test:cypress --spec cypress/e2e/generic/widget-initialization.cy.js` command and any reused specs in [the Cypress guide](../CYPRESS.md). Run T02–T08 on the baseline with the production bundle unchanged. Record expected and actual results per case, including passes. Separate fixture errors from product defects. Commit the tests and evidence before changing application code. AC5.
+
+### Correct startup in #486 · behavior · C01–C03
+
+Goal — Branch `fix-widget-initialization` from the recorded T09 commit. Keep production changes separate from test authoring.
+
+- [ ] C01 `[widget]` Resolve the target in `loadSimpleComment` in [src/simple-comment.ts](../../src/simple-comment.ts) using AC2 precedence. Preserve option merging and the public setters. Verify T02–T04 and T08.
+- [ ] C02 `[widget]` Route early and late automatic startup through one cancellable, one-shot path. Preserve the pre-event configuration window. Do not infer event delivery from `interactive` alone. AC1, AC3. Verify T02–T07.
+- [ ] C03 `[widget]` Guard automatic and manual mounts by element identity. A failed mount must allow a retry. Verify T06–T08 and review the failure path for a stale guard. AC3, AC4.
+
+### Demonstrate the correction · behavior · V01–V03
+
+Goal — Establish the corrected behavior and quantify the startup cost.
+
+- [ ] V01 `[browser]` Repeat the T09 runs on the candidate with the same fixtures, browser and assertions. Record the test commit, both production SHAs and results side by side. Require all supported cases to pass. If a test assumption needs correction, explain it and repeat both sides. No skips or relaxed assertions. AC1–AC5.
+- [ ] V02 `[regression]` Run the full `yarn run test:cypress` suite per the [development guide](../DEVELOPMENT.md#contributor-quick-start-canonical). Confirm existing login, guest, styling and Markdown behavior and inspect the host for unintended DOM changes. Record failures or blocked checks explicitly. AC3–AC5.
+- [ ] V03 `[performance]` Match B01 inputs. Compare raw and gzip initial and combined sizes, run `yarn --silent run perf:assets dist --check-budget` and confirm one initial JS request. Run [paired browser diagnostics](../PERFORMANCE.md#compare-production-revisions) on empty and small discussions. Record conditions, request counts, topic start, reader timings and spread. Investigate material regressions or inconclusive results before claiming acceptance. AC4, AC5.
+
+### Review and close out · mechanical · R01–R03
+
+Goal — Keep failing baseline tests off master and preserve both review histories.
+
+- [ ] R01 `[review]` Run `yarn run ci:local` before opening the #486 PR against the #488 branch. Verify the fix diff against T09. Link the baseline, passing Cypress evidence and performance comparison. Obtain review before integrating the fix into the test branch. AC1–AC5.
+- [ ] R02 `[delivery]` Verify the combined revision against current master. Repeat affected checks after reconciliation. Follow [CI parity](../norms/ci-parity.md), run local CI and submit the combined PR against master referencing both issues. Verify its diff and required GitHub checks. Record Cypress separately because the hosted gates do not run it. Leave final merge to the maintainer. Local browser evidence and maintainer review are sufficient for this scope. No hosted deployment rehearsal is planned. AC1–AC5.
+- [ ] R03 `[governance]` After maintainer acceptance, archive this plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. Follow [phase closeout](../norms/implementation.md#phase-closeout).
