@@ -26,7 +26,7 @@ Follow [Judgment and scope](../../AGENTS.md#judgment-and-scope) when new finding
 
 ## PR Readiness
 
-- Run `yarn run ci:local` before opening the PR. Fix relevant lint and formatting errors and repeat affected checks. Document any concrete blocker and the resulting evidence gap.
+- Follow the [local validation rule](ci-parity.md#local-validation-before-a-pr) for the entire PR. Fix relevant lint and formatting errors and repeat affected checks. Document any concrete blocker and the resulting evidence gap.
 - Push the reviewed commits and verify the PR diff. Summarize scope, validation results and limitations. Identify any remaining acceptance work and its owner or tracking issue.
 - Account for every planned item. Record the rationale for explicit deferrals. Leave outstanding acceptance and closeout items open.
 
