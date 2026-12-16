@@ -34,7 +34,7 @@ To run a particular suite on its own:
 - `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
 - `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
 
-Before submitting a pull request, run:
+Before submitting a pull request, run the following command unless the [documentation-only exception](norms/ci-parity.md#local-validation-before-a-pr) applies.
 
 ```sh
 yarn run ci:local
@@ -56,7 +56,7 @@ See the [Cypress guide](CYPRESS.md).
 
 ### Validation matrix
 
-- **Required PR gate (parity path):**
+- **Local equivalent of the required PR workflow**
   - `yarn run ci:local`
 - **Deeper optional checks:**
   - `yarn run test:cypress`
