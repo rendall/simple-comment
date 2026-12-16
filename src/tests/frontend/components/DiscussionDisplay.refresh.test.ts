@@ -341,6 +341,42 @@ test.each(successfulWrites)(
   }
 )
 
+test.each(["refresh", "rejection"])(
+  "keeps a rejected edit during a sign-in refresh when the %s arrives first",
+  async first => {
+    const { viewer } = await showDiscussion()
+    const read = await startSignInRefresh(viewer)
+    const write = await submitEdit()
+    const refresh = () => respond(read, discussion({ ...original }))
+    const reject = async () => {
+      write.reject(unavailable(""))
+      expect(await screen.findByRole("alert")).toHaveTextContent("(503)")
+    }
+
+    if (first === "refresh") {
+      await refresh()
+      await reject()
+    } else {
+      await reject()
+      await refresh()
+    }
+
+    expect(screen.getByPlaceholderText("Your edit")).toHaveValue(edited.text)
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Your draft is still here."
+    )
+    expect(putComment).toHaveBeenCalledTimes(1)
+    vi.mocked(putComment).mockResolvedValueOnce(success(edited))
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Update comment" })
+    )
+    expect(putComment).toHaveBeenNthCalledWith(2, original.id, edited.text)
+    expect(await screen.findByText(edited.text)).toBeVisible()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(putComment).toHaveBeenCalledTimes(2)
+  }
+)
+
 test("a failed write leaves the pending discussion read in place", async () => {
   const { viewer, widget } = await showDiscussion()
   const read = await startSignInRefresh(viewer)

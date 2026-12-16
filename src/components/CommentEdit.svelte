@@ -18,7 +18,9 @@
   let textareaRef
   let textAreaWidth = "100%"
   let textAreaHeight = "7rem"
-  let originalText = ""
+  // A discussion refresh can replace the comment while this editor is open.
+  const originalText = commentText
+  let draft = originalText
   let errorText = ""
 
   const { state, send } = useMachine(commentEditMachine)
@@ -32,13 +34,13 @@
   }
 
   const updatingStateHandler = async () => {
-    if (commentText === originalText || commentText.trim() === "") {
+    if (draft === originalText || draft.trim() === "") {
       if (onCancel) onCancel()
       return
     }
     requestViewer = getViewerRevision()
     try {
-      const response = await putComment(commentId, commentText)
+      const response = await putComment(commentId, draft)
       if (requestViewer !== getViewerRevision()) return
       if (response.ok) send({ type: "SUCCESS", comment: response.body })
       else send({ type: "ERROR", error: response })
@@ -71,7 +73,6 @@
 
   onMount(() => {
     resizeObserver.observe(textareaRef)
-    originalText = commentText
   })
 
   $: {
@@ -99,7 +100,7 @@
   <textarea
     class="comment-field"
     bind:this={textareaRef}
-    bind:value={commentText}
+    bind:value={draft}
     {autofocus}
     {placeholder}
     dir="auto"
