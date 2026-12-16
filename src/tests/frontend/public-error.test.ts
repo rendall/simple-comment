@@ -62,10 +62,21 @@ describe("public server errors", () => {
       "Guest account creation is disabled by `canGuestCreateUser:false`",
       "This site is not accepting new guest accounts. Select Login to use an existing account.",
     ],
+    [400, "Display name is required.", "Please enter a display name."],
     [
       400,
       "Display name is too short.",
       "Please enter a display name with at least two characters.",
+    ],
+    [
+      400,
+      "Display name is too long.",
+      "Please enter a display name with 100 characters or fewer.",
+    ],
+    [
+      400,
+      "Display name is required. Private details",
+      "Something went wrong with the comment service. Please try again later. (400)",
     ],
   ] as const)(
     "explains guest registration errors for %s %s",
