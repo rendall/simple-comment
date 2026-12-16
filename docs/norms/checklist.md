@@ -40,7 +40,7 @@ Make each item a specific, imperative and independently checkable action. Tag th
 
 ## Atomicity Gate
 
-Before approval, check that each item can be verified and marked complete on its own.
+Before approval, check that each item can be verified and marked complete on its own. Related items may share an [atomic commit](implementation.md#atomic-commits). A shared commit does not combine their acceptance criteria.
 
 ## Behavior Slices
 

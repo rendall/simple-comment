@@ -38,7 +38,7 @@ Within approved scope, choose implementation details independently. Record unrel
 
 ## Delivery
 
-Keep each PR focused on one phase or correction. Use the [branch naming convention](docs/norms/implementation.md#start-state) and make [atomic commits](docs/norms/implementation.md#rules). Verify the affected behavior, check for regressions and follow [PR readiness requirements](docs/norms/implementation.md#pr-readiness), including local CI. Record evidence, limitations and any outstanding acceptance work in the PR. Follow [phase closeout](docs/norms/implementation.md#phase-closeout) after final acceptance.
+Keep each PR focused on one phase or correction. Use the [branch naming convention](docs/norms/implementation.md#start-state) and make [atomic commits](docs/norms/implementation.md#atomic-commits). Verify the affected behavior, check for regressions and follow [PR readiness requirements](docs/norms/implementation.md#pr-readiness), including local CI. Record evidence, limitations and any outstanding acceptance work in the PR. Follow [phase closeout](docs/norms/implementation.md#phase-closeout) after final acceptance.
 
 ## Engineering preferences
 
