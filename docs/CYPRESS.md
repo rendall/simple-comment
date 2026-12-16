@@ -63,3 +63,27 @@ The retired `performance.cy.js` used a 2,500 ms page-load limit and a 2,000 ms r
 - `public-comment.cy.js` covers deterministic guest top-level comment submission.
 - `reply.cy.js` covers deterministic reply submission.
 - `login.cy.js` covers authenticated login/verify plus an authenticated action.
+
+## Widget initialization
+
+Use the [development setup](DEVELOPMENT.md#contributor-quick-start-canonical) with the repository's pinned Node version, Yarn 1 and frozen dependencies. From the repository root, serve the production frontend in one terminal.
+
+```sh
+CI=true TZ=UTC NODE_ENV=production SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run start:frontend
+```
+
+Once the preview is listening on `http://localhost:5000`, run the focused spec in another terminal.
+
+```sh
+yarn run test:cypress --spec cypress/e2e/generic/widget-initialization.cy.js
+```
+
+The spec serves synthetic host HTML at the root inside Cypress, loads the built stylesheet and widget, and intercepts the API locally. It uses actual browser events to distinguish the two sides of `DOMContentLoaded` while the document is `interactive`. It also covers placement, configuration, cancellation and repeated or independent mounts. Rebuild the preview after changing the widget.
+
+Run the companion specs for ordinary startup, explicit options, manual loading and deferred Markdown with the same setup.
+
+```sh
+yarn run test:cypress --spec 'cypress/e2e/generic/{basic,embed-options,manual-init,comment-markdown-loading}.cy.js'
+```
+
+Record the tested revision, browser and results separately from `yarn run ci:local`. The required CI jobs do not run Cypress.
