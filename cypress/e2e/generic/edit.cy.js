@@ -1,4 +1,8 @@
 /// <reference types="cypress" />
+import { sessionClaim, waitForSignedInDiscussion } from "../../fixtures/session"
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const discussionId = "http-localhost-5000"
 const userId = "testuser"
@@ -43,7 +47,7 @@ describe("Comment edit", () => {
 
     cy.intercept("GET", "/.netlify/functions/verify", {
       statusCode: 200,
-      body: { user: userId, exp: 1721980130, iat: 1690444137 },
+      body: sessionClaim(userId),
     }).as("verifyUser")
 
     cy.intercept("GET", `/.netlify/functions/user/${userId}`, {
@@ -77,11 +81,7 @@ describe("Comment edit", () => {
 
     cy.visit("/")
 
-    cy.wait("@verifyUser")
-    cy.wait("@getSelf")
-    cy.wait("@getTopic")
-    // Signing in reloads the discussion and closes any open comment menu.
-    cy.wait("@getTopic")
+    waitForSignedInDiscussion(userId)
 
     cy.get(`#${commentId} .overflow-menu-button`).click()
     cy.get(`#${commentId} .comment-edit-button`).click()

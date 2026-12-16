@@ -1,4 +1,4 @@
-<a href="https://simple-comment-org.netlify.app"><img src="docs/simple-comment-logo.svg" alt="Simple Comment logo" height="72"></a>
+<a href="https://simplecomment.org/"><img src="docs/simple-comment-logo.svg" alt="Simple Comment logo" height="72"></a>
 
 # Simple Comment
 
@@ -12,7 +12,7 @@ Run your own independent comment service, store comments and accounts in a datab
 [![Netlify Status](https://api.netlify.com/api/v1/badges/fb816766-6f5b-4dff-9c27-3f5948ac9705/deploy-status)](https://app.netlify.com/sites/simple-comment/deploys)
 [![OpenAPI 3.0 Validator](https://img.shields.io/swagger/valid/3.0?label=OpenAPI%203.0&specUrl=https%3A%2F%2Fraw.githubusercontent.com%2Frendall%2Fsimple-comment%2Fmaster%2Fsrc%2Fschema%2Fsimple-comment-openapi3.json)](src/schema/simple-comment-openapi3.json)
 
-**[Try the live demo](https://simple-comment-org.netlify.app/)** · **[Install Simple Comment](docs/INSTALLATION.md)** · [Documentation](#documentation)
+**[Try the live demo](https://simplecomment.org/)** · **[Install Simple Comment](docs/INSTALLATION.md)** · [Documentation](#documentation)
 
 Try posting a comment, replying to a discussion, or formatting a comment with Markdown in the live demo.
 
@@ -35,17 +35,6 @@ Simple Comment is:
 - **Free as in freedom.** You can inspect, modify, run and share the software under its open-source license, including for commercial purposes.
 - **Free as in beer.** Simple Comment costs nothing to use. Start with the recommended providers' free plans if they meet your needs, and pay for additional hosting and database resources as needed.
 
-## Highlighted features
-
-|                                            | Feature                   | What it means for you                                                                                     |
-| :----------------------------------------: | ------------------------- | --------------------------------------------------------------------------------------------------------- |
-|    ![](docs/images/icons/database.svg)     | Your community, your data | Run your own independent installation with comments and accounts in a database you control.               |
-|      ![](docs/images/icons/plug.svg)       | Simple to install         | Set up your service in your browser and connect your website with three HTML elements.                    |
-| ![](docs/images/icons/messages-square.svg) | Built for conversation    | Threaded discussions, guest participation, registered accounts and human moderation.                      |
-|    ![](docs/images/icons/code-xml.svg)     | Free and open source      | Inspect, modify and share the software. No licensing fees, regardless of audience size or commercial use. |
-
-[Explore all features ↓](#all-features)
-
 ## A closer look
 
 | Illustration                                                                                                   | What you can do                                                                                                                                                                                                                                                                                                                                |
@@ -55,7 +44,7 @@ Simple Comment is:
 | <img src="docs/images/moderation.svg" alt="Illustration of a held comment and moderation actions" width="340"> | **Moderate discussions.** Simple Comment automatically holds comments containing links or words and phrases you specify. Review, approve, hide or delete comments directly in the discussion.                                                                                                                                                  |
 | <img src="docs/images/mobile.svg" alt="Illustration of a discussion on a mobile device" width="340">           | **Customize the appearance.** Readers can write comments in their own languages, using Unicode text and emoji. The supplied stylesheet accommodates mobile and desktop screens out of the box. Use ordinary [CSS](docs/STYLING.md) to adapt colors, typography, spacing and layout to suit your website, or replace the stylesheet altogether. |
 
-Explore the [live demo](https://simple-comment-org.netlify.app/) yourself.
+Explore the [live demo](https://simplecomment.org/) yourself.
 
 ## Getting started
 
@@ -108,7 +97,7 @@ Your Simple Comment installation serves both your readers and you as the website
 
 Readers participate through a lightweight comment widget embedded in your website (the client site). The widget communicates with your Simple Comment service (the server site), which handles discussions, accounts and moderation.
 
-Sign in to your server site's landing page to manage your installation, test your service and connect your websites.
+Sign in to your server site as the owner or an administrator to test your installation, copy the embed for your website or get help. The test discussion follows the usual comment rules and is publicly readable by default.
 
 Your database stores comments and accounts. An optional email provider sends notifications.
 
@@ -120,7 +109,7 @@ flowchart TD
         end
     end
     subgraph Owner["Owner's browser"]
-        Landing["Service landing page<br/>Sign in · Test · Connect · Manage"]
+        Landing["Service landing page<br/>Sign in · Test · Connect · Help"]
     end
     subgraph Server["Your Simple Comment service — server site"]
         API["HTTP API<br/>Netlify Functions"]
@@ -194,7 +183,7 @@ You do not need to be a developer to contribute. An unclear instruction, a confu
 
 If you use Simple Comment, you are welcome to display this badge on your website:
 
-[![Powered by Simple Comment](docs/simple-comment-badge.svg)](https://simple-comment-org.netlify.app/)
+[![Powered by Simple Comment](docs/simple-comment-badge.svg)](https://simplecomment.org/)
 
 ## Alternatives
 
@@ -231,8 +220,6 @@ For a closer look at what Simple Comment offers, here is the complete feature ca
 |     ![](docs/images/icons/smartphone.svg)     | Responsive layout                   | Accommodate mobile and desktop readers.                                                                 |
 |        ![](docs/images/icons/plug.svg)        | Installation Assistant              | Browser-based guidance for preparing your installation settings and embed elements.                     |
 |       ![](docs/images/icons/shield.svg)       | Cross-site sessions                 | Opt-in partitioned sessions for unrelated websites, subject to browser support.                         |
-
-[↑ Back to highlighted features](#highlighted-features)
 
 ## License
 

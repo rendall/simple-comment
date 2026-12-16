@@ -878,9 +878,10 @@ describe("Account privilege persistence and administration", () => {
         expect(await service.topicListGET(regular.id)).toBe(
           error401UserNotAuthenticated
         )
-        expect(await service.topicPOST(topic, regular.id)).toBe(
-          error401UserNotAuthenticated
-        )
+        expect(await service.topicPOST(topic, regular.id)).toEqual({
+          statusCode: 401,
+          body: "Only administrators can create topics",
+        })
         expect(
           await service.topicPUT(
             topic.id,

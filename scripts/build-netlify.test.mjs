@@ -150,6 +150,7 @@ const readSteps = root =>
 
 for (const [name, value] of Object.entries({
   SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+  ALLOW_ORIGIN: "",
   SIMPLE_COMMENT_MODERATOR_ID: "",
   PARTITIONED_COOKIES: "false",
 })) {
@@ -182,7 +183,12 @@ for (const [label, context] of Object.entries({
 })) {
   test("skips database preparation on " + label, t => {
     const root = createFixture(t)
-    const result = run(root, { ...context, ...databaseSettings })
+    const result = run(root, {
+      ...context,
+      ...databaseSettings,
+      ALLOW_ORIGIN: "",
+      SIMPLE_COMMENT_API_URL: "/.netlify/functions",
+    })
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(readSteps(root), configuredSteps)
   })

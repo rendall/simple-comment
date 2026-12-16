@@ -21,6 +21,10 @@ Use `true` or `false` for the switches, and a number for the comment length. For
 
 Rebuild and deploy the changed release, then use its matching widget assets on your website if you publish those files separately. Recheck the intended reader, guest, registered-user and owner journeys on a test page, and test that disallowed actions are rejected. Avoid testing restrictive settings on your live community first. See [Maintenance](MAINTENANCE.md#update-your-installation).
 
+### First visits
+
+With `canFirstVisitCreateTopic` enabled, a non-administrator needs a trusted source to start a discussion. The optional [page list](CONFIGURATION.md#allowed-origins-and-new-discussions) can further restrict creation. Administrators may create topics directly in either mode. Session protections and access to existing discussions remain unchanged.
+
 ## Policy fields
 
 ```ts

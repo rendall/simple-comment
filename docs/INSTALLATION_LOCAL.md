@@ -62,7 +62,7 @@ JWT_SECRET=YOUR_GENERATED_SIGNING_KEY
 SIMPLE_COMMENT_MODERATOR_ID=site-owner
 SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
 SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=owner@example.com
-ALLOW_ORIGIN=http://localhost:5000,localhost:5000/**
+ALLOW_ORIGIN=http://localhost:5000
 SIMPLE_COMMENT_API_URL=/.netlify/functions
 PARTITIONED_COOKIES=false
 ```
@@ -113,7 +113,7 @@ This starts the frontend and backend servers. The frontend is often ready before
 
 Keep the terminal open and open [http://localhost:5000/](http://localhost:5000/) in your browser. You should see your local Simple Comment page.
 
-Select **Login**, enter the owner username and password from your `.env` file, and post a test comment. Reload the page to confirm it was saved.
+Select **Sign in** and enter the owner username and password from your `.env` file. Open **Test your installation**, post “Hello, world!” and reload the page to see your comment again. This discussion follows the usual access and notification settings. Use a message that is safe to share.
 
 To stop Simple Comment, press Ctrl+C in the terminal. Your database and its comments remain on disk.
 

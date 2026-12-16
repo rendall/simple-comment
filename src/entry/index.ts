@@ -1,9 +1,4 @@
-import "../simple-comment"
+import { mount } from "svelte"
+import ServiceHome from "./ServiceHome.svelte"
 
-const toTopic = (url: string) =>
-  url.replace("://", "-").replace(/\/$/, "").replace(/\W/g, "-")
-
-const params = new URLSearchParams(window.location.search)
-const topicId = params.get("topicId") || toTopic(window.location.toString())
-
-window.setSimpleCommentDiscussion(topicId)
+mount(ServiceHome, { target: document.getElementById("service-home")! })

@@ -1,4 +1,8 @@
 /// <reference types="cypress" />
+import { sessionClaim } from "../../fixtures/session"
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 const discussionId = "http-localhost-5000"
 const userId = "testuser"
@@ -52,7 +56,7 @@ describe("Authenticated reply", () => {
 
     cy.intercept("GET", "/.netlify/functions/verify", {
       statusCode: 200,
-      body: { user: userId, exp: 1721980130, iat: 1690444137 },
+      body: sessionClaim(userId),
     }).as("verifyUser")
 
     cy.intercept("GET", `/.netlify/functions/user/${userId}`, {

@@ -3,10 +3,12 @@ import {
   generateGuestId,
   getAllowOriginHeaders,
   getCookieToken,
+  matchesTrustedOrigin,
   generateCommentId,
   hasTokenCookie,
   isApiError,
   isAllowedReferer,
+  isTopicPageAllowed,
   isTokenClaim,
   parseQuery,
   toApiError,
@@ -26,20 +28,23 @@ describe("test the `getAllowOriginHeaders` function", () => {
       "referer": "https://blog.example.com/",
     }
     const allowedOrigin = ["https://blog.example.com"]
-    expect(getAllowOriginHeaders(headers, allowedOrigin)).toEqual({
+    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({
       "Access-Control-Allow-Origin": "https://blog.example.com",
+      "Access-Control-Allow-Credentials": "true",
       Vary: "Origin",
     })
   })
 
-  it("should return {} if there is no header match", () => {
+  it("varies without a grant if there is no match", () => {
     const headers = {
       "Origin": "https://blog.example.com",
       "Pragma": "no-cache",
       "referer": "https://blog.example.com/",
     }
     const allowedOrigin = ["https://blog.no-example.com"]
-    expect(getAllowOriginHeaders(headers, allowedOrigin)).toEqual({})
+    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({
+      Vary: "Origin",
+    })
   })
 
   it("should return { 'Access-Control-Allow-Origin': '*' } if allowed origin includes *", () => {
@@ -49,8 +54,9 @@ describe("test the `getAllowOriginHeaders` function", () => {
       "referer": "https://blog.example.com/",
     }
     const allowedOrigin = ["*"]
-    expect(getAllowOriginHeaders(headers, allowedOrigin)).toEqual({
+    expect(getAllowOriginHeaders({ headers }, allowedOrigin)).toEqual({
       "Access-Control-Allow-Origin": "*",
+      Vary: "Origin",
     })
   })
 })
@@ -406,3 +412,206 @@ describe("Session claim shape", () => {
 // toSafeUser
 // toTopic
 // toUpdatedUser
+
+describe("optional topic page restrictions", () => {
+  const article = "https://www.example.org/blog/first/index.html?draft=1"
+  test("omission needs no page evidence", () => {
+    expect(isTopicPageAllowed(undefined, undefined)).toBe(true)
+  })
+  test.each([
+    "",
+    "  ",
+    ",",
+    "example.org/blog/**,",
+    "example.org/blog/**,bad host",
+    "example.org/blog/**,example.org/[",
+    "!other.example.org/**",
+  ])("rejects invalid list %s", list => {
+    expect(isTopicPageAllowed(article, list)).toBe(false)
+  })
+  test("uses the existing page normalization only for a supplied list", () => {
+    const pages = "example.org/news/**, example.org/blog/first"
+    expect(isTopicPageAllowed(article, pages)).toBe(true)
+    expect(isTopicPageAllowed("https://example.org/about", pages)).toBe(false)
+    expect(isTopicPageAllowed(undefined, pages)).toBe(false)
+  })
+  test("an origin alone can satisfy a host rule but never a path glob", () => {
+    const origin = "https://example.org/"
+    expect(isTopicPageAllowed(origin, "example.org")).toBe(true)
+    expect(isTopicPageAllowed(origin, "example.org/**")).toBe(false)
+    expect(isTopicPageAllowed(origin, "example.org/blog/**")).toBe(false)
+    expect(isTopicPageAllowed(article, "example.org/blog/**")).toBe(true)
+  })
+})
+
+describe("bounded trusted origins", () => {
+  const wildcard = "https://*.preview.example.org"
+  const first = "https://a.preview.example.org"
+  test.each([
+    first,
+    "https://review-42.preview.example.org",
+    "https://xn--bcher-kva.preview.example.org",
+  ])("permits one label %s", origin => {
+    expect(matchesTrustedOrigin(origin, [wildcard])).toBe(true)
+  })
+  test.each([
+    "http://localhost:5000",
+    "http://127.0.0.1",
+    "http://[::1]:8080",
+    "https://example.org.",
+    "https://review.netlify.app",
+  ])("preserves exact %s", origin => {
+    expect(matchesTrustedOrigin(origin, [origin])).toBe(true)
+    expect(matchesTrustedOrigin(origin, ["*"])).toBe(false)
+  })
+  test.each([
+    "https://preview.example.org",
+    "https://x.y.preview.example.org",
+    first + ".evil.test",
+    first + ".",
+    first + ":8443",
+    "http://a.preview.example.org",
+    "https://xpreview.example.org",
+  ])("rejects out-of-bound %s", origin => {
+    expect(matchesTrustedOrigin(origin, [wildcard])).toBe(false)
+  })
+  test.each([
+    "null",
+    first + "/",
+    first + "?a",
+    first + "#f",
+    first + ":443",
+    first + ":0443",
+    first + ":0",
+    first + "@evil.org",
+    first + ", " + first,
+    first + " ",
+    "https://%61.preview.example.org",
+    "https://a..example.org",
+    "https://.preview.example.org",
+    "https://-a.preview.example.org",
+    "https://a_.preview.example.org",
+    "https://" + "a".repeat(64) + ".preview.example.org",
+    "https://A.preview.example.org",
+    "ftp://example.org",
+    "https://127.1",
+  ])("rejects invalid or ambiguous %s even if configured literally", origin => {
+    expect(matchesTrustedOrigin(origin, [origin, wildcard])).toBe(false)
+  })
+  test.each([
+    "netlify.app",
+    "mine.netlify.app",
+    "github.io",
+    "co.uk",
+    "test",
+    "example.test",
+    "localhost",
+    "127.0.0.1",
+  ])("excludes wildcard parent %s", parent => {
+    expect(
+      matchesTrustedOrigin("https://a." + parent, ["https://*." + parent])
+    ).toBe(false)
+  })
+  test("requires a nonempty prefix and exact label ending and port", () => {
+    const rules = ["https://*--review.preview.example.org:8443"]
+    expect(
+      matchesTrustedOrigin(
+        "https://pr-2--review.preview.example.org:8443",
+        rules
+      )
+    ).toBe(true)
+    for (const prefix of ["", "a.b", "a-", "-x"]) {
+      expect(
+        matchesTrustedOrigin(
+          "https://" + prefix + "--review.preview.example.org:8443",
+          rules
+        )
+      ).toBe(false)
+    }
+    expect(
+      matchesTrustedOrigin(
+        "https://pr--reviews.preview.example.org:8443",
+        rules
+      )
+    ).toBe(false)
+    expect(
+      matchesTrustedOrigin("https://pr--review.preview.example.org", rules)
+    ).toBe(false)
+    expect(
+      matchesTrustedOrigin("https://pr--site.netlify.app", [
+        "https://*--site.netlify.app",
+      ])
+    ).toBe(false)
+    expect(
+      matchesTrustedOrigin(first, [
+        "https://**.preview.example.org",
+        "https://*.*.example.org",
+        wildcard + "/**",
+        "trust:" + wildcard,
+      ])
+    ).toBe(false)
+  })
+})
+
+test("grants credentials only to explicit matches even in a mixed list", () => {
+  const Origin = "https://a.preview.example.org"
+  const explicit = "https://*.preview.example.org"
+  for (const entries of [
+    [explicit, "*"],
+    ["*", explicit],
+    ["*", Origin],
+  ]) {
+    expect(
+      getAllowOriginHeaders({ headers: { Origin } }, entries)
+    ).toMatchObject({
+      "Access-Control-Allow-Origin": Origin,
+      "Access-Control-Allow-Credentials": "true",
+    })
+    for (const invalid of ["null", Origin + "/", Origin + ", " + Origin, ""]) {
+      expect(
+        getAllowOriginHeaders({ headers: { Origin: invalid } }, entries)
+      ).not.toHaveProperty("Access-Control-Allow-Origin")
+    }
+    expect(
+      getAllowOriginHeaders(
+        {
+          headers: { Origin },
+          multiValueHeaders: { origin: [Origin, Origin] },
+        },
+        entries
+      )
+    ).not.toHaveProperty("Access-Control-Allow-Origin")
+  }
+})
+
+test.each([
+  ["Accept-Encoding", "Accept-Encoding, Origin"],
+  ["Accept-Encoding, origin", "Accept-Encoding, origin"],
+  ["*", "*"],
+])(
+  "merges Vary with %s on responses with or without a body",
+  (vary, expected) => {
+    for (const body of [undefined, "error"]) {
+      const response = addHeaders(
+        { statusCode: 403, headers: { vArY: vary }, body },
+        { Vary: "Origin" }
+      )
+      expect(response.headers).toMatchObject({ Vary: expected })
+      expect(response.headers).not.toHaveProperty("vArY")
+    }
+  }
+)
+
+test("varies cached grants independently of request order", () => {
+  const site = "https://blog.example.org"
+  const origins = [site, "https://other.example.org", undefined]
+  for (const order of [origins, origins.slice().reverse()]) {
+    for (const Origin of order) {
+      const headers = getAllowOriginHeaders({ headers: { Origin } }, [site])
+      expect(headers.Vary).toBe("Origin")
+      expect(headers["Access-Control-Allow-Origin"]).toBe(
+        Origin === site ? site : undefined
+      )
+    }
+  }
+})

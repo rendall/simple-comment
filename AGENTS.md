@@ -173,8 +173,18 @@ If these documents conflict, escalate and request clarification before implement
 
 ## Implementation Style (Repository-Aligned)
 
+- Prefer reusing existing infrastructure, components, services and data models. Introduce new infrastructure only when the existing infrastructure demonstrably cannot meet an agreed requirement. If reuse fails an agreed acceptance criterion, document the failing case and review the smallest remedy before expanding scope.
 - Prefer TypeScript for new code.
 - Default style inside modules: functional-first, arrow functions over function declarations, and array methods over imperative loops when readability is equal or better.
 - Preserve existing architecture boundaries. In this repo, class-based service abstractions (for extensibility/injection, e.g. DB service interfaces) are intentional and should not be refactored unless explicitly in scope.
 - Preserve existing module/tooling conventions where required (for example, existing CommonJS build configs).
 - Keep code and commits scoped and reviewable.
+
+### State Machines and Lifecycle Management
+
+- Prefer explicit finite state machines for managing complex lifecycles, asynchronous operations, competing actions and permitted state transitions. Reuse the project's existing XState infrastructure.
+- When investigating behavioral defects, first examine whether the relevant state machine adequately expresses the intended behavior before introducing additional flags, reactive workarounds or implicit state transitions.
+- Where practical, derive interface behavior, action availability and progress feedback from authoritative machine state rather than independently maintained component state.
+- Make guards, transitions and operation ownership explicit and testable, particularly where authentication, authorization, cancellation and concurrent operations are involved.
+- Do not introduce state machines for trivial local state. Favor the simplest representation that expresses the intended behavior clearly.
+- Do not undertake speculative refactoring merely to satisfy this preference. Apply it when designing new behavior or correcting existing defects.

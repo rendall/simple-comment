@@ -1,4 +1,8 @@
 /// <reference types="cypress" />
+import { sessionClaim } from "../../fixtures/session"
+import { serveWidget } from "../../fixtures/widget-host"
+
+beforeEach(serveWidget)
 
 import { randomString } from "../../../src/tests/mockData"
 
@@ -88,7 +92,7 @@ describe("Signup Functionality", () => {
     cy.intercept("GET", "/.netlify/functions/verify", req => {
       req.reply({
         statusCode: 200,
-        body: '{"user":"newuser","exp":1721980130,"iat":1690444137}',
+        body: sessionClaim(newUserInfo.id),
       })
     })
 
