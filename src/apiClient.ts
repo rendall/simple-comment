@@ -32,9 +32,7 @@ const SIMPLE_COMMENT_API_URL = process.env.SIMPLE_COMMENT_API_URL
 
 const getSimpleCommentURL = () => {
   if (SIMPLE_COMMENT_API_URL === undefined)
-    throw new Error(
-      "Simple comment URL is not set (SIMPLE_COMMENT_API_URL/SIMPLE_COMMENT_API_URL)"
-    )
+    throw new Error("Simple comment URL is not set (SIMPLE_COMMENT_API_URL)")
   else return SIMPLE_COMMENT_API_URL
 }
 
