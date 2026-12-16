@@ -2,7 +2,7 @@
 
 [Browser coverage #488](https://github.com/rendall/simple-comment/issues/488) · [Initialization fix #486](https://github.com/rendall/simple-comment/issues/486)
 
-**Status** — The maintainer approved the [test-first plan and checklist at d607d0d](https://github.com/rendall/simple-comment/blob/d607d0d6f2245d3253b674e0fbb6966f0dbe17de/docs/plans/widget-initialization-checklist.md) in the implementation conversation. Keep the two issues independently reviewable and deliver them together.
+**Status** — Accepted and archived. The maintainer approved the [test-first plan and checklist at d607d0d](https://github.com/rendall/simple-comment/blob/d607d0d6f2245d3253b674e0fbb6966f0dbe17de/docs/plans/widget-initialization-checklist.md) in the implementation conversation. The two issues were reviewed in sequence for combined delivery.
 
 ## Plan
 
@@ -126,10 +126,18 @@ The maintainer accepted the timing evidence and requested one guard change befor
 
 The correction adds 34 gzip bytes over the reviewed build. Initial bytes are 223,845 raw and 71,961 gzip. Combined bytes are 325,543 raw and 114,124 gzip. All four budgets pass with one initial script. CSS and deferred Markdown still match the baseline.
 
+#### Delivery evidence
+
+The maintainer reviewed #519 and authorized merging after the nested-call correction. [The correction at `0fae295`](https://github.com/rendall/simple-comment/commit/0fae2955fed88ac3d02f7891fc13299bb76f910b) passed all 14 initialization cases. [PR #519](https://github.com/rendall/simple-comment/pull/519) merged into the test branch at `ce9bf4b`. [PR #523](https://github.com/rendall/simple-comment/pull/523) delivers both issues against master.
+
+The [combined code at `1ddbb04`](https://github.com/rendall/simple-comment/commit/1ddbb04678c612ccc56bd9d5136e6fa91afb2a73) incorporates master `7819ad5`, including #517 and #518. Local CI passed 53 build checks and 10 environment, 1,197 backend, 307 frontend unit and 108 component tests. The [four required GitHub jobs](https://github.com/rendall/simple-comment/actions/runs/49905140887) passed. The published diff matched the local changes. Separately, Cypress 15.21.2 on headless Electron 138 passed all 80 tests across 24 specs with no skips, including server errors, guest recovery and the three guard cases. Used the same offline local Functions setup and a fresh disposable MongoDB database.
+
+With the B01 production inputs, initial JS/CSS rose from 224,337 raw and 72,048 gzip bytes on `7819ad5` to 224,751 and 72,230. Combined bytes rose from 326,035 and 114,211 to 326,449 and 114,393. All four budgets passed. The initial script count stayed at one. Stylesheet and deferred Markdown bytes matched the updated base. The maintainer accepted the earlier paired timing evidence. No hosted browser rehearsal was required.
+
 ### Review and close out · mechanical · R01–R03
 
 Goal — Keep failing baseline tests off master and preserve both review histories.
 
 - [x] R01 `[review]` Run `yarn run ci:local` before opening the #486 PR against the #488 branch. Verify the fix diff against T09. Link the baseline, passing Cypress evidence and performance comparison. Obtain review before integrating the fix into the test branch. AC1–AC5.
-- [ ] R02 `[delivery]` Verify the combined revision against current master. Repeat affected checks after reconciliation. Follow [CI parity](../norms/ci-parity.md), run local CI and submit the combined PR against master referencing both issues. Verify its diff and required GitHub checks. Record Cypress separately because the hosted gates do not run it. Leave final merge to the maintainer. Local browser evidence and maintainer review are sufficient for this scope. No hosted deployment rehearsal is planned. AC1–AC5.
-- [ ] R03 `[governance]` After maintainer acceptance, archive this plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. Follow [phase closeout](../norms/implementation.md#phase-closeout).
+- [x] R02 `[delivery]` Verify the combined revision against current master. Repeat affected checks after reconciliation. Follow [CI parity](../norms/ci-parity.md), run local CI and submit the combined PR against master referencing both issues. Verify its diff and required GitHub checks. Record Cypress separately because the hosted gates do not run it. Leave final merge to the maintainer. Local browser evidence and maintainer review are sufficient for this scope. No hosted deployment rehearsal is planned. AC1–AC5.
+- [x] R03 `[governance]` After maintainer acceptance, archive this plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. Follow [phase closeout](../norms/implementation.md#phase-closeout).
