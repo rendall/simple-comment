@@ -2,6 +2,8 @@
 
 [Issue #534](https://github.com/rendall/simple-comment/issues/534) · [Implementation checklist](widget-api-origin-checklist.md)
 
+**Accepted.** The maintainer accepted the hosted rehearsal and chose to retain the branch overrides through #533 acceptance. See the [verification and configuration decisions](widget-api-origin-checklist.md#maintainer-acceptance).
+
 The maintainer approved the revised plan and its three qualifications in the project conversation on 17 December 2026. This record includes the clarification on slash redirects and actionable errors. The maintainer subsequently approved the implementation checklist as written. The setup default belongs to [#535](https://github.com/rendall/simple-comment/issues/535).
 
 ## Goal and intent
