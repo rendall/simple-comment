@@ -125,7 +125,11 @@ describe("the Netlify moderation terms fetch", () => {
 test("the Netlify build preflight rejects a supplied invalid terms file", () => {
   const workspace = mkdtempSync(join(tmpdir(), "simple-comment-build-terms-"))
   try {
-    for (const filename of ["package.json", "src/lib/moderation-terms.ts"]) {
+    for (const filename of [
+      "package.json",
+      "src/lib/moderation-terms.ts",
+      "scripts/validate-moderation-terms.mjs",
+    ]) {
       const path = join(workspace, filename)
       mkdirSync(dirname(path), { recursive: true })
       copyFileSync(filename, path)
