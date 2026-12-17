@@ -8,6 +8,8 @@ This file defines contributor and agent governance for this project.
 
 The [performance policy](docs/PERFORMANCE_POLICY.md) establishes the project's performance objectives and applies to all contributors.
 
+The [embedding compatibility policy](docs/EMBEDDING_COMPATIBILITY_POLICY.md) establishes the project's obligations to host websites and governs supported integrations and their verification. It applies to all contributors.
+
 ## Project Deliverable
 
 Simple Comment is a Svelte commenting widget backed by Netlify Functions and MongoDB.
