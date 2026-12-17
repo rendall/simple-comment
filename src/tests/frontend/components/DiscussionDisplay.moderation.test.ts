@@ -20,6 +20,7 @@ import {
 import DiscussionDisplay from "../../../components/DiscussionDisplay.svelte"
 import SimpleComment from "../../../components/SimpleComment.svelte"
 import * as auth from "../../../lib/auth-service"
+import { ApiNetworkError } from "../../../lib/public-error"
 import type {
   Comment,
   Discussion,
@@ -210,6 +211,43 @@ test("lets a level-one moderator re-review changed text after a stale approval",
   ).toBeInTheDocument()
   expect(revisedRow.queryByRole("status")).not.toBeInTheDocument()
 })
+
+test.each(["Hide", "Approve", "Delete"])(
+  "shows route guidance when only the %s request fails",
+  async action => {
+    const target = action === "Approve" ? held : comment
+    vi.mocked(getOneDiscussion).mockResolvedValue(discussion(target))
+    const failure = new ApiNetworkError("private")
+    vi.mocked(approveComment).mockRejectedValueOnce(failure)
+    vi.mocked(holdComment).mockRejectedValueOnce(failure)
+    vi.mocked(deleteComment).mockRejectedValueOnce(failure)
+    showDiscussion(moderator)
+    await screen.findByText(target.text!)
+    await openMenu(target.text!)
+    const row = rowFor(target.text!)
+    await fireEvent.click(row.getByRole("button", { name: action }))
+    if (action !== "Approve") {
+      const hide = action === "Hide"
+      await fireEvent.input(
+        screen.getByLabelText(
+          hide ? "Reason for hiding" : "Reason for removal"
+        ),
+        {
+          target: { value: "Reason" },
+        }
+      )
+      await fireEvent.click(
+        screen.getByRole("button", {
+          name: hide ? "Hide comment" : "Remove comment",
+        })
+      )
+    }
+    const error = await screen.findByRole("alert")
+    expect(error).toHaveTextContent(/API route.*trailing slash/)
+    expect(error).not.toHaveTextContent(/private|redirect/)
+    expect(getOneDiscussion).toHaveBeenCalledTimes(1)
+  }
+)
 
 test("requires a moderator removal reason and refreshes the remaining thread", async () => {
   const reason = "Reason shown only to authorized readers"

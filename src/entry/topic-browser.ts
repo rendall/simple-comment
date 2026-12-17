@@ -1,4 +1,4 @@
-import { getSimpleCommentURL, resolveBody } from "../apiClient"
+import { apiRequest, resolveBody } from "../apiClient"
 import type { TopicPage, TopicQuery, TopicSummary } from "../lib/topic-query"
 
 export type { TopicPage, TopicSort, TopicSummary } from "../lib/topic-query"
@@ -22,9 +22,7 @@ export const getTopicPage = async ({
   if (sort) params.set("sort", sort)
   if (page !== undefined) params.set("page", String(page))
   if (limit !== undefined) params.set("limit", String(limit))
-  const response = await fetch(`${getSimpleCommentURL()}/topic?${params}`, {
-    credentials: "include",
-  })
+  const response = await apiRequest(`/topic?${params}`)
   const result = await resolveBody<TopicPage>(response)
   if (!result.ok) throw result
   const body = result.body

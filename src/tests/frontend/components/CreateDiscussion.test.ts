@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import * as apiBase from "../../../lib/api-base"
+import { destinations } from "../api-destinations"
 import CreateDiscussion from "../../../entry/CreateDiscussion.svelte"
 import DiscussionIdentifier from "../../../entry/DiscussionIdentifier.svelte"
 
@@ -37,27 +39,29 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-test("one intentional manual POST uses the chosen ID and encodes the title", async () => {
-  const pending = Promise.withResolvers<Response>()
-  request.mockReturnValueOnce(pending.promise)
-  const { submit, onOpen, identifier } = await create()
-  await submit()
-  expect(identifier).toBeDisabled()
-  await submit()
-  expect(request).toHaveBeenCalledOnce()
-  expect(request).toHaveBeenCalledWith(
-    "/.netlify/functions/topic?manual=true",
-    {
+test.each(destinations)(
+  "$setting sends one intentional manual POST with the chosen ID and encoded title",
+  async ({ url, automatic }) => {
+    vi.spyOn(apiBase, "getApiBase").mockReturnValue({ url, automatic })
+    const pending = Promise.withResolvers<Response>()
+    request.mockReturnValueOnce(pending.promise)
+    const { submit, onOpen, identifier } = await create()
+    await submit()
+    expect(identifier).toBeDisabled()
+    await submit()
+    expect(request).toHaveBeenCalledOnce()
+    expect(request).toHaveBeenCalledWith(url + "/topic?manual=true", {
       method: "POST",
+      ...(automatic && { redirect: "error" }),
       credentials: "include",
       body: "id=spring-festival&title=Fish%20%26%20chips%20%3D%20100%25%20%2B%20caf%C3%A9&isLocked=false",
-    }
-  )
-  expect(onOpen).not.toHaveBeenCalled()
-  pending.resolve(new Response("Created", { status: 201 }))
-  await waitFor(() => expect(onOpen).toHaveBeenCalledWith(id))
-  expect(onOpen).toHaveBeenCalledOnce()
-})
+    })
+    expect(onOpen).not.toHaveBeenCalled()
+    pending.resolve(new Response("Created", { status: 201 }))
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(id))
+    expect(onOpen).toHaveBeenCalledOnce()
+  }
+)
 
 test("empty titles and invalid IDs never fall back to the Service Home address", async () => {
   const { heading, identifier, submit } = await create()

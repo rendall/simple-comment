@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { approveComment, getOneDiscussion } from "../../../apiClient"
 import { getHeldComments } from "../../../entry/held-client"
 import ReviewComments from "../../../entry/ReviewComments.svelte"
+import { ApiNetworkError } from "../../../lib/public-error"
 import { createAuthService } from "../../../lib/auth-service"
 import {
   heldCursor,
@@ -146,6 +147,22 @@ test("distinguishes a failed read from an empty queue, with retry", async () => 
   expect(
     await screen.findByText(/no comments are awaiting review/i)
   ).toBeVisible()
+})
+
+test("gives safe route guidance on automatic network failures without retrying approval", async () => {
+  load
+    .mockRejectedValueOnce(new ApiNetworkError("private"))
+    .mockResolvedValueOnce(page([first]))
+  approve.mockRejectedValueOnce(new ApiNetworkError("private"))
+  show()
+  expect(await screen.findByRole("alert")).toHaveTextContent(/API route/)
+  await fireEvent.click(button("Try again"))
+  await fireEvent.click(await screen.findByRole("button", { name: "Approve" }))
+  const error = await screen.findByRole("alert")
+  expect(error).toHaveTextContent(/could not be confirmed.*trailing slash/)
+  expect(error).not.toHaveTextContent(/private|redirect/)
+  expect(approve).toHaveBeenCalledOnce()
+  expect(onAccessLost).not.toHaveBeenCalled()
 })
 
 test("sends full unmodified text once, retaining the item until confirmed", async () => {

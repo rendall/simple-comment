@@ -1,4 +1,5 @@
 import { mount } from "svelte"
+import { prepareApi } from "./lib/api-base"
 import { getDefaultDiscussionId } from "./apiClient"
 import SimpleComment from "./components/SimpleComment.svelte"
 
@@ -70,6 +71,7 @@ const loadSimpleComment = (setupOptions: Options) => {
   // Host code can call back into loadSimpleComment during mount.
   mounted.add(target)
   try {
+    if (!prepareApi(target, import.meta.url)) return
     simpleComment = mount(SimpleComment, {
       target,
       props: { discussionId: next.discussionId, title: next.title },

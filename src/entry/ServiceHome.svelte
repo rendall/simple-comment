@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte"
+  import { apiRouteHint } from "../lib/public-error"
   import { createAuthService } from "../lib/auth-service"
   import { Privilege } from "../lib/simple-comment-types"
   import DiscussionDisplay from "../components/DiscussionDisplay.svelte"
@@ -29,10 +30,13 @@
 
   const embedFor = (api = "") => {
     const suffix = "/.netlify/functions"
-    if (!api.endsWith(suffix)) return ""
-    const server = normalizeOrigin(api.slice(0, -suffix.length))
+    const automatic = api.startsWith("*/")
+    if (!automatic && !api.endsWith(suffix)) return ""
+    const server = normalizeOrigin(
+      automatic ? location.origin : api.slice(0, -suffix.length)
+    )
     if (!server) return ""
-    const host = new URL(server).hostname
+    const host = new URL(server).hostname.replace(/\.$/, "")
     if (!host.includes(".") || /(^|\.)localhost\.?$|^127\./.test(host))
       return ""
     if (host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
@@ -116,7 +120,8 @@
   const auth = createAuthService({
     onSessionExpiry: value => (expiresAt = value),
   })
-  const { currentUser, sessionState } = auth
+  const { currentUser, sessionState, authRuntimeSnapshot } = auth
+  $: networkHint = apiRouteHint($authRuntimeSnapshot.error)
   $: administrator =
     $currentUser?.isAdmin === true &&
     ($currentUser.privilege === Privilege.Admin ||
@@ -235,8 +240,7 @@
         />
         {#if loginError}
           <p role="alert">
-            We couldn’t sign you in. Check your username and password and try
-            again.
+            {networkHint || "We couldn’t sign you in. Check your username and password and try again."}
           </p>
         {/if}
         <button class="action" disabled={signingIn} type="submit">
@@ -244,12 +248,12 @@
         </button>
       </form>
     {:else if logoutFailed}
-      <p role="alert">Sign-out failed. Your session may still be active.</p>
+      <p role="alert">Sign-out failed. Your session may still be active. {networkHint}</p>
       <button class="action" on:click={signOut}>Retry sign out</button>
     {:else if $sessionState === "loggingOut"}
       <p role="status">Signing out…</p>
     {:else if $sessionState === "error"}
-      <p role="alert">We couldn’t verify your session. Please try again.</p>
+      <p role="alert">{networkHint || "We couldn’t verify your session. Please try again."}</p>
       <button class="action" on:click={recheck}>Try again</button>
     {:else if $sessionState === "loggedIn" || (rechecking && $currentUser)}
       {#if rechecking}<p role="status">Checking your session…</p>{/if}
@@ -336,9 +340,11 @@
               <p role="status">{copyStatus}</p>
             {:else}
               <p>
-                To generate an embed for another website, set <code
-                  >SIMPLE_COMMENT_API_URL</code
-                > to the full HTTPS address of your production API and redeploy.
+                Open Connect on the permanent HTTPS service address to copy
+                an embed with automatic routing. For separate asset and API
+                hosts, use the public asset URLs in the embed and set
+                <code>SIMPLE_COMMENT_API_URL</code> to the full API address
+                before rebuilding.
               </p>
               <p><a href={configuration}>Check your API address</a></p>
             {/if}

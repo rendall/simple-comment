@@ -70,6 +70,7 @@
     toParagraphs,
   } from "../frontend-utilities"
   import type { Comment, ServerResponseError, User } from "../lib/simple-comment-types"
+  import { apiRouteHint } from "../lib/public-error"
   import { approveComment, holdComment } from "../apiClient"
   import SkeletonCommentDelete from "./low-level/SkeletonCommentDelete.svelte"
   import DeleteIcon from "./icons/DeleteIcon.svelte"
@@ -97,7 +98,7 @@
   export let handleReplyEvent
   export let refreshDiscussion: () => void
   export let isDeleting = false
-  export let deleteFailed = false
+  export let deleteError = ""
   export let viewerRevision = 0
 
   const isRoot = depth === 0
@@ -185,7 +186,7 @@
         closeHoldForm()
         refreshDiscussion()
       } else {
-        holdError = "The comment could not be hidden. Try again."
+        holdError = apiRouteHint(error) || "The comment could not be hidden. Try again."
       }
     } finally {
       if (viewer === getViewerRevision()) isHiding = false
@@ -209,7 +210,7 @@
         approvalError = "This comment changed. Review the updated text before approving it."
         refreshDiscussion()
       } else {
-        approvalError = "The comment could not be approved. Try again."
+        approvalError = apiRouteHint(error) || "The comment could not be approved. Try again."
       }
     } finally {
       if (viewer === getViewerRevision()) isApproving = false
@@ -375,8 +376,8 @@
       {#if holdError}
         <p role="alert">{holdError}</p>
       {/if}
-      {#if deleteFailed}
-        <p role="alert">The comment could not be deleted. Try again.</p>
+      {#if deleteError}
+        <p role="alert">{deleteError}</p>
       {/if}
       {#if isEditing}
         <CommentEdit

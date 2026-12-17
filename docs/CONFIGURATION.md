@@ -129,11 +129,31 @@ If the signing key is exposed or you need to invalidate tokens signed with it, r
 | `ALLOW_ORIGIN` | Required. Exact origins and optional bounded hostname wildcards. | Functions | Configuration |
 | `TOPIC_CREATION_ALLOWED_PAGES` | Optional. Additional page limits for automatic discussion creation. | Functions | Configuration |
 | `PARTITIONED_COOKIES`    | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`.                                                         | Functions                    | Configuration |
-| `SIMPLE_COMMENT_API_URL` | The URL of the API, e.g. `https://comments.example.com/.netlify/functions` or `/.netlify/functions`. No trailing slash. Required for the widget to communicate with its API. | Builds; local frontend build | Public        |
+| `SIMPLE_COMMENT_API_URL` | Required [API address](#choose-an-api-address) for the widget and Service Home. Omit the trailing slash. | Builds; local frontend build | Public        |
 
 The **server site** runs your comment service. A **client site** displays its discussions. One website can fulfill both roles.
 
-Use the canonical HTTPS address of your server site for the absolute API URL, even if you have not connected a separate client site yet. This lets your server-hosted widget work on authorized client sites without rebuilding it later.
+#### Choose an API address
+
+Set `SIMPLE_COMMENT_API_URL` at build time. Keep your existing value on upgrade if it routes requests correctly.
+
+| Value | Where requests go |
+| --- | --- |
+| `*/.netlify/functions` | Each deployment serves its own API. The widget uses the final origin of its entry module. Service Home independently uses its page origin. |
+| `/.netlify/functions` | The site displaying the page serves or proxies the API. A script loaded from another site still calls the page’s site. |
+| `https://comments.example.com/.netlify/functions` | Both applications call this exact API base, even if a CDN or mirror serves the script. |
+
+**To switch between deployments**, build both with the same automatic setting. Quote the star in a shell so it cannot expand to filenames.
+
+```sh
+SIMPLE_COMMENT_API_URL='*/.netlify/functions' yarn run build:frontend
+```
+
+Open **Connect your website** at the permanent HTTPS service address. Use the existing three elements and keep the API path out of the stylesheet and module URLs. For a temporary preview, explicitly point both assets at the preview. Check the final script URL in the Network tab. If it lands at `https://comments.example.org:8443/js/simple-comment.js`, verification goes to `https://comments.example.org:8443/.netlify/functions/verify`, even on a nested publisher page. A module redirect can change this destination. Use the absolute setting if the final asset host does not serve the API.
+
+The star selects one origin. It grants no permissions. Authorize the publisher separately in [allowed origins](#allowed-origins-and-new-discussions) and check any page restrictions. Automatic mode requires HTTPS except for local HTTP development on localhost or loopback. Supply a nonempty path with single separators and no trailing slash, whitespace, query, fragment, backslash, dot segments or encoded routing delimiters. Bare `*`, `*/`, `auto` and `auto:/path` are invalid.
+
+**Custom routes** must already work. For example, `*/api/v1` requires the host to serve `/api/v1/verify` and nested actions such as `/api/v1/comment/{id}/approve`. An internal rewrite can map the public prefix to the path depth the Functions expect. An HTTP redirect, even to add a slash on the same host, fails in automatic mode. Explicit addresses retain their existing redirect behavior. To roll back, restore the previous build value and asset links, rebuild and verify the destination again.
 
 For example, to serve a client website at a sibling subdomain:
 
@@ -152,8 +172,6 @@ PARTITIONED_COOKIES=true
 ```
 
 An origin consists of the scheme, hostname and any non-default port, without a path. List the server and each authorized client origin, separated by commas. Do not authorize websites you do not intend to serve.
-
-The relative API address `/.netlify/functions` remains useful for local development and arrangements where the API is available at the same origin as the page, including a deliberate proxy. A remotely loaded widget using this relative address would send requests to the client site, not necessarily to the server site.
 
 Once your configured service is published, follow [Add comments to your website](INSTALLATION.md#add-comments-to-your-website) for the three HTML elements and an example showing where to place them.
 
@@ -199,6 +217,8 @@ Page rules match the browser’s `Referer` after the trust check. Matching ignor
 The default is an unpartitioned `SameSite=Strict` session cookie. `PARTITIONED_COOKIES=true` selects partitioned sessions for the installation. Each unrelated top-level site has its own session in browsers that support partitioning. The API checks request provenance independently of cookie mode.
 
 Use same-site sessions for the server site itself and sibling domains of the same registrable HTTPS site. Use cross-site sessions for unrelated websites, including separate Netlify projects. If any intended client is cross-site, select partitioned sessions for the installation. Browser support varies; verify sign-in and posting on the browsers your visitors use. When changing cookie mode on an existing installation, rotate the signing key in the same deployment as described below; users will need to sign in again. Do not weaken browser privacy protections. [Cookie contract](API.md#session-cookies) · [Mode changes and rollback](MAINTENANCE.md#change-or-roll-back-the-cookie-mode) · [Cross-site work](https://github.com/rendall/simple-comment/issues/388)
+
+In a Chromium 156 HTTPS rehearsal with partitioned cookies enabled, the same-origin widget and a sibling site under the same registrable domain shared Service Home’s login. Signing out of either widget also signed Home out. An unrelated publisher required a separate sign-in. Signing out there left Home able to complete a new moderation action. Test with distinct accounts and reload each site to verify the result in your visitors’ browsers.
 
 ## Optional settings
 

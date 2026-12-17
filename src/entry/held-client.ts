@@ -1,4 +1,4 @@
-import { getSimpleCommentURL, resolveBody } from "../apiClient"
+import { apiRequest, resolveBody } from "../apiClient"
 import {
   heldCursor,
   type HeldComment,
@@ -32,9 +32,7 @@ export const getHeldComments = async ({
   if (order !== undefined) params.set("order", order)
   if (limit !== undefined) params.set("limit", String(limit))
   if (after !== undefined) params.set("after", after)
-  const response = await fetch(`${getSimpleCommentURL()}/comment?${params}`, {
-    credentials: "include",
-  })
+  const response = await apiRequest(`/comment?${params}`)
   const result = await resolveBody<HeldPage>(response)
   if (!result.ok) throw result
   const page = result.body
