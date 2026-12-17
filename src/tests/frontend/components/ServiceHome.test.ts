@@ -492,3 +492,51 @@ test("owner Help links point to task guidance and keep one session", async () =>
     ).not.toBeNull()
   expect(urls()).toEqual(["verify", "user/owner"])
 })
+
+test("keeps Moderate expanded after the same moderator returns to a discussion", async () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+  history.replaceState(null, "", "/#review/demo/held")
+  respond(claim("mod"))
+  respond(profile(1, "mod"))
+  respond({
+    id: "demo",
+    title: "A discussion",
+    replies: [
+      {
+        id: "held",
+        parentId: "demo",
+        text: "Held text",
+        isApproved: false,
+        dateCreated: "2026-02-01T10:00:00.000Z",
+      },
+    ],
+  })
+  const verification = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(verification.promise)
+  respond(profile(1, "mod"))
+  render(ServiceHome)
+  const trigger = await screen.findByRole("button", { name: "Moderate" })
+  await fireEvent.click(trigger)
+  expect(screen.getByRole("button", { name: "Approve" })).toBeVisible()
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await waitFor(() => expect(trigger).not.toBeVisible())
+  verification.resolve(Response.json(claim("mod")))
+  await waitFor(() => expect(trigger).toBeVisible())
+  expect(trigger).toHaveAttribute("aria-expanded", "true")
+  expect(screen.getByRole("button", { name: "Approve" })).toBeVisible()
+  expect(urls()).toEqual([
+    "verify",
+    "user/mod",
+    "topic/demo",
+    "verify",
+    "user/mod",
+  ])
+})

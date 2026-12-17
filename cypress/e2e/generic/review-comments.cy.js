@@ -75,8 +75,11 @@ describe("Review comments in Service Home", () => {
     cy.document().then(doc =>
       expect(doc.documentElement.scrollWidth).to.be.at.most(375)
     )
-    cy.contains("button", "Open in context").focus()
-    cy.press(Cypress.Keyboard.Keys.ENTER)
+    cy.contains("button", "Open in context")
+      .scrollIntoView()
+      .focus()
+      .should("be.focused")
+    cy.press(Cypress.Keyboard.Keys.SPACE)
     cy.wait("@discussion")
     cy.get("#parent #review-item").should("have.attr", "aria-current", "true")
     cy.get("#review-item #child").should("contain", "A reply")

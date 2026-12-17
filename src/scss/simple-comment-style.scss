@@ -64,6 +64,14 @@ $highlight-text-color: color.scale(
 }
 
 .simple-comment {
+  .comment-publication-status {
+    color: #613900;
+    background: #fff1d2;
+    border-inline-start: 0.25rem solid #a66100;
+    padding: 0.4rem 0.7rem;
+    overflow-wrap: anywhere;
+  }
+
   // resets
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
@@ -384,6 +392,10 @@ $highlight-text-color: color.scale(
 
       &:not(.is-root):not(.is-deep) {
         margin-left: 2rem;
+
+        @media (max-width: 40rem) {
+          margin-left: 0.5rem;
+        }
       }
 
       li.comment {
@@ -428,6 +440,10 @@ $highlight-text-color: color.scale(
             justify-content: flex-start;
             width: calc(100% - 3rem - 1.3rem);
 
+            @media (max-width: 40rem) {
+              flex-direction: column;
+            }
+
             .user-name {
               color: $primary-color;
               font-weight: bold;
@@ -439,6 +455,11 @@ $highlight-text-color: color.scale(
 
             .comment-date {
               white-space: nowrap;
+
+              @media (max-width: 40rem) {
+                white-space: normal;
+                overflow-wrap: anywhere;
+              }
             }
           }
         }
@@ -454,6 +475,11 @@ $highlight-text-color: color.scale(
             sans-serif;
           margin-left: 0.5rem;
           padding-left: 2rem;
+          overflow-wrap: anywhere;
+
+          @media (max-width: 40rem) {
+            padding-left: 0.75rem;
+          }
 
           > p {
             margin-bottom: 1rem;
@@ -536,22 +562,32 @@ $highlight-text-color: color.scale(
           margin-bottom: 1rem;
 
           &.button-row {
+            flex-wrap: wrap;
+            gap: 0.3rem 1rem;
             flex-direction: row;
             justify-content: flex-start;
 
             button {
               border: none;
-              color: $highlight-text-color;
-              display: flex;
+              color: #125fae;
+              height: auto;
+              min-height: 2.75rem;
+              min-width: 2.75rem;
+              max-width: 100%;
+              margin: 0;
+              overflow-wrap: anywhere;
               font-size: 1rem;
-              align-items: center;
-              justify-content: space-between;
               padding: 0;
               text-transform: uppercase;
               width: unset;
 
-              svg {
-                margin-right: 0.2rem;
+              &:focus-visible {
+                outline: 2px solid currentColor;
+                outline-offset: 2px;
+              }
+
+              &[aria-expanded="true"] {
+                text-decoration: underline;
               }
 
               &:hover {
@@ -559,25 +595,17 @@ $highlight-text-color: color.scale(
                 text-decoration: underline;
               }
 
-              &.comment-delete-button,
-              &.comment-edit-button {
-                color: $error-red;
+              &.comment-delete-button {
+                color: #983d2c;
               }
             }
 
             .overflow-menu {
               display: flex;
-              justify-content: flex-end;
-              flex-grow: 1;
-              overflow: hidden;
-              will-change: max-width;
-
-              button {
-                margin-right: 1rem;
-                &:last-of-type {
-                  margin-right: 0;
-                }
-              }
+              gap: inherit;
+              flex-wrap: wrap;
+              max-width: 100%;
+              margin: 0;
             }
           }
         }
@@ -595,6 +623,10 @@ $highlight-text-color: color.scale(
             bottom: -0.5rem;
             content: "";
             left: 1.2rem;
+
+            @media (max-width: 40rem) {
+              left: 0.5rem;
+            }
             position: absolute;
             top: 2.5rem;
           }
@@ -674,7 +706,7 @@ $highlight-text-color: color.scale(
           }
         }
         &.is-rtl {
-          .comment-body {
+          > .comment-body > .comment-markdown {
             text-align: right;
           }
         }

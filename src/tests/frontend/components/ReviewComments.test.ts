@@ -142,10 +142,10 @@ test("distinguishes a failed read from an empty queue, with retry", async () => 
   expect(await screen.findByRole("alert")).not.toHaveTextContent(
     "Private details"
   )
-  expect(screen.queryByText(/no comments are awaiting review/i)).toBeNull()
+  expect(screen.queryByText(/no comments are awaiting moderation/i)).toBeNull()
   await fireEvent.click(button("Try again"))
   expect(
-    await screen.findByText(/no comments are awaiting review/i)
+    await screen.findByText(/no comments are awaiting moderation/i)
   ).toBeVisible()
 })
 
@@ -307,7 +307,7 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   expect(document.getElementById("parent")).toContainElement(selectedRow)
   expect(selectedRow).toContainElement(document.getElementById("child"))
   const row = within(selectedRow)
-  await fireEvent.click(row.getAllByRole("button", { name: /more options/ })[0])
+  await fireEvent.click(row.getAllByRole("button", { name: "Moderate" })[0])
   await fireEvent.click(row.getByRole("button", { name: "Approve" }))
   await screen.findByText(/now published/)
   expect(screen.getByText("Review this nested comment")).toBeVisible()
@@ -392,7 +392,7 @@ test("denied in-context approval purges the held row through the host", async ()
   await rerender({ hash: location.hash })
   await screen.findByText("Surrounding discussion")
   const row = within(document.getElementById("first")!)
-  await fireEvent.click(row.getAllByRole("button", { name: /more options/ })[0])
+  await fireEvent.click(row.getAllByRole("button", { name: "Moderate" })[0])
   await fireEvent.click(row.getByRole("button", { name: "Approve" }))
   await waitFor(() => expect(onAccessLost).toHaveBeenCalledOnce())
   expect(approve).toHaveBeenCalledOnce()
@@ -401,4 +401,32 @@ test("denied in-context approval purges the held row through the host", async ()
   await rerender({ hash: "#review" })
   expect(load).toHaveBeenCalledOnce()
   expect(screen.queryByText(selected.text)).toBeNull()
+})
+
+test("publishes the exact reviewed manual text and restores queue focus", async () => {
+  const manual = { ...second, isManuallyHeld: true, text: "  سطر\n ثانٍ  " }
+  load
+    .mockResolvedValueOnce(page([]))
+    .mockResolvedValueOnce(page([manual, first]))
+  const pending =
+    Promise.withResolvers<Awaited<ReturnType<typeof approveComment>>>()
+  approve.mockReturnValueOnce(pending.promise)
+  show()
+  await select("Show", "all")
+  const submit = await screen.findByRole("button", { name: "Publish" })
+  expect(button("Approve")).toBeEnabled()
+  await fireEvent.click(submit)
+  expect(button("Publishing…")).toBeDisabled()
+  expect(approve).toHaveBeenCalledWith(manual.id, manual.text)
+  pending.resolve({
+    ok: true,
+    status: 200,
+    statusText: "OK",
+    body: "Comment approved",
+  })
+  expect(await screen.findByText("Comment published.")).toBeVisible()
+  expect(screen.queryByText("Another discussion")).toBeNull()
+  await waitFor(() =>
+    expect(screen.getByText("A discussion").closest("article")).toHaveFocus()
+  )
 })

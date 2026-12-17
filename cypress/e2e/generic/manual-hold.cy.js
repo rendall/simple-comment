@@ -37,16 +37,16 @@ const openCommentMenu = id =>
 const openHoldForm = () => {
   openCommentMenu(publishedId)
   commentBody(publishedId)
-    .contains("button", /^Hide$/)
+    .contains("button", /^Unpublish$/)
     .click()
 }
 const reasonField = () =>
   cy
     .get(`#${publishedId}`)
-    .contains("label", "Reason for hiding")
+    .contains("label", "Reason for unpublishing (required)")
     .find("textarea")
 const submitHold = () =>
-  commentBody(publishedId).contains("button", /^Hide comment$/)
+  commentBody(publishedId).contains("button", /^Unpublish comment$/)
 const cancelHold = () => commentBody(publishedId).contains("button", /^Cancel$/)
 const holdForm = () => commentBody(publishedId).find(".comment-hold-form")
 
@@ -201,18 +201,18 @@ describe("Manual comment holds", () => {
     }).as("holdComment")
   })
 
-  it("shows Hide only to moderators on published comments", () => {
+  it("shows Unpublish only to moderators on published comments", () => {
     visitDiscussion()
     openCommentMenu(publishedId)
     commentBody(publishedId)
-      .contains("button", /^Hide$/)
+      .contains("button", /^Unpublish$/)
       .should("be.visible")
     openCommentMenu(automaticallyHeldId)
     commentBody(automaticallyHeldId)
       .contains("button", /^Approve$/)
       .should("be.visible")
     commentBody(automaticallyHeldId)
-      .contains("button", /^Hide$/)
+      .contains("button", /^Unpublish$/)
       .should("not.exist")
 
     cy.then(() => {
@@ -224,7 +224,7 @@ describe("Manual comment holds", () => {
     openCommentMenu(publishedId)
     commentBody(publishedId).find(".comment-edit-button").should("be.visible")
     commentBody(publishedId)
-      .contains("button", /^Hide$/)
+      .contains("button", /^Unpublish$/)
       .should("not.exist")
   })
 
@@ -239,7 +239,7 @@ describe("Manual comment holds", () => {
     cancelHold().click()
     submitHold().should("not.exist")
     commentBody(publishedId)
-      .contains("button", /^Hide$/)
+      .contains("button", /^Unpublish$/)
       .click()
     reasonField().should("have.value", "")
     submitHold().should("be.disabled")
@@ -350,7 +350,7 @@ describe("Manual comment holds", () => {
     cy.reload()
     waitForDiscussion(reader)
     cy.get(`#${publishedId}`)
-      .should("contain.text", "Hidden pending moderation.")
+      .should("contain.text", "Unpublished.")
       .and("not.contain.text", publishedText)
       .and("not.contain.text", reason)
     cy.get(`#${publishedId} #${replyId}`).should("contain.text", replyText)
@@ -366,7 +366,7 @@ describe("Manual comment holds", () => {
     cy.wait("@holdComment").its("response.statusCode").should("equal", 500)
     commentBody(publishedId)
       .find('[role="alert"]')
-      .should("contain.text", "The comment could not be hidden")
+      .should("contain.text", "The comment could not be unpublished")
     reasonField().should("have.value", reason)
     submitHold().should("be.enabled").click()
 

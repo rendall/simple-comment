@@ -12,17 +12,19 @@
   import { isResponseOk, threadComments } from "../frontend-utilities"
   import CommentInput from "./CommentInput.svelte"
   import SkeletonComment from "./low-level/SkeletonComment.svelte"
-  import type { AuthService } from "../lib/auth-service"
-  import { discussionViewer } from "../lib/discussion-viewer"
-  import { onDestroy, setContext } from "svelte"
+  import type { createAuthService } from "../lib/auth-service"
+  import { discussionViewer, discussionWriteFailed } from "../lib/discussion-viewer"
+  import { onDestroy, setContext, tick } from "svelte"
 
   export let discussionId: string
   export let title: string = ""
   export let currentUser: User | undefined
-  export let authService: AuthService
+  export let authService: ReturnType<typeof createAuthService>
   export let viewerRevision = 0
   export let getViewerRevision = () => viewerRevision
-  setContext(discussionViewer, getViewerRevision)
+  let denied = false
+  let invalidations = 0
+  setContext(discussionViewer, () => getViewerRevision() + invalidations)
   let visibleViewer = viewerRevision
   let latestLoad = 0
   let discussionReadPending = false
@@ -142,6 +144,7 @@
   }
 
   const refreshDiscussion = () => {
+    if (denied) return
     if ($state.matches("loading")) void loadingStateHandler()
     else if ($state.matches("error")) send("RETRY")
     else send("LOAD")
@@ -165,9 +168,27 @@
     }
   }
 
+  // A denied moderator write can signal a role change before the viewer
+  // subscription catches up. Redact immediately and invalidate old writes.
+  setContext(discussionWriteFailed, async (error: { status?: number }, moderation = false) => {
+    if (!moderation || denied || (error?.status !== 401 && error?.status !== 403)) return
+    denied = true
+    invalidations++
+    const invalidated = ++latestLoad
+    discussionReadPending = false
+    updateDiscussionDisplay(discussion, repliesFlatArray.map(publicComment))
+    const result = await authService.reverify()
+    await tick()
+    if (denied && !result && latestLoad === invalidated) {
+      denied = false
+      refreshDiscussion()
+    }
+  })
+
   const changeViewer = (revision: number) => {
     if (revision === visibleViewer) return
     visibleViewer = revision
+    denied = false
     updateDiscussionDisplay(discussion, repliesFlatArray.map(publicComment))
     refreshDiscussion()
   }
@@ -229,14 +250,15 @@
     </div>
   {/if}
 
+  {#if denied}<p role="alert">Moderator access could not be verified. Reload to try again.</p>{/if}
   {#if discussion?.replies}
     <CommentList
       {authService}
-      {currentUser}
+      currentUser={denied ? undefined : currentUser}
       {showReply}
       replies={discussion.replies}
       {refreshDiscussion}
-      {viewerRevision}
+      viewerRevision={viewerRevision + invalidations}
       on:reply={onReply}
       on:delete={onCommentDeleted}
       on:posted={onCommentPosted}

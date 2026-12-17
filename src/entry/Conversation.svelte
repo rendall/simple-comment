@@ -28,6 +28,7 @@
   let loading = true
   let failure = ""
   let outcome = ""
+  let deletionOutcome = ""
   let initialFocus = true
   let composer: HTMLDetailsElement
   let startedWriting = false
@@ -38,7 +39,7 @@
     generation++
     discussion = undefined
     comments = []
-    outcome = showReply = ""
+    outcome = deletionOutcome = showReply = ""
     loading = startedWriting = false
   }
 
@@ -103,7 +104,7 @@
       const removed = comments.find(row => row.id === commentId && row.dateDeleted)
       present(topic, !selected && removed ? [...replies, removed] : replies)
       if (selected) {
-        outcome = selected.dateDeleted ? "Comment deleted."
+        outcome = selected.dateDeleted ? deletionOutcome || "Comment unavailable."
           : selected.isApproved === true ? "This comment is now published." : ""
       }
     } catch (error) {
@@ -121,12 +122,13 @@
 
   const deleted = ({ detail }: CustomEvent<{commentId:string}>) => {
     if (!discussion) return
+    const own = comments.find(row => row.id === detail.commentId)?.user?.id === currentUser.id
     present(discussion, comments.map(row => row.id === detail.commentId
       ? { id: row.id, parentId: row.parentId, dateCreated: row.dateCreated,
           text: null, dateDeleted: new Date() }
       : row))
     if (detail.commentId === commentId) {
-      outcome = "Comment deleted."
+      outcome = deletionOutcome = own ? "Comment deleted." : "Comment removed."
     }
     void refreshDiscussion()
   }
@@ -217,27 +219,7 @@
     border-radius: 0.4rem;
     box-shadow: 0 0 0 0.35rem #edf6ff;
   }
-  .conversation :global(.comment-footer.button-row),
-  .conversation :global(.button-row .overflow-menu) {
-    flex-wrap: wrap;
-  }
-  .conversation :global(.comment-footer.button-row button) {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-  }
   @media (max-width: 40rem) {
-    .conversation :global(.simple-comment-discussion ul.comment-replies:not(.is-root):not(.is-deep)) {
-      margin-left: 0.5rem;
-    }
-    .conversation :global(.simple-comment-discussion ul.comment-replies li.comment .comment-body) {
-      padding-left: 0.75rem;
-    }
-    .conversation :global(.simple-comment-discussion ul.comment-replies li.comment::after) {
-      left: 0.5rem;
-    }
-    .conversation :global(.simple-comment-discussion ul.comment-replies li.comment .comment-header .comment-info) {
-      flex-direction: column;
-    }
     .conversation :global(.button-row) { flex-wrap: wrap; gap: 0.35rem; }
     .conversation :global(.simple-comment button) { max-width: 100%; height: auto; min-height: 2.75rem; }
   }
