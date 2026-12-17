@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
@@ -22,8 +23,11 @@ import type {
 } from "./simple-comment-types"
 import { Action, Privilege } from "./simple-comment-types"
 import { isUserAllowedTo } from "./policyEnforcement"
+import type { HeldPage } from "./held-comments"
+import { readHeldPage, type HeldSelection } from "./held-query"
 import type { Collection, Db, WithId } from "mongodb"
-import { MongoClient, MongoServerError } from "mongodb"
+import { MongoClient, MongoServerError, ObjectId } from "mongodb"
+import { readTopicPage, type TopicPage, type TopicQuery } from "./topic-query"
 import { AbstractDbService } from "./AbstractDbService"
 import {
   adminOnlyModifiableUserProperties,
@@ -1138,6 +1142,21 @@ export class MongodbService extends AbstractDbService {
     }
   }
 
+  commentListGET = async (
+    query: HeldSelection,
+    authUserId?: UserId
+  ): Promise<Success<HeldPage> | Error> => {
+    const reviewer = await this.findActiveUser(authUserId)
+    if (!reviewer) return error401UserNotAuthenticated
+    if (isGuestId(reviewer.id) || !getUserRole(reviewer).isModerator)
+      return error403UserNotAuthorized
+
+    return {
+      ...success200OK,
+      body: await readHeldPage(await this.getDb(), query),
+    }
+  }
+
   commentAPPROVE = async (
     targetId: CommentId,
     reviewedText: string,
@@ -1364,16 +1383,19 @@ export class MongodbService extends AbstractDbService {
   topicPOST = async (
     newTopic: Topic,
     authUserId?: UserId,
-    source?: ReturnType<typeof getTopicCreationSource>
+    source?: ReturnType<typeof getTopicCreationSource> | "manual"
   ): Promise<Success<Topic> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
 
     if (!getUserRole(authUser).isAdmin) {
-      if (!policy.canFirstVisitCreateTopic)
+      if (source === "manual" || !policy.canFirstVisitCreateTopic)
         return errorTopicCreationDisabled(!!authUser)
       if (source === "restricted") return error403TopicPage
       if (source !== "allowed") return error403TopicOrigin
     }
+
+    if (!newTopic.id || (source === "manual" && !newTopic.title?.trim()))
+      return error400BadRequest
 
     const hasInvalidCharacters = newTopic.id.match(/[^a-z0-9-]/)
     if (hasInvalidCharacters) {
@@ -1385,6 +1407,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     const topic: Topic = { ...toTopic(newTopic), dateCreated: new Date() }
+    if (source === "manual") topic.isLocked = false
 
     const discussions: Collection<Discussion> = (await this.getDb()).collection(
       "comments"
@@ -1395,24 +1418,29 @@ export class MongodbService extends AbstractDbService {
       return error409DuplicateTopic
     }
 
-    return discussions
-      .insertOne(topic)
-      .then(response => {
-        if (response.acknowledged)
-          return {
-            statusCode: 201,
-            body: `Topic ${topic.id}:'${topic.title}' created`,
-          }
-        else
-          return {
-            statusCode: 500,
-            body: "Database insertion error",
-          }
-      })
-      .catch(e => {
-        console.error(e)
-        return { statusCode: 500, body: "Server error" }
-      })
+    // Legacy topics use generated ObjectIds. For new topics, let MongoDB's
+    // unique _id index arbitrate competing first visits and manual requests.
+    const digest = createHash("sha256")
+      .update("topic:" + topic.id)
+      .digest()
+    const _id = new ObjectId(digest.subarray(0, 12))
+    try {
+      const result = await discussions.insertOne({ ...topic, _id })
+      if (!result.acknowledged)
+        return { statusCode: 500, body: "Database insertion error" }
+    } catch (error) {
+      if (
+        error instanceof MongoServerError &&
+        error.code === 11000 &&
+        (await discussions.findOne({ id: topic.id }))
+      )
+        return error409DuplicateTopic
+      throw error
+    }
+    return {
+      statusCode: 201,
+      body: `Topic ${topic.id}:'${topic.title}' created`,
+    }
   }
 
   /**
@@ -1605,33 +1633,32 @@ export class MongodbService extends AbstractDbService {
     return { ...success200OK, body }
   }
 
-  /**
-   * Read the list of discussions
-   * Discussion discovery
-   *
-   * mme
-   * returns List
-   **/
+  private canListTopics = async (authUserId?: UserId) =>
+    policy.canPublicReadDiscussion || !!(await this.findActiveUser(authUserId))
+
   topicListGET = async (
     authUserId?: UserId
   ): Promise<Success<Topic[]> | Error> => {
-    const authUser = await this.findActiveUser(authUserId)
-
-    if (!authUser && !policy.canPublicReadDiscussion) {
+    if (!(await this.canListTopics(authUserId)))
       return error401UserNotAuthenticated
-    }
-
     const db = await this.getDb()
-
-    const comments = db.collection("comments")
-
-    const topicsCursor = await comments.find<WithId<Topic>>({
-      parentId: null,
-    })
-
-    const topics = await topicsCursor.toArray()
-
+    const topics = await db
+      .collection("comments")
+      .find<WithId<Topic>>({ parentId: null })
+      .toArray()
     return { ...success200OK, body: topics }
+  }
+
+  topicPageGET = async (
+    query: TopicQuery,
+    authUserId?: UserId
+  ): Promise<Success<TopicPage> | Error> => {
+    if (!(await this.canListTopics(authUserId)))
+      return error401UserNotAuthenticated
+    return {
+      ...success200OK,
+      body: await readTopicPage(await this.getDb(), query),
+    }
   }
 
   /**
