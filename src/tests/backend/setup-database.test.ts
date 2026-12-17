@@ -97,11 +97,13 @@ describe("Database setup command", () => {
 
     expect(first.status).toBe(0)
     expect(first.stdout).toMatch(/parentId_1.*Verified present/)
+    expect(first.stdout).toMatch(/isApproved_1.*Verified present/)
     expect(first.stdout).toMatch(/id_unique.*Verified present/)
     expect(established).toMatchObject([
       { name: "_id_", key: { _id: 1 } },
       { name: "parentId_1", key: { parentId: 1 } },
       { name: "id_1", key: { id: 1 } },
+      { name: "isApproved_1", key: { isApproved: 1 } },
     ])
     expect(userIndexes).toMatchObject([
       { name: "_id_", key: { _id: 1 } },
@@ -124,6 +126,23 @@ describe("Database setup command", () => {
       expect(result.stdout).toMatch(/parentId_1.*Compatible index is present/)
     }
     expect(await comments.indexes()).toEqual(established)
+  })
+
+  test("indexes existing hold states without changing values or requiring uniqueness", async () => {
+    const comments = db.collection("comments")
+    await comments.insertMany([
+      { id: "topic" },
+      { id: "one", isApproved: false },
+      { id: "two", isApproved: false },
+      { id: "live", isApproved: true },
+    ])
+    const before = await comments.find().sort({ id: 1 }).toArray()
+    const option = "--only=comments.isApproved"
+    expect(runSetup(db.databaseName, [option]).status).toBe(0)
+    const result = runSetup(db.databaseName, ["--check", option])
+    expect(result.status).toBe(0)
+    expect(result.stdout).toMatch(/isApproved_1.*Compatible index is present/)
+    expect(await comments.find().sort({ id: 1 }).toArray()).toEqual(before)
   })
 
   test("reuses a renamed index with the collection's default collation", async () => {
@@ -421,6 +440,7 @@ describe("Database setup connectivity probe", () => {
         { key: { _id: 1 } },
         { key: { parentId: 1 } },
         { key: { id: 1 } },
+        { key: { isApproved: 1 } },
       ])
     } finally {
       await proxy.close()
