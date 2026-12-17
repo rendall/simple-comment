@@ -114,13 +114,13 @@
   let expiresAt = 0
   let viewerRevision = 0
   const getViewerRevision = () => viewerRevision
-  let hidden = false
-  let rechecking = false
   let pendingCheck = false
   const auth = createAuthService({
     onSessionExpiry: value => (expiresAt = value),
   })
   const { currentUser, sessionState, authRuntimeSnapshot } = auth
+  $: established = $sessionState === "loggedIn" ||
+    ($sessionState === "verifying" && !!$currentUser && expiresAt > 0)
   $: networkHint = apiRouteHint($authRuntimeSnapshot.error)
   $: administrator =
     $currentUser?.isAdmin === true &&
@@ -138,18 +138,13 @@
   $: page = destinations.find(item => item === requested)
   $: workspace = page === moderation[0] || page === moderation[1]
 
-  // Keep the same viewer’s draft mounted but hidden during a background check.
+  // A routine check keeps the verified viewer until expiry or a new result.
   const recheck = async () => {
     if (logoutFailed || $sessionState === "loggingOut") return
     loginError = false
-    rechecking = true
     pendingCheck = false
     const result = await auth.reverify()
-    if (result === "busy") {
-      pendingCheck = true
-      return
-    }
-    rechecking = false
+    if (result === "busy") pendingCheck = true
   }
 
   $: if (pendingCheck && !["loggingIn", "verifying"].includes($sessionState))
@@ -180,13 +175,18 @@
       clearTimeout(timer)
       if (user) watchExpiry()
     })
+    let hidden = false
     const hide = () => {
       hidden = true
     }
     const restore = () => {
       if (!hidden) return
       hidden = false
-      void recheck()
+      // An inactive tab can suspend the expiry timer.
+      if (expiresAt && expiresAt <= Date.now()) {
+        clearTimeout(timer)
+        watchExpiry()
+      } else void recheck()
     }
     const visibility = () => (document.hidden ? hide() : restore())
     document.addEventListener("visibilitychange", visibility)
@@ -221,9 +221,7 @@
     <h1 tabindex="-1" bind:this={heading}>
       {authorized && page ? page.title : "Your comment service"}
     </h1>
-    {#if rechecking && !$currentUser}
-      <p role="status">Checking your session…</p>
-    {:else if $sessionState === "loggedOut" || loginError || signingIn}
+    {#if $sessionState === "loggedOut" || loginError || signingIn}
       <p>Sign in as a moderator, administrator or owner.</p>
       <form class="simple-comment" on:submit|preventDefault={signIn}>
         <InputField
@@ -255,9 +253,8 @@
     {:else if $sessionState === "error"}
       <p role="alert">{networkHint || "We couldn’t verify your session. Please try again."}</p>
       <button class="action" on:click={recheck}>Try again</button>
-    {:else if $sessionState === "loggedIn" || (rechecking && $currentUser)}
-      {#if rechecking}<p role="status">Checking your session…</p>{/if}
-      <div hidden={hidden || rechecking}>
+    {:else if established}
+      <div>
         {#if authorized}
           {#if !page}
             <p class="identity">Signed in as <strong>@{$currentUser?.id}</strong></p>
@@ -387,7 +384,7 @@
             You need a moderator, administrator or owner account to use Service Home.
           </p>
         {/if}
-        <button class="sign-out" on:click={signOut}>Sign out</button>
+        <button class="sign-out" disabled={$sessionState === "verifying"} on:click={signOut}>Sign out</button>
       </div>
     {:else}
       <p role="status">Checking your session…</p>
@@ -401,7 +398,7 @@
   <a href="https://simplecomment.org/"
     >Simple Comment website <Launch size={16} /></a
   >
-  <ReleaseUpdates canCheck={administrator && $sessionState === "loggedIn" && !logoutFailed} />
+  <ReleaseUpdates canCheck={administrator && established && !logoutFailed} />
 </footer>
 
 <style>
