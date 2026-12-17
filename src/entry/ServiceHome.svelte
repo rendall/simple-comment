@@ -7,6 +7,11 @@
   import PasswordInput from "../components/low-level/PasswordInput.svelte"
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
 
+  import ListChecked from "carbon-icons-svelte/lib/ListChecked.svelte"
+  import Forum from "carbon-icons-svelte/lib/Forum.svelte"
+  import ReviewComments from "./ReviewComments.svelte"
+  import Discussions from "./Discussions.svelte"
+  import ReleaseUpdates from "./ReleaseUpdates.svelte"
   import Chat from "carbon-icons-svelte/lib/Chat.svelte"
   import Code from "carbon-icons-svelte/lib/Code.svelte"
   import Help from "carbon-icons-svelte/lib/Help.svelte"
@@ -54,18 +59,26 @@
     }
   }
 
-  const destinations = [
-    { hash: "#test", title: "Test your installation", icon: Chat },
-    { hash: "#connect", title: "Connect your website", icon: Code },
-    { hash: "#help", title: "Help and documentation", icon: Help },
+  const moderation = [
+    { hash: "#review", title: "Review comments", icon: ListChecked, description: "Approve held comments or read them in context." },
+    { hash: "#discussions", title: "Discussions", icon: Forum, description: "Find a discussion and moderate its replies." },
   ]
-  const destination = () =>
-    destinations.find(item => item.hash === location.hash)
-  let page = destination()
+  const administration = [
+    { hash: "#test", title: "Test your installation", icon: Chat, description: "Try a real comment and check that it saves." },
+    { hash: "#connect", title: "Connect your website", icon: Code, description: "Get the embed and check website settings." },
+    { hash: "#help", title: "Help and documentation", icon: Help, description: "Find guides for running your service." },
+  ]
+  const destination = (route: string) =>
+    moderation.find(item => route === item.hash || route.startsWith(item.hash + "/")) ??
+    administration.find(item => item.hash === route)
+  let hash = location.hash
   let heading: HTMLHeadingElement
   const navigate = async () => {
     copyStatus = ""
-    page = destination()
+    const previous = destination(hash)
+    hash = location.hash
+    // Nested views restore the selected row or focus the requested comment.
+    if (previous && previous === destination(hash)) return
     await tick()
     heading?.focus()
   }
@@ -104,11 +117,21 @@
     onSessionExpiry: value => (expiresAt = value),
   })
   const { currentUser, sessionState } = auth
-  $: authorized =
+  $: administrator =
     $currentUser?.isAdmin === true &&
     ($currentUser.privilege === Privilege.Admin ||
       $currentUser.privilege === Privilege.Owner) &&
     expiresAt > Date.now()
+
+  $: authorized = administrator || (
+    $currentUser?.privilege === Privilege.Moderator &&
+    $currentUser.isModerator === true &&
+    expiresAt > Date.now()
+  )
+  $: destinations = administrator ? [...moderation, ...administration] : moderation
+  $: requested = destination(hash)
+  $: page = destinations.find(item => item === requested)
+  $: workspace = page === moderation[0] || page === moderation[1]
 
   // Keep the same viewer’s draft mounted but hidden during a background check.
   const recheck = async () => {
@@ -142,7 +165,7 @@
       }
     }
     const unsubscribe = currentUser.subscribe(user => {
-      const next = user ? user.id + ":" + user.privilege : ""
+      const next = user ? [user.id, user.privilege, user.isAdmin, user.isModerator].join(":") : ""
       if (identity !== next) {
         viewerRevision++
         copyStatus = ""
@@ -185,7 +208,7 @@
   </a>
 </header>
 
-<main class:wide={authorized && !!page}>
+<main class:wide={authorized && !!page} class:workspace={authorized && workspace}>
   <section class="panel">
     {#if authorized && page}
       <a class="back" href="#home">← Service home</a>
@@ -196,7 +219,7 @@
     {#if rechecking && !$currentUser}
       <p role="status">Checking your session…</p>
     {:else if $sessionState === "loggedOut" || loginError || signingIn}
-      <p>Sign in with your administrator or owner account.</p>
+      <p>Sign in as a moderator, administrator or owner.</p>
       <form class="simple-comment" on:submit|preventDefault={signIn}>
         <InputField
           id="username"
@@ -233,16 +256,31 @@
       <div hidden={hidden || rechecking}>
         {#if authorized}
           {#if !page}
-            <p>Signed in as <strong>@{$currentUser?.id}</strong></p>
+            <p class="identity">Signed in as <strong>@{$currentUser?.id}</strong></p>
+            {#if requested}
+              <p role="alert">You need an administrator or owner account to access this page.</p>
+            {/if}
             <nav aria-label="Service home">
               {#each destinations as item}
-                <a href={item.hash}>
+                <a href={item.hash} aria-label={item.title}>
                   <span><svelte:component this={item.icon} size={24} /></span>
-                  {item.title}
+                  <span class="destination"><strong>{item.title}</strong><small>{item.description}</small></span>
                   <ArrowRight size={20} />
                 </a>
               {/each}
             </nav>
+          {:else if workspace && $currentUser}
+            {#key viewerRevision}
+              <svelte:component
+                this={page.hash === "#review" ? ReviewComments : Discussions}
+                authService={auth}
+                currentUser={$currentUser}
+                {viewerRevision}
+                {getViewerRevision}
+                {hash}
+                onAccessLost={recheck}
+              />
+            {/key}
           {:else if page.hash === "#test"}
             <p class="notice">
               This is a regular Simple Comment discussion. By default, anyone
@@ -250,6 +288,14 @@
               posting “Hello, world!” Please don't include sensitive
               information.
             </p>
+            <details class="examples">
+              <summary>What to try</summary>
+              <ol>
+                <li>Write <code>**bold text**</code> or start a line with <code>&gt; </code> to quote someone. Use <code>- </code> for a list.</li>
+                <li>Post, reply, then edit your comment. Reload to check the saved text. Remove your own test comments when you’re done.</li>
+              </ol>
+              <p>To check a visitor’s experience, <a href={installation + "#add-comments-to-your-website"}>try a guest session on your website</a> and <a href={docs + "/MODERATION.md#verify-a-deployment"}>check automatic holds</a>. An owner’s post can bypass those holds.</p>
+            </details>
             <div class="simple-comment">
               {#key viewerRevision}
                 <DiscussionDisplay
@@ -308,7 +354,16 @@
             </p>
           {:else if page.hash === "#help"}
             <p>Find instructions for your Simple Comment service on GitHub.</p>
-            <ul>
+            <h2>Manage discussions</h2>
+            <ul class="guides">
+              <li><a href={docs + "/MODERATION.md"}>Review and moderate comments</a></li>
+              <li><a href={docs + "/NOTIFICATIONS.md"}>Set up email notifications</a></li>
+              <li><a href={docs + "/POLICY.md"}>Choose who can read and comment</a></li>
+              <li><a href={docs + "/STYLING.md"}>Adapt the widget’s appearance</a></li>
+              <li><a href={docs + "/FORMATTING.md"}>Format comments with Markdown</a></li>
+            </ul>
+            <h2>Run your installation</h2>
+            <ul class="guides">
               <li><a href={installation}>Install Simple Comment</a></li>
               <li><a href={configuration}>Configure your service</a></li>
               <li>
@@ -316,14 +371,14 @@
               </li>
               <li>
                 <a href={docs + "/MAINTENANCE.md"}
-                  >Maintain and recover your service</a
+                  >Back up, update and recover your service</a
                 >
               </li>
             </ul>
           {/if}
         {:else}
           <p role="alert">
-            You need an administrator or owner account to access this page.
+            You need a moderator, administrator or owner account to use Service Home.
           </p>
         {/if}
         <button class="sign-out" on:click={signOut}>Sign out</button>
@@ -340,6 +395,7 @@
   <a href="https://simplecomment.org/"
     >Simple Comment website <Launch size={16} /></a
   >
+  <ReleaseUpdates canCheck={administrator && $sessionState === "loggedIn" && !logoutFailed} />
 </footer>
 
 <style>
@@ -520,7 +576,7 @@
     background: #f3f9ff;
     border-color: #3287e6;
   }
-  nav span {
+  nav a > span:first-child {
     display: grid;
     place-items: center;
     width: 2.5rem;
@@ -528,6 +584,71 @@
     background: #e5f2ff;
     border-radius: 0.625rem;
     color: #156bc4;
+  }
+  .destination {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .destination small {
+    display: block;
+    margin-top: 0.22rem;
+    color: #486580;
+    font-size: 0.925rem;
+    line-height: 1.4;
+  }
+  .identity {
+    color: #486580;
+    overflow-wrap: anywhere;
+  }
+  .workspace {
+    width: min(100% - 2rem, 62rem);
+  }
+  .workspace .panel {
+    overflow-wrap: anywhere;
+  }
+  .examples {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+  .examples summary {
+    color: #125fae;
+    cursor: pointer;
+    padding-block: 0.6rem;
+  }
+  .examples code {
+    white-space: pre-wrap;
+  }
+  h2 {
+    margin: 1.4rem 0 0;
+    font-size: 1.125rem;
+  }
+  .guides {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.5rem;
+  }
+  .guides li {
+    margin: 0;
+    border-bottom: 1px solid #e3edf6;
+  }
+  .guides a {
+    display: block;
+    padding-block: 0.55rem;
+  }
+  @media (max-width: 32rem) {
+    header {
+      margin-block: 1.25rem;
+    }
+    .workspace {
+      width: calc(100% - 1rem);
+    }
+    .panel {
+      padding: 1rem;
+    }
+    nav a {
+      gap: 0.65rem;
+      padding: 0.75rem;
+    }
   }
   .sign-out {
     color: #125fae;

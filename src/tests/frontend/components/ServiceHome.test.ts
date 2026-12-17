@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { releaseUrl } from "../../../entry/release-updates"
 import ServiceHome from "../../../entry/ServiceHome.svelte"
 
 vi.hoisted(() => {
@@ -7,6 +8,7 @@ vi.hoisted(() => {
 })
 
 const request = vi.fn<typeof fetch>()
+const releaseRequest = vi.fn<typeof fetch>()
 const respond = (data: unknown, status = 200) =>
   request.mockResolvedValueOnce(Response.json(data, { status }))
 const claim = (user = "owner") => ({
@@ -36,8 +38,14 @@ const signIn = async () => {
 
 beforeEach(() => {
   location.hash = ""
+  localStorage.removeItem("simple-comment.latest-release")
+  releaseRequest
+    .mockReset()
+    .mockImplementation(async () => Response.json({ version: null }))
   request.mockReset().mockRejectedValue(new Error("Unexpected request"))
-  vi.stubGlobal("fetch", request)
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
+    input === releaseUrl ? releaseRequest(input, init) : request(input, init)
+  )
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -50,13 +58,13 @@ test("verifies before opening the home, with no discussion requests", async () =
   expect(screen.getByRole("status")).toHaveTextContent("Checking")
   expect(screen.queryByLabelText("Password")).toBeNull()
   await waitFor(() => expect(screen.getByText("@owner")).toBeVisible())
+  expect(releaseRequest).toHaveBeenCalledTimes(1)
   expect(urls()).toEqual(["verify", "user/owner"])
 })
 
 test.each([
   ["guest-ab123-abc12", 0],
   ["ordinary", 0],
-  ["moderator", 1],
 ] as const)("allows %s to sign out of a denied session", async (id, level) => {
   respond(claim(id))
   respond(profile(level, id))
@@ -301,6 +309,7 @@ test.each([401, 500])(
     await waitFor(() =>
       expect(screen.queryByText("Checking your session…")).toBeNull()
     )
+    expect(releaseRequest).not.toHaveBeenCalled()
     expect(screen.getByText("Installation guide")).toHaveAttribute(
       "href",
       expect.stringContaining("INSTALLATION.md")
@@ -315,3 +324,130 @@ test.each([401, 500])(
     )
   }
 )
+
+test.each(["#test", "#connect", "#help"])(
+  "moderator can only enter review and browsing from %s",
+  async hash => {
+    history.replaceState(null, "", "/" + hash)
+    respond(claim("mod"))
+    respond(profile(1, "mod"))
+    render(ServiceHome)
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "administrator or owner"
+    )
+    expect(
+      screen.getByRole("link", { name: "Review comments" })
+    ).toHaveAttribute("href", "#review")
+    expect(screen.getByRole("link", { name: "Discussions" })).toHaveAttribute(
+      "href",
+      "#discussions"
+    )
+    expect(
+      screen.queryByRole("link", { name: "Test your installation" })
+    ).toBeNull()
+    expect(
+      screen.queryByRole("link", { name: "Connect your website" })
+    ).toBeNull()
+    expect(
+      screen.queryByRole("link", { name: "Help and documentation" })
+    ).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: "Check for updates" })
+    ).toBeNull()
+    expect(releaseRequest).not.toHaveBeenCalled()
+    expect(urls()).toEqual(["verify", "user/mod"])
+  }
+)
+
+test("moderators enter the automatic review queue and lose held text when demoted", async () => {
+  history.replaceState(null, "", "/#review")
+  respond(claim("mod"))
+  respond(profile(1, "mod"))
+  respond({
+    items: [
+      {
+        id: "review1",
+        parentId: "demo",
+        dateCreated: "2026-02-01T10:00:00.000Z",
+        author: null,
+        text: "Private material for review",
+        heldReason: "Link",
+        isManuallyHeld: false,
+        topic: { id: "demo", title: "A topic" },
+      },
+    ],
+    nextCursor: null,
+  })
+  const verification = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(verification.promise)
+  respond(profile(0, "mod"))
+  render(ServiceHome)
+  const text = await screen.findByText("Private material for review")
+  expect(text).toBeVisible()
+  expect(urls()[2]).toContain("comment?held=automatic")
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await waitFor(() => expect(text).not.toBeVisible())
+  verification.resolve(Response.json(claim("mod")))
+  await screen.findByRole("alert")
+  expect(screen.queryByText("Private material for review")).toBeNull()
+  expect(screen.queryByRole("link", { name: "Review comments" })).toBeNull()
+})
+
+test("moderator browsing has no create entry and cleanup discards a late response", async () => {
+  history.replaceState(null, "", "/#discussions")
+  respond(claim("mod"))
+  respond(profile(1, "mod"))
+  const read = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(read.promise)
+  respond("Signed out", 202)
+  render(ServiceHome)
+  await screen.findByText("Loading discussions…")
+  expect(screen.queryByText("Create discussion")).toBeNull()
+  expect(urls()[2]).toContain("topic?view=summary")
+  await fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
+  await screen.findByLabelText("Username")
+  read.resolve(
+    Response.json({
+      items: [
+        {
+          id: "old",
+          title: "Previous title",
+          isLocked: false,
+          dateCreated: new Date().toISOString(),
+        },
+      ],
+      hasMore: false,
+    })
+  )
+  await read.promise
+  expect(screen.queryByText("Previous title")).toBeNull()
+})
+
+test("owner Help links point to task guidance and keep one session", async () => {
+  respond(claim())
+  respond(profile())
+  render(ServiceHome)
+  await screen.findByText("@owner")
+  expect(
+    screen.getByRole("button", { name: "Check for updates" })
+  ).toBeVisible()
+  location.hash = "#help"
+  const title = await screen.findByRole("heading", {
+    name: "Help and documentation",
+  })
+  await waitFor(() => expect(title).toHaveFocus())
+  for (const name of [
+    "MODERATION",
+    "POLICY",
+    "NOTIFICATIONS",
+    "FORMATTING",
+    "STYLING",
+    "MAINTENANCE",
+    "TROUBLESHOOTING",
+  ])
+    expect(
+      document.querySelector('main a[href$="/' + name + '.md"]')
+    ).not.toBeNull()
+  expect(urls()).toEqual(["verify", "user/owner"])
+})
