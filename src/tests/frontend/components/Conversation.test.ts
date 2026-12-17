@@ -147,14 +147,17 @@ test("keeps the reason on a failed deletion and the selected row on success", as
   open({ commentId: target.id })
   const row = await more(target.text!)
   await fireEvent.click(row.getByRole("button", { name: "Remove" }))
-  await fireEvent.input(screen.getByLabelText("Reason for removal"), {
-    target: { value: "Private reason" },
-  })
+  await fireEvent.input(
+    screen.getByLabelText("Reason for removal (required)"),
+    {
+      target: { value: "Private reason" },
+    }
+  )
   await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "could not be removed"
   )
-  expect(screen.getByLabelText("Reason for removal")).toHaveValue(
+  expect(screen.getByLabelText("Reason for removal (required)")).toHaveValue(
     "Private reason"
   )
   await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
@@ -177,7 +180,11 @@ test("a rejected reply survives another row’s moderation refresh", async () =>
   await fireEvent.input(screen.getByPlaceholderText("Your reply"), {
     target: { value: "Unsaved reply" },
   })
-  await fireEvent.click(screen.getByRole("button", { name: "Add comment" }))
+  await fireEvent.click(
+    within(
+      screen.getByPlaceholderText("Your reply").closest("form")!
+    ).getByRole("button", { name: "Reply" })
+  )
   await screen.findByRole("alert")
   const row = await more(target.text!)
   await fireEvent.click(row.getByRole("button", { name: "Approve" }))
@@ -240,4 +247,48 @@ test("a stale Publish stays disabled through a failed refresh until fresh text i
   await fireEvent.click(publish())
   expect(api.approveComment).toHaveBeenLastCalledWith(manual.id, changed.text)
   await screen.findByText("This comment is now published.")
+})
+
+test("removal requires a reason, keeps focus inside and can be dismissed without writing", async () => {
+  read.mockResolvedValue(discussion(parent, target))
+  open()
+  const row = await more(target.text!)
+  const trigger = row.getByRole("button", { name: "Remove" })
+  await fireEvent.click(trigger)
+  const modal = within(screen.getByRole("dialog", { name: "Remove comment" }))
+  expect(modal.getByText(/original author and moderators/)).toBeVisible()
+  const reason = modal.getByRole("textbox", {
+    name: "Reason for removal (required)",
+  })
+  const cancel = modal.getByRole("button", { name: "Cancel" })
+  expect(cancel).toHaveFocus()
+  await fireEvent.keyDown(cancel, { key: "Tab" })
+  expect(reason).toHaveFocus()
+  await fireEvent.input(reason, { target: { value: "  " } })
+  expect(modal.getByRole("button", { name: "Remove comment" })).toBeDisabled()
+  await fireEvent.click(cancel)
+  expect(trigger).toHaveFocus()
+  expect(api.deleteComment).not.toHaveBeenCalled()
+})
+
+test("switches from a nested reply to its ancestor and returns focus there on Escape", async () => {
+  read.mockResolvedValue(discussion(parent, target, child))
+  open()
+  await screen.findByText(child.text!)
+  const trigger = (text: string) =>
+    within(screen.getByText(text).closest("article")!).getByRole("button", {
+      name: "Reply",
+    })
+  await fireEvent.click(trigger(child.text!))
+  const nested = screen.getByPlaceholderText("Your reply")
+  expect(nested).toHaveFocus()
+  await fireEvent.input(nested, { target: { value: "A draft" } })
+  await fireEvent.click(trigger(parent.text!))
+  const field = screen.getByPlaceholderText("Your reply")
+  expect(nested).not.toBeInTheDocument()
+  expect(field).toHaveFocus()
+  expect(field).toHaveValue("")
+  await fireEvent.keyDown(field, { key: "Escape" })
+  expect(trigger(parent.text!)).toHaveFocus()
+  expect(api.postComment).not.toHaveBeenCalled()
 })

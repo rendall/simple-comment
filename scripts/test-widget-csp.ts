@@ -33,8 +33,8 @@ const markerId = "csp-marker"
 const loadingSpacer = ".simple-comment-discussion .skeleton-comment + div"
 const deletionBody = ".skeleton-comment-delete article.comment-body"
 // The widget uses the body height captured at mount. In the no-CSP fixture
-// the skeleton measures 32 px and the fully rendered comment measures 66 px.
-const baselineDeletionHeight = 32
+// the skeleton measures 44 px and the fully rendered comment measures 78 px.
+const baselineDeletionHeight = 44
 const topForm = ".simple-comment-discussion > form.comment-form"
 const postedText = "Posting a synthetic browser test comment."
 const replyText = "Replying with a synthetic browser test comment."
@@ -137,6 +137,7 @@ const writeFlow = async (
   try {
     await click(page, postedSelector + " .overflow-menu-button")
     await activate(page, postedSelector + " .comment-delete-button")
+    await activate(page, postedSelector + " dialog .confirm-delete")
     await exists(page, deletionBody)
     deletionGeometry = await page.evaluate(`(() => {
       const body = document.querySelector("${deletionBody}")

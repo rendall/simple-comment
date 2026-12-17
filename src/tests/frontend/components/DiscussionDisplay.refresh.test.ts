@@ -142,7 +142,7 @@ const submitEdit = async () => {
   await fireEvent.input(screen.getByPlaceholderText("Your edit"), {
     target: { value: edited.text },
   })
-  await fireEvent.click(screen.getByRole("button", { name: "Update comment" }))
+  await fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
   expect(putComment).toHaveBeenCalledWith(original.id, edited.text)
   return write
 }
@@ -332,7 +332,7 @@ test.each(successfulWrites)(
     vi.mocked(action).mockResolvedValueOnce(response)
     await fireEvent.click(
       screen.getByRole("button", {
-        name: editing ? "Update comment" : "Add comment",
+        name: editing ? "Save changes" : "Add comment",
       })
     )
     expect(await screen.findByText(response.body.text)).toBeVisible()
@@ -367,9 +367,7 @@ test.each(["refresh", "rejection"])(
     )
     expect(putComment).toHaveBeenCalledTimes(1)
     vi.mocked(putComment).mockResolvedValueOnce(success(edited))
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Update comment" })
-    )
+    await fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
     expect(putComment).toHaveBeenNthCalledWith(2, original.id, edited.text)
     expect(await screen.findByText(edited.text)).toBeVisible()
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()

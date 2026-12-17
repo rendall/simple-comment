@@ -169,7 +169,7 @@ test("shows the saved publication state of a create and a nested edit", async ()
   await fireEvent.input(screen.getByPlaceholderText("Your edit"), {
     target: { value: "Submitted edit" },
   })
-  await fireEvent.click(screen.getByRole("button", { name: "Update comment" }))
+  await fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
   await screen.findByText(updated.text)
   expect(putComment).toHaveBeenCalledWith(child.id, "Submitted edit")
   expect(rowFor(updated.text).getByRole("status")).toHaveTextContent(
@@ -238,7 +238,9 @@ test.each(["Unpublish", "Approve", "Remove"])(
       const hide = action === "Unpublish"
       await fireEvent.input(
         screen.getByLabelText(
-          hide ? "Reason for unpublishing (required)" : "Reason for removal"
+          hide
+            ? "Reason for unpublishing (required)"
+            : "Reason for removal (required)"
         ),
         {
           target: { value: "Reason" },
@@ -279,9 +281,12 @@ test("requires a moderator removal reason and refreshes the remaining thread", a
   )
   const remove = screen.getByRole("button", { name: "Remove comment" })
   expect(remove).toBeDisabled()
-  await fireEvent.input(screen.getByLabelText("Reason for removal"), {
-    target: { value: ` ${reason} ` },
-  })
+  await fireEvent.input(
+    screen.getByLabelText("Reason for removal (required)"),
+    {
+      target: { value: ` ${reason} ` },
+    }
+  )
   await fireEvent.click(remove)
 
   expect(deleteComment).toHaveBeenCalledWith(held.id, reason)
@@ -842,4 +847,128 @@ test("returns focus on unpublish cancellation and clears the reason when access 
   await fireEvent.click(open())
   expect(row.getByRole("textbox")).toBeEnabled()
   expect(row.getByRole("textbox")).toHaveValue("")
+})
+
+test("confirms an author's deletion, restores focus on dismissal, and keeps visible replies", async () => {
+  const request = Promise.withResolvers<ServerResponse<string>>()
+  vi.mocked(getOneDiscussion)
+    .mockResolvedValueOnce(discussion(comment, child))
+    .mockResolvedValue(
+      discussion({ ...comment, text: null, dateDeleted: new Date() }, child)
+    )
+  vi.mocked(deleteComment).mockReturnValueOnce(request.promise)
+  showDiscussion(author)
+  await screen.findByText(comment.text!)
+  await openMenu(comment.text!)
+  const trigger = rowFor(comment.text!).getByRole("button", { name: "Delete" })
+  await fireEvent.click(trigger)
+  const modal = within(screen.getByRole("dialog", { name: "Delete comment" }))
+  expect(modal.getByRole("button", { name: "Cancel" })).toHaveFocus()
+  expect(modal.queryByRole("textbox")).toBeNull()
+  expect(modal.getByText(/Visible replies/)).toBeVisible()
+  await fireEvent.click(modal.getByRole("button", { name: "Cancel" }))
+  expect(trigger).toHaveFocus()
+  expect(deleteComment).not.toHaveBeenCalled()
+  await fireEvent.click(trigger)
+  const submit = screen.getByRole("button", { name: "Delete comment" })
+  await fireEvent.click(submit)
+  expect(submit).toBeDisabled()
+  await fireEvent.click(submit)
+  expect(deleteComment).toHaveBeenCalledExactlyOnceWith(comment.id, undefined)
+  request.resolve(success("Comment deleted", 202))
+  await screen.findByText(/Comment unavailable/)
+  expect(screen.queryByRole("dialog")).toBeNull()
+  expect(document.getElementById(comment.id)).toHaveFocus()
+  expect(screen.getByText(child.text!)).toBeVisible()
+})
+
+test("allows only focused, empty, non-composing replies to handle Escape", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment, child))
+  showDiscussion(author)
+  await screen.findByText(child.text!)
+  const trigger = (text: string) =>
+    rowFor(text).getByRole("button", { name: "Reply" })
+  await fireEvent.click(trigger(child.text!))
+  const field = screen.getByPlaceholderText("Your reply")
+  expect(field).toHaveFocus()
+  const escape = { key: "Escape" }
+  await fireEvent.keyDown(field, { ...escape, isComposing: true })
+  expect(field).toHaveFocus()
+  await fireEvent.input(field, { target: { value: "Typing" } })
+  await fireEvent.keyDown(field, escape)
+  expect(field).toHaveValue("Typing")
+  await fireEvent.input(field, { target: { value: "" } })
+  const cancel = screen.getByRole("button", { name: "Cancel" })
+  cancel.focus()
+  await fireEvent.keyDown(cancel, escape)
+  expect(field).toBeInTheDocument()
+  await openMenu(comment.text!)
+  await fireEvent.click(
+    rowFor(comment.text!).getByRole("button", { name: "Delete" })
+  )
+  field.focus()
+  await fireEvent.keyDown(field, escape)
+  expect(field).toBeInTheDocument()
+  const modal = screen.getByRole("dialog")
+  await fireEvent.keyDown(modal, escape)
+  expect(screen.queryByRole("dialog")).toBeNull()
+  field.focus()
+  await fireEvent.keyDown(field, escape)
+  expect(field).not.toBeInTheDocument()
+  expect(trigger(child.text!)).toHaveFocus()
+  expect(deleteComment).not.toHaveBeenCalled()
+})
+
+test("restores focus on immediate cancellation and gives the latest reply exclusive focus", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment, child))
+  showDiscussion(author)
+  await screen.findByText(child.text!)
+  const trigger = (text: string) =>
+    rowFor(text).getByRole("button", { name: "Reply" })
+  await fireEvent.click(trigger(comment.text!))
+  const field = screen.getByPlaceholderText("Your reply")
+  expect(field).toHaveFocus()
+  await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+  expect(trigger(comment.text!)).toHaveFocus()
+  await fireEvent.click(trigger(comment.text!))
+  await fireEvent.input(screen.getByPlaceholderText("Your reply"), {
+    target: { value: "A draft" },
+  })
+  await fireEvent.click(trigger(child.text!))
+  const active = screen.getByPlaceholderText("Your reply")
+  expect(active).toHaveFocus()
+  expect(active).toHaveValue("")
+  expect(active.closest("li")?.id).toBe(child.id)
+  expect(postComment).not.toHaveBeenCalled()
+})
+
+test("drops a pending removal and its private reason when moderator access ends", async () => {
+  const request = Promise.withResolvers<ServerResponse<string>>()
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment))
+  vi.mocked(deleteComment).mockReturnValueOnce(request.promise)
+  const { rerender } = showDiscussion(moderator)
+  await screen.findByText(comment.text!)
+  await openMenu(comment.text!)
+  await fireEvent.click(screen.getByRole("button", { name: "Remove" }))
+  await fireEvent.input(
+    screen.getByLabelText("Reason for removal (required)"),
+    {
+      target: { value: "Private reason" },
+    }
+  )
+  await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
+  expect(deleteComment).toHaveBeenCalledExactlyOnceWith(
+    comment.id,
+    "Private reason"
+  )
+  await rerender({ currentUser: author, viewerRevision: 1 })
+  expect(screen.queryByRole("dialog")).toBeNull()
+  expect(screen.queryByDisplayValue("Private reason")).toBeNull()
+  request.resolve(success("Comment deleted", 202))
+  await request.promise
+  await screen.findByText(comment.text!)
+  await openMenu(comment.text!)
+  expect(screen.getByRole("button", { name: "Delete" })).toBeVisible()
+  expect(screen.queryByRole("button", { name: "Remove" })).toBeNull()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(2)
 })

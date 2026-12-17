@@ -97,7 +97,10 @@
 
   const isRoot = depth === 0
 
-  let isEnteringRemovalReason = false
+  let confirming = false
+  let submitted = false
+  let deleteButton: HTMLButtonElement
+  let replyButton: HTMLButtonElement
   let removalReason = ""
   let isEditing = false
   let openMenu: {
@@ -135,7 +138,7 @@
     isHiding = false
     closeHoldForm()
     removalReason = ""
-    isEnteringRemovalReason = false
+    confirming = false
     isEditing = false
     openMenu = undefined
   }
@@ -143,11 +146,6 @@
 
   let commentBodyHeight = 74
   let commentBodyRef
-  // Because these comments are in a list, Svelte seems to get
-  // confused about local variables when one is deleted. This
-  // "refs" object keeps them sorted by id.
-  let refs = {}
-
   let canEdit: (comment: Comment) => boolean
   let canDelete: (comment: Comment) => boolean
   const renderMarkdownSafely = (render: CommentMarkdownRenderer, source: string) => {
@@ -260,32 +258,76 @@
 
   const onCloseCommentInput = onOpenCommentInput("")
 
+  // Animate only the occupied space. Replace the form synchronously so an
+  // outgoing editor never receives keystrokes or captures the next click.
+  let movement: Animation
+  let replying = false
+  const resizeReply = async (opening: boolean) => {
+    if (replying === opening) return
+    replying = opening
+    const body = commentBodyRef
+    const before = body?.offsetHeight
+    movement?.cancel()
+    if (!body?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    await tick()
+    if (replying === opening && body.isConnected)
+      movement = body.animate(
+        [{height: before + "px"}, {height: body.offsetHeight + "px"}],
+        {id: "reply", duration: 180, easing: "ease-out"}
+      )
+  }
+  $: resizeReply(showReply === comment.id && !isEditing)
+
+  // An independently scrolling thread can keep its own anchor while the
+  // top-level composer above it changes the document scroll position.
+  const switchReply = async (opening: boolean) => {
+    const body = commentBodyRef
+    const top = body.getBoundingClientRect().top
+    onOpenCommentInput(opening ? comment.id : "")()
+    await tick()
+    await tick()
+    if (!opening) replyButton?.focus({ preventScroll: true })
+    const shift = body.getBoundingClientRect().top - top
+    if (shift && body.isConnected) window.scrollBy(0, shift)
+  }
+
   const onCommentUpdated = (updated: Comment) => {
     isEditing = false
     onUpdateSuccess(updated)
   }
 
-  const deleteCurrentComment = (reason?: string) => {
-    commentBodyHeight = refs[comment.id] ?? 74
-    onDeleteCommentClick(comment.id, reason)()
+  const showConfirmation = (dialog: HTMLDialogElement) => {
+    dialog.onkeydown = event => {
+      if (event.key === "Escape" && !event.isComposing) {
+        event.preventDefault()
+        return dismiss()
+      }
+      if (event.key !== "Tab") return
+      event.preventDefault()
+      const controls = Array.from(dialog.querySelectorAll<HTMLElement>(":enabled"))
+      const i = controls.indexOf(document.activeElement as HTMLElement)
+      controls[(i + (event.shiftKey ? -1 : 1) + controls.length) % controls.length]?.focus()
+    }
+    dialog.showModal()
+    dialog.querySelector("button")?.focus()
   }
 
-  const onDeleteClick = () => {
-    if (own) deleteCurrentComment()
-    else isEnteringRemovalReason = true
+  const dismiss = async () => {
+    if (isDeleting) return
+    confirming = false
+    removalReason = ""
+    await tick()
+    deleteButton?.focus()
   }
 
-  const onRemove = () => {
-    const reason = removalReason.trim()
-    if (!reason) return
-    // A confirmed deletion replaces the row. A failed one leaves the draft.
-    deleteCurrentComment(reason)
+  const confirmDeletion = () => {
+    if (isDeleting || !canDelete(comment) || (!own && !removalReason.trim())) return
+    submitted = true
+    onDeleteCommentClick(comment.id, own ? undefined : removalReason.trim(), commentBodyRef)()
   }
 
   onMount(() => {
-    const { offsetHeight, clientHeight } = commentBodyRef ?? {}
-    commentBodyHeight = offsetHeight ?? clientHeight ?? 74
-    refs = { ...refs, [comment.id]: commentBodyHeight }
+    commentBodyHeight = commentBodyRef?.offsetHeight ?? 74
   })
 
   $: {
@@ -314,6 +356,11 @@
     openMenu = undefined
   }
 
+  $: if (!openMenu && confirming) {
+    confirming = false
+    removalReason = ""
+  }
+
   const closeActions = (event: KeyboardEvent) => {
     if (openMenu && event.key === "Escape") {
       openMenu = undefined
@@ -332,6 +379,25 @@
   class:is-open={showReply === comment.id}
   class:is-rtl={isRtl(comment.text)}
 >
+  {#if confirming}
+    <dialog aria-label={deletion + " comment"} use:showConfirmation on:cancel|preventDefault={dismiss}>
+      <h3>{deletion} comment</h3>
+      <p>The comment text will be removed. Visible replies will stay in the thread.</p>
+      {#if !own}
+        <p>Only the original author and moderators can see the reason.</p>
+        <label>
+          Reason for removal (required)
+          <textarea dir="auto" bind:value={removalReason} required disabled={isDeleting}></textarea>
+        </label>
+      {/if}
+      {#if submitted && deleteError}<p role="alert">{deleteError}</p>{/if}
+      <div class="button-row">
+        <button disabled={isDeleting} on:click={dismiss}>Cancel</button>
+        <button class="confirm-delete" disabled={isDeleting || (!own && !removalReason.trim())}
+          on:click={confirmDeletion}>{deletion} comment</button>
+      </div>
+    </dialog>
+  {/if}
   {#if isDeleting && !comment.dateDeleted}
     <SkeletonCommentDelete commentHeight={commentBodyHeight} />
   {:else if comment.dateDeleted}
@@ -391,9 +457,6 @@
       {#if holdError}
         <p role="alert">{holdError}</p>
       {/if}
-      {#if deleteError}
-        <p role="alert">{deleteError}</p>
-      {/if}
       {#if isEditing}
         <CommentEdit
           placeholder="Your edit"
@@ -424,16 +487,7 @@
           {/await}
         </div>
       {/if}
-      {#if isEnteringRemovalReason}
-        <form on:submit|preventDefault={onRemove}>
-          <label>
-            Reason for removal
-            <textarea bind:value={removalReason} required></textarea>
-          </label>
-          <button type="submit" disabled={!removalReason.trim()}>Remove comment</button>
-          <button type="button" on:click={() => { isEnteringRemovalReason = false; removalReason = "" }}>Cancel</button>
-        </form>
-      {:else if isEnteringHoldReason && canHide}
+      {#if isEnteringHoldReason && canHide}
         <form class="comment-hold-form" on:submit|preventDefault={onHide}>
           <p>Unpublish takes this comment out of public view. Choose Publish to restore it.</p>
           <p>Only the original author and moderators can see the reason.</p>
@@ -454,10 +508,9 @@
         <CommentInput
           {authService}
           placeholder="Your reply"
-          autofocus={isRoot ? true : false}
           commentId={comment.id}
           {currentUser}
-          onCancel={onCloseCommentInput}
+          onCancel={() => switchReply(false)}
           on:posted={onPostSuccess}
         />
       {:else if !isEditing}
@@ -467,9 +520,16 @@
         >
           {#if !isHeld}
             <button
-              on:click={onOpenCommentInput(comment.id)}
+              bind:this={replyButton}
+              on:pointerdown={event => {
+                // An earlier reply can move this button between press and release.
+                const button = event.currentTarget
+                if (button.closest(".simple-comment-discussion")?.getAnimations({ subtree: true }).some(animation => animation.id === "reply"))
+                  button.setPointerCapture(event.pointerId)
+              }}
+              on:click={() => switchReply(true)}
               class="comment-reply-button"
-              title="Click REPLY to reply to this comment"
+              title="Reply to this comment"
             >
               Reply
             </button>
@@ -501,7 +561,8 @@
               {#if canDelete(comment)}
                 <button
                   on:keydown={closeActions}
-                  on:click={onDeleteClick}
+                  bind:this={deleteButton}
+                  on:click={() => { submitted = false; confirming = true }}
                   class="comment-delete-button"
                   title={deletion + " this comment"}
                 >

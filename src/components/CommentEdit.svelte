@@ -116,6 +116,6 @@
         Cancel
       </button>
     {/if}
-    <button class="comment-update-button" type="submit">Update comment</button>
+    <button class="comment-update-button" type="submit">Save changes</button>
   </div>
 </form>

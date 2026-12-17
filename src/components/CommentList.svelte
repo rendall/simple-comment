@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Comment, User } from "../lib/simple-comment-types"
-  import { createEventDispatcher } from "svelte"
+  import { createEventDispatcher, tick } from "svelte"
   import { isResponseOk } from "../frontend-utilities"
   import { useMachine } from "@xstate/svelte"
   import { commentDeleteMachine } from "../lib/commentDelete.xstate"
@@ -41,7 +41,16 @@
     dispatch("reply", { commentId })
   }
 
-  const onDeleteCommentClick = (commentId: string, reason?: string) => () => {
+  let nextFocus: HTMLElement[]
+  const onDeleteCommentClick = (commentId: string, reason: string | undefined, body: HTMLElement) => () => {
+    const row = body.parentElement!
+    nextFocus = [
+      row.matches(".has-replies") && row,
+      row.nextElementSibling,
+      row.previousElementSibling,
+      row.parentElement!.closest("li.comment"),
+      row.closest(".simple-comment-discussion"),
+    ].filter(Boolean) as HTMLElement[]
     deleteError = undefined
     send({ type: "DELETE", commentId, reason })
   }
@@ -60,6 +69,12 @@
       if (isResponseOk(response)) {
         dispatch("delete", { commentId })
         send("SUCCESS")
+        await tick()
+        const next = nextFocus.find(node => node.isConnected)
+        if (viewer === getViewerRevision() && next) {
+          next.tabIndex = -1
+          next.focus({ preventScroll: true })
+        }
       } else throw response
     } catch (error) {
       if (viewer !== getViewerRevision()) return send("RESET")
@@ -92,16 +107,8 @@
     send({ type: "RESET" })
   }
 
-  $: {
-    const stateHandlers: [string, () => void][] = [
-      ["deleting", deletingStateHandler],
-      ["error", errorStateHandler],
-    ]
-
-    stateHandlers.forEach(([stateValue, stateHandler]) => {
-      if ($state.value === stateValue) stateHandler()
-    })
-  }
+  $: if ($state.matches("deleting")) void deletingStateHandler()
+  $: if ($state.matches("error")) errorStateHandler()
 </script>
 
 <ul class="comment-replies" class:is-root={isRoot} class:is-deep={depth > 4}>
