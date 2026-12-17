@@ -30,7 +30,7 @@ export const toSlug = (x: string) => {
 // in local environment config, following example.env.
 const SIMPLE_COMMENT_API_URL = process.env.SIMPLE_COMMENT_API_URL
 
-const getSimpleCommentURL = () => {
+export const getSimpleCommentURL = () => {
   if (SIMPLE_COMMENT_API_URL === undefined)
     throw new Error("Simple comment URL is not set (SIMPLE_COMMENT_API_URL)")
   else return SIMPLE_COMMENT_API_URL
@@ -355,7 +355,9 @@ export const isValidEmail = (email: string) => {
 }
 
 //  Return the response with the body field read and resolved
-const resolveBody = async <T>(res: Response): Promise<ServerResponse<T>> => {
+export const resolveBody = async <T>(
+  res: Response
+): Promise<ServerResponse<T>> => {
   const textRes = res.clone()
   //TODO: return a "content-type" header from the server to obviate this check
   const body = await res

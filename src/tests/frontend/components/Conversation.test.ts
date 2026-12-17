@@ -1,0 +1,214 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte"
+import { beforeEach, expect, test, vi } from "vitest"
+import { tick } from "svelte"
+import * as api from "../../../apiClient"
+import { createAuthService } from "../../../lib/auth-service"
+import type {
+  User,
+  Comment,
+  Discussion,
+} from "../../../lib/simple-comment-types"
+import Conversation from "../../../entry/Conversation.svelte"
+
+vi.mock("../../../apiClient", async orig => ({
+  ...(await orig<typeof import("../../../apiClient")>()),
+  getOneDiscussion: vi.fn(),
+  createNewTopic: vi.fn(),
+  deleteComment: vi.fn(),
+  approveComment: vi.fn(),
+  postComment: vi.fn(),
+}))
+vi.mock("../../../frontend-utilities", async orig => ({
+  ...(await orig<typeof import("../../../frontend-utilities")>()),
+  idIconDataUrl: () => "data:image/png;base64,",
+}))
+
+const moderator: User = {
+  id: "moderator",
+  name: "Moderator",
+  email: "staff@example.test",
+  isModerator: true,
+  privilege: 1,
+}
+const author = { id: "author", name: "Reader" }
+const when = new Date()
+const parent: Comment = {
+  id: "parent",
+  text: "Parent comment",
+  user: author,
+  dateCreated: when,
+  parentId: "book",
+}
+const target: Comment = {
+  ...parent,
+  id: "held",
+  text: "Review this text",
+  parentId: parent.id,
+  isApproved: false,
+  heldReason: "Link",
+}
+const child: Comment = {
+  ...parent,
+  id: "child",
+  text: "Follow-up comment",
+  parentId: target.id,
+}
+const success = <T>(body: T) => ({
+  ok: true as const,
+  status: 200,
+  statusText: "OK",
+  body,
+})
+const discussion = (...replies: Comment[]) =>
+  success<Discussion>({
+    id: "book",
+    title: "Book reviews",
+    dateCreated: when,
+    isLocked: false,
+    replies,
+  })
+const read = vi.mocked(api.getOneDiscussion)
+const open = (
+  props: Partial<{
+    commentId: string
+    onAccessLost: () => void
+    getViewerRevision: () => number
+  }> = {}
+) =>
+  render(Conversation, {
+    currentUser: moderator,
+    authService: createAuthService({ initialUser: moderator }),
+    viewerRevision: 1,
+    getViewerRevision: () => 1,
+    discussionId: "book",
+    ...props,
+  })
+const more = async (text: string) => {
+  const row = within((await screen.findByText(text)).closest("article")!)
+  await fireEvent.click(row.getByRole("button", { name: /more options/ }))
+  return row
+}
+beforeEach(() => {
+  vi.resetAllMocks()
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  Element.prototype.animate ??= vi.fn(() => ({
+    cancel() {},
+    finished: Promise.resolve(),
+  })) as never
+})
+test("a missing discussion stays unavailable without a creation request", async () => {
+  read.mockRejectedValueOnce({ status: 404, body: "Topic 'book' not found" })
+  open()
+  expect(await screen.findByRole("alert")).toHaveTextContent(/unavailable/i)
+  expect(api.createNewTopic).not.toHaveBeenCalled()
+  expect(screen.queryByRole("textbox")).toBeNull()
+})
+test("keeps the reviewed reply highlighted with its ancestors and descendants after approval", async () => {
+  read
+    .mockResolvedValueOnce(discussion(parent, target, child))
+    .mockResolvedValue(
+      discussion(parent, { ...target, isApproved: true }, child)
+    )
+  vi.mocked(api.approveComment).mockResolvedValue(success("Comment approved"))
+  open({ commentId: target.id })
+  await screen.findByText(child.text!)
+  const selected = document.getElementById("held")!
+  expect(selected).toHaveAttribute("aria-current", "true")
+  expect(document.activeElement).toBe(selected)
+  expect(document.getElementById("parent")).toContainElement(selected)
+  expect(selected).toContainElement(document.getElementById("child"))
+  expect(screen.queryByPlaceholderText("Your comment")).toBeNull()
+  const row = await more(target.text!)
+  await fireEvent.click(row.getByRole("button", { name: "Approve" }))
+  await screen.findByText("This comment is now published.")
+  expect(api.approveComment).toHaveBeenCalledWith(target.id, target.text)
+  expect(document.getElementById("held")).toBe(selected)
+  expect(selected).toHaveAttribute("aria-current", "true")
+  expect(screen.getByText(target.text!)).toBeVisible()
+  expect(screen.getByText(child.text!)).toBeVisible()
+})
+test("keeps the reason on a failed deletion and the selected row on success", async () => {
+  read
+    .mockResolvedValueOnce(discussion(parent, target))
+    .mockResolvedValue(discussion(parent))
+  vi.mocked(api.deleteComment)
+    .mockRejectedValueOnce({ status: 503 })
+    .mockResolvedValueOnce(success("Deleted"))
+  open({ commentId: target.id })
+  const row = await more(target.text!)
+  await fireEvent.click(row.getByRole("button", { name: "Delete" }))
+  await fireEvent.input(screen.getByLabelText("Reason for removal"), {
+    target: { value: "Private reason" },
+  })
+  await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "could not be deleted"
+  )
+  expect(screen.getByLabelText("Reason for removal")).toHaveValue(
+    "Private reason"
+  )
+  await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+  expect(screen.getByText("Comment deleted.")).toBeVisible()
+  expect(screen.queryByText(target.text!)).not.toBeInTheDocument()
+  expect(document.getElementById("held")).toHaveTextContent(/deleted/i)
+})
+test("a rejected reply survives another row’s moderation refresh", async () => {
+  read
+    .mockResolvedValueOnce(discussion(parent, target))
+    .mockResolvedValue(
+      discussion({ ...parent }, { ...target, isApproved: true })
+    )
+  vi.mocked(api.approveComment).mockResolvedValue(success("Approved"))
+  vi.mocked(api.postComment).mockRejectedValueOnce({ status: 503 })
+  open()
+  await screen.findByText(parent.text!)
+  await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
+  await fireEvent.input(screen.getByPlaceholderText("Your reply"), {
+    target: { value: "Unsaved reply" },
+  })
+  await fireEvent.click(screen.getByRole("button", { name: "Add comment" }))
+  await screen.findByRole("alert")
+  const row = await more(target.text!)
+  await fireEvent.click(row.getByRole("button", { name: "Approve" }))
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+  expect(screen.getByPlaceholderText("Your reply")).toHaveValue("Unsaved reply")
+  expect(api.postComment).toHaveBeenCalledTimes(1)
+})
+test("discards a late discussion response from a previous viewer", async () => {
+  const pending = Promise.withResolvers<ReturnType<typeof discussion>>()
+  read.mockReturnValueOnce(pending.promise)
+  let revision = 1
+  open({ getViewerRevision: () => revision })
+  revision++
+  pending.resolve(discussion(parent, target))
+  await pending.promise
+  await tick()
+  expect(screen.queryByText(target.text!)).not.toBeInTheDocument()
+})
+
+test.each([401, 403])(
+  "a %s on a nested approval clears private details and requests a session check",
+  async status => {
+    read.mockResolvedValueOnce(discussion(parent, target, child))
+    vi.mocked(api.approveComment).mockRejectedValueOnce({ status })
+    const onAccessLost = vi.fn()
+    open({ commentId: target.id, onAccessLost })
+    const row = await more(target.text!)
+    await fireEvent.click(row.getByRole("button", { name: "Approve" }))
+    await waitFor(() => expect(onAccessLost).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText(target.text!)).toBeNull()
+    expect(screen.queryByText(child.text!)).toBeNull()
+    expect(read).toHaveBeenCalledTimes(1)
+  }
+)

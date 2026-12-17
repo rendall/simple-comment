@@ -1,0 +1,228 @@
+<script lang="ts">
+  import { onDestroy, tick } from "svelte"
+  import type { AuthService } from "../lib/auth-service"
+  import { Privilege, type User } from "../lib/simple-comment-types"
+  import { getPublicErrorMessage } from "../lib/public-error"
+  import { getTopicPage, type TopicPage, type TopicSort } from "./topic-browser"
+  import Conversation from "./Conversation.svelte"
+  import CreateDiscussion from "./CreateDiscussion.svelte"
+  import DiscussionIdentifier from "./DiscussionIdentifier.svelte"
+
+  export let authService: AuthService
+  export let currentUser: User
+  export let viewerRevision: number
+  export let getViewerRevision: () => number
+  export let hash: string
+  export let onAccessLost: () => void
+
+  const listRoute = "#discussions"
+  const href = (id: string) => listRoute + "/" + encodeURIComponent(id)
+  const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" })
+  let search = ""
+  const defaultQuery = { q: "", sort: "newest" as TopicSort, page: 1, limit: 25 }
+  let query = defaultQuery
+  let results: TopicPage | undefined
+  let failure = ""
+  let loading = false
+  let generation = 0
+  let resultArea: HTMLElement
+  let returnTo: { id: string; top: number } | undefined
+  let refreshOnReturn = false
+  $: canCreate = currentUser.isAdmin &&
+    (currentUser.privilege === Privilege.Admin || currentUser.privilege === Privilege.Owner)
+
+  const accessLost = () => {
+    generation++
+    search = ""
+    query = defaultQuery
+    results = returnTo = undefined
+    refreshOnReturn = loading = false
+    failure = ""
+    onAccessLost()
+  }
+
+  const load = async (next: typeof query, focus = true) => {
+    query = next
+    failure = ""
+    loading = true
+    results = undefined
+    const read = ++generation
+    const current = () => read === generation && viewerRevision === getViewerRevision()
+    try {
+      const data = await getTopicPage(next)
+      if (current()) results = data
+    } catch (error) {
+      if (!current()) return
+      const status = (error as {status?: number})?.status
+      if (status === 401 || status === 403) accessLost()
+      failure = getPublicErrorMessage(error, "discussion")
+    } finally {
+      if (current()) {
+        loading = false
+        await tick()
+        if (focus && current()) resultArea?.focus()
+      }
+    }
+  }
+
+  const submit = () => load({ ...query, q: search.trim(), page: 1 })
+  const clear = () => {
+    search = ""
+    void submit()
+  }
+  const savePosition = (id: string) => {
+    returnTo = { id, top: window.scrollY }
+  }
+  const openNewTopic = (id: string) => {
+    savePosition(id)
+    refreshOnReturn = true
+    location.hash = href(id)
+  }
+
+  // The list lives for this viewer and section only. Neither search text nor
+  // private summaries go into history or browser storage.
+  const enter = async (route: string) => {
+    if (route !== listRoute) return
+    if (refreshOnReturn || (!results && !failure && !loading)) {
+      refreshOnReturn = false
+      await load(query, false)
+    }
+    await tick()
+    const position = returnTo
+    if (!resultArea || !position || hash !== listRoute) return
+    const row = Array.from(resultArea.querySelectorAll("a"))
+      .find(link => link.hash === href(position.id))
+    ;(row ?? resultArea).focus({ preventScroll: true })
+    window.scrollTo(0, position.top)
+  }
+  $: void enter(hash)
+  $: discussionId = /^#discussions\/([a-z0-9-]+)$/.exec(hash)?.[1]
+  onDestroy(() => { generation++ })
+</script>
+
+{#if hash === listRoute}
+  <form role="search" on:submit|preventDefault={submit}>
+    <label for="discussion-search">Search by title or identifier</label>
+    <div class="search">
+      <input id="discussion-search" type="search" maxlength="100" bind:value={search}
+        aria-describedby="discussion-search-tip" />
+      <button class="submit" type="submit">Search</button>
+      {#if search || query.q}
+        <button type="button" on:click={clear}>Clear search</button>
+      {/if}
+    </div>
+    <small id="discussion-search-tip">Matches any part of the title or identifier, ignoring case.</small>
+  </form>
+  <div class="tools">
+    <label>Sort by
+      <select value={query.sort} on:change={event =>
+        load({ ...query, page: 1, sort: event.currentTarget.value as TopicSort })}>
+        <option value="newest">Newest created</option>
+        <option value="oldest">Oldest created</option>
+        <option value="title">Title A–Z</option>
+      </select>
+    </label>
+  </div>
+  {#if canCreate}
+    <CreateDiscussion onOpen={openNewTopic} onAccessLost={accessLost} />
+  {/if}
+  <section bind:this={resultArea} class="results" tabindex="-1" aria-label="Discussion results">
+    {#if loading}
+      <p role="status">Loading discussions…</p>
+    {:else if failure}
+      <p role="alert">{failure}</p>
+      <button on:click={() => load(query)}>Try again</button>
+    {:else if results}
+      {#if results.items.length}
+        <ul>
+          {#each results.items as topic (topic.id)}
+            <li>
+              <a href={href(topic.id)} on:click={() => savePosition(topic.id)}>
+                <span>
+                  <strong dir="auto">{topic.title || "Untitled discussion"}</strong>
+                  <code>{topic.id}</code>
+                </span>
+                {#if topic.isLocked}<span class="lock">Locked</span>{/if}
+                <time datetime={topic.dateCreated}>{date.format(new Date(topic.dateCreated))}</time>
+              </a>
+            </li>
+          {/each}
+        </ul>
+      {:else if query.page > 1}
+        <p role="status">There are no more discussions on this page.</p>
+      {:else if query.q}
+        <p role="status">No discussions match “{query.q}”.</p>
+      {:else}
+        <p role="status">There are no discussions yet.</p>
+      {/if}
+      {#if results.hasMore || query.page > 1}
+        <nav aria-label="Discussion pages">
+          <button disabled={query.page <= 1} on:click={() => load({ ...query, page: query.page - 1 })}>Previous</button>
+          <span>Page {query.page}</span>
+          <button disabled={!results.hasMore || query.page >= 10000} on:click={() => load({ ...query, page: query.page + 1 })}>Next</button>
+        </nav>
+      {/if}
+    {/if}
+  </section>
+{:else}
+  <a class="return" href={listRoute}>← Back to discussions</a>
+  {#if discussionId}
+    {#key discussionId}
+      <Conversation
+        {authService} {currentUser} {viewerRevision} {getViewerRevision}
+        {discussionId} onAccessLost={accessLost}
+      >
+        {#if canCreate}
+          <DiscussionIdentifier {discussionId} />
+        {:else}
+          <code>{discussionId}</code>
+        {/if}
+      </Conversation>
+    {/key}
+  {:else}
+    <p role="alert">This discussion identifier is invalid.</p>
+  {/if}
+{/if}
+
+<style>
+  form, .tools { margin: 0 0 1rem; }
+  .search, .tools, .tools label, nav, li a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .search { margin: 0.25rem 0; }
+  input, button, select {
+    box-sizing: border-box;
+    background: white;
+    color: inherit;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.8rem;
+    font: inherit;
+    max-width: 100%;
+    border: 1px solid #9db8d3;
+    border-radius: 0.45rem;
+  }
+  input { flex: 1 1 15rem; min-width: 0; }
+  button, select { cursor: pointer; }
+  button, a { color: #125fae; }
+  button:disabled { cursor: default; opacity: 0.55; }
+  button:enabled:hover, li a:hover { background: #edf6ff; }
+  .submit, .submit:enabled:hover { background: #136ac2; color: white; border-color: #136ac2; }
+  .submit:enabled:hover { background: #0e559f; }
+  .return { display: inline-block; padding-block: 0.5rem; }
+  .results { margin: 1rem 0; scroll-margin-top: 1rem; overflow-wrap: anywhere; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { border-top: 1px solid #d5e5f4; }
+  li:last-child { border-bottom: 1px solid #d5e5f4; }
+  li a { padding: 0.8rem 0.35rem; text-decoration: none; }
+  li a:hover strong { text-decoration: underline; }
+  li a span:first-child { flex: 1 1 16rem; min-width: 0; }
+  code { display: block; font-size: 0.925rem; overflow-wrap: anywhere; }
+  code, time, small { color: #4a637c; }
+  time { font-size: 0.95rem; }
+  .lock { background: #edf6ff; padding: 0.1rem 0.5rem; color: #184a80; border-radius: 0.3rem; font-size: 0.9rem; }
+  nav { margin-top: 1rem; justify-content: space-between; }
+  [role="alert"] { color: #983d2c; }
+</style>

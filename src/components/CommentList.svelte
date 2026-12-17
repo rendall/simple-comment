@@ -7,7 +7,7 @@
   import { deleteComment } from "../apiClient"
   import CommentDisplay from "./CommentDisplay.svelte"
   import type { AuthService } from "../lib/auth-service"
-  import { useViewerRevision } from "../lib/discussion-viewer"
+  import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
 
   export let currentUser: User | undefined
   export let authService: AuthService
@@ -19,6 +19,7 @@
 
   const { state, send } = useMachine(commentDeleteMachine)
   const getViewerRevision = useViewerRevision()
+  const writeFailed = useWriteFailure()
   let deleteErrorId: string | undefined
 
   //TODO: Loosen tight coupling of CommentDisplay and CommentList
@@ -58,9 +59,10 @@
       if (isResponseOk(response)) {
         dispatch("delete", { commentId })
         send("SUCCESS")
-      } else send({ type: "ERROR", error: response })
+      } else throw response
     } catch (error) {
       if (viewer !== getViewerRevision()) return send("RESET")
+      writeFailed?.(error)
       send({ type: "ERROR", error })
     }
   }

@@ -1,0 +1,365 @@
+<script lang="ts">
+  import { onDestroy, tick } from "svelte"
+  import { approveComment } from "../apiClient"
+  import type { AuthService } from "../lib/auth-service"
+  import {
+    heldCursor,
+    type HeldComment,
+    type HeldFilter,
+    type HeldOrder,
+    type HeldPage,
+  } from "../lib/held-comments"
+  import { readServerError } from "../lib/public-error"
+  import type { User } from "../lib/simple-comment-types"
+  import Conversation from "./Conversation.svelte"
+  import { getHeldComments } from "./held-client"
+
+  export let authService: AuthService
+  export let currentUser: User
+  export let viewerRevision: number
+  export let getViewerRevision: () => number
+  export let hash: string
+  export let onAccessLost: () => void
+
+  const empty = {
+    automatic: "No comments are awaiting review.",
+    manual: "No comments are manually hidden.",
+    all: "No comments are held.",
+  }
+  const routeFor = (item: HeldComment) =>
+    `#review/${encodeURIComponent(item.topic?.id ?? "_")}/${encodeURIComponent(item.id)}`
+
+  let held: HeldFilter = "automatic"
+  let order: HeldOrder = "oldest"
+  let cursors: (string | undefined)[] = [undefined]
+  let page: HeldPage | undefined
+  let selected: HeldComment | undefined
+  let position: { id: string; index: number; top: number } | undefined
+  let queue: HTMLDivElement
+  let phase: "loading" | "ready" | "failed" | "advancing" | "approving" | "denied" = "loading"
+  let status = ""
+  let error = ""
+  let actionId = ""
+
+  // Only the active viewer's latest operation owns the displayed result.
+  let generation = 0
+  onDestroy(() => { generation++ })
+  const owns = (operation: number) =>
+    generation === operation && getViewerRevision() === viewerRevision
+
+  const clearReview = () => {
+    generation++
+    page = undefined
+    selected = undefined
+    position = undefined
+    cursors = [undefined]
+    status = error = actionId = ""
+    phase = "denied"
+    onAccessLost()
+  }
+
+  const lostAccess = (cause: unknown) => {
+    const { status } = readServerError(cause)
+    if (status !== 401 && status !== 403) return false
+    clearReview()
+    return true
+  }
+
+  const restore = async (target: typeof position, operation: number) => {
+    await tick()
+    if (!owns(operation) || !queue) return
+    const rows = [...queue.querySelectorAll<HTMLElement>("article")]
+    const row = rows.find(element => element.dataset.comment === target?.id)
+      ?? rows[Math.min(target?.index ?? 0, rows.length - 1)]
+    const focus = row ?? queue
+    if (target) {
+      focus.focus({ preventScroll: true })
+      window.scrollTo(0, target.top)
+    } else {
+      focus.focus()
+    }
+  }
+
+  const loadPage = async (restoreFocus = false, conflictId = "") => {
+    const operation = ++generation
+    phase = "loading"
+    page = undefined
+    status = error = actionId = ""
+    try {
+      const result = await getHeldComments({
+        held, order, after: cursors[cursors.length - 1],
+      })
+      if (!owns(operation)) return
+      page = result
+      phase = "ready"
+      if (conflictId) {
+        if (result.items.some(item => item.id === conflictId)) {
+          actionId = conflictId
+          error = "This comment changed. Review the current text before approving it."
+        } else {
+          status = "The comment changed and is no longer on this page."
+        }
+      }
+      if (restoreFocus) await restore(position, operation)
+      if (owns(operation)) position = undefined
+    } catch (cause) {
+      if (!owns(operation) || lostAccess(cause)) return
+      phase = "failed"
+    }
+  }
+
+  const restart = (filter: HeldFilter, sort: HeldOrder) => {
+    held = filter
+    order = sort
+    cursors = [undefined]
+    position = undefined
+    void loadPage()
+  }
+
+  const turn = (after?: string) => {
+    cursors = after ? [...cursors, after] : cursors.slice(0, -1)
+    void loadPage(true)
+  }
+
+  const approve = async (item: HeldComment, index: number) => {
+    if (phase !== "ready") return
+    const operation = ++generation
+    phase = "approving"
+    actionId = item.id
+    status = error = ""
+    const target = { id: item.id, index, top: window.scrollY }
+    try {
+      const response = await approveComment(item.id, item.text)
+      if (!response.ok || response.status !== 200 || response.body !== "Comment approved")
+        throw response
+      if (!owns(operation) || !page) return
+      page.items = page.items.filter(row => row.id !== item.id)
+      status = "Comment approved."
+      phase = "ready"
+      await restore(target, operation)
+    } catch (cause) {
+      if (!owns(operation) || lostAccess(cause)) return
+      if (readServerError(cause).status === 409) {
+        position = target
+        await loadPage(true, item.id)
+        return
+      }
+      phase = "ready"
+      error = "Approval could not be confirmed. Refresh the list or try again."
+    }
+  }
+
+  const open = (item: HeldComment, index: number) => {
+    position = { id: item.id, index, top: window.scrollY }
+    selected = item
+    location.hash = routeFor(item)
+  }
+
+  const next = async () => {
+    if (!selected || phase !== "ready") return
+    const operation = ++generation
+    phase = "advancing"
+    status = error = ""
+    try {
+      // The selected row may already have left the queue. Its ordering keys
+      // still identify the first unread successor even at a page boundary.
+      const result = await getHeldComments({
+        held, order, after: heldCursor(selected), limit: 1,
+      })
+      if (!owns(operation)) return
+      phase = "ready"
+      if (!result.items.length) {
+        status = "No more comments in this queue."
+        return
+      }
+      selected = result.items[0]
+      location.replace(routeFor(selected))
+    } catch (cause) {
+      if (!owns(operation) || lostAccess(cause)) return
+      phase = "ready"
+      error = "The next comment could not be loaded. Please try again."
+    }
+  }
+
+  const route = (value: string) => {
+    generation++
+    if (phase === "denied") return
+    status = error = actionId = ""
+    if (value === "#review") {
+      selected = undefined
+      void loadPage(!!position)
+    } else {
+      if (!selected || routeFor(selected) !== value)
+        selected = page?.items.find(row => routeFor(row) === value)
+      phase = "ready"
+    }
+  }
+
+  $: route(hash)
+  $: context = /^#review\/([a-z0-9-]+)\/([a-zA-Z0-9_-]+)$/.exec(hash)
+</script>
+
+{#if phase === "denied"}
+  <p role="alert">Moderator access could not be verified.</p>
+{:else if hash === "#review"}
+  <div class="queue" bind:this={queue} tabindex="-1">
+    <div class="controls">
+      <label>Show
+        <select value={held} disabled={phase === "approving"}
+          on:change={e => restart(e.currentTarget.value as HeldFilter, order)}>
+          <option value="automatic">Awaiting review</option>
+          <option value="manual">Manually hidden</option>
+          <option value="all">All held comments</option>
+        </select>
+      </label>
+      <label>Order
+        <select value={order} disabled={phase === "approving"}
+          on:change={e => restart(held, e.currentTarget.value as HeldOrder)}>
+          <option value="oldest">Oldest posted</option>
+          <option value="newest">Newest posted</option>
+        </select>
+      </label>
+      <button disabled={phase !== "ready"} on:click={() => loadPage()}>Refresh</button>
+    </div>
+
+    {#if phase === "loading"}
+      <p role="status">Loading comments…</p>
+    {:else if phase === "failed"}
+      <p role="alert">We couldn’t load the review list.</p>
+      <button on:click={() => loadPage(true)}>Try again</button>
+    {:else if page}
+      {#if status}<p role="status">{status}</p>{/if}
+      {#if !page.items.length}
+        <p role="status">
+          {cursors.length > 1 || page.nextCursor
+            ? "There are no comments left on this page."
+            : empty[held]}
+        </p>
+      {:else}
+        <p class="count">Page {cursors.length} · {page.items.length}
+          {page.items.length === 1 ? "comment" : "comments"} shown</p>
+      {/if}
+      {#each page.items as item, index (item.id)}
+        <article tabindex="-1" data-comment={item.id}>
+          <div class="meta">
+            <span class:manual={item.isManuallyHeld}>
+              {item.isManuallyHeld ? "Manually hidden" : "Automatic hold"}
+            </span>
+            <time datetime={item.dateCreated}>{new Date(item.dateCreated).toLocaleString()}</time>
+          </div>
+          <h2>{item.topic ? item.topic.title || item.topic.id : "Discussion unavailable"}</h2>
+          <p><strong dir="auto">{item.author?.name || "Unknown author"}</strong>
+            {#if item.author} <bdi>@{item.author.id}</bdi>{/if}
+          </p>
+          <p class="text" dir="auto">{item.text}</p>
+          <p class="reason"><strong>Reason</strong> <span>{item.heldReason || "No reason recorded"}</span></p>
+          {#if actionId === item.id && error}<p role="alert">{error}</p>{/if}
+          <div class="actions">
+            {#if item.topic}
+              <button on:click={() => open(item, index)} disabled={phase === "approving"}>Open in context</button>
+            {/if}
+            <button class:primary={!item.isManuallyHeld}
+              disabled={phase === "approving"} on:click={() => approve(item, index)}>
+              {phase === "approving" && actionId === item.id ? "Approving…" : "Approve"}
+            </button>
+          </div>
+        </article>
+      {/each}
+      {#if cursors.length > 1 || page.nextCursor}
+        <div class="actions">
+          <button disabled={phase !== "ready" || cursors.length === 1}
+            on:click={() => turn()}>Previous page</button>
+          <button disabled={phase !== "ready" || !page.nextCursor}
+            on:click={() => turn(page?.nextCursor ?? undefined)}>Next page</button>
+        </div>
+      {/if}
+    {/if}
+  </div>
+{:else}
+  <div class="actions">
+    <a href="#review">← Back to review comments</a>
+    {#if selected}
+      <button on:click={next} disabled={phase === "advancing"}>
+        {phase === "advancing" ? "Loading next comment…" : "Next review item"}
+      </button>
+    {/if}
+  </div>
+  {#if error}<p role="alert">{error}</p>{/if}
+  {#if status}<p role="status">{status}</p>{/if}
+  {#if context}
+    {#key hash}
+      <Conversation {authService} {currentUser} {viewerRevision} {getViewerRevision}
+        discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}/>
+    {/key}
+  {:else}
+    <p role="alert">This discussion is unavailable. Return to the review list to check the comment.</p>
+    {#if selected && !selected.topic}
+      <p class="text" dir="auto">{selected.text}</p>
+    {/if}
+  {/if}
+{/if}
+
+<style>
+  .queue, article { overflow-wrap: anywhere; }
+  .controls, .actions, .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .controls { align-items: end; }
+  .controls, .actions { margin-block: 1rem; }
+  .controls label {
+    flex: 1 1 11rem;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  button, select {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 2.75rem;
+    background: white;
+    color: #125fae;
+    padding: 0.5rem 0.85rem;
+    border-radius: 0.5rem;
+    border: 1px solid #9db8d3;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  select {
+    display: block;
+    margin-top: 0.25rem;
+    width: 100%;
+    color: #233d56;
+  }
+  button:hover:enabled { background: #edf6ff; border-color: #3287e6; }
+  button.primary { color: white; background: #136ac2; border-color: #136ac2; }
+  button.primary:hover:enabled { background: #0e559f; }
+  button:disabled { opacity: 0.65; cursor: default; }
+  a { color: #125fae; text-underline-offset: 0.2em; }
+  .count, .meta, .reason, bdi { color: #49627c; font-size: 0.95rem; }
+  .meta { justify-content: space-between; gap: 0.5rem; }
+  .meta span {
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.4rem;
+    background: #fff1d2;
+    color: #724017;
+  }
+  .meta .manual { background: #eef1f6; color: #40516b; }
+  article { padding-block: 1.25rem; border-top: 1px solid #d5e5f4; }
+  article h2 { font-size: 1.15rem; line-height: 1.3; margin: 0.85rem 0 0; }
+  article p { margin: 0.35rem 0; }
+  article .actions { margin-bottom: 0; }
+  .text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: "SimpleComment comment", Georgia, serif;
+    padding-block: 0.5rem;
+  }
+  .reason strong { margin-inline-end: 0.35rem; }
+  [role="alert"] { color: #983d2c; }
+</style>

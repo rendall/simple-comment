@@ -82,7 +82,7 @@
   import ChevronLeft from "carbon-icons-svelte/lib/ChevronLeft.svelte"
   import { linear } from "svelte/easing"
   import type { AuthService } from "../lib/auth-service"
-  import { useViewerRevision } from "../lib/discussion-viewer"
+  import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
 
   export let comment: (Comment & { isNew?: true }) | undefined = undefined
   export let showReply: string
@@ -118,6 +118,7 @@
   let isHiding = false
   let holdError = ""
   const getViewerRevision = useViewerRevision()
+  const writeFailed = useWriteFailure()
   let visibleViewer = viewerRevision
 
   const closeHoldForm = () => {
@@ -178,6 +179,7 @@
       refreshDiscussion()
     } catch (error) {
       if (viewer !== getViewerRevision()) return
+      writeFailed?.(error)
       if ((error as ServerResponseError)?.status === 409) {
         holdError = "This comment is already held. Review its current state."
         closeHoldForm()
@@ -202,6 +204,7 @@
       refreshDiscussion()
     } catch (error) {
       if (viewer !== getViewerRevision()) return
+      writeFailed?.(error)
       if ((error as ServerResponseError)?.status === 409) {
         approvalError = "This comment changed. Review the updated text before approving it."
         refreshDiscussion()
@@ -244,8 +247,7 @@
   const onRemove = () => {
     const reason = removalReason.trim()
     if (!reason) return
-    isEnteringRemovalReason = false
-    removalReason = ""
+    // A confirmed deletion replaces the row. A failed one leaves the draft.
     deleteCurrentComment(reason)
   }
 
