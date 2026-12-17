@@ -1,11 +1,11 @@
 # Comment moderation
 
-Simple Comment supports automatic holds and in-discussion review. A held comment is saved immediately and stays out of public view while it is held.
+Simple Comment supports automatic holds, a review list in Service Home and moderation within discussions. A held comment is saved immediately and stays out of public view while it is held.
 
 ## Set up owner access
 
-1. Set `SIMPLE_COMMENT_MODERATOR_ID`, `SIMPLE_COMMENT_MODERATOR_PASSWORD` and `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` in your deployment, as described in the [installation guide](INSTALLATION.md#3-deploy-your-comment-service-on-netlify) and [configuration reference](CONFIGURATION.md#database-and-owner). The contact address is required even if email notifications are disabled.
-2. Open a discussion on your website or your own deployment's demonstration page. In the comment section, select **Login**, leave the comment field empty, enter your owner handle (for example `site-owner`) and configured password, and select **Log in**. On the first sign-in, Simple Comment creates your owner profile if needed; do not register it separately. The owner can open the action menu on another account's held comment to approve or remove it. See the [installation smoke checks](INSTALLATION.md#5-check-your-installation) to verify owner access and signed-out visibility.
+1. Set `SIMPLE_COMMENT_MODERATOR_ID`, `SIMPLE_COMMENT_MODERATOR_PASSWORD` and `SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL` in your deployment, as described in the [installation guide](INSTALLATION.md#your-owner-account) and [configuration reference](CONFIGURATION.md#database-and-owner). The contact address is required even if email notifications are disabled.
+2. Sign in to [Service Home](INSTALLATION.md#try-your-comment-service) and select **Review comments**, or open a discussion on your website. On your website, select **Login**, leave the comment field empty, enter your owner handle (for example `site-owner`) and configured password, and select **Log in**. On the first sign-in, Simple Comment creates your owner profile if needed; do not register it separately. The owner can open the action menu on another account's held comment to approve or remove it. Use the [moderation checks](#verify-a-deployment) to verify owner access and signed-out visibility.
 3. For optional email alerts and guidance on protecting private notices, see [Notifications](NOTIFICATIONS.md).
 
 ## Roles and authorization
@@ -98,6 +98,14 @@ The server extracts visible text only for the current moderation check. The comm
 
 If Markdown analysis fails, the server logs a generic diagnostic and uses the existing raw checks and any positive Markdown checks that already completed. Existing manual holds still apply, and an otherwise eligible comment follows the normal publication policy. Later submissions still receive Markdown-aware checks.
 
+## Review comments in Service Home
+
+Sign in to Service Home as a moderator, administrator or owner and select **Review comments**. Use **Show** to switch between **Awaiting review** (automatic holds), **Manually hidden** (comments a moderator deliberately hid) and **All held comments**. The list starts with the oldest posted comments. Sorting uses the posting date, so an older comment can appear after a recent edit. Each page shows up to 25 comments.
+
+Read the full text and reason before selecting **Approve**. The list shows the original text, including Markdown. If the author edits it before approval, review the refreshed text before deciding again. A failed operation does not confirm publication. Use **Refresh** to check the latest state.
+
+Select **Open in context** to see a highlighted comment with its parents and replies. The discussion menu offers the same moderation actions as the widget. After acting, stay in the discussion or select **Next review item** to move to the next comment in the chosen order, even in a different discussion. **Back to review comments** returns to the original page and filters. When the discussion is unavailable, you can still review the held text in the list.
+
 ## Hide, review, and remove comments
 
 - **Hide a published comment.** In the action menu, select **Hide**, enter a non-blank reason, and select **Hide comment**. The comment’s text and place in the thread are preserved. Hiding an already held comment leaves the existing hold and reason intact. A manual hold survives author edits, including edits by a moderator.
@@ -134,7 +142,7 @@ A successful create returns `201` and a successful edit returns `200`, whether t
 
 ## Deferred features
 
-Moderation currently takes place in individual discussions. Owner-appointed moderator roles and account-based notification recipients are deferred to [iteration three (#285)](https://github.com/rendall/simple-comment/issues/285). The current release uses effective account privileges for moderation and the deployment-configured recipient list for email. A dedicated site-wide review dashboard and new administrator appointments are separate future work.
+Owner-appointed moderator roles and account-based notification recipients are deferred to [iteration three (#285)](https://github.com/rendall/simple-comment/issues/285). The current release uses effective account privileges for moderation and the deployment-configured recipient list for email. New administrator appointments and the general settings dashboard remain separate work.
 
 ## Sources for moderation terms
 
