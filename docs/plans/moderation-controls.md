@@ -2,7 +2,7 @@
 
 [Issue #539](https://github.com/rendall/simple-comment/issues/539) · [Original proposal](https://github.com/rendall/simple-comment/issues/539#issuecomment-7807327417) · [Executable checklist](moderation-controls-checklist.md)
 
-The maintainer approved this plan in the project conversation with the presentation clarifications incorporated below. The checklist requires separate approval before implementation. [#534](https://github.com/rendall/simple-comment/issues/534) integrated at e834747. Keep [#533](https://github.com/rendall/simple-comment/pull/533) unmerged pending maintainer acceptance.
+The maintainer approved this plan in the project conversation with the presentation clarifications incorporated below. The maintainer [approved the checklist](https://github.com/rendall/simple-comment/issues/539#issuecomment-7816862505) at `ce3c914`. [#534](https://github.com/rendall/simple-comment/issues/534) integrated at e834747. Keep [#533](https://github.com/rendall/simple-comment/pull/533) unmerged pending maintainer acceptance.
 
 **Goal.** A moderator reading a discussion can find the appropriate action on any eligible comment and tell who can see it afterward. The same words mean the same thing in the widget, Discussions (#528) and Review comments (#241).
 
