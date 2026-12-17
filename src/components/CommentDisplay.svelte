@@ -258,37 +258,21 @@
 
   const onCloseCommentInput = onOpenCommentInput("")
 
-  // Animate only the occupied space. Replace the form synchronously so an
-  // outgoing editor never receives keystrokes or captures the next click.
-  let movement: Animation
-  let replying = false
-  const resizeReply = async (opening: boolean) => {
-    if (replying === opening) return
-    replying = opening
-    const body = commentBodyRef
-    const before = body?.offsetHeight
-    movement?.cancel()
-    if (!body?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
-    await tick()
-    if (replying === opening && body.isConnected)
-      movement = body.animate(
-        [{height: before + "px"}, {height: body.offsetHeight + "px"}],
-        {id: "reply", duration: 180, easing: "ease-out"}
-      )
-  }
-  $: resizeReply(showReply === comment.id && !isEditing)
-
-  // An independently scrolling thread can keep its own anchor while the
-  // top-level composer above it changes the document scroll position.
+  // Let the list absorb any shift the document cannot scroll away at its boundary.
   const switchReply = async (opening: boolean) => {
     const body = commentBodyRef
     const top = body.getBoundingClientRect().top
     onOpenCommentInput(opening ? comment.id : "")()
     await tick()
-    await tick()
     if (!opening) replyButton?.focus({ preventScroll: true })
     const shift = body.getBoundingClientRect().top - top
-    if (shift && body.isConnected) window.scrollBy(0, shift)
+    if (shift && body.isConnected) {
+      window.scrollBy({ top: shift, behavior: "instant" })
+      body.closest("ul.comment-replies.is-root")?.scrollBy({
+        top: body.getBoundingClientRect().top - top,
+        behavior: "instant",
+      })
+    }
   }
 
   const onCommentUpdated = (updated: Comment) => {
@@ -521,12 +505,6 @@
           {#if !isHeld}
             <button
               bind:this={replyButton}
-              on:pointerdown={event => {
-                // An earlier reply can move this button between press and release.
-                const button = event.currentTarget
-                if (button.closest(".simple-comment-discussion")?.getAnimations({ subtree: true }).some(animation => animation.id === "reply"))
-                  button.setPointerCapture(event.pointerId)
-              }}
               on:click={() => switchReply(true)}
               class="comment-reply-button"
               title="Reply to this comment"
