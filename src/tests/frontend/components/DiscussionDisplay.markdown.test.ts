@@ -182,7 +182,7 @@ test("edits the original source and renders the updated comment", async () => {
   const field = article.getByPlaceholderText("Your edit")
   expect(field).toHaveValue(original.text)
   await fireEvent.input(field, { target: { value: updated.text } })
-  await fireEvent.click(article.getByRole("button", { name: "Update comment" }))
+  await fireEvent.click(article.getByRole("button", { name: "Save changes" }))
   await screen.findByText(updated.text)
   loader.resolve(markdown.renderCommentMarkdown)
   expect(await screen.findByText("Revised")).toHaveProperty("tagName", "EM")

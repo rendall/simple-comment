@@ -137,6 +137,7 @@ const writeFlow = async (
   try {
     await click(page, postedSelector + " .overflow-menu-button")
     await activate(page, postedSelector + " .comment-delete-button")
+    await activate(page, postedSelector + " dialog .confirm-delete")
     await exists(page, deletionBody)
     deletionGeometry = await page.evaluate(`(() => {
       const body = document.querySelector("${deletionBody}")

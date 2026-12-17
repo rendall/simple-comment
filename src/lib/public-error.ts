@@ -115,7 +115,7 @@ export const getPublicErrorMessage = (
       status === 400 &&
       detail === "Comment text is same"
     )
-      return "The comment is identical. Edit the comment and push 'Update comment'"
+      return "The comment is identical. Edit the comment and push 'Save changes'"
     if (status === 400) return "The comment was rejected. (400)"
   }
 
