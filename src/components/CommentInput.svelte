@@ -19,7 +19,7 @@
   import { useMachine } from "@xstate/svelte"
   import { LoginTab } from "../lib/simple-comment-types"
   import type { AuthOutcomeState, AuthService } from "../lib/auth-service"
-  import { useViewerRevision } from "../lib/discussion-viewer"
+  import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
   export let currentUser: User | undefined
   export let commentId: CommentId
   export let authService: AuthService
@@ -42,6 +42,7 @@
   const { state, send } = useMachine(commentPostMachine)
   $: sessionState = authService.sessionState
   const getViewerRevision = useViewerRevision()
+  const writeFailed = useWriteFailure()
   let requestViewer: number
   const dispatch = createEventDispatcher()
 
@@ -135,9 +136,10 @@
       const response = await postComment(commentId, commentText)
       if (requestViewer !== getViewerRevision()) return send("RESET")
       if (isResponseOk(response)) send({ type: "SUCCESS", response })
-      else send({ type: "ERROR", error: response })
+      else throw response
     } catch (error) {
       if (requestViewer !== getViewerRevision()) return send("RESET")
+      writeFailed?.(error)
       send({ type: "ERROR", error })
     }
   }

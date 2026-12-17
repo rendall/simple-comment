@@ -1,0 +1,212 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
+import { beforeEach, afterEach, expect, test, vi } from "vitest"
+import { tick } from "svelte"
+import { getOneDiscussion, createNewTopic } from "../../../apiClient"
+import { getTopicPage, type TopicPage } from "../../../entry/topic-browser"
+import Discussions from "../../../entry/Discussions.svelte"
+import { createAuthService } from "../../../lib/auth-service"
+import type { User } from "../../../lib/simple-comment-types"
+
+vi.mock("../../../apiClient", async orig => ({
+  ...(await orig<typeof import("../../../apiClient")>()),
+  getOneDiscussion: vi.fn(),
+  createNewTopic: vi.fn(),
+}))
+vi.mock("../../../entry/topic-browser", () => ({ getTopicPage: vi.fn() }))
+
+const moderator: User = {
+  id: "moderator",
+  name: "Moderator",
+  email: "staff@example.test",
+  isModerator: true,
+  privilege: 1,
+}
+const dateCreated = "2026-03-17T17:56:59Z"
+const summary = {
+  id: "books",
+  title: "Book reviews",
+  dateCreated,
+  isLocked: false,
+}
+const page: TopicPage = { items: [summary], hasMore: false }
+const first: TopicPage = {
+  items: [
+    { ...summary, id: "similar", isLocked: true },
+    { ...summary, id: "untitled", title: "" },
+  ],
+  hasMore: true,
+}
+const list = vi.mocked(getTopicPage)
+const get = vi.mocked(getOneDiscussion)
+const onAccessLost = vi.fn()
+const open = (hash = "#discussions", currentUser = moderator) =>
+  render(Discussions, {
+    authService: createAuthService({ initialUser: currentUser }),
+    currentUser,
+    hash,
+    viewerRevision: 1,
+    getViewerRevision: () => 1,
+    onAccessLost,
+  })
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+  list.mockResolvedValue(first)
+  get.mockResolvedValue({
+    status: 200,
+    statusText: "OK",
+    ok: true,
+    body: { ...summary, dateCreated: new Date(dateCreated), replies: [] },
+  })
+})
+afterEach(() => history.replaceState(null, "", "/"))
+test("shows summary metadata and keeps search, sort, page, scroll and focus after return", async () => {
+  const { rerender } = open()
+  await screen.findByText("Book reviews")
+  expect(screen.getByText("similar")).toBeVisible()
+  expect(screen.getByText("Locked")).toBeVisible()
+  expect(screen.getByText("Untitled discussion")).toBeVisible()
+  expect(screen.queryByText("Create discussion")).toBeNull()
+  expect(get).not.toHaveBeenCalled()
+  expect(list).toHaveBeenLastCalledWith({
+    q: "",
+    page: 1,
+    sort: "newest",
+    limit: 25,
+  })
+  await fireEvent.input(screen.getByRole("searchbox"), {
+    target: { value: "book" },
+  })
+  await fireEvent.click(screen.getByRole("button", { name: "Search" }))
+  for (const sort of ["oldest", "title"]) {
+    await fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: sort },
+    })
+    expect(list).toHaveBeenLastCalledWith({
+      q: "book",
+      page: 1,
+      sort,
+      limit: 25,
+    })
+  }
+  list.mockResolvedValueOnce(page)
+  await fireEvent.click(screen.getByRole("button", { name: "Next" }))
+  const row = await screen.findByRole("link", { name: /books/ })
+  expect(row).toHaveAttribute("href", "#discussions/books")
+  expect(list).toHaveBeenLastCalledWith({
+    q: "book",
+    page: 2,
+    sort: "title",
+    limit: 25,
+  })
+  vi.spyOn(window, "scrollY", "get").mockReturnValue(430)
+  await fireEvent.click(row)
+  await rerender({ hash: "#discussions/books" })
+  await screen.findByText("No comments yet.")
+  expect(get).toHaveBeenCalledWith("books")
+  expect(
+    screen.getByRole("link", { name: /Back to discussions/ })
+  ).toHaveAttribute("href", "#discussions")
+  await rerender({ hash: "#discussions" })
+  expect(screen.getByRole("searchbox")).toHaveValue("book")
+  expect(screen.getByRole("combobox")).toHaveValue("title")
+  expect(screen.getByText("Page 2")).toBeVisible()
+  expect(screen.getByRole("link", { name: /books/ })).toHaveFocus()
+  expect(window.scrollTo).toHaveBeenCalledWith(0, 430)
+  await fireEvent.click(screen.getByRole("button", { name: "Previous" }))
+  expect(list).toHaveBeenLastCalledWith({
+    q: "book",
+    page: 1,
+    sort: "title",
+    limit: 25,
+  })
+})
+test("distinguishes no matches from no discussions and clears a search", async () => {
+  list.mockResolvedValue({ items: [], hasMore: false })
+  open()
+  await screen.findByText("There are no discussions yet.")
+  await fireEvent.input(screen.getByRole("searchbox"), {
+    target: { value: "Finance" },
+  })
+  await fireEvent.click(screen.getByRole("button", { name: "Search" }))
+  expect(await screen.findByText(/No discussions match/)).toHaveTextContent(
+    "Finance"
+  )
+  await fireEvent.click(screen.getByRole("button", { name: "Clear search" }))
+  expect(await screen.findByText("There are no discussions yet.")).toBeVisible()
+  expect(screen.getByRole("searchbox")).toHaveValue("")
+})
+test("a loaded detail uses its ID without fetching the list or creating missing topics", async () => {
+  get.mockRejectedValueOnce({ status: 404, body: "Topic 'books' not found" })
+  const { rerender } = open("#discussions/books")
+  expect(await screen.findByRole("alert")).toHaveTextContent("unavailable")
+  expect(list).not.toHaveBeenCalled()
+  expect(
+    screen.getByRole("link", { name: /Back to discussions/ })
+  ).toBeVisible()
+  await rerender({ hash: "#discussions/%2F.." })
+  expect(screen.getByRole("alert")).toHaveTextContent("invalid")
+  expect(get).toHaveBeenCalledTimes(1)
+  expect(createNewTopic).not.toHaveBeenCalled()
+})
+test("an older result cannot replace a newer sort or its error", async () => {
+  const old = Promise.withResolvers<TopicPage>()
+  list.mockReturnValueOnce(old.promise).mockRejectedValueOnce({ status: 503 })
+  open()
+  await screen.findByText(/Loading discussions/)
+  await fireEvent.change(screen.getByRole("combobox"), {
+    target: { value: "title" },
+  })
+  await screen.findByRole("alert")
+  old.resolve(first)
+  await old.promise
+  await tick()
+  expect(screen.queryByText("similar")).toBeNull()
+  await fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+  expect(await screen.findByText("similar")).toBeVisible()
+})
+test("administrator can create and copy, moderators cannot", async () => {
+  const { rerender } = open("#discussions", {
+    ...moderator,
+    privilege: 2,
+    isAdmin: true,
+  })
+  await screen.findByText("Create discussion", { selector: "summary" })
+  await rerender({ hash: "#discussions/books" })
+  expect(
+    await screen.findByRole("button", { name: "Copy identifier" })
+  ).toBeVisible()
+  expect(screen.getByLabelText("Discussion identifier")).toHaveValue("books")
+})
+test("a permission denial triggers a viewer check and clears results", async () => {
+  list.mockResolvedValueOnce(first).mockRejectedValueOnce({ status: 403 })
+  open()
+  await screen.findByText("similar")
+  await fireEvent.click(screen.getByRole("button", { name: "Next" }))
+  await waitFor(() => expect(onAccessLost).toHaveBeenCalledOnce())
+  expect(screen.queryByText("similar")).toBeNull()
+})
+test("returning after a denied detail reloads the list without the private search", async () => {
+  get.mockRejectedValueOnce({ status: 403 })
+  const { rerender } = open()
+  await screen.findByText("similar")
+  await fireEvent.input(screen.getByRole("searchbox"), {
+    target: { value: "private" },
+  })
+  await fireEvent.click(screen.getByRole("button", { name: "Search" }))
+  await fireEvent.click(await screen.findByRole("link", { name: /similar/ }))
+  await rerender({ hash: "#discussions/similar" })
+  await waitFor(() => expect(onAccessLost).toHaveBeenCalledOnce())
+  list.mockResolvedValueOnce({ items: [], hasMore: false })
+  await rerender({ hash: "#discussions" })
+  await screen.findByText("There are no discussions yet.")
+  expect(screen.getByRole("searchbox")).toHaveValue("")
+  expect(screen.queryByText("similar")).toBeNull()
+  expect(list).toHaveBeenLastCalledWith({
+    q: "",
+    page: 1,
+    sort: "newest",
+    limit: 25,
+  })
+  expect(window.scrollTo).not.toHaveBeenCalled()
+})
