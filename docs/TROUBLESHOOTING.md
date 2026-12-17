@@ -38,9 +38,11 @@ Open your browser's developer tools. Most browsers offer a **Console** for messa
 
 ### The widget cannot load a discussion or cannot post
 
-In the Network tab, find the request to your own comment API. Check its URL and response.
+In the Network tab, compare the verification request’s scheme, host, port and path with your [configured API address](CONFIGURATION.md#choose-an-api-address). A relative address sends requests to the page’s site. With `*/path`, check the widget module’s final URL after redirects. Service Home uses its own page origin. If startup reports an invalid setting, correct it and rebuild before testing again.
 
-- **CORS error:** verify that the exact origin of your website (scheme, hostname and port) matches an entry in `ALLOW_ORIGIN`, and that your widget uses the intended API address. Check the settings for [your chosen arrangement](INSTALLATION.md#4-add-comments-to-your-website). Redeploy and use the matching widget files.
+**Network failure in automatic mode.** Check connectivity and the exact route, including the trailing slash. A generic browser error alone cannot identify a redirect. Check the host logs for a 3xx response. Serve the route directly or rewrite it internally, including nested moderation paths. The browser will refuse even same-origin API redirects in this mode. Changing `ALLOW_ORIGIN` cannot reroute traffic.
+
+- **CORS error:** verify that the exact origin of your website (scheme, hostname and port) matches an entry in `ALLOW_ORIGIN`, and that your widget uses the intended API address. Check the settings for [your chosen arrangement](INSTALLATION.md#add-comments-to-your-website). Redeploy and use the matching widget files.
 - **HTTP 403 on a write while signed in:** the API may have rejected the requesting origin or the user's permission. Verify the origin and cookie-write settings and read the response before changing participation policies. CORS permission and authorization to write are different checks. A literal `*` and page patterns do not grant cookie-authenticated write access.
 - **A new page cannot start a discussion.** Check `canFirstVisitCreateTopic` and the origin of the request. If `TOPIC_CREATION_ALLOWED_PAGES` is set, inspect the browser’s actual `Referer`. An empty list denies creation and an origin alone cannot match a path. Avoid broadening session trust to solve a page restriction. See [Allowed origins and new discussions](CONFIGURATION.md#allowed-origins-and-new-discussions).
 

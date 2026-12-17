@@ -1,10 +1,9 @@
 import assert from "node:assert/strict"
-import { execFile } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { parseArgs, promisify } from "node:util"
+import { parseArgs } from "node:util"
 import { MongoClient, type Db } from "mongodb"
 import { MongoMemoryServer } from "mongodb-memory-server"
 import { launchChromium, type Page } from "./measure-embed-browser.ts"
@@ -22,49 +21,13 @@ import {
 } from "./widget-csp/browser.ts"
 import {
   apiPath,
+  buildFixture,
   hosts,
-  root,
   startBackend,
   startFixture,
   type Fixture,
 } from "./widget-csp/fixture.ts"
 import { policies, type Policy } from "./widget-csp/policies.ts"
-
-const run = promisify(execFile)
-const build = async (directory: string, origin: string) => {
-  const options = {
-    cwd: root,
-    env: { ...process.env, CI: "true", NODE_ENV: "production" },
-  }
-  await Promise.all([
-    run(
-      process.execPath,
-      [
-        "node_modules/vite/bin/vite.js",
-        "build",
-        "--config",
-        "vite.config.ts",
-        "--outDir",
-        join(directory, "dist"),
-      ],
-      {
-        ...options,
-        env: { ...options.env, SIMPLE_COMMENT_API_URL: origin + apiPath },
-      }
-    ),
-    run(
-      process.execPath,
-      [
-        "node_modules/webpack/bin/webpack.js",
-        "--config",
-        "webpack.netlify.functions.cjs",
-        "--output-path",
-        join(directory, "functions"),
-      ],
-      options
-    ),
-  ])
-}
 
 const markerId = "csp-marker"
 const loadingSpacer = ".simple-comment-discussion .skeleton-comment + div"
@@ -383,7 +346,7 @@ const main = async () => {
     fixture = await startFixture(directory)
     const testFixture = fixture
     console.log("Building the widget and Functions for the HTTPS test fixture.")
-    await build(directory, fixture.origins.service)
+    await buildFixture(directory, fixture.origins.service + apiPath)
     mongo = await MongoMemoryServer.create({
       binary: { version: "8.2.1" },
     })
