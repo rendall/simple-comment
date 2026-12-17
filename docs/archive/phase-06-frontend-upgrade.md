@@ -161,7 +161,7 @@ The preserved artifact and embed-delivery contract is:
 
 - The frontend continues to emit the current embed-facing artifacts required by host pages:
   - `dist/js/simple-comment.js`
-  - `dist/js/simple-comment-icebreakers.js`
+  - the legacy secondary widget bundle
   - the current required compiled CSS outputs generated from the frontend SCSS source, including `dist/css/simple-comment-style.css`
   - current sample/static embed pages used for validation
 - Existing embed script paths and sample-page wiring remain compatible unless a later approved plan update changes them explicitly.

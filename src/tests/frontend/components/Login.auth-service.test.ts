@@ -200,6 +200,46 @@ describe("Login auth-service delegation", () => {
     expect(mockPostAuth).not.toHaveBeenCalled()
   })
 
+  test.each([
+    [
+      503,
+      { message: "private details" },
+      "The comment service is temporarily unavailable.",
+    ],
+    [
+      401,
+      { message: "Bad credentials" },
+      "The password you entered is incorrect.",
+    ],
+    [500, "private details", "Something went wrong with the comment service."],
+    [
+      400,
+      "secret is too easily guessed",
+      "This password is too easily guessed.",
+    ],
+  ] as const)(
+    "shows safe authentication guidance for %s",
+    async (status, body, expected) => {
+      const { authService } = renderLogin()
+      await fireEvent.click(
+        await screen.findByRole("button", { name: "Login" })
+      )
+      await act(() =>
+        authService.authRuntimeSnapshot.set({
+          state: "error",
+          nextEvents: ["LOGIN"],
+          error: { status, body, statusText: "private details", ok: false },
+        })
+      )
+      expect(document.querySelector("#status-display")).toHaveTextContent(
+        expected
+      )
+      expect(document.body).not.toHaveTextContent(
+        /private details|object Object|secret/
+      )
+    }
+  )
+
   test("explains reserved owner signup and still lets the owner select Login", async () => {
     const { authService } = renderLogin()
     const ownerHandle = "site-owner"
@@ -233,18 +273,44 @@ describe("Login auth-service delegation", () => {
     ).toBeVisible()
     expect(authService.login).not.toHaveBeenCalled()
 
-    await fireEvent.click(screen.getByRole("button", { name: "Login" }))
-    await fireEvent.input(screen.getByLabelText("User handle"), {
-      target: { value: ownerHandle },
-    })
-    await fireEvent.input(screen.getByLabelText("Password"), {
-      target: { value: "secret" },
-    })
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Switch to Login" })
+    )
+    expect(authService.login).not.toHaveBeenCalled()
+    expect(screen.getByLabelText("User handle")).toHaveValue(ownerHandle)
+    expect(screen.getByLabelText("Password")).toHaveValue("secret")
     await submitForm("#user-login-form")
     expect(authService.login).toHaveBeenCalledExactlyOnceWith({
       userId: ownerHandle,
       password: "secret",
     })
+  })
+
+  test("clears signup recovery when the handle changes or another error arrives", async () => {
+    const { authService } = renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    const handle = screen.getByLabelText("User handle")
+    await fireEvent.input(handle, { target: { value: "alice-user" } })
+    const reject = (status: number, body: string) =>
+      act(() =>
+        authService.authRuntimeSnapshot.set({
+          state: "error",
+          nextEvents: ["LOGIN", "SIGNUP"],
+          error: { status, body, ok: false },
+        })
+      )
+    const recovery = () =>
+      screen.queryByRole("button", { name: "Switch to Login" })
+
+    await reject(409, "UserId 'alice-user' exists")
+    expect(recovery()).toBeVisible()
+    expect(screen.queryByText(/UserId .* exists/)).not.toBeInTheDocument()
+    await fireEvent.input(handle, { target: { value: "another-user" } })
+    expect(recovery()).not.toBeInTheDocument()
+    await reject(409, "UserId 'another-user' exists")
+    expect(recovery()).toBeVisible()
+    await reject(403, "Forbidden")
+    expect(recovery()).not.toBeInTheDocument()
   })
 
   test("submits a manual underscore handle without draft attribution", async () => {
@@ -378,6 +444,29 @@ describe("Login auth-service delegation", () => {
     expect(
       screen.queryByText("This handle is available.")
     ).not.toBeInTheDocument()
+  })
+
+  test("a late signup availability check cannot mark the Login handle invalid", async () => {
+    let finishAvailability!: () => void
+    mockGetOneUser.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          finishAvailability = () => resolve({ ok: true } as never)
+        })
+    )
+    renderLogin()
+    await fireEvent.click(await screen.findByRole("button", { name: "Signup" }))
+    await fireEvent.input(screen.getByLabelText("User handle"), {
+      target: { value: "alice-example" },
+    })
+    await waitFor(() =>
+      expect(mockGetOneUser).toHaveBeenCalledWith("alice-example")
+    )
+    await fireEvent.click(screen.getByRole("button", { name: "Login" }))
+    await act(() => finishAvailability())
+    expect(
+      screen.getByLabelText("User handle").closest(".input-field")
+    ).not.toHaveClass("is-error")
   })
 
   test("preserves manual handle edits and submits a corrected underscore handle", async () => {

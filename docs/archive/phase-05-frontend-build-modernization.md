@@ -15,7 +15,7 @@ Switch the frontend build and local dev workflow from Webpack to Vite without ch
 - Migrate frontend build/dev flows from `webpack.frontend.js` to Vite.
 - Preserve current build outputs/entry behavior:
   - `simple-comment`
-  - `simple-comment-icebreakers`
+  - the legacy secondary widget bundle
   - style bundle/static assets
 - Rework frontend scripts and contributor docs around the new bundler workflow.
 - Keep backend Netlify-functions bundling unchanged.
@@ -55,7 +55,7 @@ Switch the frontend build and local dev workflow from Webpack to Vite without ch
 ## Acceptance criteria
 
 - Frontend build succeeds with Vite.
-- Generated artifacts required by current embedding remain compatible: `simple-comment`, `simple-comment-icebreakers`, and frontend style/static assets.
+- Generated artifacts required by current embedding remain compatible: `simple-comment`, the legacy secondary widget bundle, and frontend style/static assets.
 - Local frontend dev startup timing is measured before/after migration using the same machine/method, and results are documented.
 - Phase 05 artifacts/docs clearly defer frontend framework/runtime upgrades to Phase 06.
 
@@ -68,7 +68,7 @@ Switch the frontend build and local dev workflow from Webpack to Vite without ch
   - Validate script load, mount/render, and baseline API-call wiring on a sample embed page.
   - Pass when smoke checks succeed for the migrated build outputs.
 - Contract/parity:
-  - Validate required output artifact roles remain compatible (`simple-comment`, `simple-comment-icebreakers`, and style/static assets).
+  - Validate required output artifact roles remain compatible (`simple-comment`, the legacy secondary widget bundle, and style/static assets).
   - Pass when artifact and embedding checks show no unintended behavior change for host-site integration.
 - Non-functional (in-scope):
   - Measure local frontend dev startup timing before and after migration using the same machine/method.

@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { getPublicErrorMessage, readServerError } from "../lib/public-error"
   import { fly } from "svelte/transition"
   import type {
-    ServerResponse,
     User,
     UserId,
     ValidationResult,
@@ -50,6 +50,8 @@
   let isLoaded = false // Hide the component until isLoaded is true
 
   let statusMessage = ""
+  let offerLogin = false
+  let loginTabButton: HTMLButtonElement
 
   let displayName = ""
   let displayNameHelperText = DISPLAY_NAME_HELPER_TEXT
@@ -86,6 +88,7 @@
   let handledAuthRequestId: string | undefined = undefined
 
   const updateStatusDisplay = (message = "", error = false) => {
+    offerLogin = false
     statusMessage = message
     isError = error
   }
@@ -262,68 +265,27 @@
     if (email) userEmail = email
   }
 
-  const errorStateHandler = (error?: ServerResponse | string) => {
-    updateStatusDisplay()
-
-    if (!error) {
+  const errorStateHandler = (error: unknown) => {
+    const { status, detail } = readServerError(error)
+    const reserved = status === 403 && detail === "Cannot modify root credentials"
+    const taken = status === 409 &&
+      (detail === "UserId exists" || detail === `UserId '${userId}' exists`)
+    if (reserved || taken) {
       updateStatusDisplay(
-        "Apologies. An unknown error occurred. Please reload the page and try again. If the error persists, contact the site administrator",
+        reserved
+          ? "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle."
+          : "This handle is already taken. If it’s yours, switch to Login without retyping your handle or password. Otherwise, choose another handle.",
         true
       )
-      console.error("Unknown error")
-      console.trace()
-    } else if (typeof error === "string") {
-      updateStatusDisplay(error, true)
-    } else {
-      const { status, statusText, ok, body } = error as ServerResponse
-      if (ok) console.warn("Error handler caught an OK response", error)
-
-      const errorMessages = [
-        [
-          401,
-          "Policy violation: no authentication and canPublicCreateUser is false",
-          "Sorry, new user registration is currently closed. Please contact the site administrator for assistance.",
-        ],
-        [
-          401,
-          "Bad credentials",
-          "Oops! The password you entered is incorrect. Please try again. If you've forgotten your password, you can reset it.",
-        ],
-        [
-          403,
-          "Cannot modify root credentials",
-          "This user handle is reserved. If you already have an account, select Login instead. Otherwise, choose another handle.",
-        ],
-        [
-          404,
-          "Unknown user",
-          "It seems we couldn't find an account associated with the provided user id. Please double-check your input for any typos. If you don't have an account yet, feel free to create one. We'd love to have you join our community!",
-        ],
-        [
-          404,
-          "Authenticating user is unknown",
-          "It seems there's an issue with your current session. Please log out and log back in again. If the problem persists, contact the site administrator for assistance.",
-        ],
-        [
-          undefined,
-          undefined,
-          "Unknown error. Possibly the comment server is unreachable. Try reloading.",
-        ],
-      ]
-
-      const messageTuple = errorMessages.find(
-        ([_code, text, _friendly]) => text === body
-      )
-      if (messageTuple) {
-        const [code, _text, friendly] = messageTuple as [number, string, string]
-        if (code !== status)
-          console.warn(
-            `Error response code ${status} does not match error message code ${code}`
-          )
-        updateStatusDisplay(friendly, true)
-      } else updateStatusDisplay(`${status}:${statusText} ${body}`, true)
+      // The server's decision supersedes any pending availability check.
+      handleCheckVersion++
+      userIdHelperText = REGISTERED_HANDLE_GUIDANCE
+      userIdStatus = undefined
+      offerLogin = true
+      return
     }
-    // send("RESET")
+
+    updateStatusDisplay(getPublicErrorMessage(error, "auth"), true)
   }
 
   const checkUserIdExists = async (id: UserId, version: number) => {
@@ -358,6 +320,7 @@
   }
 
   const checkSignupHandle = () => {
+    if (offerLogin) updateStatusDisplay()
     const version = ++handleCheckVersion
     if (checkUserIdValid().isValid) checkUserIdExists_debounced(userId, version)
   }
@@ -485,12 +448,21 @@
     return { isValid: true }
   }
 
-  const checkPasswordValid_debounced = debounceFunc(checkPasswordValid, 500)
+  const checkPasswordValid_debounced = debounceFunc(() => {
+    if (selectedIndex === LoginTab.signup) checkPasswordValid()
+  }, 500)
   const handleSignupPasswordInput = () => checkPasswordValid_debounced()
 
   const onTabClick = (tab: LoginTab) => e => {
     e.preventDefault()
     updateStatusDisplay()
+    if (selectedIndex === LoginTab.signup && tab !== LoginTab.signup) {
+      // Ignore late availability results and leave signup validation behind.
+      handleCheckVersion++
+      userIdStatus = undefined
+      userPasswordStatus = undefined
+      userPasswordMessage = undefined
+    }
     selectedIndex = tab
     localStorage.setItem("simple_comment_login_tab", selectedIndex.toString())
     switch (selectedIndex) {
@@ -506,6 +478,11 @@
       default:
         break
     }
+  }
+
+  const switchToLogin = (event: MouseEvent) => {
+    onTabClick(LoginTab.login)(event)
+    loginTabButton.focus()
   }
 
   onMount(() => {
@@ -535,6 +512,7 @@
   {#if !self}
     <div class="selection-tabs button-row">
       <button
+        bind:this={loginTabButton}
         class:selected={selectedIndex === LoginTab.login}
         class="selection-tab selection-tab-login"
         on:click={onTabClick(LoginTab.login)}
@@ -657,6 +635,15 @@
             >
               {statusMessage}
             </p>
+            {#if offerLogin}
+              <button
+                type="button"
+                class="switch-to-login"
+                on:click={switchToLogin}
+              >
+                Switch to Login
+              </button>
+            {/if}
           {:else}
             <p class="call-to-action">
               Unlock the full power of our platform with a quick sign-up. Secure

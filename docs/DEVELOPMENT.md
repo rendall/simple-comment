@@ -34,7 +34,7 @@ To run a particular suite on its own:
 - `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
 - `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
 
-Before submitting a pull request, run:
+Before submitting a pull request, run the following command unless the [documentation-only exception](norms/ci-parity.md#local-validation-before-a-pr) applies.
 
 ```sh
 yarn run ci:local
@@ -52,14 +52,15 @@ Cypress requires a running local instance of Simple Comment. Start it with `yarn
 
 If you run `yarn run ci:local` while the local instance is running, the build temporarily replaces the compiled backend functions. Give Netlify time to rediscover them before running Cypress. Running Cypress immediately after local CI may fail even though CI passed. If the backend does not recover, stop and restart the local instance.
 
-See the [Cypress guide](CYPRESS.md).
+See the [Cypress guide](CYPRESS.md). Run `yarn run test:csp` for the separate [widget Content Security Policy matrix](CSP_TESTING.md), which starts its own disposable services.
 
 ### Validation matrix
 
-- **Required PR gate (parity path):**
+- **Local equivalent of the required PR workflow**
   - `yarn run ci:local`
 - **Deeper optional checks:**
   - `yarn run test:cypress`
+  - `yarn run test:csp`
 - **Intentionally excluded from parity path:**
   - CodeQL/security-analysis workflows.
   - CI runner/bootstrap setup steps, including checkout, Node setup, and global Yarn installation.
@@ -95,7 +96,6 @@ Try each step at desktop and mobile widths. Check that values survive moving bet
 - Embed integration paths remain unchanged for host pages:
   - `./js/simple-comment.js`
   - `/js/simple-comment.js`
-  - `/js/simple-comment-icebreakers.js`
 
 ### Customizing your server site
 
@@ -180,7 +180,7 @@ Run `yarn run build:frontend`. Vite emits `dist/index.html` and `dist/admin.html
 
 For a different frontend stack or layout, export a complete Vite config from the same reserved file. The selector uses that config as supplied. Set `root`, the HTML inputs, and the output and public asset paths you need. The Netlify deploy still publishes `dist`. The Installation Assistant and the backend Functions are built separately.
 
-If your comment service serves embeds, keep `/js/simple-comment.js`, `/css/simple-comment-style.css`, `/font/`, and the supporting chunks under `/assets/` available together. Keep `/js/simple-comment-icebreakers.js` if you use icebreakers. Preserve the `SIMPLE_COMMENT_API_URL` build setting and use the correct service URL for your embeds and local proxies. Keep these paths compatible with any published embed snippets.
+If your comment service serves embeds, keep `/js/simple-comment.js`, `/css/simple-comment-style.css`, `/font/`, and the supporting chunks under `/assets/` available together. Preserve the `SIMPLE_COMMENT_API_URL` build setting and use the correct service URL for your embeds and local proxies. Keep these paths compatible with any published embed snippets.
 
 The reserved files avoid conflicts caused by editing upstream configuration or pages. After syncing an upstream release, rebuild and verify your pages and embeds. Update the custom config if the upstream build contracts you depend on change.
 

@@ -1,7 +1,7 @@
 # Priority 2 Track D Warning Register
 
 Source log:
-- `docs/archive/priority2-track-d/build-frontend-baseline.log`
+- [build-frontend-baseline.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-baseline.log)
 
 ## Current Frontend Build Messages
 
@@ -16,4 +16,4 @@ Current post-Track D count: `2` residual notices, `0` actionable warnings.
 
 | ID | Former Message Signature | Resolution | Evidence |
 | --- | --- | --- | --- |
-| D003 | `/css/simple-comment-style.css doesn't exist at build time, it will remain unchanged to be resolved at runtime` | Removed by replacing the literal stylesheet href in the entry HTML with a placeholder token and letting the Vite HTML transform inject the dev/build-specific stylesheet path while preserving the emitted `/css/simple-comment-style.css` contract. | `docs/archive/priority2-track-d/build-frontend-after.log`, `docs/archive/priority2-track-d/warning-before-after.md` |
+| D003 | `/css/simple-comment-style.css doesn't exist at build time, it will remain unchanged to be resolved at runtime` | Removed by replacing the literal stylesheet href in the entry HTML with a placeholder token and letting the Vite HTML transform inject the dev/build-specific stylesheet path while preserving the emitted `/css/simple-comment-style.css` contract. | [build-frontend-after.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-after.log), `docs/archive/priority2-track-d/warning-before-after.md` |

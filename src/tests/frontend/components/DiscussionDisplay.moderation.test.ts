@@ -607,6 +607,49 @@ test("discards private content on logout and ignores requests from older identit
   expect(screen.queryByText(lateText)).not.toBeInTheDocument()
 })
 
+const missingTopic: ServerResponse<Discussion> = {
+  status: 404,
+  ok: false,
+  statusText: "Not Found",
+  body: `Topic '${discussionId}' not found`,
+}
+
+test("loads a missing discussion after one successful creation", async () => {
+  vi.mocked(getOneDiscussion)
+    .mockRejectedValueOnce(missingTopic)
+    .mockResolvedValueOnce(discussion(comment))
+  vi.mocked(createNewTopic).mockResolvedValueOnce(success("Topic created", 201))
+
+  showDiscussion()
+
+  expect(await screen.findByText(comment.text!)).toBeInTheDocument()
+  expect(createNewTopic).toHaveBeenCalledTimes(1)
+  expect(getOneDiscussion).toHaveBeenCalledTimes(2)
+})
+
+test("shows the error from a failed creation without creating again", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {})
+  try {
+    vi.mocked(getOneDiscussion).mockRejectedValueOnce(missingTopic)
+    vi.mocked(createNewTopic)
+      .mockRejectedValueOnce(missingTopic)
+      .mockRejectedValue({
+        ...missingTopic,
+        body: "Creation route unavailable",
+      })
+
+    const { container } = showDiscussion()
+
+    const alert = await screen.findByRole("alert")
+    expect(createNewTopic).toHaveBeenCalledTimes(1)
+    expect(alert).toHaveTextContent("(404)")
+    expect(getOneDiscussion).toHaveBeenCalledTimes(1)
+    expect(container.querySelector(".skeleton-comment")).toBeNull()
+  } finally {
+    log.mockRestore()
+  }
+})
+
 test.each([
   [
     403,
@@ -621,12 +664,7 @@ test.each([
   async (status, body, guidance) => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
-      vi.mocked(getOneDiscussion).mockResolvedValue({
-        status: 404,
-        ok: false,
-        statusText: "Not Found",
-        body: "Topic missing",
-      })
+      vi.mocked(getOneDiscussion).mockResolvedValueOnce(missingTopic)
       vi.mocked(createNewTopic).mockResolvedValue({
         status,
         ok: false,
@@ -637,6 +675,7 @@ test.each([
       await waitFor(() =>
         expect(log).toHaveBeenCalledWith(expect.stringContaining(guidance))
       )
+      expect(screen.getByRole("alert")).toHaveTextContent(guidance)
       if (guidance !== "ALLOW_ORIGIN")
         expect(log).not.toHaveBeenCalledWith(
           expect.stringContaining("ALLOW_ORIGIN")
@@ -646,3 +685,18 @@ test.each([
     }
   }
 )
+
+test("an unrelated structured 404 shows an error without starting a topic", async () => {
+  vi.mocked(getOneDiscussion).mockRejectedValueOnce({
+    status: 404,
+    body: { message: "Topic route unavailable", stack: "private details" },
+  })
+  const { container } = showDiscussion()
+  const alert = await screen.findByRole("alert")
+  expect(alert).toHaveTextContent("(404)")
+  expect(alert).not.toHaveTextContent(
+    /private details|Topic route|object Object/
+  )
+  expect(container.querySelector(".instructions, .skeleton-comment")).toBeNull()
+  expect(createNewTopic).not.toHaveBeenCalled()
+})

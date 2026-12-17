@@ -339,6 +339,14 @@ $highlight-text-color: color.scale(
       padding: 1rem;
     }
 
+    .switch-to-login {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      min-height: 2rem;
+      margin-bottom: 1rem;
+    }
+
     form.login-form {
       .input-field:last-of-type {
         margin-bottom: 1rem;
@@ -363,10 +371,10 @@ $highlight-text-color: color.scale(
       .comment-submit-button {
         width: 10rem;
       }
+    }
 
-      p.is-error {
-        color: $error-red;
-      }
+    p.is-error {
+      color: $error-red;
     }
 
     ul.comment-replies {
@@ -690,31 +698,5 @@ $highlight-text-color: color.scale(
 
   100% {
     background-color: inherit;
-  }
-}
-
-.icebreakers {
-  header {
-    max-width: 62rem;
-    align-items: flex-start;
-    margin: 3rem auto;
-
-    .headlines {
-      margin-left: 3rem;
-      h1,
-      h2 {
-        margin: 0;
-        padding: 0;
-      }
-
-      h2.icebreakers-logotype {
-        font-size: 2.2rem;
-        margin-bottom: 2rem;
-      }
-    }
-
-    p.instructions {
-      margin-bottom: 2rem;
-    }
   }
 }

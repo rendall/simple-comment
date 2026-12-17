@@ -1,7 +1,7 @@
 # Priority 2 Track D Remediation Candidate Note
 
 Source artifacts:
-- `docs/archive/priority2-track-d/build-frontend-baseline.log`
+- [build-frontend-baseline.log](https://github.com/rendall/simple-comment/blob/c089b611dc52f6e1c8d056204c21ae3b26a948f0/docs/archive/priority2-track-d/build-frontend-baseline.log)
 - `docs/archive/priority2-track-d/warning-register-current.md`
 
 ## Candidate Ranking
@@ -11,7 +11,7 @@ Source artifacts:
 - Scope surfaces:
   - `vite.config.ts`
   - `src/entry/index.html`
-  - `src/entry/icebreakers/index.html`
+  - the former secondary HTML entry
 - Warning target:
   - `/css/simple-comment-style.css doesn't exist at build time, it will remain unchanged to be resolved at runtime`
 - Risk class:
@@ -19,7 +19,7 @@ Source artifacts:
 - Why it ranks first:
   - This is the primary repo-local mitigation candidate in the Track D plan.
   - The warning comes from repo-owned HTML/Vite entry handling rather than third-party package metadata.
-  - The built output currently still emits the expected `/css/simple-comment-style.css` link in `dist/index.html` and `dist/icebreakers/index.html`, so the problem is build-output noise/clarity rather than an obvious broken artifact contract.
+  - The built output currently still emits the expected `/css/simple-comment-style.css` link in `dist/index.html` and the old secondary HTML page, so the problem is build-output noise/clarity rather than an obvious broken artifact contract.
 - Candidate directions:
   - Prefer a narrow build-aware HTML/config alignment that preserves the existing `dist/css/simple-comment-style.css` contract.
   - Avoid any change that requires broad frontend entry refactoring or changes embed/runtime behavior.
@@ -85,7 +85,7 @@ Why:
 - Selected candidate:
   - `stylesheet-path mitigation`
 - Working hypothesis:
-  - Replace the hard-coded built stylesheet href in `src/entry/index.html` and `src/entry/icebreakers/index.html` with the source stylesheet entry so Vite can manage the build/dev asset rewrite directly, then simplify `vite.config.ts` only if the custom dev-only stylesheet HTML transform becomes unnecessary.
+  - Replace the hard-coded built stylesheet href in `src/entry/index.html` and the former secondary HTML entry with the source stylesheet entry so Vite can manage the build/dev asset rewrite directly, then simplify `vite.config.ts` only if the custom dev-only stylesheet HTML transform becomes unnecessary.
 - Expected validation path:
   - `yarn run build:frontend`
   - `bash ./scripts/validate-frontend-artifacts.sh dist`

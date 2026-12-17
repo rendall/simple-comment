@@ -105,7 +105,12 @@
   let isEnteringRemovalReason = false
   let removalReason = ""
   let isEditing = false
-  let isOverflowToggled = false
+  let openMenu: {
+    authorId?: string
+    showReply: string
+    isHeld: boolean
+    canEdit: boolean
+  } | undefined
   let isApproving = false
   let approvalError = ""
   let isEnteringHoldReason = false
@@ -131,7 +136,7 @@
     removalReason = ""
     isEnteringRemovalReason = false
     isEditing = false
-    isOverflowToggled = false
+    openMenu = undefined
   }
   $: changeViewer(viewerRevision)
 
@@ -258,8 +263,22 @@
       new Date().valueOf() - new Date(comment.dateCreated).valueOf() <= 7200000
     canDelete = (comment: Comment): boolean =>
       Boolean(currentUser && (currentUser.isModerator || currentUser.id === comment.user?.id))
+  }
 
-    if (showReply !== comment.id) isOverflowToggled = false
+  // CommentList keys rows by comment ID and changeViewer handles identity and roles.
+  // A refresh can replace the comment object without changing any menu actions.
+  const openActions = () => {
+    openMenu = { authorId: comment.user?.id, showReply, isHeld, canEdit: canEdit(comment) }
+  }
+
+  $: if (openMenu && (
+    openMenu.showReply !== showReply ||
+    openMenu.authorId !== comment.user?.id ||
+    openMenu.isHeld !== isHeld ||
+    openMenu.canEdit !== canEdit(comment) ||
+    comment.dateDeleted || comment.text === null
+  )) {
+    openMenu = undefined
   }
 
   const toggleExpand = (
@@ -424,7 +443,7 @@
       {:else if !isEditing}
         <div
           class="button-row comment-footer"
-          class:is-overflow={isOverflowToggled}
+          class:is-overflow={!!openMenu}
         >
           {#if !isHeld}
             <button
@@ -435,8 +454,8 @@
               <ReplyIcon size={20} /> Reply
             </button>
           {/if}
-          {#if isOverflowToggled}
-            <div class="overflow-menu" in:toggleExpand out:toggleExpand>
+          {#if openMenu}
+            <div class="overflow-menu" in:toggleExpand>
               {#if canEdit(comment)}
                 <button
                   on:click={() => onEditClick(comment)}
@@ -464,13 +483,13 @@
                 <button on:click={openHoldForm}>Hide</button>
               {/if}
 
-              <button on:click={() => (isOverflowToggled = false)}
+              <button on:click={() => (openMenu = undefined)}
                 ><ChevronLeft size={20} /></button
               >
             </div>
           {:else if canEdit(comment) || canDelete(comment) || canApprove || canHide}
             <button
-              on:click={() => (isOverflowToggled = true)}
+              on:click={openActions}
               class="overflow-menu-button"
               title="Click '...' to see more options for this comment"
               ><OverflowMenuHorizontal size={20} /></button

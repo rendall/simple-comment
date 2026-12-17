@@ -21,14 +21,14 @@
   - Observed outcome:
     - preserved `dist/css/simple-comment-style.css`
     - preserved `dist/index.html`
-    - preserved `dist/icebreakers/index.html`
+    - preserved the old secondary HTML page
     - preserved required JS/image/font outputs
 
 - `bash ./scripts/smoke-frontend-embed.sh dist`
   - Result: passed
   - Observed outcome:
     - built frontend still serves the baseline embed entry pages
-    - built bundles still expose `window.loadSimpleComment` and `window.getQuestion`
+    - built bundles still expose `window.loadSimpleComment` and the former secondary page helper
     - built client bundle still contains baseline API-path references
 
 ## Summary

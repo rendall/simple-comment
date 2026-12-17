@@ -52,6 +52,107 @@ describe("Comment delete", () => {
     }).as("getSelf")
   })
 
+  describe("Open menu during sign-in", () => {
+    const trigger = `#${commentId} .overflow-menu-button`
+    const remove = `#${commentId} .comment-delete-button`
+
+    const hold = () => {
+      let release
+      const pending = new Promise(resolve => {
+        release = resolve
+      })
+      return { pending, release }
+    }
+
+    const openDuringRefresh = ({
+      signedFirst = false,
+      refreshed = leafComment,
+    } = {}) => {
+      const verify = hold()
+      const late = hold()
+      let reads = 0
+      let deleted = false
+      cy.intercept("DELETE", "/.netlify/functions/comment/*", req => {
+        expect(new URL(req.url).pathname).to.equal(
+          `/.netlify/functions/comment/${commentId}`
+        )
+        deleted = true
+        req.reply(202, { message: "Deleted" })
+      }).as("remove")
+
+      cy.intercept("GET", "/.netlify/functions/verify", req =>
+        verify.pending.then(() => req.reply(sessionClaim(userId)))
+      )
+      const topic = `/.netlify/functions/topic/${discussionId}`
+      cy.intercept({ method: "GET", pathname: topic }, req => {
+        if (deleted) {
+          req.alias = "afterDelete"
+          return req.reply(buildDiscussion([]))
+        }
+        const signed = ++reads > 1
+        req.alias = signed === signedFirst ? "earlyTopic" : "lateTopic"
+        const reply = () =>
+          req.reply(buildDiscussion([signed ? refreshed : leafComment]))
+        if (signed !== signedFirst) return late.pending.then(reply)
+        reply()
+      })
+
+      cy.visit("/", {
+        onBeforeLoad(win) {
+          // Give concurrent reads distinct cache keys so Chromium can deliver either first.
+          const fetch = win.fetch.bind(win)
+          let read = 0
+          win.fetch = (url, init) =>
+            fetch(url === topic ? `${topic}?read=${++read}` : url, init)
+        },
+      })
+      if (signedFirst) cy.wrap(null).should(() => expect(reads).to.equal(1))
+      else cy.get(`#${commentId}`).should("contain", commentText)
+      cy.then(() => verify.release())
+      cy.wait("@earlyTopic")
+      cy.get(trigger).click()
+      cy.get(remove).should("be.visible")
+      cy.then(() => late.release())
+      cy.wait("@lateTopic")
+      cy.get(".simple-comment-discussion .skeleton-comment").should("not.exist")
+    }
+
+    for (const signedFirst of [false, true]) {
+      it(`keeps actions usable when the ${signedFirst ? "public" : "signed-in"} response arrives last`, () => {
+        openDuringRefresh({ signedFirst })
+        cy.get(trigger).should("not.exist")
+        cy.get(`#${commentId} .comment-edit-button`).should("be.visible")
+        cy.get(remove).click()
+        cy.wait("@remove")
+        cy.wait("@afterDelete")
+        cy.get(`#${commentId}`).should("not.exist")
+      })
+    }
+
+    it("removes all controls when ownership changes", () => {
+      openDuringRefresh({
+        refreshed: {
+          ...leafComment,
+          user: { id: "other", name: "Other Author" },
+        },
+      })
+      cy.get(`#${commentId}`).should("contain", "Other Author")
+      cy.get(`#${commentId} .overflow-menu`).should("not.exist")
+      cy.get(trigger).should("not.exist")
+    })
+
+    it("closes the menu when Edit expires even though Delete remains allowed", () => {
+      openDuringRefresh({
+        refreshed: { ...leafComment, dateCreated: "2020-01-01T00:00:00Z" },
+      })
+      cy.get(trigger).should("be.visible")
+      cy.get(remove).should("not.exist")
+      cy.get(trigger).click()
+      cy.get(remove).should("be.visible")
+      cy.get(`#${commentId} .comment-edit-button`).should("not.exist")
+    })
+  })
+
   it("deletes an owned comment through DELETE /comment/:id", () => {
     let deleted = false
     cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
