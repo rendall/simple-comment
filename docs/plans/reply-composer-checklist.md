@@ -15,11 +15,11 @@ Goal — make replying and cancelling predictable without blocking account-only 
 
 ## 2. Keep the reader’s place · behavior · C04–C05, T03
 
-Goal — make movement easy to follow without delaying input or navigation.
+Goal — keep the active comment in place without delaying input or navigation.
 
-- [x] C04 `[motion]` Update the reply branch of `CommentDisplay.svelte` with the existing `showReply` flow in `DiscussionDisplay.svelte` (`onReply`) and `entry/Conversation.svelte`. Animate occupied height both ways and honor reduced motion immediately. Start around 160–200 ms and tune in a long thread. Preserve reader position and immediate typing, cancellation and opening another reply throughout transitions. Superseded forms must not intercept input or reclaim focus. **R2 → T03.**
+- [x] C04 `[position]` Use the existing `showReply` flow in the widget and Home. In `CommentDisplay.svelte`, remove animated height, transition tracking and pointer capture. Open and close immediately. Restore focus on cancellation and correct any shift in the document and independently scrolling comment list. **R2 → T03.**
 - [x] C05 `[style]` Align footer and composer typography, spacing, shape and visible focus in `scss/simple-comment-style.scss`. Check Home overrides and the demo’s fixed button width in `static/css/index.css`. Emphasize submission, distinguish disabled controls, quiet the Reply trigger and Cancel, and reserve strongest destructive emphasis for final confirmation. **R2 → T03, T06.**
-- [x] T03 `[browser]` Extend or reuse `cypress/e2e/generic/{reply,authenticated-reply,auth-draft-dismissal}.cy.js`. In built widget, scrollable demo and Home at desktop and narrow widths, type immediately, cancel, reopen the same reply during exit and switch targets mid-transition with pointer and keyboard. Test the same Escape boundaries as T02. Confirm the first keystroke is retained before animation ends. Verify surrounding rows move both ways, one active reply, immediate focus and input, no unexpected scroll jump or stale focus, and instant layout under reduced motion. Prioritize responsiveness and reader position over duration. **R1, R2.**
+- [x] T03 `[browser]` Check the built widget, scrollable demo and Home at desktop and narrow widths. Type immediately, cancel, reopen and switch targets rapidly with pointer and keyboard. Verify T02 Escape boundaries, one active reply, focus return and stable position including with reduced motion and publisher smooth scrolling. Cover the independently scrolling list in `cypress/e2e/generic/authenticated-reply.cy.js`. **R1, R2.**
 
 ## 3. Confirm deletion or removal · behavior · C06–C09, T04–T06
 
@@ -46,6 +46,8 @@ Goal — isolate #343 cost and complete the combined walkthrough.
 
 ## Verification record
 
+The original #545 evidence below describes the animated implementation. The [approved follow-up](#immediate-replies) supersedes its motion requirement and records the new measurements.
+
 **B01.** [#544](https://github.com/rendall/simple-comment/pull/544) integrated #539 into #533 at `b42c824`. Its Git tree matched the final measured #539 tree exactly. Reused the [matched build and browser fixture](moderation-controls-checklist.md#verification-record) with Node 24.23.0, Yarn 1.22.22 and Chromium 156.0.8078.79. Initial raw/gzip bytes were 224,384/72,957 and combined bytes 326,082/115,120. In seven runs after warm-up the fifth-level Reply median was 33.5 ms in the widget and 33.3 ms in Home. The fourth-level Remove trigger to inline reason form took 33.4 ms in each. Four and three startup reads respectively, no extra requests.
 
 Reviewed the post machine’s validation, account-only and submission paths and the deletion machine’s idle-only DELETE transition, error reset and viewer guards. [Switching targets already loses the local draft](https://github.com/rendall/simple-comment/issues/343#issuecomment-7817049636). Populated Escape and draft storage stay unchanged.
@@ -71,3 +73,31 @@ Reply medians were 33.4 ms in the widget and Home. Remove to an enabled reason f
 **T06.** All 18 dialog runs passed across the widget, Home and demo at 320, 375 and 1280 px. Checked full labels with Arabic content, keyboard containment in both directions, Cancel and Escape, reason validation and retention on a simulated 500, retry and success focus. Reran the CSP suite with explicit confirmation. The eight write profiles retained the 44 px placeholder and maximum. Ten profiles passed and the same five documented style and image compatibility gaps remained. Chromium used the isolated container’s no-sandbox launcher.
 
 **V01.** Full `yarn run ci:local` passed with 55 build, 10 environment, 1,235 backend, 369 frontend unit and 200 component checks. Chromium passed 29 Cypress cases across ten specs plus both authentication lifecycle cases with disposable local Functions, test terms and MongoDB. Confirmed that the measured build and CI assets matched byte for byte. Verified links and whitespace. Track V02 on #343 after GitHub review. Keep V04 and R01 open until the maintainer and PM walkthrough on #537 and subsequent archive.
+
+## Immediate replies
+
+The maintainer [approved immediate expansion and contraction](https://github.com/rendall/simple-comment/issues/343#issuecomment-7819355483) in the project conversation after comparing [#545](https://github.com/rendall/simple-comment/pull/545) with framework and CSS alternatives. This replaces the original R2, C04 and T03 motion requirement. Confirmation dialogs, draft handling, Escape boundaries, styling and performance budgets remain in force.
+
+Matched production builds from `e6652af` used Node 24.23.0, Yarn 1.22.22, Svelte 5.55.7, UTC, CI production mode and `SIMPLE_COMMENT_API_URL=/.netlify/functions`. Figures are bytes from `yarn run perf:assets dist --check-budget`. Combined includes deferred Markdown.
+
+| Version | Initial raw | Initial gzip | Combined raw | Combined gzip |
+| --- | ---: | ---: | ---: | ---: |
+| #545 | 227,180 | 73,977 | 328,878 | 116,140 |
+| Svelte slide both ways | 227,348 | 74,019 | 329,046 | 116,182 |
+| Svelte slide on entry | 227,348 | 74,022 | 329,046 | 116,185 |
+| CSS height on entry | 226,776 | 73,869 | 328,474 | 116,032 |
+| CSS opacity on entry | 226,665 | 73,820 | 328,363 | 115,983 |
+| Immediate without correction | 226,324 | 73,701 | 328,022 | 115,864 |
+| Immediate with document correction | 226,452 | 73,755 | 328,150 | 115,918 |
+| Immediate with document and list correction | 226,577 | 73,772 | 328,275 | 115,935 |
+| Final with explicit instant scrolling | 226,623 | 73,790 | 328,321 | 115,953 |
+
+Both slide experiments exceeded the initial gzip limit. Two-way slide briefly retained two editors during switching. CSS height clipped Cancel during entry. Opacity worked but added a transition without addressing scroll position. Removing all correction moved a widget row by 116 px. Document correction alone left a 129 px shift in the independently scrolling demo.
+
+Independent review identified a further case where publisher smooth scrolling delayed the first adjustment. The final implementation explicitly scrolls instantly, then applies only the residual displacement to the root list. This adds 18 gzip bytes over the approved prototype and saves 187 against #545, leaving 210 under the initial gzip limit.
+
+**Follow-up verification.** The new Cypress regression reproduced a 21 px displacement on #545. With smooth scrolling enabled the intermediate fix still moved the row. Explicit instant scrolling passed. In Chromium 156, all 12 normal and smooth-scroll probes across widget, demo and Home recorded zero displacement on open and close, including reduced motion. Immediate typing, Escape, cancellation, reopening and switching retained one editor and predictable focus. Six rapid-switch and six held-pointer cases passed. All 18 dialog checks passed across three surfaces at 320, 375 and 1280 px.
+
+All 32 Cypress checks passed across 11 specs, including both authentication cases with isolated Functions and MongoDB. The CSP matrix retained ten passing profiles and the same five known gaps. Independent review confirmed the correction and scope. No new dependencies, configuration or budget changes.
+
+**Follow-up CI.** The first local run overlapped browser suites. An owner sign-in test timed out and the following owner fixture assertion failed. Repeating the entire gate in isolation without changing any limits or backend code passed 55 build, 10 environment, 1,235 backend, 369 frontend unit and 200 component checks. CI assets matched the measured build byte for byte. Integration evidence remains on #343. Keep V04 and R01 open through the joint #537 walkthrough.
