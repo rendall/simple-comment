@@ -239,6 +239,9 @@ export const createAuthService = (
         expiresAt = claim.exp * 1000
         if (options.onSessionExpiry && expiresAt <= Date.now())
           throw { status: 401 }
+        // Retire the previous viewer before waiting for a different profile.
+        const viewer = get(currentUserStore)
+        if (viewer && viewer.id !== claim.user) currentUserStore.set(undefined)
         if (expectedId !== undefined && claim.user !== expectedId)
           throw new Error("Guest session did not match the expected identity")
       })
