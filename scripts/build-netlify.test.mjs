@@ -60,6 +60,7 @@ const createFixture = t => {
     'import { appendFileSync } from "node:fs"\n' +
     'const step = process.argv[2] ?? "fetch-moderation-terms"\n' +
     'appendFileSync("commands.log", step + "\\n")\n' +
+    'if (step === "build") appendFileSync("api.log", process.env.SIMPLE_COMMENT_API_URL ?? "")\n' +
     "if (process.env.SC425_FAIL_STEP === step) process.exit(23)\n"
   writeFileSync(join(root, "bin/yarn"), "#!/usr/bin/env node\n" + record, {
     mode: 0o755,
@@ -147,6 +148,16 @@ for (const [scenario, settings] of Object.entries(welcomeCases)) {
 
 const readSteps = root =>
   readFileSync(join(root, "commands.log"), "utf8").trimEnd().split("\n")
+
+for (const base of ["*/.netlify/functions", "*/api/v1"]) {
+  test("passes the literal API setting " + base + " to the build", t => {
+    const root = createFixture(t)
+    const result = run(root, { SIMPLE_COMMENT_API_URL: base })
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(readSteps(root), configuredSteps)
+    assert.equal(readFileSync(join(root, "api.log"), "utf8"), base)
+  })
+}
 
 for (const [name, value] of Object.entries({
   SIMPLE_COMMENT_API_URL: "/.netlify/functions",

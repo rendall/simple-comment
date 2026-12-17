@@ -9,7 +9,7 @@
     type HeldOrder,
     type HeldPage,
   } from "../lib/held-comments"
-  import { readServerError } from "../lib/public-error"
+  import { apiRouteHint, readServerError } from "../lib/public-error"
   import type { User } from "../lib/simple-comment-types"
   import Conversation from "./Conversation.svelte"
   import { getHeldComments } from "./held-client"
@@ -104,6 +104,7 @@
       if (owns(operation)) position = undefined
     } catch (cause) {
       if (!owns(operation) || lostAccess(cause)) return
+      error = apiRouteHint(cause) || "We couldn’t load the review list."
       phase = "failed"
     }
   }
@@ -145,7 +146,7 @@
         return
       }
       phase = "ready"
-      error = "Approval could not be confirmed. Refresh the list or try again."
+      error = "Approval could not be confirmed. " + (apiRouteHint(cause) || "Refresh the list or try again.")
     }
   }
 
@@ -177,7 +178,7 @@
     } catch (cause) {
       if (!owns(operation) || lostAccess(cause)) return
       phase = "ready"
-      error = "The next comment could not be loaded. Please try again."
+      error = apiRouteHint(cause) || "The next comment could not be loaded. Please try again."
     }
   }
 
@@ -225,7 +226,7 @@
     {#if phase === "loading"}
       <p role="status">Loading comments…</p>
     {:else if phase === "failed"}
-      <p role="alert">We couldn’t load the review list.</p>
+      <p role="alert">{error}</p>
       <button on:click={() => loadPage(true)}>Try again</button>
     {:else if page}
       {#if status}<p role="status">{status}</p>{/if}

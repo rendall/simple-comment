@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { releaseUrl } from "../../../entry/release-updates"
+import * as apiBase from "../../../lib/api-base"
 import ServiceHome from "../../../entry/ServiceHome.svelte"
 
 vi.hoisted(() => {
@@ -253,6 +254,46 @@ const openConnect = (api: string) => {
   render(ServiceHome)
 }
 afterEach(() => vi.unstubAllEnvs())
+
+test("suggests checking the automatic route without exposing network details", async () => {
+  vi.spyOn(apiBase, "getApiBase").mockReturnValue({
+    automatic: true,
+    url: "https://service.example/api",
+  })
+  request.mockRejectedValueOnce(new TypeError("private"))
+  render(ServiceHome)
+  const alert = await screen.findByRole("alert")
+  expect(alert).toHaveTextContent(/trailing slash/i)
+  expect(alert).not.toHaveTextContent(/private|password/i)
+})
+
+test.each(["*/.netlify/functions", "*/api/v1"])(
+  "uses the public asset origin without the API prefix for %s",
+  async api => {
+    const origin = "https://comments.example.org:4443"
+    vi.stubGlobal("location", new URL(origin + "/#connect"))
+    openConnect(api)
+    const field =
+      await screen.findByLabelText<HTMLTextAreaElement>("Embed HTML")
+    expect(field.value).toContain(
+      `href="${origin}/css/simple-comment-style.css"`
+    )
+    expect(field.value).toContain(`src="${origin}/js/simple-comment.js"`)
+    expect(field.value).not.toContain(api.slice(1))
+  }
+)
+
+test.each([
+  "https://deploy-preview-4--comments.netlify.app",
+  "https://deploy-preview-4--comments.netlify.app.",
+  "https://localhost:5000",
+  "http://example.org",
+])("does not suggest an automatic production embed from %s", async origin => {
+  vi.stubGlobal("location", new URL(origin + "/#connect"))
+  openConnect("*/api/v1")
+  await screen.findByText("Check your API address")
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+})
 
 test("offers the same three elements as the assistant, with manual copy fallback", async () => {
   const origin = "https://comments.example.org"

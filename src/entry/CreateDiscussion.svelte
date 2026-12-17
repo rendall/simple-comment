@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte"
-  import { getSimpleCommentURL, objToQuery, resolveBody } from "../apiClient"
+  import { apiRequest, objToQuery, resolveBody } from "../apiClient"
   import { getPublicErrorMessage, readServerError } from "../lib/public-error"
 
   export let onOpen: (id: string) => void
@@ -35,9 +35,8 @@
     const requested = id
     pending = true
     try {
-      const response = await fetch(getSimpleCommentURL() + "/topic?manual=true", {
+      const response = await apiRequest("/topic?manual=true", {
         method: "POST",
-        credentials: "include",
         body: objToQuery({ id: requested, title: title.trim(), isLocked: false }),
       }).then(response => resolveBody(response))
       if (response.status !== 201) {

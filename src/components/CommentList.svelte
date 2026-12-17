@@ -4,6 +4,7 @@
   import { isResponseOk } from "../frontend-utilities"
   import { useMachine } from "@xstate/svelte"
   import { commentDeleteMachine } from "../lib/commentDelete.xstate"
+  import { apiRouteHint } from "../lib/public-error"
   import { deleteComment } from "../apiClient"
   import CommentDisplay from "./CommentDisplay.svelte"
   import type { AuthService } from "../lib/auth-service"
@@ -20,7 +21,7 @@
   const { state, send } = useMachine(commentDeleteMachine)
   const getViewerRevision = useViewerRevision()
   const writeFailed = useWriteFailure()
-  let deleteErrorId: string | undefined
+  let deleteError: { id: string; message: string } | undefined
 
   //TODO: Loosen tight coupling of CommentDisplay and CommentList
   // The refactor of splitting one component into CommentList and
@@ -41,7 +42,7 @@
   }
 
   const onDeleteCommentClick = (commentId: string, reason?: string) => () => {
-    deleteErrorId = undefined
+    deleteError = undefined
     send({ type: "DELETE", commentId, reason })
   }
 
@@ -81,8 +82,11 @@
   }
 
   const errorStateHandler = () => {
-    const error = $state.context.error
-    if (error) deleteErrorId = $state.context.commentId
+    const { error, commentId } = $state.context
+    if (error && commentId) deleteError = {
+      id: commentId,
+      message: apiRouteHint(error) || "The comment could not be deleted. Try again.",
+    }
     send({ type: "RESET" })
   }
 
@@ -108,7 +112,7 @@
       {handleReplyEvent}
       {onDeleteCommentClick}
       isDeleting={$state.matches("deleting") && $state.context.commentId === comment.id}
-      deleteFailed={deleteErrorId === comment.id}
+      deleteError={deleteError?.id === comment.id ? deleteError.message : ""}
       {onDeleteSuccess}
       {onOpenCommentInput}
       {onPostSuccess}
