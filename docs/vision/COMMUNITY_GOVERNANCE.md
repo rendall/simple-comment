@@ -6,7 +6,7 @@ Status: exploratory product vision, 17 December 2026. Not an implementation spec
 
 The freedom to operate a community includes the freedom to decide whom to invite into it. Simple Comment should allow owners to organize participation according to the needs of their communities, without requiring a centralized authority or treating programmatic clients as inherently illegitimate.
 
-The central idea is simple: a topic can grant read access, write access, or both to individual accounts or groups. Owners can choose whether guests, registered users generally, or only selected people may participate. Guests might be permitted to request inclusion in a particular topic.
+The central idea is simple: a topic can grant read access, write access, or both to individual accounts or groups. Owners, and participants acting within delegated authority, can choose whether guests, registered users generally, or only selected people may participate. Guests might be permitted to request inclusion in a particular topic.
 
 This extends the vision of independent social media beyond public comment sections to communities with their own boundaries.
 
@@ -27,13 +27,48 @@ Illustrative arrangements, not defaults:
 
 All could coexist on one installation, with one account system and widget, including on the same client website.
 
-## Groups and membership
+## Groups as first-class objects
 
-Candidate built-in groups: everyone (including signed-out readers), authenticated guests, registered users, moderators, administrators and owner. Define precisely how these categories overlap before implementation.
+**Groups organize people. Topics organize conversations. Permissions connect the two.**
 
-Owner-defined groups could include trusted contributors, association members, teachers, parents, students, editorial staff, family, friends, subscribers and invited participants. An account can belong to multiple groups. Small communities need not create groups: direct individual grants should suffice. Guests may be individually admitted without requiring registration, subject to reliable identity continuity.
+A group is fundamentally an editable collection of accounts, independent of any particular discussion. Its social meaning belongs to the people who organize it, not to Simple Comment. The software need not prescribe friends, followers, families, polycules, gaming circles, knitting clubs or other kinds of relationships.
 
-Membership is distinct from authority. A board member need not be a moderator. Whether installation moderators can read private topics, and under what circumstances the owner has recovery access, are explicit design questions, not assumed grants.
+The minimal candidate model is a stable group identifier, a name, an owner or responsible manager, and a collection of stable account identifiers. Subject to installation policy, participants can create, edit and delete their own collections and add or remove accounts. This capability need not be reserved to installation owners: registered users, selected accounts and potentially guests could receive it. Guest eligibility remains an open policy question.
+
+An account can occur in many collections; a collection can be reused across many topics; a topic can grant access to many collections or individual accounts. A group does not intrinsically confer discussion access: each topic grants read, write or both independently. For example, a participant could invite their knitting circle and polycule into a discussion while not granting access to their gaming group. Someone who belongs to both an included and an omitted group would still qualify through the included group under the proposed additive model.
+
+Candidate built-in groups: everyone (including signed-out readers), authenticated guests, registered users, moderators, administrators and owner. Define precisely how these categories overlap before implementation. Small communities need not create groups: direct individual grants should suffice. Guests may be individually admitted without requiring registration, subject to reliable identity continuity.
+
+### Attributes and social meaning
+
+Explore composable attributes rather than hardcoding social relationship types. The following are possibilities, not mandatory fields or approved features.
+
+| Dimension | Candidate arrangements |
+| --- | --- |
+| Collection visibility | Private, restricted, public |
+| Membership visibility | Private, visible to members, public |
+| Admission | Manager-assigned, invited, by request, open |
+| Consent | Unilateral classification or voluntary affiliation |
+| Departure | Voluntary withdrawal or manager-controlled removal |
+| Profile presentation | Hidden or voluntarily displayed affiliation |
+| Management | Creator, delegated managers, shared stewardship |
+| Notifications | Silent inclusion, invitation, membership notification |
+
+A private personal collection may resemble an address book or friends list: its creator organizes accounts without asking each person to consent to private classification. A public list may resemble Twitter-style lists, including unilateral classifications. A shared affiliation group may instead represent a voluntary association with invitations, membership rights, managers and continuity beyond its founder. These could be configurations of the same underlying primitive rather than separate object types.
+
+Distinguish classification by another person from self-identified affiliation. Being listed does not imply endorsement, consent or a relationship with the list creator. Publicly labeling someone (for example, adding them to a derogatory “trolls” list) and notifying them can become harassment. Public list visibility, notifications, consent, departure and remedies need deliberate design. Do not treat public classification as verified affiliation.
+
+A person might voluntarily join an affiliation group without exposing that fact on their profile, or choose to display it publicly. Group existence, membership disclosure, profile presentation and admission consent are distinct dimensions. Sensitive affiliations deserve particular care; avoid leaking membership through permissions, public lists, notifications or other secondary paths. Decide what private or undisclosed membership means to managers, other members and outsiders.
+
+### Delegated community governance
+
+The installation owner could independently determine who may create groups, manage their own or delegated groups, create discussions, configure discussion audiences and moderate discussions. Group creators could manage membership and potentially delegate that capability. Discussion creators could choose audiences within the authority granted to them. An installation might remain centrally managed or support many participant-organized communities without changing the underlying software.
+
+Membership is distinct from authority. A board member need not be a moderator. Whether installation moderators can read private topics, and under what circumstances the owner has recovery access, are explicit design questions, not assumed grants. Resolve the effects of membership changes on existing grants, group deletion, manager succession and revocation before implementation. In particular, granting access to a group managed by someone else may delegate control over the future audience; this needs to be understandable to the person granting access.
+
+### Minimal starting point
+
+The smallest useful candidate is private, editable account collections and topic grants referencing them. Public affiliation, voluntary membership, invitations, delegated management, profile presentation and notifications can evolve separately. Do not require a complete social graph or elaborate group taxonomy to deliver the basic primitive.
 
 ## Defaults and overrides
 
@@ -81,9 +116,9 @@ This is a candidate progression, not a schedule or approved scope:
 
 1. Installation-wide participation defaults.
 2. Topic read/write permissions for built-in groups and individual accounts.
-3. Owner-defined groups and membership management.
+3. First-class editable groups, including participant-managed collections where installation policy permits.
 4. Invitations and participation requests.
-5. Delegated group management and topic-specific moderators.
+5. Delegated group management, topic-specific moderators and optional public affiliation and profile presentation.
 6. Advanced arrangements such as write-only submissions.
 
 The full initiative belongs after 1.0. The independent API investigation may identify a narrower release-critical protection or participation control; any such work requires its own decision and approval. Do not implement from this document.
