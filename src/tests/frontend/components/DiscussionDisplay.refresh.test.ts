@@ -408,10 +408,10 @@ test("a delayed edit acknowledgement cannot restore a deleted parent", async () 
   const deleted = { ...original, text: null, dateDeleted: new Date() }
 
   await respond(read, discussion(deleted, child))
-  expect(screen.getByText(/This comment was deleted/)).toBeInTheDocument()
+  expect(screen.getByText(/Comment unavailable since/)).toBeInTheDocument()
   await respond(write, success(edited))
 
-  expect(screen.getByText(/This comment was deleted/)).toBeInTheDocument()
+  expect(screen.getByText(/Comment unavailable since/)).toBeInTheDocument()
   expect(screen.getByText(child.text)).toBeInTheDocument()
   expect(screen.queryByText(edited.text)).not.toBeInTheDocument()
   expect(getOneDiscussion).toHaveBeenCalledTimes(2)

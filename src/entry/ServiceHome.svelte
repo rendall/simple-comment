@@ -64,7 +64,7 @@
   }
 
   const moderation = [
-    { hash: "#review", title: "Review comments", icon: ListChecked, description: "Approve held comments or read them in context." },
+    { hash: "#review", title: "Review comments", icon: ListChecked, description: "Approve or publish comments, or read them in context." },
     { hash: "#discussions", title: "Discussions", icon: Forum, description: "Find a discussion and moderate its replies." },
   ]
   const administration = [
@@ -296,7 +296,7 @@
               <summary>What to try</summary>
               <ol>
                 <li>Write <code>**bold text**</code> or start a line with <code>&gt; </code> to quote someone. Use <code>- </code> for a list.</li>
-                <li>Post, reply, then edit your comment. Reload to check the saved text. Remove your own test comments when you’re done.</li>
+                <li>Post, reply, then edit your comment. Reload to check the saved text. Delete your own test comments when you’re done.</li>
               </ol>
               <p>To check a visitor’s experience, <a href={installation + "#add-comments-to-your-website"}>try a guest session on your website</a> and <a href={docs + "/MODERATION.md#verify-a-deployment"}>check automatic holds</a>. An owner’s post can bypass those holds.</p>
             </details>

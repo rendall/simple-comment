@@ -60,7 +60,7 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from "svelte"
+  import { onMount, tick } from "svelte"
   import { isRtl } from "../lib/shared-utilities"
   import { loadCommentMarkdown } from "../lib/comment-markdown-loader"
   import type { CommentMarkdownRenderer } from "../lib/comment-markdown-loader"
@@ -73,15 +73,9 @@
   import { apiRouteHint } from "../lib/public-error"
   import { approveComment, holdComment } from "../apiClient"
   import SkeletonCommentDelete from "./low-level/SkeletonCommentDelete.svelte"
-  import DeleteIcon from "./icons/DeleteIcon.svelte"
   import CommentList from "./CommentList.svelte"
   import CommentInput from "./CommentInput.svelte"
   import CommentEdit from "./CommentEdit.svelte"
-  import ReplyIcon from "carbon-icons-svelte/lib/ClosedCaptionAlt.svelte"
-  import EditIcon from "carbon-icons-svelte/lib/Edit.svelte"
-  import OverflowMenuHorizontal from "carbon-icons-svelte/lib/OverflowMenuHorizontal.svelte"
-  import ChevronLeft from "carbon-icons-svelte/lib/ChevronLeft.svelte"
-  import { linear } from "svelte/easing"
   import type { AuthService } from "../lib/auth-service"
   import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
 
@@ -112,6 +106,10 @@
     isHeld: boolean
     canEdit: boolean
   } | undefined
+  let actionButton: HTMLButtonElement
+  let unpublishButton: HTMLButtonElement
+  let reasonInput: HTMLTextAreaElement
+  let staleText: string | undefined
   let isApproving = false
   let approvalError = ""
   let isEnteringHoldReason = false
@@ -130,6 +128,7 @@
   const changeViewer = (revision: number) => {
     if (revision === visibleViewer) return
     visibleViewer = revision
+    staleText = undefined
     approvalError = ""
     isApproving = false
     holdError = ""
@@ -159,12 +158,34 @@
     }
   }
   $: isHeld = comment?.isApproved === false
+  $: own = currentUser && currentUser.id === comment?.user?.id
+  $: deletion = own ? "Delete" : "Remove"
+  $: manual = comment?.isManuallyHeld
+  $: publication = manual ? "Unpublished." : "Awaiting moderation."
   $: canApprove = isHeld && comment?.text !== null && currentUser?.isModerator
   $: canHide = comment && !comment.dateDeleted && !isHeld && comment.text !== null && currentUser?.isModerator
 
-  const openHoldForm = () => {
+  $: if (isEnteringHoldReason && !canHide) closeHoldForm()
+
+  $: if (!canApprove || comment.text !== staleText) staleText = undefined
+
+  const openHoldForm = async () => {
     holdError = ""
     isEnteringHoldReason = true
+    await tick()
+    reasonInput?.focus()
+  }
+
+  const cancelHold = async () => {
+    closeHoldForm()
+    holdError = ""
+    await tick()
+    unpublishButton?.focus()
+  }
+
+  const restoreActionFocus = async () => {
+    await tick()
+    if (document.activeElement === document.body) actionButton?.focus()
   }
 
   const onHide = async () => {
@@ -178,15 +199,21 @@
       if (viewer !== getViewerRevision()) return
       closeHoldForm()
       refreshDiscussion()
+      void restoreActionFocus()
     } catch (error) {
       if (viewer !== getViewerRevision()) return
-      writeFailed?.(error)
-      if ((error as ServerResponseError)?.status === 409) {
-        holdError = "This comment is already held. Review its current state."
+      writeFailed?.(error, true)
+      const status = (error as ServerResponseError)?.status
+      if (status === 401 || status === 403) {
+        closeHoldForm()
+        holdError = "You no longer have permission to unpublish this comment."
+      } else if (status === 409) {
+        holdError = "This comment is already out of public view. Review its current state."
         closeHoldForm()
         refreshDiscussion()
+        void restoreActionFocus()
       } else {
-        holdError = apiRouteHint(error) || "The comment could not be hidden. Try again."
+        holdError = apiRouteHint(error) || "The comment could not be unpublished. Try again."
       }
     } finally {
       if (viewer === getViewerRevision()) isHiding = false
@@ -194,23 +221,26 @@
   }
 
   const onApprove = async () => {
-    if (!canApprove || !comment || comment.text === null || isApproving) return
+    if (!canApprove || !comment || comment.text === null || isApproving || comment.text === staleText) return
+    const reviewed = comment.text
     const viewer = getViewerRevision()
     isApproving = true
     approvalError = ""
     try {
-      await approveComment(comment.id, comment.text)
+      await approveComment(comment.id, reviewed)
       if (viewer !== getViewerRevision()) return
       holdError = ""
       refreshDiscussion()
+      void restoreActionFocus()
     } catch (error) {
       if (viewer !== getViewerRevision()) return
-      writeFailed?.(error)
+      writeFailed?.(error, true)
       if ((error as ServerResponseError)?.status === 409) {
-        approvalError = "This comment changed. Review the updated text before approving it."
+        staleText = reviewed
+        approvalError = "This comment changed. Review the updated text before trying again."
         refreshDiscussion()
       } else {
-        approvalError = apiRouteHint(error) || "The comment could not be approved. Try again."
+        approvalError = apiRouteHint(error) || (manual ? "The comment could not be published. Try again." : "The comment could not be approved. Try again.")
       }
     } finally {
       if (viewer === getViewerRevision()) isApproving = false
@@ -241,7 +271,7 @@
   }
 
   const onDeleteClick = () => {
-    if (currentUser?.id === comment.user?.id) deleteCurrentComment()
+    if (own) deleteCurrentComment()
     else isEnteringRemovalReason = true
   }
 
@@ -270,8 +300,8 @@
 
   // CommentList keys rows by comment ID and changeViewer handles identity and roles.
   // A refresh can replace the comment object without changing any menu actions.
-  const openActions = () => {
-    openMenu = { authorId: comment.user?.id, showReply, isHeld, canEdit: canEdit(comment) }
+  const toggleActions = () => {
+    openMenu = openMenu ? undefined : { authorId: comment.user?.id, showReply, isHeld, canEdit: canEdit(comment) }
   }
 
   $: if (openMenu && (
@@ -284,27 +314,10 @@
     openMenu = undefined
   }
 
-  const toggleExpand = (
-    _overflowMenu: HTMLElement,
-    params?: {
-      delay: number
-      duration: number
-      easing: (t: number) => number
-      direction: "in" | "out" | "both"
-    }
-  ) => {
-    const { delay = 0, duration = 250, easing = linear } = params
-
-    const css = (t: number, u: number) => {
-      const maxWidth = (1 - u) * 100
-      return `max-width: ${maxWidth}%`
-    }
-
-    return {
-      delay,
-      duration,
-      easing,
-      css,
+  const closeActions = (event: KeyboardEvent) => {
+    if (openMenu && event.key === "Escape") {
+      openMenu = undefined
+      actionButton.focus()
     }
   }
 </script>
@@ -337,12 +350,12 @@
       </div>
     </header>
     <article class="comment-body">
-      <p>This comment was deleted {longFormatDate(comment.dateDeleted)}</p>
-      {#if comment.deletedReason}<p>{comment.deletedReason}</p>{/if}
+      <p>Comment unavailable since {longFormatDate(comment.dateDeleted)}</p>
+      {#if comment.deletedReason}<p dir="auto">{comment.deletedReason}</p>{/if}
     </article>
   {:else if isHeld && comment.text === null}
     <article class="comment-body">
-      <p>{comment.isManuallyHeld ? "Hidden pending moderation." : "This comment is awaiting moderation."}</p>
+      <p class="comment-publication-status" role="status">{publication}</p>
     </article>
   {:else}
     <header class="comment-header">
@@ -368,7 +381,9 @@
     </header>
     <article class="comment-body" bind:this={commentBodyRef}>
       {#if isHeld}
-        <p role="status">{comment.isManuallyHeld ? "Hidden pending moderation." : "Awaiting moderation."} {comment.heldReason ?? ""}</p>
+        <p class="comment-publication-status" role="status">
+          {publication} {#if comment.heldReason}<bdi>{comment.heldReason}</bdi>{/if}
+        </p>
       {/if}
       {#if approvalError}
         <p role="alert">{approvalError}</p>
@@ -420,15 +435,17 @@
         </form>
       {:else if isEnteringHoldReason && canHide}
         <form class="comment-hold-form" on:submit|preventDefault={onHide}>
+          <p>Unpublish takes this comment out of public view. Choose Publish to restore it.</p>
+          <p>Only the original author and moderators can see the reason.</p>
           <label>
-            Reason for hiding
-            <textarea bind:value={holdReason} required disabled={isHiding}></textarea>
+            Reason for unpublishing (required)
+            <textarea bind:this={reasonInput} dir="auto" bind:value={holdReason} required disabled={isHiding}></textarea>
           </label>
           <div class="comment-hold-actions">
             <button type="submit" disabled={isHiding || !holdReason.trim()}>
-              Hide comment
+              {isHiding ? "Unpublishing…" : "Unpublish comment"}
             </button>
-            <button type="button" disabled={isHiding} on:click={closeHoldForm}>
+            <button type="button" disabled={isHiding} on:click={cancelHold}>
               Cancel
             </button>
           </div>
@@ -454,49 +471,57 @@
               class="comment-reply-button"
               title="Click REPLY to reply to this comment"
             >
-              <ReplyIcon size={20} /> Reply
+              Reply
             </button>
           {/if}
+          {#if canDelete(comment)}
+            <button
+              bind:this={actionButton}
+              on:click={toggleActions}
+              on:keydown={closeActions}
+              class="overflow-menu-button"
+              aria-expanded={!!openMenu}
+              aria-label={currentUser.isModerator ? undefined : "Show more options for this comment"}
+              title={currentUser.isModerator ? "Moderate this comment" : "Show more options for this comment"}
+            >{currentUser.isModerator ? "Moderate" : "…"}</button>
+          {/if}
           {#if openMenu}
-            <div class="overflow-menu" in:toggleExpand>
+            <div class="overflow-menu">
               {#if canEdit(comment)}
                 <button
+                  on:keydown={closeActions}
                   on:click={() => onEditClick(comment)}
                   class="comment-edit-button"
                   title="Click EDIT to edit this comment"
                 >
-                  <EditIcon size={20} /> Edit
+                  Edit
                 </button>
               {/if}
 
               {#if canDelete(comment)}
                 <button
+                  on:keydown={closeActions}
                   on:click={onDeleteClick}
                   class="comment-delete-button"
-                  title="Click DELETE to delete this comment"
+                  title={deletion + " this comment"}
                 >
-                  <DeleteIcon size={20} /> Delete
+                  {deletion}
                 </button>
               {/if}
 
               {#if canApprove}
-                <button on:click={onApprove} disabled={isApproving}>Approve</button>
+                <button on:keydown={closeActions} on:click={onApprove} disabled={isApproving || comment.text === staleText}>
+                  {#if manual}
+                    {isApproving ? "Publishing…" : "Publish"}
+                  {:else}
+                    {isApproving ? "Approving…" : "Approve"}
+                  {/if}
+                </button>
               {/if}
               {#if canHide}
-                <button on:click={openHoldForm}>Hide</button>
+                <button bind:this={unpublishButton} on:keydown={closeActions} on:click={openHoldForm}>Unpublish</button>
               {/if}
-
-              <button on:click={() => (openMenu = undefined)}
-                ><ChevronLeft size={20} /></button
-              >
             </div>
-          {:else if canEdit(comment) || canDelete(comment) || canApprove || canHide}
-            <button
-              on:click={openActions}
-              class="overflow-menu-button"
-              title="Click '...' to see more options for this comment"
-              ><OverflowMenuHorizontal size={20} /></button
-            >
           {/if}
         </div>
       {/if}

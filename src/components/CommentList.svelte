@@ -21,7 +21,7 @@
   const { state, send } = useMachine(commentDeleteMachine)
   const getViewerRevision = useViewerRevision()
   const writeFailed = useWriteFailure()
-  let deleteError: { id: string; message: string } | undefined
+  let deleteError: { id: string; message: string; viewer: number } | undefined
 
   //TODO: Loosen tight coupling of CommentDisplay and CommentList
   // The refactor of splitting one component into CommentList and
@@ -63,7 +63,8 @@
       } else throw response
     } catch (error) {
       if (viewer !== getViewerRevision()) return send("RESET")
-      writeFailed?.(error)
+      writeFailed?.(error, Boolean(reason))
+      if (viewer !== getViewerRevision()) return send("RESET")
       send({ type: "ERROR", error })
     }
   }
@@ -82,10 +83,11 @@
   }
 
   const errorStateHandler = () => {
-    const { error, commentId } = $state.context
+    const { error, commentId, reason } = $state.context
     if (error && commentId) deleteError = {
       id: commentId,
-      message: apiRouteHint(error) || "The comment could not be deleted. Try again.",
+      viewer: getViewerRevision(),
+      message: apiRouteHint(error) || (reason ? "The comment could not be removed. Try again." : "The comment could not be deleted. Try again."),
     }
     send({ type: "RESET" })
   }
@@ -112,7 +114,7 @@
       {handleReplyEvent}
       {onDeleteCommentClick}
       isDeleting={$state.matches("deleting") && $state.context.commentId === comment.id}
-      deleteError={deleteError?.id === comment.id ? deleteError.message : ""}
+      deleteError={deleteError?.id === comment.id && deleteError.viewer === viewerRevision ? deleteError.message : ""}
       {onDeleteSuccess}
       {onOpenCommentInput}
       {onPostSuccess}

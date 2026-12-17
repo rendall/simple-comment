@@ -22,9 +22,9 @@
   export let onAccessLost: () => void
 
   const empty = {
-    automatic: "No comments are awaiting review.",
-    manual: "No comments are manually hidden.",
-    all: "No comments are held.",
+    automatic: "No comments are awaiting moderation.",
+    manual: "No comments are manually unpublished.",
+    all: "No comments are awaiting moderation or unpublished.",
   }
   const routeFor = (item: HeldComment) =>
     `#review/${encodeURIComponent(item.topic?.id ?? "_")}/${encodeURIComponent(item.id)}`
@@ -95,7 +95,7 @@
       if (conflictId) {
         if (result.items.some(item => item.id === conflictId)) {
           actionId = conflictId
-          error = "This comment changed. Review the current text before approving it."
+          error = "This comment changed. Review the current text before trying again."
         } else {
           status = "The comment changed and is no longer on this page."
         }
@@ -135,7 +135,7 @@
         throw response
       if (!owns(operation) || !page) return
       page.items = page.items.filter(row => row.id !== item.id)
-      status = "Comment approved."
+      status = item.isManuallyHeld ? "Comment published." : "Comment approved."
       phase = "ready"
       await restore(target, operation)
     } catch (cause) {
@@ -146,7 +146,7 @@
         return
       }
       phase = "ready"
-      error = "Approval could not be confirmed. " + (apiRouteHint(cause) || "Refresh the list or try again.")
+      error = (item.isManuallyHeld ? "Publication could not be confirmed. " : "Approval could not be confirmed. ") + (apiRouteHint(cause) || "Refresh the list or try again.")
     }
   }
 
@@ -208,9 +208,9 @@
       <label>Show
         <select value={held} disabled={phase === "approving"}
           on:change={e => restart(e.currentTarget.value as HeldFilter, order)}>
-          <option value="automatic">Awaiting review</option>
-          <option value="manual">Manually hidden</option>
-          <option value="all">All held comments</option>
+          <option value="automatic">Awaiting moderation</option>
+          <option value="manual">Unpublished</option>
+          <option value="all">Both states</option>
         </select>
       </label>
       <label>Order
@@ -244,7 +244,7 @@
         <article tabindex="-1" data-comment={item.id}>
           <div class="meta">
             <span class:manual={item.isManuallyHeld}>
-              {item.isManuallyHeld ? "Manually hidden" : "Automatic hold"}
+              {item.isManuallyHeld ? "Unpublished" : "Awaiting moderation"}
             </span>
             <time datetime={item.dateCreated}>{new Date(item.dateCreated).toLocaleString()}</time>
           </div>
@@ -253,7 +253,7 @@
             {#if item.author} <bdi>@{item.author.id}</bdi>{/if}
           </p>
           <p class="text" dir="auto">{item.text}</p>
-          <p class="reason"><strong>Reason</strong> <span>{item.heldReason || "No reason recorded"}</span></p>
+          <p class="reason"><strong>Reason</strong> <bdi>{item.heldReason || "No reason recorded"}</bdi></p>
           {#if actionId === item.id && error}<p role="alert">{error}</p>{/if}
           <div class="actions">
             {#if item.topic}
@@ -261,7 +261,11 @@
             {/if}
             <button class:primary={!item.isManuallyHeld}
               disabled={phase === "approving"} on:click={() => approve(item, index)}>
-              {phase === "approving" && actionId === item.id ? "Approving…" : "Approve"}
+              {#if item.isManuallyHeld}
+                {phase === "approving" && actionId === item.id ? "Publishing…" : "Publish"}
+              {:else}
+                {phase === "approving" && actionId === item.id ? "Approving…" : "Approve"}
+              {/if}
             </button>
           </div>
         </article>
@@ -336,6 +340,7 @@
     width: 100%;
     color: #233d56;
   }
+  button:focus-visible, select:focus-visible { outline: 2px solid #125fae; outline-offset: 2px; }
   button:hover:enabled { background: #edf6ff; border-color: #3287e6; }
   button.primary { color: white; background: #136ac2; border-color: #136ac2; }
   button.primary:hover:enabled { background: #0e559f; }

@@ -91,7 +91,7 @@ const open = (
   })
 const more = async (text: string) => {
   const row = within((await screen.findByText(text)).closest("article")!)
-  await fireEvent.click(row.getByRole("button", { name: /more options/ }))
+  await fireEvent.click(row.getByRole("button", { name: "Moderate" }))
   return row
 }
 beforeEach(() => {
@@ -146,22 +146,22 @@ test("keeps the reason on a failed deletion and the selected row on success", as
     .mockResolvedValueOnce(success("Deleted"))
   open({ commentId: target.id })
   const row = await more(target.text!)
-  await fireEvent.click(row.getByRole("button", { name: "Delete" }))
+  await fireEvent.click(row.getByRole("button", { name: "Remove" }))
   await fireEvent.input(screen.getByLabelText("Reason for removal"), {
     target: { value: "Private reason" },
   })
   await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "could not be deleted"
+    "could not be removed"
   )
   expect(screen.getByLabelText("Reason for removal")).toHaveValue(
     "Private reason"
   )
   await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
   await waitFor(() => expect(read).toHaveBeenCalledTimes(2))
-  expect(screen.getByText("Comment deleted.")).toBeVisible()
+  expect(screen.getByText("Comment removed.")).toBeVisible()
   expect(screen.queryByText(target.text!)).not.toBeInTheDocument()
-  expect(document.getElementById("held")).toHaveTextContent(/deleted/i)
+  expect(document.getElementById("held")).toHaveTextContent(/unavailable/i)
 })
 test("a rejected reply survives another row’s moderation refresh", async () => {
   read
@@ -212,3 +212,32 @@ test.each([401, 403])(
     expect(read).toHaveBeenCalledTimes(1)
   }
 )
+
+test("a stale Publish stays disabled through a failed refresh until fresh text is reviewed", async () => {
+  const manual = { ...target, isManuallyHeld: true }
+  const changed = { ...manual, text: "Edited during review" }
+  const refresh = Promise.withResolvers<ReturnType<typeof discussion>>()
+  read
+    .mockResolvedValueOnce(discussion(parent, manual))
+    .mockReturnValueOnce(refresh.promise)
+    .mockResolvedValueOnce(discussion(parent, changed))
+    .mockResolvedValueOnce(discussion(parent, { ...changed, isApproved: true }))
+  vi.mocked(api.approveComment)
+    .mockRejectedValueOnce({ status: 409 })
+    .mockResolvedValueOnce(success("Comment approved"))
+  open({ commentId: target.id })
+  const row = await more(manual.text!)
+  const publish = () => row.getByRole("button", { name: "Publish" })
+  await fireEvent.click(publish())
+  await waitFor(() => expect(publish()).toBeDisabled())
+  refresh.reject({ status: 503 })
+  const retry = await screen.findByRole("button", { name: "Try again" })
+  expect(publish()).toBeDisabled()
+  expect(api.approveComment).toHaveBeenCalledOnce()
+  await fireEvent.click(retry)
+  await screen.findByText(changed.text)
+  expect(publish()).toBeEnabled()
+  await fireEvent.click(publish())
+  expect(api.approveComment).toHaveBeenLastCalledWith(manual.id, changed.text)
+  await screen.findByText("This comment is now published.")
+})

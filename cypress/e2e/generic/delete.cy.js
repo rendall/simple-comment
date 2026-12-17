@@ -120,7 +120,7 @@ describe("Comment delete", () => {
     for (const signedFirst of [false, true]) {
       it(`keeps actions usable when the ${signedFirst ? "public" : "signed-in"} response arrives last`, () => {
         openDuringRefresh({ signedFirst })
-        cy.get(trigger).should("not.exist")
+        cy.get(trigger).should("have.attr", "aria-expanded", "true")
         cy.get(`#${commentId} .comment-edit-button`).should("be.visible")
         cy.get(remove).click()
         cy.wait("@remove")
@@ -226,7 +226,7 @@ describe("Comment delete", () => {
     cy.visit("/")
     waitForSignedInDiscussion(userId)
 
-    cy.get(`#${parent.id}`).contains("This comment was deleted")
+    cy.get(`#${parent.id}`).contains("Comment unavailable since")
     cy.get(`#${parent.id} #${reply.id}`).contains(
       "article.comment-body p",
       commentText
