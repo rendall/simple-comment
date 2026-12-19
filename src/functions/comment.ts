@@ -1,3 +1,5 @@
+import type { HeldPage } from "../lib/held-comments"
+import { parseHeldQuery } from "../lib/held-query"
 import type { NetlifyRequest } from "../lib/backend-utilities"
 import type {
   CommentId,
@@ -68,7 +70,9 @@ export const handler = async (event: NetlifyRequest) => {
 
   const handleMethod = async (
     method: NetlifyRequest["httpMethod"]
-  ): Promise<Success<Comment> | Error> => {
+  ): Promise<Success<Comment> | Success<HeldPage> | Error> => {
+    if (!targetId && method !== "GET" && method !== "OPTIONS")
+      return error405MethodNotAllowed
     if (isModerationAction && method !== "OPTIONS") {
       if (method !== "POST") return error405MethodNotAllowed
       if (!targetId || !isDefined(event.body)) return error400BadRequest
@@ -77,8 +81,12 @@ export const handler = async (event: NetlifyRequest) => {
         : service.commentAPPROVE(targetId, event.body, authUserId)
     }
     switch (method) {
-      case "GET":
-        return service.commentGET(targetId, authUserId)
+      case "GET": {
+        if (targetId) return service.commentGET(targetId, authUserId)
+        const query = parseHeldQuery(event)
+        if (!query) return error400BadRequest
+        return service.commentListGET(query, authUserId)
+      }
       case "POST":
         if (isDefined(event.body))
           return service.commentPOST(targetId, event.body, authUserId)

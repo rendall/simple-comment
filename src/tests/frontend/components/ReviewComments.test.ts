@@ -1,0 +1,432 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte"
+import { tick } from "svelte"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { approveComment, getOneDiscussion } from "../../../apiClient"
+import { getHeldComments } from "../../../entry/held-client"
+import ReviewComments from "../../../entry/ReviewComments.svelte"
+import { ApiNetworkError } from "../../../lib/public-error"
+import { createAuthService } from "../../../lib/auth-service"
+import {
+  heldCursor,
+  type HeldComment,
+  type HeldPage,
+} from "../../../lib/held-comments"
+
+vi.mock("../../../entry/held-client", () => ({ getHeldComments: vi.fn() }))
+vi.mock("../../../apiClient", async importOriginal => ({
+  ...(await importOriginal<typeof import("../../../apiClient")>()),
+  approveComment: vi.fn(),
+  getOneDiscussion: vi.fn(),
+}))
+vi.mock("../../../frontend-utilities", async importOriginal => ({
+  ...(await importOriginal<typeof import("../../../frontend-utilities")>()),
+  idIconDataUrl: () => "data:image/png;base64,",
+}))
+
+const reviewer = {
+  id: "moderator",
+  name: "Moderator",
+  email: "mod@example.test",
+  privilege: 1,
+  isModerator: true,
+}
+const first: HeldComment = {
+  id: "first",
+  text: "  Entire **raw** comment\n\n<link> & final line   ",
+  dateCreated: "2026-01-03T09:00:00.000Z",
+  author: { id: "author-one", name: "A. Writer" },
+  heldReason: "Contains a link.",
+  isManuallyHeld: false,
+  parentId: "parent",
+  topic: { id: "topic-one", title: "A discussion" },
+}
+const second: HeldComment = {
+  ...first,
+  id: "second",
+  parentId: "topic-two",
+  text: "Another held comment",
+  topic: { id: "topic-two", title: "Another discussion" },
+}
+const page = (
+  items: HeldComment[],
+  nextCursor: string | null = null
+): HeldPage => ({ items, nextCursor })
+const load = vi.mocked(getHeldComments)
+const approve = vi.mocked(approveComment)
+const onAccessLost = vi.fn()
+let revision = 0
+const show = (hash = "#review") => {
+  const authService = createAuthService({ initialUser: reviewer })
+  return render(ReviewComments, {
+    authService,
+    currentUser: reviewer,
+    viewerRevision: revision,
+    getViewerRevision: () => revision,
+    hash,
+    onAccessLost,
+  })
+}
+const button = (name: string) => screen.getByRole("button", { name })
+const select = async (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+beforeEach(() => {
+  vi.resetAllMocks()
+  revision = 0
+  history.replaceState(null, "", "/#review")
+  vi.stubGlobal("scrollTo", vi.fn())
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+  )
+  Element.prototype.animate ??= vi.fn(() => ({
+    cancel() {},
+    finished: Promise.resolve(),
+  })) as never
+})
+afterEach(() => vi.unstubAllGlobals())
+
+test("filters and pages the oldest automatic holds, ignoring superseded reads", async () => {
+  const delayed = Promise.withResolvers<HeldPage>()
+  const hidden = { ...second, isManuallyHeld: true, heldReason: "Off topic." }
+  load
+    .mockReturnValueOnce(delayed.promise)
+    .mockResolvedValueOnce(page([hidden], "more"))
+    .mockResolvedValueOnce(page([hidden], "more"))
+    .mockResolvedValueOnce(page([]))
+    .mockResolvedValueOnce(page([hidden], "more"))
+    .mockResolvedValueOnce(page([first, hidden]))
+  show()
+  expect(load).toHaveBeenCalledWith(
+    expect.objectContaining({ held: "automatic", order: "oldest" })
+  )
+  expect(screen.getByText(/Loading comments/)).toBeInTheDocument()
+  await select("Show", "manual")
+  await screen.findByText("Another held comment")
+  delayed.resolve(page([first]))
+  await tick()
+  expect(screen.queryByText("A discussion")).toBeNull()
+  expect(screen.getByText("Off topic.")).toBeInTheDocument()
+  await select("Order", "newest")
+  await fireEvent.click(button("Next page"))
+  expect(load).toHaveBeenLastCalledWith(
+    expect.objectContaining({ held: "manual", order: "newest", after: "more" })
+  )
+  expect(
+    await screen.findByText(/no comments left on this page/i)
+  ).toBeVisible()
+  await fireEvent.click(button("Previous page"))
+  expect(await screen.findByText("Another held comment")).toBeVisible()
+  await select("Show", "all")
+  expect(load).toHaveBeenLastCalledWith(
+    expect.objectContaining({ held: "all", order: "newest" })
+  )
+  expect(await screen.findByText("A discussion")).toBeVisible()
+  expect(screen.getAllByText("A. Writer")).toHaveLength(2)
+})
+
+test("distinguishes a failed read from an empty queue, with retry", async () => {
+  load
+    .mockRejectedValueOnce({ status: 503, body: "Private details" })
+    .mockResolvedValueOnce(page([]))
+  show()
+  expect(await screen.findByRole("alert")).not.toHaveTextContent(
+    "Private details"
+  )
+  expect(screen.queryByText(/no comments are awaiting moderation/i)).toBeNull()
+  await fireEvent.click(button("Try again"))
+  expect(
+    await screen.findByText(/no comments are awaiting moderation/i)
+  ).toBeVisible()
+})
+
+test("gives safe route guidance on automatic network failures without retrying approval", async () => {
+  load
+    .mockRejectedValueOnce(new ApiNetworkError("private"))
+    .mockResolvedValueOnce(page([first]))
+  approve.mockRejectedValueOnce(new ApiNetworkError("private"))
+  show()
+  expect(await screen.findByRole("alert")).toHaveTextContent(/API route/)
+  await fireEvent.click(button("Try again"))
+  await fireEvent.click(await screen.findByRole("button", { name: "Approve" }))
+  const error = await screen.findByRole("alert")
+  expect(error).toHaveTextContent(/could not be confirmed.*trailing slash/)
+  expect(error).not.toHaveTextContent(/private|redirect/)
+  expect(approve).toHaveBeenCalledOnce()
+  expect(onAccessLost).not.toHaveBeenCalled()
+})
+
+test("sends full unmodified text once, retaining the item until confirmed", async () => {
+  load.mockResolvedValue(page([first]))
+  const pending =
+    Promise.withResolvers<Awaited<ReturnType<typeof approveComment>>>()
+  approve.mockReturnValueOnce(pending.promise)
+  const { container } = show()
+  const submit = await screen.findByRole("button", { name: "Approve" })
+  expect(container.textContent).toContain(first.text)
+  await fireEvent.click(submit)
+  expect(submit).toBeDisabled()
+  await fireEvent.click(submit)
+  expect(approve).toHaveBeenCalledTimes(1)
+  expect(approve).toHaveBeenCalledWith(first.id, first.text)
+  expect(screen.getByText("A discussion")).toBeVisible()
+  pending.resolve({
+    ok: true,
+    status: 200,
+    statusText: "OK",
+    body: "Comment approved",
+  })
+  await waitFor(() => expect(screen.queryByText("A discussion")).toBeNull())
+  expect(screen.getByText(/Comment approved/)).toBeVisible()
+})
+
+test("shows errors by the item and requires a fresh review after a conflict", async () => {
+  const changed = { ...first, text: "Replacement text" }
+  load
+    .mockResolvedValueOnce(page([first, second]))
+    .mockResolvedValueOnce(page([changed, second]))
+  approve
+    .mockRejectedValueOnce({ status: 503, body: "private" })
+    .mockRejectedValueOnce({ status: 409 })
+    .mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      statusText: "OK",
+      body: "Comment approved",
+    })
+  show()
+  await screen.findByText("A discussion")
+  const row = () => within(screen.getByText("A discussion").closest("article")!)
+  const approveFirst = () =>
+    fireEvent.click(row().getByRole("button", { name: "Approve" }))
+  await approveFirst()
+  expect(await row().findByRole("alert")).not.toHaveTextContent("private")
+  await approveFirst()
+  expect(await screen.findByText(changed.text)).toBeVisible()
+  expect(row().getByRole("alert")).toHaveTextContent(/changed/i)
+  expect(approve).toHaveBeenCalledTimes(2)
+  await approveFirst()
+  expect(approve).toHaveBeenLastCalledWith(first.id, changed.text)
+})
+
+test.each([401, 403])(
+  "drops private content on rejected approval %i",
+  async status => {
+    load.mockResolvedValueOnce(page([first]))
+    approve.mockRejectedValueOnce({ status })
+    show()
+    await fireEvent.click(
+      await screen.findByRole("button", { name: "Approve" })
+    )
+    await waitFor(() => expect(onAccessLost).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText("A discussion")).toBeNull()
+  }
+)
+
+const topic = (item: HeldComment, approved = false) => {
+  const dateCreated = new Date(item.dateCreated)
+  const topic = item.topic!
+  const user = item.author!
+  const parent = {
+    id: "parent",
+    parentId: topic.id,
+    user,
+    dateCreated,
+    text: "Surrounding discussion",
+  }
+  const target = {
+    id: item.id,
+    parentId: item.parentId,
+    text: item.text,
+    user,
+    dateCreated,
+    isApproved: approved,
+  }
+  const child = {
+    ...parent,
+    id: "child",
+    parentId: item.id,
+    text: "Nested response",
+  }
+  return {
+    ok: true as const,
+    status: 200,
+    statusText: "OK",
+    body: {
+      ...topic,
+      isLocked: false,
+      dateCreated,
+      replies: [parent, target, child],
+    },
+  }
+}
+
+test("opens a nested item, keeps it after approval, advances by cursor and restores queue position", async () => {
+  const selected = { ...first, text: "Review this nested comment" }
+  load
+    .mockResolvedValueOnce(page([first]))
+    .mockResolvedValueOnce(page([second], "next-page"))
+    .mockResolvedValueOnce(page([selected], heldCursor(selected)))
+    .mockResolvedValueOnce(page([second]))
+    .mockResolvedValueOnce(page([]))
+    .mockResolvedValueOnce(page([second]))
+  const read = vi.mocked(getOneDiscussion)
+  read
+    .mockResolvedValueOnce(topic(selected))
+    .mockResolvedValueOnce(topic(selected, true))
+    .mockResolvedValueOnce(topic(second))
+  approve.mockResolvedValueOnce({
+    ok: true,
+    status: 200,
+    statusText: "OK",
+    body: "Comment approved",
+  })
+  const { rerender } = show()
+  await screen.findByText("A discussion")
+  await select("Show", "all")
+  await fireEvent.click(
+    await screen.findByRole("button", { name: "Next page" })
+  )
+  await screen.findByText("Review this nested comment")
+  vi.stubGlobal("scrollY", 300)
+  await fireEvent.click(button("Open in context"))
+  expect(location.hash).toEqual("#review/topic-one/first")
+  await rerender({ hash: location.hash })
+  await screen.findByText("Surrounding discussion")
+  const selectedRow = document.getElementById("first")!
+  expect(selectedRow).toHaveAttribute("aria-current", "true")
+  expect(document.getElementById("parent")).toContainElement(selectedRow)
+  expect(selectedRow).toContainElement(document.getElementById("child"))
+  const row = within(selectedRow)
+  await fireEvent.click(row.getAllByRole("button", { name: "Moderate" })[0])
+  await fireEvent.click(row.getByRole("button", { name: "Approve" }))
+  await screen.findByText(/now published/)
+  expect(screen.getByText("Review this nested comment")).toBeVisible()
+  expect(location.hash).toEqual("#review/topic-one/first")
+  await fireEvent.click(button("Next review item"))
+  expect(load).toHaveBeenLastCalledWith({
+    held: "all",
+    order: "oldest",
+    limit: 1,
+    after: heldCursor(selected),
+  })
+  await waitFor(() => expect(location.hash).toEqual("#review/topic-two/second"))
+  await rerender({ hash: location.hash })
+  expect(await screen.findByText("Another held comment")).toBeVisible()
+  expect(read).toHaveBeenLastCalledWith("topic-two")
+  await fireEvent.click(button("Next review item"))
+  await screen.findByText(/no more comments/i)
+  expect(location.hash).toEqual("#review/topic-two/second")
+  await fireEvent.click(
+    screen.getByRole("link", { name: /Back to review comments/ })
+  )
+  await waitFor(() => expect(location.hash).toBe("#review"))
+  await rerender({ hash: location.hash })
+  expect(load).toHaveBeenLastCalledWith({
+    held: "all",
+    order: "oldest",
+    after: "next-page",
+  })
+  expect(await screen.findByText("Another discussion")).toBeVisible()
+  expect(screen.getByLabelText("Show")).toHaveValue("all")
+  expect(screen.getByRole("article")).toHaveFocus()
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 300)
+})
+
+test("keeps unavailable contexts reviewable and does not invent a topic", async () => {
+  load.mockResolvedValueOnce(page([{ ...first, topic: null, author: null }]))
+  show()
+  expect(await screen.findByText("Discussion unavailable")).toBeVisible()
+  expect(screen.getByText("Unknown author")).toBeVisible()
+  expect(button("Approve")).toBeEnabled()
+  expect(screen.queryByRole("button", { name: "Open in context" })).toBeNull()
+  expect(getOneDiscussion).not.toHaveBeenCalled()
+})
+
+test("ignores an obsolete read from the previous viewer", async () => {
+  const delayed = Promise.withResolvers<HeldPage>()
+  load.mockReturnValueOnce(delayed.promise)
+  show()
+  revision++
+  delayed.resolve(page([first]))
+  await delayed.promise
+  await tick()
+  expect(screen.queryByText("A discussion")).toBeNull()
+})
+
+test("does not treat an unrelated successful page as approval", async () => {
+  load.mockResolvedValueOnce(page([first]))
+  approve.mockResolvedValueOnce({
+    ok: true,
+    status: 200,
+    statusText: "OK",
+    body: "<html>private</html>",
+  })
+  show()
+  await fireEvent.click(await screen.findByRole("button", { name: "Approve" }))
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    /could not be confirmed/
+  )
+  expect(screen.getByText("A discussion")).toBeVisible()
+  expect(document.body).not.toHaveTextContent("private")
+})
+
+test("denied in-context approval purges the held row through the host", async () => {
+  const selected = { ...first, text: "Confidential content" }
+  load.mockResolvedValueOnce(page([selected]))
+  vi.mocked(getOneDiscussion).mockResolvedValueOnce(topic(selected))
+  approve.mockRejectedValueOnce({ status: 403, body: "User not authorized" })
+  const { rerender } = show()
+  await fireEvent.click(
+    await screen.findByRole("button", { name: "Open in context" })
+  )
+  await rerender({ hash: location.hash })
+  await screen.findByText("Surrounding discussion")
+  const row = within(document.getElementById("first")!)
+  await fireEvent.click(row.getAllByRole("button", { name: "Moderate" })[0])
+  await fireEvent.click(row.getByRole("button", { name: "Approve" }))
+  await waitFor(() => expect(onAccessLost).toHaveBeenCalledOnce())
+  expect(approve).toHaveBeenCalledOnce()
+  expect(screen.queryByText(selected.text)).toBeNull()
+  expect(screen.queryByRole("button", { name: "Next review item" })).toBeNull()
+  await rerender({ hash: "#review" })
+  expect(load).toHaveBeenCalledOnce()
+  expect(screen.queryByText(selected.text)).toBeNull()
+})
+
+test("publishes the exact reviewed manual text and restores queue focus", async () => {
+  const manual = { ...second, isManuallyHeld: true, text: "  سطر\n ثانٍ  " }
+  load
+    .mockResolvedValueOnce(page([]))
+    .mockResolvedValueOnce(page([manual, first]))
+  const pending =
+    Promise.withResolvers<Awaited<ReturnType<typeof approveComment>>>()
+  approve.mockReturnValueOnce(pending.promise)
+  show()
+  await select("Show", "all")
+  const submit = await screen.findByRole("button", { name: "Publish" })
+  expect(button("Approve")).toBeEnabled()
+  await fireEvent.click(submit)
+  expect(button("Publishing…")).toBeDisabled()
+  expect(approve).toHaveBeenCalledWith(manual.id, manual.text)
+  pending.resolve({
+    ok: true,
+    status: 200,
+    statusText: "OK",
+    body: "Comment approved",
+  })
+  expect(await screen.findByText("Comment published.")).toBeVisible()
+  expect(screen.queryByText("Another discussion")).toBeNull()
+  await waitFor(() =>
+    expect(screen.getByText("A discussion").closest("article")).toHaveFocus()
+  )
+})

@@ -100,7 +100,7 @@ describe("public server errors", () => {
     [
       400,
       "Comment text is same",
-      "The comment is identical. Edit the comment and push 'Update comment'",
+      "The comment is identical. Edit the comment and push 'Save changes'",
     ],
   ] as const)(
     "translates known %i text and JSON messages",

@@ -373,3 +373,73 @@ describe("CommentInput auth-service delegation", () => {
     expect(commentInputSource).not.toMatch(/\bloginStateStore\b/)
   })
 })
+
+describe("reply submission", () => {
+  beforeEach(() => {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      disconnect() {}
+    } as never
+    mockPostComment.mockReset().mockResolvedValue(validPostCommentResponse)
+  })
+
+  test("keeps Cancel available and checks trimmed input without changing the saved text", async () => {
+    const authService = createAuthServiceStub()
+    render(
+      CommentInput as never,
+      {
+        authService,
+        currentUser: defaultUser,
+        commentId: "parent",
+        onCancel: vi.fn(),
+      } as never
+    )
+    const field = screen.getByPlaceholderText("Your comment")
+    const submit = screen.getByRole("button", { name: "Reply" })
+    for (const value of ["", "  \n", "first draft", ""]) {
+      await fireEvent.input(field, { target: { value } })
+      expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled()
+      if (value.trim()) expect(submit).toBeEnabled()
+      else {
+        expect(submit).toBeDisabled()
+        await fireEvent.submit(field.closest("form")!)
+      }
+    }
+    expect(mockPostComment).not.toHaveBeenCalled()
+    await fireEvent.input(field, { target: { value: "  Hello  " } })
+    await fireEvent.click(submit)
+    expect(mockPostComment).toHaveBeenCalledExactlyOnceWith(
+      "parent",
+      "  Hello  "
+    )
+  })
+
+  test.each([
+    ["Login", "Log in"],
+    ["Signup", "Sign up"],
+  ])(
+    "allows an empty reply to request %s without posting",
+    async (tab, action) => {
+      const authService = createAuthServiceStub()
+      mockPostComment.mockClear()
+      render(
+        CommentInput as never,
+        { authService, commentId: "parent", onCancel: vi.fn() } as never
+      )
+      await fireEvent.click(await screen.findByRole("button", { name: tab }))
+      const submit = screen.getByRole("button", { name: action })
+      expect(submit).toBeEnabled()
+      await fireEvent.click(submit)
+      expect(authService.requestAuth).toHaveBeenCalledOnce()
+      authService.authOutcomeStore.set({
+        requestId: "request-1",
+        status: "success",
+        user: defaultUser,
+      })
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Reply" })).toBeDisabled()
+      )
+      expect(mockPostComment).not.toHaveBeenCalled()
+    }
+  )
+})

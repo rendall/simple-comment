@@ -7,7 +7,7 @@
   import { onMount } from "svelte"
   import { putComment } from "../apiClient"
   import { useMachine } from "@xstate/svelte"
-  import { useViewerRevision } from "../lib/discussion-viewer"
+  import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
   export let commentId: CommentId
   export let onCancel = null
   export let autofocus = false
@@ -25,6 +25,7 @@
 
   const { state, send } = useMachine(commentEditMachine)
   const getViewerRevision = useViewerRevision()
+  const writeFailed = useWriteFailure()
   let requestViewer: number
 
   const onSubmit = e => {
@@ -43,9 +44,10 @@
       const response = await putComment(commentId, draft)
       if (requestViewer !== getViewerRevision()) return
       if (response.ok) send({ type: "SUCCESS", comment: response.body })
-      else send({ type: "ERROR", error: response })
+      else throw response
     } catch (error) {
       if (requestViewer !== getViewerRevision()) return
+      writeFailed?.(error)
       send({ type: "ERROR", error })
     }
   }
@@ -114,6 +116,6 @@
         Cancel
       </button>
     {/if}
-    <button class="comment-update-button" type="submit">Update comment</button>
+    <button class="comment-update-button" type="submit">Save changes</button>
   </div>
 </form>
