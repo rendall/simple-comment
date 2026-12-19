@@ -31,10 +31,10 @@ Goal — isolate #539 cost and preserve evidence through joint acceptance.
 
 - [x] T06 `[performance]` Repeat B01 on this PR with matched inputs. Record production raw and compressed deltas using `yarn run perf:assets dist --check-budget` and compare the same thread interactions. Preserve all existing budgets. **R1–R4.**
 - [x] V01 `[CI]` Run `yarn run ci:local` for the whole diff, record focused browser evidence and check links. **R1–R4.**
-- [ ] V02 `[integration]` Verify the reviewed PR diff, head, required checks and base `530-umbrella-complete-service-home-for-10`. Keep #533 unmerged. Hand the integrated revision and shared controls to #343. **R1–R4.**
+- [x] V02 `[integration]` Verify the reviewed PR diff, head, required checks and base `530-umbrella-complete-service-home-for-10`. Keep #533 unmerged. Hand the integrated revision and shared controls to #343. **R1–R4.**
 - [x] V03 `[writers]` Give #538 verified labels, reason audiences, hold visibility and navigation. **R1–R4.**
-- [ ] V04 `[acceptance]` Integrate #539 independently of this joint walkthrough. Link #343 integration results and isolated maintainer and PM walkthrough evidence on #537. Verify both transitions, removal and visible replies after reload. Keep remaining acceptance work open with its owner. **R1–R4.**
-- [ ] R01 `[governance]` After acceptance archive the plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+- [x] V04 `[acceptance]` Integrate #539 independently of this joint walkthrough. Link #343 integration results and isolated maintainer and PM walkthrough evidence on #537. Verify both transitions, removal and visible replies after reload. Keep remaining acceptance work open with its owner. **R1–R4.**
+- [x] R01 `[governance]` After acceptance archive the plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
 
 ## Verification record
 
@@ -50,6 +50,14 @@ Chromium 156.0.8078.79 at 1280 × 900 used HTTPS with synthetic API responses as
 
 **T06.** Under B01 conditions initial assets measured 224,384 raw and 72,957 gzip bytes. Combined assets measured 326,082 and 115,120 bytes. Both totals decreased by 1,711 raw and 56 gzip bytes. Text controls replace redundant icon components. Home JavaScript decreased by 2,520 raw bytes and grew by 187 gzip bytes. Widget action and Reply medians were 33.4 and 33.5 ms, Home 33.5 and 33.3 ms. No extra reads. One Home action took 130 ms on the shared runner. These small samples support no claim of faster interaction.
 
-**V03.** [Writer handoff for #538](https://github.com/rendall/simple-comment/issues/538#issuecomment-7817170220). The maintainer and PM own the combined V04 walkthrough after #343 integration. Keep R01 open through acceptance.
+**V03.** [Writer handoff for #538](https://github.com/rendall/simple-comment/issues/538#issuecomment-7817170220).
 
 **V01.** Full `yarn run ci:local` passed with 55 build, 10 environment, 1,235 backend, 369 frontend unit and 191 component checks. The five affected Cypress specs passed all 20 tests on the production build. Verified plan links and whitespace. Track V02 on #539 after remote review and integration.
+
+## Acceptance and closeout
+
+**V02 · Integration.** [#539](https://github.com/rendall/simple-comment/issues/539#issuecomment-7817287093) merged first through #544 (`b42c824`). [#343](https://github.com/rendall/simple-comment/issues/343#issuecomment-7817837311) followed through #545 (`e6652af`) and [#546](https://github.com/rendall/simple-comment/issues/343#issuecomment-7819540980) (`602f59f`) with immediate replies. The background session correction [#547](https://github.com/rendall/simple-comment/pull/547) brought the feature branch to `7376320`. All four changes passed their required checks and each merged tree matched its reviewed head.
+
+**V04 · Functional acceptance.** The [maintainer accepted all 31 checks](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876) across moderation controls, publication and visibility, the reply composer, and deletion and removal. The maintainer also independently confirmed that switching browser tabs and returning preserved the expanded Moderate controls and scroll position in a long discussion.
+
+**R01 · Archive.** Both plans and checklists are archived together. See the [companion checklist](reply-composer-checklist.md#acceptance-and-closeout). Escape leaves the Unpublish reason form open. The maintainer and PM will review this separately with the other product refinements. Functional acceptance is complete for #539 and #343. [#533](https://github.com/rendall/simple-comment/pull/533) remains open for separate maintainer acceptance.

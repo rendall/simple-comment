@@ -6,6 +6,8 @@ The maintainer approved this plan in the project conversation with the presentat
 
 **Goal.** A moderator reading a discussion can find the appropriate action on any eligible comment and tell who can see it afterward. The same words mean the same thing in the widget, Discussions (#528) and Review comments (#241).
 
+**Accepted and archived.** The maintainer passed all 31 checks in the [#537 walkthrough](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876). See the [integration and closeout record](moderation-controls-checklist.md#acceptance-and-closeout).
+
 ## In scope and acceptance
 
 **R1 · Discoverability.** Reuse the shared comment footer in the widget and Service Home conversations. Show a keyboard-operable **Moderate** disclosure beside **Reply** for authorized moderators, including on nested replies. Where a hold precludes Reply, keep Moderate available independently. Expose expanded state, support closing and restore focus. Preserve ordinary readers’ and authors’ controls.
