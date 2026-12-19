@@ -39,10 +39,10 @@ Goal — isolate #343 cost and complete the combined walkthrough.
 
 - [x] T07 `[performance]` Repeat B01 under matched conditions. Record raw and compressed deltas with `yarn run perf:assets dist --check-budget` and compare the same interactions. Preserve all widget budgets. **R1–R4.**
 - [x] V01 `[CI]` Run `yarn run ci:local` on this entire diff, record focused browser evidence and check links. **R1–R4.**
-- [ ] V02 `[integration]` Verify reviewed PR diff, head, required checks and base `530-umbrella-complete-service-home-for-10`. Keep #533 unmerged. **R1–R4.**
+- [x] V02 `[integration]` Verify reviewed PR diff, head, required checks and base `530-umbrella-complete-service-home-for-10`. Keep #533 unmerged. **R1–R4.**
 - [x] V03 `[writers]` Give #538 the verified trigger, dialog and final action labels, reason audience and retained-reply behavior. **R3, R4.**
-- [ ] V04 `[acceptance]` Link integrated #539 results and isolated maintainer and PM walkthrough evidence on #537. Record outstanding acceptance and its owner. **R1–R4.**
-- [ ] R01 `[governance]` After acceptance archive the plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+- [x] V04 `[acceptance]` Link integrated #539 results and isolated maintainer and PM walkthrough evidence on #537. Record outstanding acceptance and its owner. **R1–R4.**
+- [x] R01 `[governance]` After acceptance archive the plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
 
 ## Verification record
 
@@ -72,7 +72,7 @@ Reply medians were 33.4 ms in the widget and Home. Remove to an enabled reason f
 
 **T06.** All 18 dialog runs passed across the widget, Home and demo at 320, 375 and 1280 px. Checked full labels with Arabic content, keyboard containment in both directions, Cancel and Escape, reason validation and retention on a simulated 500, retry and success focus. Reran the CSP suite with explicit confirmation. The eight write profiles retained the 44 px placeholder and maximum. Ten profiles passed and the same five documented style and image compatibility gaps remained. Chromium used the isolated container’s no-sandbox launcher.
 
-**V01.** Full `yarn run ci:local` passed with 55 build, 10 environment, 1,235 backend, 369 frontend unit and 200 component checks. Chromium passed 29 Cypress cases across ten specs plus both authentication lifecycle cases with disposable local Functions, test terms and MongoDB. Confirmed that the measured build and CI assets matched byte for byte. Verified links and whitespace. Track V02 on #343 after GitHub review. Keep V04 and R01 open until the maintainer and PM walkthrough on #537 and subsequent archive.
+**V01.** Full `yarn run ci:local` passed with 55 build, 10 environment, 1,235 backend, 369 frontend unit and 200 component checks. Chromium passed 29 Cypress cases across ten specs plus both authentication lifecycle cases with disposable local Functions, test terms and MongoDB. Confirmed that the measured build and CI assets matched byte for byte. Verified links and whitespace.
 
 ## Immediate replies
 
@@ -100,4 +100,12 @@ Independent review identified a further case where publisher smooth scrolling de
 
 All 32 Cypress checks passed across 11 specs, including both authentication cases with isolated Functions and MongoDB. The CSP matrix retained ten passing profiles and the same five known gaps. Independent review confirmed the correction and scope. No new dependencies, configuration or budget changes.
 
-**Follow-up CI.** The first local run overlapped browser suites. An owner sign-in test timed out and the following owner fixture assertion failed. Repeating the entire gate in isolation without changing any limits or backend code passed 55 build, 10 environment, 1,235 backend, 369 frontend unit and 200 component checks. CI assets matched the measured build byte for byte. Integration evidence remains on #343. Keep V04 and R01 open through the joint #537 walkthrough.
+**Follow-up CI.** The first local run overlapped browser suites. An owner sign-in test timed out and the following owner fixture assertion failed. Repeating the entire gate in isolation without changing any limits or backend code passed 55 build, 10 environment, 1,235 backend, 369 frontend unit and 200 component checks. CI assets matched the measured build byte for byte. Integration evidence remains on #343.
+
+## Acceptance and closeout
+
+**V02 · Integration.** [#539](https://github.com/rendall/simple-comment/issues/539#issuecomment-7817287093) merged first through #544 (`b42c824`). [#343](https://github.com/rendall/simple-comment/issues/343#issuecomment-7817837311) followed through #545 (`e6652af`) and [#546](https://github.com/rendall/simple-comment/issues/343#issuecomment-7819540980) (`602f59f`) with immediate replies. The background session correction [#547](https://github.com/rendall/simple-comment/pull/547) brought the feature branch to `7376320`. All four changes passed their required checks and each merged tree matched its reviewed head.
+
+**V04 · Functional acceptance.** The [maintainer accepted all 31 checks](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876) across moderation controls, publication and visibility, the reply composer, and deletion and removal. The maintainer also independently confirmed that switching browser tabs and returning preserved the expanded Moderate controls and scroll position in a long discussion.
+
+**R01 · Archive.** Both plans and checklists are archived together. See the [companion checklist](moderation-controls-checklist.md#acceptance-and-closeout). Escape leaves the Unpublish reason form open. The maintainer and PM will review this separately with the other product refinements. Functional acceptance is complete for #539 and #343. [#533](https://github.com/rendall/simple-comment/pull/533) remains open for separate maintainer acceptance.

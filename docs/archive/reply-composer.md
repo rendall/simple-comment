@@ -6,6 +6,8 @@ The maintainer approved this plan in the project conversation with the presentat
 
 **Goal.** Readers can open and dismiss a reply without losing their place. Authors and moderators can understand and confirm a destructive action before a request is sent.
 
+**Accepted and archived.** The maintainer passed all 31 checks in the [#537 walkthrough](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876). See the [integration and closeout record](reply-composer-checklist.md#acceptance-and-closeout).
+
 ## In scope and acceptance
 
 **R1 · Reply.** In the widget and Service Home conversations, opening a reply to a parent or nested comment focuses its textarea and immediately shows **Cancel** and the submission control. Keep Cancel enabled on empty drafts, including after erasure. Cancel always returns focus to the invoking Reply button. Only the focused reply textarea handles Escape. Close an empty reply and restore focus unless composing with an IME, a dialog is active or existing pending guards prevent dismissal. Leave nonempty text and its editor intact. Use **Reply** for reply submission, **Add comment** for new top-level posts and **Save changes** for edits. Disable Reply for blank or whitespace-only text and enable it for a valid draft subject to pending guards. Preserve existing validation, pending guards and signed-out **Log in** and **Sign up** actions with no draft. Check switching among drafts and report any loss separately before considering a redesign.
