@@ -199,7 +199,7 @@ Publish the updated page and open it in your browser. Try signing in and posting
 
 If you use cross-site sessions, test the browsers your visitors are likely to use. See the [configuration reference](CONFIGURATION.md#partitioned-sessions) for further information about cross-site authentication.
 
-## You're ready!
+## You're ready
 
 You now have your own independent comment service, connected to a database you control.
 
@@ -221,3 +221,12 @@ Now that your installation is working, you can explore its other capabilities.
 If you want to experiment with Simple Comment on your own computer, see [Run Simple Comment locally](INSTALLATION_LOCAL.md). A local installation is not required for the hosted installation described here.
 
 If you encounter a problem or find something in these instructions confusing, please [let us know](https://github.com/rendall/simple-comment/issues). Never include passwords, connection strings or other private credentials in an issue report.
+
+## Optional Git build filtering
+
+Automatic filtering is off by default. This is an operator option for Git-connected sites. Leave it off unless you have verified the behavior on an isolated site and arranged for documentation PRs to complete review without Netlify callbacks. Keep deployment verification mandatory for application changes. See the [operator rollout and hosted checks](plans/netlify-markdown-build-filter-checklist.md).
+
+- Set `SIMPLE_COMMENT_SKIP_MARKDOWN_BUILDS` in the Netlify dashboard for **Builds** in each approved context separately. Unset means normal builds. Use `observe` on production or a branch for an initial normal build that publishes a public revision marker. Compare `/.well-known/simple-comment-release.json` with the published deploy before enabling `1`. The marker exposes the site name, branch, context and Git SHA. Leave the feature off for private identifiers.
+- With `1`, production and branch deploys compare against their own published marker. Public GitHub Deploy Previews targeting master compare against the open PR's base. Only verified changes to repository Markdown can skip. Website text, shipped Markdown, configuration, unknown paths and unavailable evidence require a build. Netlify must start the ignore command to make this decision. It cannot resolve a quota refusal.
+- For environment settings, private moderation terms or another change outside Git, use an authorized [Netlify build hook](https://docs.netlify.com/build/configure-builds/build-hooks/) bound to the intended branch. Confirm the branch, trigger it once through the operator's secret manager and check the resulting published deploy ID and changed behavior. A SHA alone cannot prove a rebuild. Keep hook URLs and private inputs out of code, logs and tickets. Netlify documents a hook bypass. Verify it before relying on filtering. Do not rely on retry or clear-cache behavior. Disable the filter in that context before an intentional rebuild if in doubt.
+- To roll back, remove the opt-in from affected contexts. Rebuild normally and check publication. Until a new deploy replaces it, the old marker can still be public. Never rely on skip directives. PR titles can suppress subsequent previews, and a copied squash message can suppress a whole production push, including code.
