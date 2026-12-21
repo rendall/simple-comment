@@ -26,3 +26,5 @@ deno.lock
 .codex
 scripts/beep.*
 /moderation-terms.txt
+
+/scripts/markdown-validation/node_modules/

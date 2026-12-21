@@ -36,7 +36,7 @@ We may also ask you to confirm your acceptance explicitly in a GitHub issue or p
 2. Fork the repository and create a branch for your change.
 3. Follow the [development guide](docs/DEVELOPMENT.md) to set up your local environment.
 4. Keep changes focused on the issue being addressed. Update relevant tests and documentation when behavior changes.
-5. Run `yarn run ci:local` before submitting your pull request unless it qualifies for the [documentation-only exception](docs/norms/ci-parity.md#local-validation-before-a-pr). GitHub checks still run for every pull request.
+5. Run `yarn run ci:local` before submitting your pull request to select the [appropriate validation path](docs/norms/ci-parity.md#local-validation-before-a-pr). GitHub checks still run for every pull request.
 6. Open a [pull request](https://github.com/rendall/simple-comment/pulls) describing what changed, why, and how you validated it. Link the relevant issue and mention any known limitations.
 
 For more detail on development commands, testing, and optional browser checks, refer to the [development guide](docs/DEVELOPMENT.md).

@@ -4,18 +4,16 @@
 
 ## Local Validation Before a PR
 
-Run `yarn run ci:local` before opening a PR. The only exception is a PR limited to human-readable Markdown edits, such as correcting prose, fixing links or archiving an accepted plan.
+Run `yarn run ci:local` before opening a PR. Refresh the base first. Use the same complete comparison as the hosted review. Only regular, non-executable Markdown under `docs/`, the named root guides and the PR template qualify. See the [classifier](../../scripts/classify-markdown-changes.mjs). Both names of moves count. Every shipped path, unknown or mixed delta, missing history or uncertain decision takes full validation.
 
-Check the entire diff. Run full local CI if it changes executable examples, commands, build or test inputs, contracts, security guidance, governance rules or acceptance requirements. If in doubt, run full local CI.
+Both runners use the locked [Markdown checks](../../scripts/validate-markdown.sh) for eligible changes, including files ignored by repository-wide Prettier. Review links, anchors, examples and policy accuracy separately. Honor stronger checks in approved plans with `--full`. Record the selected path and results in the PR.
 
-For an eligible PR, check the diff for whitespace errors, verify changed links and anchors, and check the accuracy of affected instructions and references. Record these checks and the reason for omitting local CI in the PR. A stricter requirement in an approved plan still applies.
-
-All required GitHub checks still apply.
+Full validation includes the routing fixtures, existing application checks and tests. GitHub additionally verifies the PR merge checkout and checks the exact job outcomes. Its final deployment check requires the Netlify preview and rules results for the PR head on the full path. The local command does not query hosted results. Keep branch protection in force during [rollout](../plans/markdown-only-validation.md#settings-proposal).
 
 ## Required Parity
 
-- Local parity commands MUST run install with the same lockfile/options as the mirrored CI workflow.
-- Local parity commands MUST run the same validation sequence as the mirrored CI workflow (lint/format/build/test steps).
+- Within each validation path, local parity commands MUST run install with the same lockfile/options as the mirrored CI workflow.
+- Within each validation path, local parity commands MUST run the same validation sequence as the mirrored CI workflow (lint/format/build/test steps).
 - CI env values that affect determinism or runtime behavior (for example `TZ`) MUST be mirrored exactly in local parity.
 - Any change to mirrored CI steps/env MUST include the corresponding local parity update in the same PR.
 

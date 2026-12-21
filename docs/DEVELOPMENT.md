@@ -34,13 +34,16 @@ To run a particular suite on its own:
 - `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
 - `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
 
-Before submitting a pull request, run the following command unless the [documentation-only exception](norms/ci-parity.md#local-validation-before-a-pr) applies.
+Before submitting a pull request, commit your changes and refresh the base for [local validation](norms/ci-parity.md#local-validation-before-a-pr).
 
 ```sh
+git fetch origin master
 yarn run ci:local
 ```
 
-This runs the required local CI parity checks, including dependency installation, linting, formatting, type checking, production build and asset checks, and the test suites. It mirrors the required PR gates in [GitHub Actions](../.github/workflows/netlify-api-test.yml). CodeQL runs separately.
+With a clean checkout based on the current `origin/master`, a repository guide correction runs just the locked Markdown checks on added or modified files. Deletion-only changes report zero surviving files. Review removed references and changed links yourself. Use `yarn run ci:local --base <ref>` for another verified base or `yarn run ci:local --full` to force application validation. The command never fetches Git history.
+
+Changes to website copy, any file in `src/`, mixed changes, dirty trees, missing or outdated comparison evidence and unknown paths select the full install, lint, format, typecheck, production build, asset and test gates. Keep both versions of moved paths in mind. The [PR workflow](../.github/workflows/netlify-api-test.yml) validates the same paths and separately checks deployment evidence. CodeQL remains independent. Avoid skip directives in commit messages, PR titles and squash messages.
 
 For additional browser testing, run:
 
