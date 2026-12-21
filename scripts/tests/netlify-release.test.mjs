@@ -118,10 +118,9 @@ test("production skips consecutive docs including a move and deletion, honors fo
   commit()
   git("rm", "docs/index.md")
   const head = commit()
-  assert.ok(
-    decide(0, release(base)).includes(
-      "https://fixture.netlify.app/.well-known/simple-comment-release.json"
-    )
+  assert.equal(
+    decide(0, release(base)).split("\n")[0],
+    "https://fixture.netlify.app/.well-known/simple-comment-release.json"
   )
   for (const env of [
     { CONTEXT: "dev" },
@@ -188,7 +187,10 @@ test("branch deploys compare to their own published branch only", t => {
   file(".git/info/exclude", "/dist/\n")
   file("docs/new.md")
   commit()
-  assert.match(decide(0, branch, env), /https:\/\/trial--fixture\.netlify\.app/)
+  assert.equal(
+    decide(0, branch, env).split("\n")[0],
+    "https://trial--fixture.netlify.app/.well-known/simple-comment-release.json"
+  )
   decide(1, release(base), env)
   decide(1, branch, { ...env, DEPLOY_PRIME_URL: "https://fixture.netlify.app" })
 })
@@ -212,9 +214,9 @@ test("preview uses the entire open GitHub PR and exact head, independent of prod
     base: { repo: { full_name: "org/demo" }, ref: "master", sha: base },
     head: { sha: head, ref: "guide" },
   }
-  assert.match(
-    decide(0, pr, env),
-    /https:\/\/api.github.com\/repos\/org\/demo\/pulls\/42/
+  assert.equal(
+    decide(0, pr, env).split("\n")[0],
+    "https://api.github.com/repos/org/demo/pulls/42"
   )
   decide(1, { ...pr, state: "closed" }, env)
   decide(1, pr, { ...env, REVIEW_ID: "41" })
