@@ -22,9 +22,9 @@ Only a verified production guide change may skip.
 
 Make the deployment decision reproducible before requesting activation.
 
-- [ ] C05 [guidance, AC1–4] Revise `docs/INSTALLATION.md` for production-only opt-in, deliberate staging, private rebuilds and rollback. Check against the plan, effective `netlify.toml` and [#549](https://github.com/rendall/simple-comment/pull/549). Remove obsolete preview and branch opt-in instructions.
-- [ ] C06 [staging, AC3] Document a single owner and release record per slot, skip checks, an exact leased update of the deployment pointer and a ban on development and merging back. Guard the push in `scripts/promote-staging.sh`. Verify with T06 and T04d.
-- [ ] T06 [local Git, AC3] In `scripts/tests/staging.test.mjs`, use a disposable bare remote. Exercise creation, divergent reassignment, preserved trees, active or stale slots, missing authority, wrong refs, unchanged tips and historical skip markers. No live pushes.
+- [x] C05 [guidance, AC1–4] Revise `docs/INSTALLATION.md` for production-only opt-in, deliberate staging, private rebuilds and rollback. Check against the plan, effective `netlify.toml` and [#549](https://github.com/rendall/simple-comment/pull/549). Remove obsolete preview and branch opt-in instructions.
+- [x] C06 [staging, AC3] Document a single owner and release record per slot, skip checks, an exact leased update of the deployment pointer and a ban on development and merging back. Guard the push in `scripts/promote-staging.sh`. Verify with T06 and T04d.
+- [x] T06 [local Git, AC3] In `scripts/tests/staging.test.mjs`, use a disposable bare remote. Exercise creation, divergent reassignment, preserved trees, active or stale slots, missing authority, wrong refs, unchanged tips and historical skip markers. No live pushes.
 - [ ] T05 [CI, AC1–4] Run `yarn run ci:local` on the whole PR. Check the revised fixtures, both build paths and existing budgets. Link the revision, local and Actions results and any limitations on #366. Keep the two PRs independently reviewable. Final run links belong on #366 after the push.
 
 ## Hosted acceptance · behavior · T04a–T04g
