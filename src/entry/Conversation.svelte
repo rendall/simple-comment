@@ -27,7 +27,7 @@
   let header: HTMLElement
   let headerWidth: number
   let headerHeight: number
-  let clearance = 0
+  let lastJump: number
   let discussion: Discussion | undefined
   let comments: Comment[] = []
   let showReply = ""
@@ -59,21 +59,25 @@
     onAccessLost()
   })
 
-  const measureBar = () => {
-    clearance = header.offsetHeight + 12
-    panel.style.setProperty("--review-clearance", clearance + "px")
+  const measureBar = () =>
+    panel.style.setProperty("--review-clearance", header.offsetHeight + 12 + "px")
+
+  const offset = (row: HTMLElement) =>
+    window.scrollY + (row.closest("ul.comment-replies.is-root")?.scrollTop ?? 0)
+
+  const reveal = (row: HTMLElement) => {
+    row.scrollIntoView?.({ block: "start" })
+    lastJump = offset(row)
   }
 
   // Reflow on rotation and feedback after Next can cover the selection.
-  // Leave the reader alone once they move to another control or draft.
+  // Follow it only until the reader scrolls away or moves into the thread.
   const reflow = () => {
-    const previous = clearance
     measureBar()
     const row = panel.querySelector<HTMLElement>('li[aria-current="true"]')
-    if (!row) return
-    const anchored = header.contains(document.activeElement) &&
-      Math.abs(row.getBoundingClientRect().top - previous) < 3
-    if (row === document.activeElement || anchored) row.scrollIntoView?.({ block: "start" })
+    // Scroll anchoring can adjust by the height of new toolbar feedback.
+    if (!row || Math.abs(offset(row) - lastJump) > header.offsetHeight) return
+    if (row === document.activeElement || header.contains(document.activeElement)) reveal(row)
   }
   $: if (commentId && headerWidth && headerHeight) reflow()
 
@@ -91,7 +95,7 @@
     if (initialFocus) {
       row.focus({ preventScroll: true })
       measureBar()
-      row.scrollIntoView?.({ block: "start" })
+      reveal(row)
       initialFocus = false
     }
   }
