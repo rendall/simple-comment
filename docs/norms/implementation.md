@@ -30,6 +30,25 @@ Follow [Judgment and scope](../../AGENTS.md#judgment-and-scope) when new finding
 - Push the reviewed commits and verify the PR diff. Summarize scope, validation results and limitations. Identify any remaining acceptance work and its owner or tracking issue.
 - Account for every planned item. Obtain explicit maintainer approval before deferring an agreed requirement or reducing its required verification. Record the rationale and disposition. Leave outstanding acceptance and closeout items open.
 
+## Release readiness before merging into master
+
+Integration PRs need independent engineering review and successful validation against their actual target. After retargeting, [obtain a fresh result](ci-parity.md#after-changing-the-target-branch). Review CI and decision script changes independently of their own green result.
+
+A merge into `master` can publish immediately. The tech lead records the following decision in the [PR](../../.github/PULL_REQUEST_TEMPLATE.md) before merging. Consider all changes that could ship, including earlier unpublished work. Use the strongest applicable verification for overlapping risks.
+
+| Change                                                   | Evidence                                        |
+| -------------------------------------------------------- | ----------------------------------------------- |
+| Repository-only guides                                   | Document checks and reference review            |
+| Internal refactoring or tests                            | Engineering verification                        |
+| Small, low-risk runtime correction                       | Focused checks and an explicit staging decision |
+| User-facing feature                                      | Staging product acceptance                      |
+| Authentication, security, database or deployment changes | Relevant hosted verification                    |
+
+1. Link the current engineering result and review. Explain any decision to omit staging. Where required, record the acceptance activity, reviewed source commit, Git tree, Netlify deploy ID, immutable deploy URL, relevant configuration differences, tests and acceptance. Keep secrets out of the record. Use only a deliberately promoted candidate for staging. Never develop on staging or merge it back.
+2. Compare the accepted tree with the current prospective merge tree using `git rev-parse "$accepted^{tree}" "$merge^{tree}"` on verified local revisions. A squash can preserve the tree under a new SHA. If trees differ, inspect `git diff --name-status "$accepted" "$merge"` and the actual changes. Check external inputs separately. Preserve unaffected evidence for a guide typo. Reverify material changes and renew affected acceptance. Reconcile again if the base or head changes.
+3. **Record the maintainer's release decision before merge.** Hold for missing, stale or unsuccessful evidence, including required hosted checks during an outage. A passing engineering result alone cannot authorize release. Keep skip directives out of the squash message.
+4. After merge, reconcile the actual result with the approved tree. Confirm the intended deployment or verified skip. Smoke-test a published release and record the outcome. Investigate unexpected differences before the next release.
+
 ## Phase Closeout
 
 Complete the [standard closeout item](checklist.md#mandatory-phase-closeout) once all acceptance requirements are met or the maintainer has recorded an explicit disposition. A merge alone does not establish final acceptance.
