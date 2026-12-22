@@ -2,7 +2,7 @@
 
 [#556](https://github.com/rendall/simple-comment/issues/556) · [#533 at `9bb18d8`](https://github.com/rendall/simple-comment/commit/9bb18d8b827391b99032c53c31ad2c6262ff9cc7) · [#530 findings](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751)
 
-**Product direction agreed. Combined plan and checklist awaiting maintainer approval.**
+**[Combined plan and checklist approved by the maintainer on 22 December 2026.](https://github.com/rendall/simple-comment/issues/556#issuecomment-7966092068)**
 
 ## Goal and scope
 
@@ -10,7 +10,7 @@ An owner or administrator enters a title once. Service Home chooses the identifi
 
 Limit changes to the Home form, affected tests and [creation guide](../create-discussion.md). Preserve permissions, the [topic API](../API.md#topic), stored data, first visits, widget startup and dependencies. F18 and F21 cover links to zero, one or several actual webpages. Never infer a URL from an identifier.
 
-## Acceptance criteria and proposed decisions
+## Acceptance criteria and decisions
 
 | ID | Observable outcome |
 |---|---|
@@ -41,6 +41,6 @@ Limit changes to the Home form, affected tests and [creation guide](../create-di
 
 ### Verify and hand off · mechanical · V1, V2, G1
 
-- [ ] V1 [engineering] Reuse [#529 evidence](service-home-529.md#verification-on-17-december-2026) and [Part B evidence](service-home-navigation.md#engineering-evidence). Run `yarn run ci:local` before PR. Compare matched Home and widget builds, confirm bundle separation and enforce [unchanged temporary budgets](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533). Record independent review and results on #556. AC1–AC5.
+- [ ] V1 [engineering] Reuse [#529 evidence](service-home-529.md#verification-on-17-december-2026) and [Part B evidence](../archive/service-home-navigation.md#engineering-evidence). Run `yarn run ci:local` before PR. Compare matched Home and widget builds, confirm bundle separation and enforce [unchanged temporary budgets](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533). Record independent review and results on #556. AC1–AC5.
 - [ ] V2 [acceptance] Keep work based on #533. Hold build-triggering pushes and PR activity for the coordinated batch. Preserve [staging at `9bb18d8`](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669). At the next promotion, record focused maintainer/PM acceptance on #556. Keep #533 open for performance and release decisions. AC1–AC5.
 - [ ] G1 [governance] After acceptance, archive this combined document in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark complete only in the archived copy.
