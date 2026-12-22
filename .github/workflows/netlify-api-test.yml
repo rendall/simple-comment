@@ -1,8 +1,10 @@
 name: Simple Comment
+run-name: "PR #${{ github.event.pull_request.number }} to ${{ github.base_ref }} (${{ github.event.action }})"
 
 on:
   pull_request:
-    branches: [master]
+    # After retargeting, close and reopen the PR. See docs/norms/ci-parity.md.
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -31,6 +33,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # A previous result on the same head cannot stand in for this merge.
+          if [[ "$(git show -s --format=%P HEAD)" != "$BASE $HEAD_SHA" ]]; then
+            echo "::error::Checkout does not match the event base and head."
+            exit 1
+          fi
           mode=full
           if git show "$BASE:scripts/classify-markdown-changes.mjs" > "$RUNNER_TEMP/classify.mjs" &&
              result=$(node "$RUNNER_TEMP/classify.mjs" "$RUNNER_TEMP/files.json" "$BASE" "$HEAD_SHA") &&
@@ -38,7 +45,12 @@ jobs:
             mode=markdown
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "Validation path: $mode"
+          {
+            echo "Validation path: $mode"
+            echo "- Base: $BASE"
+            echo "- Head: $HEAD_SHA"
+            echo "- Test merge: $GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Validate repository Markdown
         if: steps.route.outputs.mode == 'markdown'
@@ -53,7 +65,7 @@ jobs:
           npm install yarn@1.22.22 --no-package-lock -g
           yarn --frozen-lockfile --production=false
 
-      - name: Test validation routing and preview decisions
+      - name: Test validation routing and job outcomes
         if: steps.route.outputs.mode != 'markdown'
         run: bash scripts/test-validation.sh
 
@@ -131,25 +143,3 @@ jobs:
           BUILD: ${{ needs.build-gate.result }}
           TEST: ${{ needs.test-gate.result }}
         run: bash scripts/validation-result.sh
-
-  deployment-gate:
-    runs-on: ubuntu-latest
-    needs: [quality-gate, test-netlify-functions]
-    if: always()
-    timeout-minutes: 8
-    permissions:
-      contents: read
-      checks: read
-      statuses: read
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Require validation and applicable Netlify evidence
-        env:
-          MODE: ${{ needs.quality-gate.outputs.mode }}
-          VALIDATION: ${{ needs.test-netlify-functions.result }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/preview-gate.mjs

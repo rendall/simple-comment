@@ -2,7 +2,7 @@
 
 [Issue #380](https://github.com/rendall/simple-comment/issues/380) · [PR #549](https://github.com/rendall/simple-comment/pull/549) · [Executable checklist](markdown-only-validation-checklist.md) · [Production filtering and staging in #550](https://github.com/rendall/simple-comment/pull/550)
 
-**For review.** The maintainer approved deliberate staging and the pre-merge release decision. This plan and its checklist await review. Implementation, settings changes and merges require separate authorization. The [previous plan](https://github.com/rendall/simple-comment/blob/406bc9e/docs/plans/markdown-only-validation.md) and [December evidence](https://github.com/rendall/simple-comment/issues/380#issuecomment-7910920599) cover the existing PR, including the preview gate proposed for removal.
+**Approved for implementation.** On December 22, 2026 the maintainer and PM approved the [revised plan](https://github.com/rendall/simple-comment/blob/2a8ba9a/docs/plans/markdown-only-validation.md) and checklist with the AC3 retargeting amendment below. Settings changes, promotions and merges require separate authorization. [Earlier evidence](https://github.com/rendall/simple-comment/issues/380#issuecomment-7910920599) covers the previous proposal with the preview gate.
 
 ## Goal and scope
 
@@ -26,7 +26,11 @@ Refresh the intended base before `yarn run ci:local`. Use `--base origin/<target
 
 ### AC3 · One engineering result
 
-Use `pull_request` across target branches in [the PR workflow](../../.github/workflows/netlify-api-test.yml). Removing the master-only filter covers integration branches without maintaining a branch list or adding a duplicate push workflow. Avoid workflow-level path filters and skip directives. After retargeting, hold integration until a fresh result covers the actual base and head. A previous check on the same head alone is insufficient. The [#533](https://github.com/rendall/simple-comment/pull/533) integration branch at `d747464` still has a master-only workflow. Confirm availability on older bases and coordinate any update with the maintainer. Record missing coverage separately from local results.
+Use `pull_request` across target branches in [the PR workflow](../../.github/workflows/netlify-api-test.yml). Removing the master-only filter covers integration branches without maintaining a branch list or adding a duplicate push workflow. Avoid workflow-level path filters and skip directives. Trigger on `opened`, `synchronize` and `reopened`. Exclude `edited` so a description or title edit cannot start full CI or replace a failure with a skipped result.
+
+**After changing a PR target**, pause integration. Follow the [mandatory retarget procedure](../norms/ci-parity.md#after-changing-the-target-branch). Close and reopen the same PR without deleting the source branch. Require a new run for the new target and verify its event, base SHA, head SHA and test merge. Reject old results and reruns of old events even when the head is unchanged.
+
+The [#533](https://github.com/rendall/simple-comment/pull/533) integration branch at `d747464` still has a master-only workflow. Confirm availability on older bases and coordinate any update with the maintainer. Record missing coverage separately from local results.
 
 Keep `test-netlify-functions` as the final engineering result. Run it even after upstream failures. Accept exactly these combinations.
 

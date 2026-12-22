@@ -41,9 +41,11 @@ git fetch origin master
 yarn run ci:local
 ```
 
-With a clean checkout based on the current `origin/master`, a repository guide correction runs just the locked Markdown checks on added or modified files. Deletion-only changes report zero surviving files. Review removed references and changed links yourself. Use `yarn run ci:local --base <ref>` for another verified base or `yarn run ci:local --full` to force application validation. The command never fetches Git history.
+For another target, set `target` to its branch name. Run `git fetch origin "$target"` and on success use `yarn run ci:local --base FETCH_HEAD`. After a target change, [close and reopen the PR and verify the new run](norms/ci-parity.md#after-changing-the-target-branch).
 
-Changes to website copy, any file in `src/`, mixed changes, dirty trees, missing or outdated comparison evidence and unknown paths select the full install, lint, format, typecheck, production build, asset and test gates. Keep both versions of moved paths in mind. The [PR workflow](../.github/workflows/netlify-api-test.yml) validates the same paths and separately checks deployment evidence. CodeQL remains independent. Avoid skip directives in commit messages, PR titles and squash messages.
+With a clean checkout based on the current base, a repository guide correction runs just the locked Markdown checks on added or modified files. Deletion-only changes report zero surviving files. Review removed references and changed links yourself. Use `yarn run ci:local --base <ref>` for another verified base or `yarn run ci:local --full` to force application validation. The command never fetches Git history.
+
+Changes to website copy, any file in `src/`, mixed changes, dirty trees, missing or outdated comparison evidence and unknown paths select the full install, lint, format, typecheck, production build, asset and test gates. Keep both versions of moved paths in mind. The [PR workflow](../.github/workflows/netlify-api-test.yml) validates the same paths on PRs to all branches. Its final engineering result is independent of Netlify. Review [release readiness](norms/implementation.md#release-readiness-before-merging-into-master) separately before merging into `master`. CodeQL remains independent. Avoid skip directives in commit messages, PR titles and squash messages.
 
 For additional browser testing, run:
 
