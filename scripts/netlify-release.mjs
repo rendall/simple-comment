@@ -14,26 +14,22 @@ const slug = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
 function release(env) {
   const { SITE_NAME: site, BRANCH: branch, CONTEXT: context } = env
   if (
+    env.NETLIFY !== "true" ||
+    context !== "production" ||
     !site ||
+    site.length > 63 ||
     !slug.test(site) ||
     site.includes("--") ||
-    !branch ||
-    !["production", "branch-deploy"].includes(context)
+    !branch
   )
     return null
-  const label = context === "production" ? site : branch + "--" + site
-  if (!slug.test(label) || label.length > 63) return null
-  const origin = "https://" + label + ".netlify.app"
-  if (context === "branch-deploy" && env.DEPLOY_PRIME_URL !== origin)
-    return null
-  return { site, branch, context, origin }
+  return { site, branch, context }
 }
 
 export function publishMarker(env) {
   const identity = release(env)
   if (
     !identity ||
-    env.NETLIFY !== "true" ||
     !["observe", "1"].includes(env.SIMPLE_COMMENT_SKIP_MARKDOWN_BUILDS)
   )
     return
@@ -83,19 +79,24 @@ function docsSincePublish(base, head) {
   )
 }
 
-const get = (read, url) =>
-  read(url, {
-    redirect: "error",
-    signal: AbortSignal.timeout(4000),
-    headers: { "Cache-Control": "no-cache" },
-  })
-
-async function published(env, read) {
+export async function skipBuild(env, read = fetch) {
   const identity = release(env)
-  if (!identity) return false
-  const response = await get(
-    read,
-    identity.origin + "/" + marker + "?check=" + randomUUID()
+  if (
+    !identity ||
+    env.SIMPLE_COMMENT_SKIP_MARKDOWN_BUILDS !== "1" ||
+    env.INCOMING_HOOK_ID ||
+    env.INCOMING_HOOK_URL ||
+    env.COMMIT_REF !== revision("HEAD")
+  )
+    return false
+
+  const response = await read(
+    `https://${identity.site}.netlify.app/${marker}?check=${randomUUID()}`,
+    {
+      redirect: "error",
+      signal: AbortSignal.timeout(4000),
+      headers: { "Cache-Control": "no-cache" },
+    }
   )
   const cache = response.headers.get("cache-control") || ""
   const date = Date.parse(response.headers.get("date"))
@@ -113,47 +114,4 @@ async function published(env, read) {
     context === identity.context &&
     docsSincePublish(sha, env.COMMIT_REF)
   )
-}
-
-async function preview(env, read) {
-  const number = env.REVIEW_ID
-  if (env.PULL_REQUEST !== "true" || !/^[1-9]\d*$/.test(number)) return false
-  const repo =
-    /^(?:https:\/\/github\.com\/|git@github\.com:)([\w-]+\/[\w.-]+?)(?:\.git)?$/.exec(
-      env.REPOSITORY_URL
-    )?.[1]
-  if (!repo) return false
-  const response = await get(
-    read,
-    `https://api.github.com/repos/${repo}/pulls/${number}`
-  )
-  if (response.status !== 200) return false
-  const pr = await response.json()
-  if (
-    pr.state !== "open" ||
-    String(pr.number) !== number ||
-    pr.base.repo.full_name !== repo ||
-    pr.base.ref !== "master" ||
-    pr.head.sha !== env.COMMIT_REF ||
-    !env.HEAD ||
-    pr.head.ref !== env.HEAD ||
-    typeof pr.base.sha !== "string" ||
-    !/^[a-f0-9]{40}$/.test(pr.base.sha)
-  )
-    return false
-  return reviewChanges(pr.base.sha, env.COMMIT_REF) !== null
-}
-
-export async function skipBuild(env, read = fetch) {
-  if (
-    env.NETLIFY !== "true" ||
-    env.SIMPLE_COMMENT_SKIP_MARKDOWN_BUILDS !== "1" ||
-    env.INCOMING_HOOK_ID ||
-    env.INCOMING_HOOK_URL ||
-    env.COMMIT_REF !== revision("HEAD")
-  )
-    return false
-  return env.CONTEXT === "deploy-preview"
-    ? preview(env, read)
-    : published(env, read)
 }

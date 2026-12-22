@@ -31,7 +31,7 @@ function build(t) {
    const {origin,pathname,search}=new URL(url)
    console.log(origin+pathname)
    if(options.redirect!=="error" || !options.signal || options.headers["Cache-Control"]!=="no-cache") throw Error("unsafe read")
-   if(origin!=="https://api.github.com" && !search.startsWith("?check=")) throw Error("missing nonce")
+   if(!search.startsWith("?check=")) throw Error("missing nonce")
    const fixture=JSON.parse(process.env.FIXTURE)
    if(fixture.timeout) throw Error("timeout: synthetic-secret")
    return new Response(JSON.stringify(fixture.body),{status:fixture.status??200,headers:{
@@ -76,7 +76,7 @@ function build(t) {
   }
 }
 
-test("marker bootstraps only on verified releases and follows both build modes", t => {
+test("only verified production builds opt into the published marker", t => {
   const { write, dir, base } = build(t)
   const path = join(dir, marker)
   for (const env of [
@@ -99,15 +99,11 @@ test("marker bootstraps only on verified releases and follows both build modes",
   assert.deepEqual(JSON.parse(readFileSync(path)), release(base))
   const config = readFileSync("netlify.toml", "utf8")
   assert.ok(
-    config.includes(
-      'command = "node scripts/build-netlify.mjs && node scripts/write-netlify-release-marker.mjs"'
-    )
-  )
-  assert.ok(
     config.includes('ignore = "node ./scripts/should-skip-netlify-build.mjs"')
   )
   assert.ok(config.includes('for = "/.well-known/simple-comment-release.json"'))
-  assert.match(config, /Cache-Control = "no-store"/)
+  assert.ok(config.includes('Cache-Control = "no-store"'))
+  assert.ok(config.includes('Netlify-CDN-Cache-Control = "no-store"'))
 })
 
 test("production skips consecutive docs including a move and deletion, honors force routes", t => {
@@ -175,57 +171,53 @@ test("a failed, rolled back or reverted code landing cannot hide behind newer do
   decide(1, release(side))
 })
 
-test("branch deploys compare to their own published branch only", t => {
-  const { file, commit, base, decide, write, dir } = build(t)
-  const env = {
-    BRANCH: "trial",
-    CONTEXT: "branch-deploy",
-    DEPLOY_PRIME_URL: "https://trial--fixture.netlify.app",
-  }
-  assert.equal(write(env).status, 0)
-  const branch = JSON.parse(readFileSync(join(dir, marker)))
-  file(".git/info/exclude", "/dist/\n")
-  file("docs/new.md")
+test("staging, previews and unknown contexts bypass Git, HTTP and marker creation", t => {
+  const { dir, decide, write, base, file, commit } = build(t)
+  file("docs/guide.md")
   commit()
-  assert.equal(
-    decide(0, branch, env).split("\n")[0],
-    "https://trial--fixture.netlify.app/.well-known/simple-comment-release.json"
-  )
-  decide(1, release(base), env)
-  decide(1, branch, { ...env, DEPLOY_PRIME_URL: "https://fixture.netlify.app" })
+  for (const [CONTEXT, BRANCH] of [
+    ["branch-deploy", "staging"],
+    ["branch-deploy", "staging-2"],
+    ["branch-deploy", "trial"],
+    ["deploy-preview", "master"],
+    ["dev", "master"],
+    ["unknown", "master"],
+    ["", "master"],
+  ]) {
+    // An empty PATH also catches Git reads that would otherwise succeed.
+    const env = { CONTEXT, BRANCH, PATH: "" }
+    assert.equal(
+      decide(1, release(base), env),
+      "Continuing the normal Netlify build.\n"
+    )
+    const result = write(env)
+    assert.equal(result.status, 0)
+    assert.equal(result.stdout, "")
+    assert.equal(existsSync(join(dir, marker)), false)
+  }
 })
 
-test("preview uses the entire open GitHub PR and exact head, independent of production", t => {
-  const { file, commit, base, decide } = build(t)
-  const env = {
-    CONTEXT: "deploy-preview",
-    HEAD: "guide",
-    REVIEW_ID: "42",
-    PULL_REQUEST: "true",
-    REPOSITORY_URL: "git@github.com:org/demo.git",
+test("only a bounded first-parent range of guides can skip", t => {
+  const { base, file, commit, decide } = build(t)
+  for (let i = 1; i <= 100; i++) {
+    file("docs/guide.md", String(i))
+    commit()
   }
-  file("docs/test.md")
+  decide(0, release(base))
+  file("docs/guide.md", "101")
   commit()
-  file("README.md", "changed")
-  const head = commit()
-  const pr = {
-    state: "open",
-    number: 42,
-    base: { repo: { full_name: "org/demo" }, ref: "master", sha: base },
-    head: { sha: head, ref: "guide" },
-  }
-  assert.equal(
-    decide(0, pr, env).split("\n")[0],
-    "https://api.github.com/repos/org/demo/pulls/42"
-  )
-  decide(1, { ...pr, state: "closed" }, env)
-  decide(1, pr, { ...env, REVIEW_ID: "41" })
-  decide(1, pr, env, { status: 403 })
-  decide(1, pr, { ...env, REPOSITORY_URL: "https://example.com/other" })
+  decide(1, release(base))
+})
+
+test("a mixed merge followed by a guide must deploy", t => {
+  const { base, file, git, commit, decide } = build(t)
+  git("checkout", "-qb", "feature")
   file("src/static/labels.md")
+  file("docs/guide.md")
   commit()
+  git("checkout", "-q", "master")
+  git("merge", "-q", "--no-ff", "feature", "-m", "ship labels")
   file("docs/later.md")
-  const next = commit()
-  decide(1, pr, env)
-  decide(1, { ...pr, head: { sha: next, ref: "guide" } }, env)
+  commit()
+  decide(1, release(base))
 })

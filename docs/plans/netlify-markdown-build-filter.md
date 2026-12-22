@@ -2,13 +2,13 @@
 
 [Issue #366](https://github.com/rendall/simple-comment/issues/366) · [PR #550](https://github.com/rendall/simple-comment/pull/550) · [Executable checklist](netlify-markdown-build-filter-checklist.md) · [Engineering and release review in #549](https://github.com/rendall/simple-comment/pull/549)
 
-**For review.** The maintainer approved deliberate staging and a release decision before merging into `master`. The revised plan and checklist await review. Implementation, settings changes, promotions and merges are separate decisions. The [previous plan](https://github.com/rendall/simple-comment/blob/32f113c/docs/plans/netlify-markdown-build-filter.md) and [December results](https://github.com/rendall/simple-comment/issues/366#issuecomment-7911197257) describe code that still filters previews and branches. The proposal below supersedes those parts.
+**Approved for implementation.** On December 22, 2026 the maintainer and PM approved the [revised plan](https://github.com/rendall/simple-comment/blob/398bc69/docs/plans/netlify-markdown-build-filter.md) and checklist with the AC3 staging amendment below. Settings, promotions, hosted rehearsals and merges remain separate decisions. The [December results](https://github.com/rendall/simple-comment/issues/366#issuecomment-7911197257) cover the earlier implementation.
 
 ## Goal and scope
 
 Give reviewers a stable candidate. Deploy it when the team requests hosted evaluation. On production pushes, avoid publishing repository guides while ensuring that earlier unpublished code still ships.
 
-Keep Netlify's Git integration, the existing application and installation assistant builds, Functions, database preparation, private moderation workflow and asset budgets. Remove GitHub PR lookups and branch filtering from the proposal. No new deployment service, automatic promotion, runtime policy changes or production data in staging. [PR #549](https://github.com/rendall/simple-comment/pull/549) owns engineering validation, protection and the release record. Neither PR requires the other to be merged for code review.
+Keep Netlify's Git integration, the existing application and installation assistant builds, Functions, database preparation, private moderation workflow and asset budgets. Remove GitHub PR lookups and branch filtering. No new deployment service, automatic promotion, runtime policy changes or production data in staging. [PR #549](https://github.com/rendall/simple-comment/pull/549) owns engineering validation, protection and the release record. Neither PR requires the other to be merged for code review.
 
 ## Acceptance criteria
 
@@ -26,7 +26,11 @@ Read from the canonical production origin with a fresh query, no redirects and a
 
 ### AC3 · Promote a stable candidate
 
-After engineering review, the tech lead records the source commit and tree, reserves `staging` and deliberately advances it to that candidate. Do not merge unrelated staging history into the candidate. A later feature push leaves the hosted candidate unchanged. Promote corrections explicitly. Provision `staging-2` only for genuine concurrent work. Check origins, session configuration, nonproduction credentials and data isolation first. Share synthetic data only where safe. Use separate databases when test writes could interfere.
+`staging` and `staging-2` are deployment pointers. Never develop on them or merge them back. After engineering review the tech lead reserves the branch for one acceptance activity. Require an explicit release or handoff from its owner and the recorded previous full SHA, or verified absence for a new branch. Record the owner, activity, slot, source revision and tree before promotion.
+
+Move only the named staging ref to the exact reviewed commit with an explicit `--force-with-lease` against that reservation. This permits divergent candidates without a merge. Stop on an active reservation, unknown tip, race, no-op or historical skip directive. Check for suppression before accepting a deploy. See the [operator procedure](../INSTALLATION.md#promote-a-staging-candidate).
+
+A later feature push leaves the hosted candidate unchanged. Promote corrections explicitly. Provision `staging-2` only for genuine concurrent work. Check origins, session configuration, nonproduction credentials and data isolation first. Share synthetic data only where safe. Use separate databases when test writes could interfere.
 
 Record the deployed commit, tree, Netlify deploy ID, immutable deploy URL, relevant configuration differences and results in the #549 release record. Check the actual branch address for origin-sensitive behavior. A missing, failed or mismatched deploy cannot satisfy hosted acceptance. Keep the reviewed PR as the source for release.
 
