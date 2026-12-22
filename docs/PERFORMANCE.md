@@ -430,3 +430,16 @@ This guide is the index for reference baselines, targets, approved budgets and a
 - **Exception.** Link the affected budget, the scoped departure, supporting evidence, rationale, approval and any review date or conditions.
 
 In reviews for changes that affect a budget, link the entry and show the measured effect against the limit, or link the approved exception. Product-level trade-offs and limits are decisions for the product owner, with maintainer approval for budget changes and exceptions under the [performance policy](PERFORMANCE_POLICY.md).
+
+### Temporary exception for Service Home refinements on #533
+
+On 22 December 2026 the maintainer authorized a [temporary exception and joint review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for the shared controls, publication status and draft safeguards. The [matched build results](plans/unified-discussion.md#engineering-evidence) explain the increase. [Enforcement](#required-production-asset-budgets) continues with the [branch limits](../scripts/embed-asset-budgets.json).
+
+| Widget bytes | Prior limit | Temporary ceiling |
+| --- | ---: | ---: |
+| Initial raw | 228,000 | 230,250 |
+| Initial gzip | 74,000 | 75,250 |
+| Combined raw | 332,000 | 332,000 |
+| Combined gzip | 117,000 | 117,500 |
+
+These limits apply only during #533 refinement. The exception expires at the joint performance review after Parts A and B. Restore the prior limits or record and enforce an explicitly approved replacement before merging #533 into master.

@@ -127,7 +127,8 @@ test("keeps the reviewed reply highlighted with its ancestors and descendants af
   expect(document.activeElement).toBe(selected)
   expect(document.getElementById("parent")).toContainElement(selected)
   expect(selected).toContainElement(document.getElementById("child"))
-  expect(screen.queryByPlaceholderText("Your comment")).toBeNull()
+  expect(screen.getByPlaceholderText("Your comment")).toBeVisible()
+  expect(screen.queryByText("Write a comment")).toBeNull()
   const row = await more(target.text!)
   await fireEvent.click(row.getByRole("button", { name: "Approve" }))
   await screen.findByText("This comment is now published.")
@@ -291,4 +292,120 @@ test("switches from a nested reply to its ancestor and returns focus there on Es
   await fireEvent.keyDown(field, { key: "Escape" })
   expect(trigger(parent.text!)).toHaveFocus()
   expect(api.postComment).not.toHaveBeenCalled()
+})
+
+test("keeps an interrupted top-level draft through nested cancellation and posting", async () => {
+  read.mockResolvedValue(discussion(parent, target, child))
+  open()
+  const main = () => screen.getByPlaceholderText("Your comment")
+  const text = "  First line\nالسطر الثاني  "
+  await fireEvent.input(await screen.findByPlaceholderText("Your comment"), {
+    target: { value: text },
+  })
+  const reply = async () =>
+    fireEvent.click(
+      within(screen.getByText(child.text!).closest("article")!).getByRole(
+        "button",
+        { name: "Reply" }
+      )
+    )
+  await reply()
+  expect(screen.queryByPlaceholderText("Your comment")).toBeNull()
+  await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+  expect(main()).toHaveValue(text)
+  await reply()
+  const input = screen.getByPlaceholderText("Your reply")
+  await fireEvent.input(input, { target: { value: "Answer" } })
+  vi.mocked(api.postComment).mockResolvedValueOnce(
+    success({ ...child, parentId: child.id, id: "answer", text: "Answer" })
+  )
+  await fireEvent.submit(input.closest("form")!)
+  await screen.findByText("Answer")
+  expect(main()).toHaveValue(text)
+  vi.mocked(api.postComment).mockResolvedValueOnce(
+    success({ ...parent, id: "added", text })
+  )
+  await fireEvent.submit(main().closest("form")!)
+  await waitFor(() => expect(main()).toHaveValue(""))
+  expect(api.postComment).toHaveBeenLastCalledWith("book", text)
+})
+
+test.each(["Unpublish", "Remove"])(
+  "Escape protects a populated %s reason and restores focus only after erasure",
+  async action => {
+    read.mockResolvedValue(discussion(parent))
+    open()
+    const row = await more(parent.text!)
+    const trigger = () => row.getByRole("button", { name: action })
+    await fireEvent.click(trigger())
+    const field = screen.getByRole("textbox", { name: /Reason for/ })
+    field.focus()
+    await fireEvent.keyDown(field, { key: "Escape", isComposing: true })
+    expect(field).toHaveFocus()
+    for (const value of ["   ", "Draft reason"]) {
+      await fireEvent.input(field, { target: { value } })
+      await fireEvent.keyDown(field, { key: "Escape" })
+      if (action === "Remove")
+        await fireEvent(
+          screen.getByRole("dialog"),
+          new Event("cancel", { cancelable: true })
+        )
+      expect(field).toHaveFocus()
+      expect(field).toHaveValue(value)
+    }
+    await fireEvent.input(field, { target: { value: "" } })
+    await fireEvent.keyDown(field, { key: "Escape" })
+    expect(field).not.toBeInTheDocument()
+    expect(trigger()).toHaveFocus()
+    expect(row.getByRole("button", { name: "Moderate" })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    )
+    await fireEvent.click(trigger())
+    await fireEvent.input(screen.getByRole("textbox", { name: /Reason for/ }), {
+      target: { value: "Discard" },
+    })
+    await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+    await fireEvent.click(trigger())
+    expect(screen.getByRole("textbox", { name: /Reason for/ })).toHaveValue("")
+    expect(api.deleteComment).not.toHaveBeenCalled()
+  }
+)
+
+test("keeps the Remove dialog through pending native cancellation and retryable failure", async () => {
+  read.mockResolvedValue(discussion(parent))
+  const write = Promise.withResolvers<ReturnType<typeof success<string>>>()
+  vi.mocked(api.deleteComment).mockReturnValueOnce(write.promise)
+  open()
+  const row = await more(parent.text!)
+  await fireEvent.click(row.getByRole("button", { name: "Remove" }))
+  const reason = screen.getByRole("textbox", { name: /Reason for/ })
+  await fireEvent.input(reason, { target: { value: "Required" } })
+  await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
+  const dialog = screen.getByRole("dialog")
+  await fireEvent(dialog, new Event("cancel", { cancelable: true }))
+  expect(reason).toBeDisabled()
+  write.reject({ status: 503 })
+  await screen.findByRole("alert")
+  expect(reason).toBeEnabled()
+  expect(reason).toHaveValue("Required")
+  expect(api.deleteComment).toHaveBeenCalledOnce()
+})
+
+test("Escape returns to Unpublish even after opening another reply", async () => {
+  read.mockResolvedValue(discussion(parent, target, child))
+  open()
+  const row = await more(parent.text!)
+  await fireEvent.click(row.getByRole("button", { name: "Unpublish" }))
+  await fireEvent.click(
+    within(screen.getByText(child.text!).closest("article")!).getByRole(
+      "button",
+      { name: "Reply" }
+    )
+  )
+  const field = row.getByLabelText(/Reason for/)
+  field.focus()
+  await fireEvent.keyDown(field, { key: "Escape" })
+  expect(row.getByRole("button", { name: "Unpublish" })).toHaveFocus()
+  expect(screen.getByPlaceholderText("Your reply")).toBeVisible()
 })

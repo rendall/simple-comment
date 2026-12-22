@@ -73,6 +73,10 @@
   import { apiRouteHint } from "../lib/public-error"
   import { approveComment, holdComment } from "../apiClient"
   import SkeletonCommentDelete from "./low-level/SkeletonCommentDelete.svelte"
+  import View from "carbon-icons-svelte/lib/View.svelte"
+  import ViewOff from "carbon-icons-svelte/lib/ViewOff.svelte"
+  import PublicationStatus from "./PublicationStatus.svelte"
+  import ActionIcon from "./ActionIcon.svelte"
   import CommentList from "./CommentList.svelte"
   import CommentInput from "./CommentInput.svelte"
   import CommentEdit from "./CommentEdit.svelte"
@@ -159,7 +163,6 @@
   $: own = currentUser && currentUser.id === comment?.user?.id
   $: deletion = own ? "Delete" : "Remove"
   $: manual = comment?.isManuallyHeld
-  $: publication = manual ? "Unpublished." : "Awaiting moderation."
   $: canApprove = isHeld && comment?.text !== null && currentUser?.isModerator
   $: canHide = comment && !comment.dateDeleted && !isHeld && comment.text !== null && currentUser?.isModerator
 
@@ -175,10 +178,19 @@
   }
 
   const cancelHold = async () => {
+    if (openMenu) openMenu.showReply = showReply
     closeHoldForm()
     holdError = ""
     await tick()
     unpublishButton?.focus()
+  }
+
+  const dismissEmptyHold = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && !event.isComposing && !holdReason && !isHiding &&
+      document.activeElement === reasonInput && !document.querySelector("dialog[open]")) {
+      event.preventDefault()
+      void cancelHold()
+    }
   }
 
   const restoreActionFocus = async () => {
@@ -280,11 +292,16 @@
     onUpdateSuccess(updated)
   }
 
+  const cancelConfirmation = () => {
+    if (!removalReason) void dismiss()
+  }
+
   const showConfirmation = (dialog: HTMLDialogElement) => {
     dialog.onkeydown = event => {
-      if (event.key === "Escape" && !event.isComposing) {
+      if (event.key === "Escape") {
         event.preventDefault()
-        return dismiss()
+        if (!event.isComposing) cancelConfirmation()
+        return
       }
       if (event.key !== "Tab") return
       event.preventDefault()
@@ -331,7 +348,7 @@
   }
 
   $: if (openMenu && (
-    openMenu.showReply !== showReply ||
+    (openMenu.showReply !== showReply && !isEnteringHoldReason) ||
     openMenu.authorId !== comment.user?.id ||
     openMenu.isHeld !== isHeld ||
     openMenu.canEdit !== canEdit(comment) ||
@@ -364,7 +381,7 @@
   class:is-rtl={isRtl(comment.text)}
 >
   {#if confirming}
-    <dialog aria-label={deletion + " comment"} use:showConfirmation on:cancel|preventDefault={dismiss}>
+    <dialog aria-label={deletion + " comment"} use:showConfirmation on:cancel|preventDefault={cancelConfirmation}>
       <h3>{deletion} comment</h3>
       <p>The comment text will be removed. Visible replies will stay in the thread.</p>
       {#if !own}
@@ -405,7 +422,7 @@
     </article>
   {:else if isHeld && comment.text === null}
     <article class="comment-body">
-      <p class="comment-publication-status" role="status">{publication}</p>
+      <PublicationStatus {manual} />
     </article>
   {:else}
     <header class="comment-header">
@@ -431,9 +448,7 @@
     </header>
     <article class="comment-body" bind:this={commentBodyRef}>
       {#if isHeld}
-        <p class="comment-publication-status" role="status">
-          {publication} {#if comment.heldReason}<bdi>{comment.heldReason}</bdi>{/if}
-        </p>
+        <PublicationStatus {manual} reason={own || currentUser?.isModerator ? comment.heldReason : undefined} />
       {/if}
       {#if approvalError}
         <p role="alert">{approvalError}</p>
@@ -477,7 +492,7 @@
           <p>Only the original author and moderators can see the reason.</p>
           <label>
             Reason for unpublishing (required)
-            <textarea bind:this={reasonInput} dir="auto" bind:value={holdReason} required disabled={isHiding}></textarea>
+            <textarea bind:this={reasonInput} on:keydown={dismissEmptyHold} dir="auto" bind:value={holdReason} required disabled={isHiding}></textarea>
           </label>
           <div class="comment-hold-actions">
             <button type="submit" disabled={isHiding || !holdReason.trim()}>
@@ -509,7 +524,7 @@
               class="comment-reply-button"
               title="Reply to this comment"
             >
-              Reply
+              <ActionIcon name="reply" /> Reply
             </button>
           {/if}
           {#if canDelete(comment)}
@@ -521,7 +536,13 @@
               aria-expanded={!!openMenu}
               aria-label={currentUser.isModerator ? undefined : "Show more options for this comment"}
               title={currentUser.isModerator ? "Moderate this comment" : "Show more options for this comment"}
-            >{currentUser.isModerator ? "Moderate" : "…"}</button>
+            >
+              {#if currentUser.isModerator}
+                <ActionIcon name="moderate" /> Moderate <ActionIcon name="chevron" />
+              {:else}
+                …
+              {/if}
+            </button>
           {/if}
           {#if openMenu}
             <div class="overflow-menu">
@@ -532,7 +553,7 @@
                   class="comment-edit-button"
                   title="Click EDIT to edit this comment"
                 >
-                  Edit
+                  <ActionIcon name="edit" /> Edit
                 </button>
               {/if}
 
@@ -544,21 +565,21 @@
                   class="comment-delete-button"
                   title={deletion + " this comment"}
                 >
-                  {deletion}
+                  <ActionIcon name="delete" /> {deletion}
                 </button>
               {/if}
 
               {#if canApprove}
                 <button on:keydown={closeActions} on:click={onApprove} disabled={isApproving || comment.text === staleText}>
                   {#if manual}
-                    {isApproving ? "Publishing…" : "Publish"}
+                    <View size={18} /> {isApproving ? "Publishing…" : "Publish"}
                   {:else}
-                    {isApproving ? "Approving…" : "Approve"}
+                    <ActionIcon name="approve" /> {isApproving ? "Approving…" : "Approve"}
                   {/if}
                 </button>
               {/if}
               {#if canHide}
-                <button bind:this={unpublishButton} on:keydown={closeActions} on:click={openHoldForm}>Unpublish</button>
+                <button bind:this={unpublishButton} on:keydown={closeActions} on:click={openHoldForm}><ViewOff size={18} /> Unpublish</button>
               {/if}
             </div>
           {/if}

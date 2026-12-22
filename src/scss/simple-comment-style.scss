@@ -63,13 +63,28 @@ $highlight-text-color: color.scale(
   src: url(/font/IBMPlexSans-BoldItalic.woff2) format("woff2");
 }
 
-.simple-comment {
+.simple-comment,
+#service-home {
   .comment-publication-status {
     color: #613900;
     background: #fff1d2;
     border-inline-start: 0.25rem solid #a66100;
     padding: 0.4rem 0.7rem;
     overflow-wrap: anywhere;
+    font:
+      0.95rem/1.5 var(--interface-font-family, "SimpleComment interface"),
+      sans-serif;
+
+    span {
+      font-weight: 600;
+      margin-inline-end: 0.35rem;
+    }
+  }
+}
+
+.simple-comment {
+  .comment-body .comment-publication-status {
+    margin-bottom: 0.75rem;
   }
 
   // resets
@@ -590,14 +605,22 @@ $highlight-text-color: color.scale(
 
         .comment-footer {
           justify-content: flex-start;
+          row-gap: 0;
 
           button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
             border: none;
             min-width: 2.75rem;
             padding: 0 0.25rem;
 
-            &[aria-expanded="true"] {
-              text-decoration: underline;
+            &[aria-expanded="true"] svg:last-child {
+              transform: rotate(180deg);
+            }
+
+            &.comment-delete-button {
+              color: #983d2c;
             }
           }
 
@@ -605,8 +628,11 @@ $highlight-text-color: color.scale(
             display: flex;
             gap: inherit;
             flex-wrap: wrap;
-            max-width: 100%;
+            flex-basis: 100%;
             margin: 0;
+            border-inline-start: 2px solid #c5d9ec;
+            padding-inline-start: 0.5rem;
+            font-size: 0.95rem;
           }
         }
 
