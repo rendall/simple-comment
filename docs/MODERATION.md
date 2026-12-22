@@ -100,9 +100,9 @@ If Markdown analysis fails, the server logs a generic diagnostic and uses the ex
 
 ## Review comments in Service Home
 
-Sign in to Service Home as a moderator, administrator or owner and select **Review comments**. Use **Show** to switch between **Awaiting review** (automatic holds), **Manually hidden** (comments a moderator deliberately hid) and **All held comments**. The list starts with the oldest posted comments. Sorting uses the posting date, so an older comment can appear after a recent edit. Each page shows up to 25 comments.
+Sign in to Service Home as a moderator, administrator or owner and select **Review comments**. **Show** defaults to **Both states**. Choose **Awaiting moderation** to see only automatic holds or **Unpublished** to see only comments a moderator unpublished. The list starts with **Oldest posted**. Sorting uses the posting date, so an older comment can appear after a recent edit. Each page shows up to 25 comments.
 
-Read the full text and reason before selecting **Approve**. The list shows the original text, including Markdown. If the author edits it before approval, review the refreshed text before deciding again. A failed operation does not confirm publication. Use **Refresh** to check the latest state.
+Read the full text and reason before selecting **Approve** for a comment awaiting moderation or **Publish** for an unpublished comment. The list shows the original text, including Markdown. If the author edits it before publication, review the refreshed text before deciding again. A failed operation does not confirm publication. Use **Refresh** to check the latest state.
 
 Select **Open in context** to see a highlighted comment with its parents and replies. The discussion menu offers the same moderation actions as the widget. After acting, stay in the discussion or select **Next review item** to move to the next comment in the chosen order, even in a different discussion. **Back to review comments** returns to the original page and filters. When the discussion is unavailable, you can still review the held text in the list.
 

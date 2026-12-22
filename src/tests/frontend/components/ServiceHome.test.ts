@@ -427,7 +427,7 @@ test.each(["#test", "#connect", "#help"])(
   }
 )
 
-test("moderators enter the automatic review queue and lose held text when demoted", async () => {
+test("moderators enter the combined review queue and lose held text when demoted", async () => {
   history.replaceState(null, "", "/#review")
   respond(claim("mod"))
   respond(profile(1, "mod"))
@@ -452,7 +452,7 @@ test("moderators enter the automatic review queue and lose held text when demote
   render(ServiceHome)
   const text = await screen.findByText("Private material for review")
   expect(text).toBeVisible()
-  expect(urls()[2]).toContain("comment?held=automatic")
+  expect(urls()[2]).toBe("comment?held=all&order=oldest")
   window.dispatchEvent(new Event("pagehide"))
   window.dispatchEvent(new Event("pageshow"))
   await waitFor(() => expect(urls()[3]).toBe("verify"))

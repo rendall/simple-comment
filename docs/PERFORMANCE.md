@@ -15,7 +15,7 @@ The report is JSON. It lists each measured file and the raw and gzip byte totals
 - **Initial** starts at `js/simple-comment.js` and `css/simple-comment-style.css`, follows local static imports and re-exports, and includes any widget preloads you supply.
 - **Deferred** follows the regular embed's literal dynamic imports and the dependencies in their Vite preload tables. The current regular embed uses this path for Markdown. Files already counted in the initial group contribute zero additional deferred bytes.
 
-The reporter measures JavaScript and CSS. It counts each file once and gzips each file separately at level 6 with Node's bundled zlib. Demo page assets, source maps, fonts, API responses, and HTTP overhead are outside this measurement. The totals describe the build under the reported compression settings. [Public embed contract](INSTALLATION.md#embed-the-widget)
+The reporter measures JavaScript and CSS. It counts each file once and gzips each file separately at level 6 with Node's bundled zlib. Demo page assets, source maps, fonts, API responses, and HTTP overhead are outside this measurement. The totals describe the build under the reported compression settings. [Public embed contract](INSTALLATION.md#add-comments-to-your-website)
 
 If the host page explicitly preloads a widget asset, include its path relative to the build directory. Repeat `--preload` for additional files.
 
@@ -433,7 +433,7 @@ In reviews for changes that affect a budget, link the entry and show the measure
 
 ### Temporary exception for Service Home refinements on #533
 
-On 22 December 2026 the maintainer authorized a [temporary exception and joint review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for the shared controls, publication status and draft safeguards. The [matched build results](plans/unified-discussion.md#engineering-evidence) explain the increase. [Enforcement](#required-production-asset-budgets) continues with the [branch limits](../scripts/embed-asset-budgets.json).
+On 22 December 2026 the maintainer authorized a [temporary exception and joint review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for the shared controls, publication status and draft safeguards. The [matched build results](archive/unified-discussion.md#engineering-evidence) explain the increase. [Enforcement](#required-production-asset-budgets) continues with the [branch limits](../scripts/embed-asset-budgets.json).
 
 | Widget bytes | Prior limit | Temporary ceiling |
 | --- | ---: | ---: |
@@ -441,5 +441,7 @@ On 22 December 2026 the maintainer authorized a [temporary exception and joint r
 | Initial gzip | 74,000 | 75,250 |
 | Combined raw | 332,000 | 332,000 |
 | Combined gzip | 117,000 | 117,500 |
+
+The [widget investigation](performance-service-home-widget.md) traces the growth through the accepted revision and compares local options for the joint review.
 
 These limits apply only during #533 refinement. The exception expires at the joint performance review after Parts A and B. Restore the prior limits or record and enforce an explicitly approved replacement before merging #533 into master.

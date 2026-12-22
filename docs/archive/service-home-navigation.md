@@ -2,7 +2,7 @@
 
 [F01, F06–F08 and ownership](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751) · [Assessment](https://github.com/rendall/simple-comment/issues/530#issuecomment-7958015075) · [#533](https://github.com/rendall/simple-comment/pull/533) at `1771bb2` including [#552](https://github.com/rendall/simple-comment/pull/552)
 
-**Approved together by the maintainer on 22 December 2026.** [Part B](https://github.com/rendall/simple-comment/issues/530#issuecomment-7961485111) shares one focused staging acceptance with [Part A](https://github.com/rendall/simple-comment/issues/530#issuecomment-7960616755).
+**Approved together by the maintainer on 22 December 2026.** [Part B](https://github.com/rendall/simple-comment/issues/530#issuecomment-7961485111) shared one focused staging acceptance with [Part A](https://github.com/rendall/simple-comment/issues/530#issuecomment-7960616755).
 
 ## Goal and scope
 
@@ -56,8 +56,8 @@ Limit changes to Service Home in `src/entry/` and affected tests. Preserve serve
 - [x] T10 [performance] Compare matched [production builds](../PERFORMANCE.md#production-asset-report). Record Home size, bundle isolation and initial and combined widget raw/gzip bytes. Run `yarn run perf:assets dist --check-budget`. Report each overage in bytes and propose a specific temporary #533 ceiling per affected metric. AC9.
 - [x] V1 [engineering] Keep the gate failing on overages pending explicit maintainer approval. Apply only approved ceilings in `scripts/embed-asset-budgets.json` and rerun unchanged checks. Record rationale and expiry in the PR and [performance index](../PERFORMANCE.md#performance-records). Resolve exceptions after A and B before merging #533 into master. AC9.
 - [x] V2 [review] Run `yarn run ci:local`. Submit a focused PR against #533’s feature branch with results and outstanding checks. Reuse [#530 evidence](https://github.com/rendall/simple-comment/issues/530#issuecomment-7791428567) and [#537’s 31 checks and tab return](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876). AC1, AC6–AC9.
-- [ ] V3 [acceptance] Coordinate one deliberate [staging handoff](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669) with A when ready. Verify revision, tree and deployment. Record focused PM and maintainer acceptance on #530. Keep #533 unmerged and production untouched. AC1, AC6–AC9.
-- [ ] G1 [governance] Archive this combined document in `docs/archive/` after acceptance. Preserve approvals, evidence and deferrals, repair links and mark complete only in the archived copy.
+- [x] V3 [acceptance] Coordinate one deliberate [staging handoff](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669) with A when ready. Verify revision, tree and deployment. Record focused PM and maintainer acceptance on #530. Keep #533 unmerged and production untouched. AC1, AC6–AC9.
+- [x] G1 [governance] Archive this combined document in `docs/archive/` after acceptance. Preserve approvals, evidence and deferrals, repair links and mark complete only in the archived copy.
 
 ## Engineering evidence
 
@@ -67,3 +67,11 @@ Limit changes to Service Home in `src/entry/` and affected tests. Preserve serve
 - Matched production builds on Node 24.23.0 measured Home entry raw/gzip 275,963/91,493 → 282,668/93,090 bytes. Widget JS, CSS and deferred Markdown were byte-identical to A. Initial 229,733/75,055 and combined 331,431/117,218 passed the [temporary #533 limits](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533). No Home entry appeared in the widget source map. No further exception. The joint performance review before release remains required.
 - Full `yarn run ci:local` passed, including 55 build checks and 1,846 environment, backend, frontend and component tests. Rechecked lint, formatting, types, production assets and the affected browser cases for the final reflow adjustment. Independent review confirmed the correction. The four affected Cypress specs passed all 14 cases after updating the manual-hold test to allow whitespace between the icon and the exact action label. The first run failed seven lookups of the visible Unpublish control.
 - The HTTPS widget CSP fixture matched the #343 matrix. Ten profiles passed, including restricted origins and cross-site partitioned sessions. Five pre-existing strict style and image policy gaps remain. No new gap appeared.
+
+## Acceptance and closeout
+
+On 22 December 2026 the [maintainer and PM accepted F01–F09](https://github.com/rendall/simple-comment/issues/530#issuecomment-7965875324) after the [combined walkthrough](https://github.com/rendall/simple-comment/issues/530#issuecomment-7965774990). The [staging record](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669) identifies revision `9bb18d8`, tree `09522568dbe7ff1884ef43bbe29b9d02dfd06dee` and Netlify deploy `6b2ac5ee2bfaa3af91757a2a`. This includes the [password control correction](https://github.com/rendall/simple-comment/pull/552) in Part C.
+
+The walkthrough relied on existing engineering evidence for narrow screens, delayed session verification and automatic holds. All [31 moderation checks and the tab-return check](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876) and [earlier Service Home evidence](https://github.com/rendall/simple-comment/issues/530#issuecomment-7791428567) stand.
+
+The [findings register](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751) retains the suggestion to show more surrounding conversation above the review highlight as optional polish. F31 and F32 have separate owners and acceptance. The [temporary widget limits](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533) remain enforced pending the joint budget decision. [#533](https://github.com/rendall/simple-comment/pull/533) still requires a release decision.

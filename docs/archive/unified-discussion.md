@@ -2,7 +2,7 @@
 
 [F02–F05 and ownership](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751) · [Assessment](https://github.com/rendall/simple-comment/issues/530#issuecomment-7958015075) · [#533](https://github.com/rendall/simple-comment/pull/533) at `1771bb2` including [#552](https://github.com/rendall/simple-comment/pull/552)
 
-**Approved together by the maintainer on 22 December 2026.** [Part A](https://github.com/rendall/simple-comment/issues/530#issuecomment-7960616755) shares one focused staging acceptance with [Part B](https://github.com/rendall/simple-comment/issues/530#issuecomment-7961485111).
+**Approved together by the maintainer on 22 December 2026.** [Part A](https://github.com/rendall/simple-comment/issues/530#issuecomment-7960616755) shared one focused staging acceptance with [Part B](https://github.com/rendall/simple-comment/issues/530#issuecomment-7961485111).
 
 ## Goal and boundaries
 
@@ -56,8 +56,8 @@ Reuse shared components and existing permission checks. Preserve public contract
 - [x] T7 [performance] Compare matched base and candidate [production builds](../PERFORMANCE.md#production-asset-report). Record initial and combined raw/gzip bytes, Home size and bundle isolation. Run `yarn run perf:assets dist --check-budget`. Report each excess in bytes and propose an exact temporary ceiling for each affected metric on #533 only. Keep the gate failing on overages pending approval. AC6.
 - [x] V1 [engineering] Confirm unchanged limits pass or obtain explicit maintainer approval for an exception. For any exception, record rationale, ceilings and expiry in the PR and [performance index](../PERFORMANCE.md#performance-records). Apply only approved values in `scripts/embed-asset-budgets.json` and rerun unchanged checks. Resolve any exception after A and B, before merging #533 into master. AC6.
 - [x] V2 [review] Run `yarn run ci:local`. Submit the focused PR to #533’s feature branch with results and outstanding checks. Reuse [#537’s 31 checks and tab return](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876) and [#530 evidence](https://github.com/rendall/simple-comment/issues/530#issuecomment-7791428567). AC2–AC6.
-- [ ] V3 [acceptance] Coordinate the [staging handoff](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669) for a reviewed candidate. Verify revision, tree and deploy. Record focused maintainer/PM acceptance on #530. Keep #533 unmerged and production untouched. AC2–AC6.
-- [ ] G1 [governance] Archive this combined document in `docs/archive/` after acceptance. Preserve approvals, evidence and deferrals, repair links and mark complete only in the archived copy.
+- [x] V3 [acceptance] Coordinate the [staging handoff](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669) for a reviewed candidate. Verify revision, tree and deploy. Record focused maintainer/PM acceptance on #530. Keep #533 unmerged and production untouched. AC2–AC6.
+- [x] G1 [governance] Archive this combined document in `docs/archive/` after acceptance. Preserve approvals, evidence and deferrals, repair links and mark complete only in the archived copy.
 
 ## Engineering evidence
 
@@ -66,4 +66,12 @@ Reuse shared components and existing permission checks. Preserve public contract
 - Matched Node 24.23.0 production builds from `1771bb2` to `e638af3` measured widget initial raw/gzip 226,859/73,886 → 229,733/75,055 bytes and combined 328,557/116,049 → 331,431/117,218. Home entry 273,859/90,536 → 275,963/91,493. The widget source map contains no Home entries. The original gate caught excesses of 1,733 initial raw, 1,055 initial gzip and 218 combined gzip bytes.
 - Moved the existing ResizeObserver fixture to the Home suite setup and supplied it for Discussions now that the ordinary input mounts immediately. All 221 component tests passed. Local CI passed lint, formatting, typecheck and compilation before stopping at the unchanged asset budgets.
 - The maintainer authorized the [temporary exception](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for #533 pending the joint pre-merge review. See the [limits and expiry](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533).
-- Full `yarn run ci:local` passed on the feature limits, including lint, format, type checks, production build and asset enforcement, 10 environment, 1,235 backend, 369 frontend and 221 component tests. The joint staging walkthrough and archive remain open.
+- Full `yarn run ci:local` passed on the feature limits, including lint, format, type checks, production build and asset enforcement, 10 environment, 1,235 backend, 369 frontend and 221 component tests.
+
+## Acceptance and closeout
+
+On 22 December 2026 the [maintainer and PM accepted F01–F09](https://github.com/rendall/simple-comment/issues/530#issuecomment-7965875324) after the [combined walkthrough](https://github.com/rendall/simple-comment/issues/530#issuecomment-7965774990). The [staging record](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669) identifies revision `9bb18d8`, tree `09522568dbe7ff1884ef43bbe29b9d02dfd06dee` and Netlify deploy `6b2ac5ee2bfaa3af91757a2a`. This includes the [password control correction](https://github.com/rendall/simple-comment/pull/552) in Part C.
+
+The walkthrough relied on existing engineering evidence for narrow screens, delayed session verification and automatic holds. All [31 moderation checks and the tab-return check](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876) and [earlier Service Home evidence](https://github.com/rendall/simple-comment/issues/530#issuecomment-7791428567) stand.
+
+The [findings register](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751) retains the suggestion to show more surrounding conversation above the review highlight as optional polish. F31 and F32 have separate owners and acceptance. The [temporary widget limits](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533) remain enforced pending the joint budget decision. [#533](https://github.com/rendall/simple-comment/pull/533) still requires a release decision.
