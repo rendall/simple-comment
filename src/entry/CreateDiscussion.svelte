@@ -1,98 +1,82 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte"
-  import { apiRequest, objToQuery, resolveBody } from "../apiClient"
-  import { getPublicErrorMessage, readServerError } from "../lib/public-error"
+  import { apiRequest, objToQuery, resolveBody, toSlug } from "../apiClient"
+  import { apiRouteHint, getPublicErrorMessage, readServerError } from "../lib/public-error"
 
-  export let onOpen: (id: string, created: boolean) => void
+  export let onOpen: (id: string) => void
   export let onAccessLost: (message: string) => void
-
-  let title = ""
-  let id = ""
+  export let isCurrent: () => boolean
   export let pending = false
+
+  const uncertain = "Creation could not be confirmed. Check Discussions before trying again."
+  const suffixCount = 36 ** 4
+  let title = ""
   let titleInput: HTMLInputElement
-  onMount(() => titleInput.focus())
   let error = ""
-  let duplicate = ""
   let active = true
+  onMount(() => titleInput.focus())
   onDestroy(() => {
     active = false
   })
 
-  const clearFeedback = () => {
-    error = ""
-    duplicate = ""
-  }
-
   const create = async () => {
-    if (pending) return
-    clearFeedback()
-    if (!title.trim()) {
+    if (pending || !isCurrent()) return
+    const name = title.trim()
+    if (!name) {
       error = "Enter a discussion title."
       return
     }
-    if (!/^[a-z0-9-]+$/.test(id)) {
-      error = "Use lowercase letters, digits and hyphens for the identifier."
-      return
-    }
-    const requested = id
+
+    // Leave room for a hyphen and four characters within the 100-character search limit.
+    const slug = toSlug(name)
+    const base = slug.length <= 95 ? slug : ""
+    let suffix = Math.floor(Math.random() * suffixCount)
+    const nextId = () =>
+      `${base || "discussion"}-${(suffix++ % suffixCount).toString(36).padStart(4, "0")}`
+
+    error = ""
     pending = true
     try {
-      const response = await apiRequest("/topic?manual=true", {
-        method: "POST",
-        body: objToQuery({ id: requested, title: title.trim(), isLocked: false }),
-      }).then(response => resolveBody(response))
-      if (response.status !== 201) {
-        error = "Creation could not be confirmed. Check Discussions before trying again."
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const id = attempt === 0 && base ? base : nextId()
+        const response = await apiRequest("/topic?manual=true", {
+          method: "POST",
+          body: objToQuery({ id, title: name, isLocked: false }),
+        })
+        if (!active || !isCurrent()) return
+        if (response.redirected) {
+          error = uncertain
+          if (response.status === 401 || response.status === 403) onAccessLost(error)
+          return
+        }
+        // Only a conflict from the manual endpoint proves this attempt did not create a topic.
+        if (response.status === 409) continue
+        if (!response.ok) await resolveBody(response)
+        if (response.status === 201) onOpen(id)
+        else error = uncertain
         return
       }
+      error = "Could not create a unique identifier after three attempts. Try again."
     } catch (failure) {
-      if (!active) return
+      if (!active || !isCurrent()) return
       const { status } = readServerError(failure)
-      if (status === 409) {
-        duplicate = requested
-        error = "A discussion with this identifier already exists."
-      } else {
-        error = getPublicErrorMessage(failure, "discussion")
-        if (status === 401 || status === 403) onAccessLost(error)
-      }
-      return
+      error = !status || status === 409 || status >= 500
+        ? (uncertain + " " + apiRouteHint(failure)).trim()
+        : getPublicErrorMessage(failure, "discussion")
+      if (status === 401 || status === 403) onAccessLost(error)
     } finally {
       if (active) pending = false
     }
-    if (active) onOpen(requested, true)
   }
 </script>
 
-<form on:submit|preventDefault={create} on:input={clearFeedback}>
+<form on:submit|preventDefault={create} on:input={() => error = ""}>
   <label for="new-topic-title">Discussion title</label>
   <input id="new-topic-title" bind:this={titleInput} bind:value={title} disabled={pending} required dir="auto" />
-  <label for="new-topic-id">Discussion identifier</label>
-  <input
-    id="new-topic-id"
-    bind:value={id}
-    disabled={pending}
-    required
-    spellcheck={false}
-    autocapitalize="off"
-    autocomplete="off"
-    aria-describedby="new-topic-help"
-    placeholder="spring-festival"
-  />
-  <p id="new-topic-help">
-    Your website uses this identifier to open the discussion. Choose a unique
-    combination of lowercase letters, digits and hyphens.
-  </p>
   {#if error}<p role="alert">{error}</p>{/if}
-  <div class="actions">
-    <button type="submit" disabled={pending}>
-      {pending ? "Creating…" : "Create discussion"}
-    </button>
-    {#if duplicate}
-      <button type="button" class="existing" on:click={() => onOpen(duplicate, false)}>
-        Open existing discussion
-      </button>
-    {/if}
-  </div>
+  <button type="submit" disabled={pending}>
+    {pending ? "Creating…" : "Create discussion"}
+  </button>
 </form>
 
 <style>
@@ -122,11 +106,6 @@
   [role="alert"] {
     color: #983d2c;
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
   button {
     background: #136ac2;
     border: 1px solid #136ac2;
@@ -139,9 +118,5 @@
   button:disabled {
     cursor: wait;
     opacity: 0.7;
-  }
-  .existing {
-    background: white;
-    color: #125fae;
   }
 </style>
