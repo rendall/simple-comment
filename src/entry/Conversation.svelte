@@ -26,6 +26,8 @@
   let heading: HTMLHeadingElement
   let header: HTMLElement
   let headerWidth: number
+  let headerHeight: number
+  let clearance = 0
   let discussion: Discussion | undefined
   let comments: Comment[] = []
   let showReply = ""
@@ -57,17 +59,23 @@
     onAccessLost()
   })
 
-  const reveal = (row: HTMLElement) => {
-    row.style.scrollMarginTop = header.offsetHeight + 12 + "px"
-    row.scrollIntoView?.({ block: "start" })
+  const measureBar = () => {
+    clearance = header.offsetHeight + 12
+    panel.style.setProperty("--review-clearance", clearance + "px")
   }
 
-  // Reflow above a deep link can move it off screen on rotation. Never
-  // follow a selection after the reader moves focus to a control or draft.
-  $: if (headerWidth && commentId) {
-    const focused = panel?.querySelector<HTMLElement>('li[aria-current="true"]:focus')
-    if (focused) reveal(focused)
+  // Reflow on rotation and feedback after Next can cover the selection.
+  // Leave the reader alone once they move to another control or draft.
+  const reflow = () => {
+    const previous = clearance
+    measureBar()
+    const row = panel.querySelector<HTMLElement>('li[aria-current="true"]')
+    if (!row) return
+    const anchored = header.contains(document.activeElement) &&
+      Math.abs(row.getBoundingClientRect().top - previous) < 3
+    if (row === document.activeElement || anchored) row.scrollIntoView?.({ block: "start" })
   }
+  $: if (commentId && headerWidth && headerHeight) reflow()
 
   const markSelection = async () => {
     await tick()
@@ -82,7 +90,8 @@
     row.tabIndex = -1
     if (initialFocus) {
       row.focus({ preventScroll: true })
-      reveal(row)
+      measureBar()
+      row.scrollIntoView?.({ block: "start" })
       initialFocus = false
     }
   }
@@ -165,7 +174,8 @@
 </script>
 
 <section class="conversation" bind:this={panel}>
-  <section bind:this={header} bind:clientWidth={headerWidth} class:review-bar={!!commentId}
+  <section bind:this={header} bind:clientWidth={headerWidth} bind:offsetHeight={headerHeight}
+    class:review-bar={!!commentId}
     aria-label={commentId ? "Review navigation" : undefined}>
     <Breadcrumbs parent={commentId ? "review" : "discussions"} />
     <h1 dir="auto" tabindex="-1" bind:this={heading} title={discussion?.title}>
@@ -239,6 +249,9 @@
     padding-block: 0.45rem 0.65rem;
     background: white;
     border-bottom: 1px solid #d5e5f4;
+  }
+  .review-bar ~ .simple-comment :global(:is(button, textarea, input, a, [tabindex])) {
+    scroll-margin-top: var(--review-clearance);
   }
   .review-bar :global(nav) {
     grid-column: 1 / -1;

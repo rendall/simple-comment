@@ -521,8 +521,14 @@ test("keeps context through failed advancement and retries from the same cursor"
   await rerender({ hash: location.hash })
   await screen.findByText("Nested response")
   const bar = screen.getByRole("region", { name: "Review navigation" })
-  await fireEvent.click(button("Next review item"))
-  expect(button("Loading next comment…")).toBeDisabled()
+  const advance = button("Next review item")
+  advance.focus()
+  await fireEvent.click(advance)
+  expect(advance).toHaveAttribute("aria-disabled", "true")
+  expect(advance).toHaveAttribute("aria-busy", "true")
+  await fireEvent.click(advance)
+  expect(load).toHaveBeenCalledTimes(2)
+  expect(advance).toHaveFocus()
   pending.reject({ status: 503 })
   expect(await within(bar).findByRole("alert")).toHaveTextContent(
     /could not be loaded/
@@ -532,6 +538,7 @@ test("keeps context through failed advancement and retries from the same cursor"
     "true"
   )
   await fireEvent.click(button("Next review item"))
+  expect(advance).toHaveFocus()
   expect(load.mock.calls[2]).toEqual(load.mock.calls[1])
   expect(await within(bar).findByRole("status")).toHaveTextContent(/No more/)
 })

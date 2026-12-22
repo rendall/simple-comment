@@ -301,8 +301,9 @@
 {:else}
   {#snippet navigation()}
     {#if selected}
-      <button class="next" on:click={next} disabled={phase === "advancing" || posting}>
-        {phase === "advancing" ? "Loading next comment…" : "Next review item"}
+      <button class="next" on:click={next} disabled={posting}
+        aria-disabled={phase === "advancing" || posting} aria-busy={phase === "advancing"}>
+        Next review item
       </button>
     {/if}
     {#if error}<p class="feedback" role="alert">{error}</p>{/if}
@@ -366,7 +367,8 @@
   button:hover:enabled { background: #edf6ff; border-color: #3287e6; }
   button.primary { color: white; background: #136ac2; border-color: #136ac2; }
   button.primary:hover:enabled { background: #0e559f; }
-  button:disabled { opacity: 0.65; cursor: default; }
+  button:disabled, button[aria-disabled="true"] { opacity: 0.65; cursor: default; }
+  .next[aria-busy="true"] { cursor: progress; }
   .next { max-width: 46vw; font-size: 0.95rem; padding-inline: 0.65rem; }
   .feedback { grid-column: 1 / -1; margin: 0.3rem 0 0; font-size: 0.95rem; }
   .count, .meta, bdi { color: #49627c; font-size: 0.95rem; }
