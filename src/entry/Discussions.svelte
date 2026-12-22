@@ -85,9 +85,11 @@
   const savePosition = (id: string, link?: HTMLAnchorElement) => {
     returnTo = { id, top: window.scrollY, offset: link?.getBoundingClientRect().top }
   }
-  const openNewTopic = (id: string, created: boolean) => {
-    if (hash !== listRoute || viewerRevision !== getViewerRevision()) return
-    createdId = created ? id : ""
+  const canFinishCreation = () =>
+    creating && canCreate && hash === listRoute && location.hash === listRoute &&
+    viewerRevision === getViewerRevision()
+  const openNewTopic = (id: string) => {
+    createdId = id
     savePosition(id)
     refreshOnReturn = true
     location.hash = href(id)
@@ -134,7 +136,7 @@
     {/if}
   </div>
   {#if creating && canCreate}
-    <CreateDiscussion bind:pending onOpen={openNewTopic} onAccessLost={message => {
+    <CreateDiscussion bind:pending isCurrent={canFinishCreation} onOpen={openNewTopic} onAccessLost={message => {
       accessLost()
       failure = message
     }} />
