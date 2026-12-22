@@ -38,7 +38,7 @@ describe("Review comments in Service Home", () => {
     const saved = { user: author, dateCreated: item.dateCreated }
     let approved = false
     cy.intercept("GET", api + "/comment?*", req => {
-      expect(req.query.held).to.equal("automatic")
+      expect(req.query.held).to.equal("all")
       expect(req.query.order).to.equal("oldest")
       req.reply({ body: { items: approved ? [] : [item], nextCursor: null } })
     }).as("held")
@@ -71,6 +71,7 @@ describe("Review comments in Service Home", () => {
     }).as("approve")
     cy.visit("/#review")
     cy.wait("@held")
+    cy.contains("label", "Show").find("select").should("have.value", "all")
     cy.get("article").should("contain", "A moderated discussion")
     cy.document().then(doc =>
       expect(doc.documentElement.scrollWidth).to.be.at.most(375)
