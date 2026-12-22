@@ -1,6 +1,6 @@
 # Held comments
 
-Service Home reads one page at a time with `GET /.netlify/functions/comment?held=automatic`. Supply the usual session cookie or Bearer credential. The server verifies the active account and its current moderator, administrator or owner permission on each request. Responses use `Cache-Control: private, no-store`.
+Service Home opens **Review comments** with **Both states** and **Oldest posted** selected. Its first request is `GET /.netlify/functions/comment?held=all&order=oldest`. Supply the usual session cookie or Bearer credential. The server verifies the active account and its current moderator, administrator or owner permission on each request. Responses use `Cache-Control: private, no-store`.
 
 ## Query
 

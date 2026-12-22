@@ -33,7 +33,7 @@
   const routeFor = (item: HeldComment) =>
     `#review/${encodeURIComponent(item.topic?.id ?? "_")}/${encodeURIComponent(item.id)}`
 
-  let held: HeldFilter = "automatic"
+  let held: HeldFilter = "all"
   let order: HeldOrder = "oldest"
   let cursors: (string | undefined)[] = [undefined]
   let page: HeldPage | undefined
