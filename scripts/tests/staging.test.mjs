@@ -62,28 +62,37 @@ test("staging leases replace only a released pointer with the exact divergent ca
     assert.equal(refs(), unchanged)
   }
   assert.equal(promote("staging-2", a, "new").status, 0)
+  // A local ref named after the candidate must not override its object ID.
+  git("update-ref", "refs/heads/" + b, a)
   const moved = promote("staging", b, "released:" + a, "550")
   assert.equal(moved.status, 0, moved.stderr)
+  git("update-ref", "-d", "refs/heads/" + b)
   assert.equal(tip(), b)
   assert.equal(tip("staging-2"), a)
   assert.equal(tip("master"), base)
   assert.equal(git("rev-parse", b + "^"), base)
 
   // Another operator moves the slot after ls-remote, before push.
-  file(
-    ".git/git",
-    `#!/bin/sh
+  const race = (from, to) => {
+    file(
+      ".git/git",
+      `#!/bin/sh
 PATH="$ORIGINAL_PATH"
 if [ "$1" = push ]; then
-  git --git-dir=.git/temporary.git update-ref refs/heads/staging ${base} ${b} || exit 1
+  git --git-dir=.git/temporary.git update-ref refs/heads/staging ${to} ${from} || exit 1
 fi
 exec git "$@"
 `
-  )
-  chmodSync(join(dir, ".git/git"), 0o755)
-  const raced = promote("staging", a, "released:" + b)
-  assert.notEqual(raced.status, 0)
-  assert.equal(tip(), base)
+    )
+    chmodSync(join(dir, ".git/git"), 0o755)
+    const result = promote("staging", a, "released:" + from)
+    assert.notEqual(result.status, 0)
+    assert.equal(tip(), to)
+    return result
+  }
+  race(b, base)
+  // Git reports success for "up to date" even if our lease is stale.
+  assert.match(race(base, a).stderr, /no-op/i)
   assert.equal(tip("staging-2"), a)
   assert.equal(tip("master"), base)
 })

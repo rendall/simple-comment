@@ -39,7 +39,11 @@ current=$(git ls-remote --refs origin "$ref")
 [[ ${current%%$'\t'*} == "$expected" ]] || stop "The slot differs from its release record. Reconcile with the owner."
 
 printf 'PR #%s  %s  previous=%s  candidate=%s  tree=%s\n' "$activity" "$slot" "${expected:-absent}" "$candidate" "$tree"
-git push --no-follow-tags --recurse-submodules=no --force-with-lease="$ref:$expected" origin "$candidate:$ref"
+report=$(git push --porcelain --no-follow-tags --recurse-submodules=no --force-with-lease="$ref:$expected" origin "${candidate}^{commit}:$ref")
+# A concurrent push to this very SHA returns success without updating the ref.
+if grep -q $'^=\t' <<<"$report"; then
+  stop "Concurrent no-op. Confirm ownership and deployment before proceeding."
+fi
 current=$(git ls-remote --refs origin "$ref")
 [[ ${current%%$'\t'*} == "$candidate" ]] || stop "Slot changed. Stop acceptance and reconcile."
 printf 'Pointer verified. Check the actual deploy before acceptance.\n'
