@@ -500,6 +500,10 @@ test("owner Help links point to task guidance and keep one session", async () =>
     name: "Help and documentation",
   })
   await waitFor(() => expect(title).toHaveFocus())
+  expect(screen.getByRole("heading", { level: 1 })).toBe(title)
+  expect(
+    screen.getByRole("navigation", { name: "Breadcrumb" })
+  ).toHaveTextContent("Service home")
   for (const name of [
     "MODERATION",
     "POLICY",
@@ -545,6 +549,13 @@ test("keeps Moderate expanded after the same moderator returns to a discussion",
   respond(profile(1, "mod"))
   render(ServiceHome)
   const trigger = await screen.findByRole("button", { name: "Moderate" })
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "A discussion"
+  )
+  expect(
+    screen.getByRole("link", { name: "Back to Review comments" })
+  ).toHaveAttribute("href", "#review")
+  expect(screen.queryByRole("button", { name: "Next review item" })).toBeNull()
   trigger.focus()
   await fireEvent.click(trigger)
   expect(screen.getByRole("button", { name: "Approve" })).toBeVisible()
@@ -645,3 +656,28 @@ test("returning after local expiry clears the viewer before verification complet
   verification.resolve(new Response(null, { status: 401 }))
   await screen.findByLabelText("Username")
 })
+
+test.each([
+  ["#discussions", "Discussions"],
+  ["#review", "Review comments"],
+  ["#connect", "Connect your website"],
+  ["#test", "Test your installation"],
+])(
+  "uses a single section heading and home breadcrumb on %s",
+  async (hash, title) => {
+    history.replaceState(null, "", "/" + hash)
+    respond(claim())
+    respond(profile())
+    if (hash === "#discussions") respond({ items: [], hasMore: false })
+    if (hash === "#review") respond({ items: [], nextCursor: null })
+    if (hash === "#test")
+      respond({ id: "simple-comment-installation-test", title, replies: [] })
+    render(ServiceHome)
+    await screen.findByRole("navigation", { name: "Breadcrumb" })
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title)
+    expect(screen.getByRole("link", { name: "Service home" })).toHaveAttribute(
+      "href",
+      "#home"
+    )
+  }
+)

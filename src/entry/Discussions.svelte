@@ -4,6 +4,7 @@
   import { Privilege, type User } from "../lib/simple-comment-types"
   import { getPublicErrorMessage } from "../lib/public-error"
   import { getTopicPage, type TopicPage, type TopicSort } from "./topic-browser"
+  import Breadcrumbs from "./Breadcrumbs.svelte"
   import Conversation from "./Conversation.svelte"
   import CreateDiscussion from "./CreateDiscussion.svelte"
   import DiscussionIdentifier from "./DiscussionIdentifier.svelte"
@@ -101,6 +102,8 @@
 </script>
 
 {#if hash === listRoute}
+  <Breadcrumbs />
+  <h1 tabindex="-1">Discussions</h1>
   <form role="search" on:submit|preventDefault={submit}>
     <label for="discussion-search">Search by title or identifier</label>
     <div class="search">
@@ -165,7 +168,6 @@
     {/if}
   </section>
 {:else}
-  <a class="return" href={listRoute}>← Back to discussions</a>
   {#if discussionId}
     {#key discussionId}
       <Conversation
@@ -180,6 +182,8 @@
       </Conversation>
     {/key}
   {:else}
+    <Breadcrumbs parent="discussions" />
+    <h1 tabindex="-1">Discussion unavailable</h1>
     <p role="alert">This discussion identifier is invalid.</p>
   {/if}
 {/if}
@@ -211,7 +215,6 @@
   button:enabled:hover, li a:hover { background: #edf6ff; }
   .submit, .submit:enabled:hover { background: #136ac2; color: white; border-color: #136ac2; }
   .submit:enabled:hover { background: #0e559f; }
-  .return { display: inline-block; padding-block: 0.5rem; }
   .results { margin: 1rem 0; scroll-margin-top: 1rem; overflow-wrap: anywhere; }
   ul { list-style: none; padding: 0; margin: 0; }
   li { border-top: 1px solid #d5e5f4; }

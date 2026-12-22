@@ -10,6 +10,7 @@
 
   import ListChecked from "carbon-icons-svelte/lib/ListChecked.svelte"
   import Forum from "carbon-icons-svelte/lib/Forum.svelte"
+  import Breadcrumbs from "./Breadcrumbs.svelte"
   import ReviewComments from "./ReviewComments.svelte"
   import Discussions from "./Discussions.svelte"
   import ReleaseUpdates from "./ReleaseUpdates.svelte"
@@ -76,7 +77,7 @@
     moderation.find(item => route === item.hash || route.startsWith(item.hash + "/")) ??
     administration.find(item => item.hash === route)
   let hash = location.hash
-  let heading: HTMLHeadingElement
+  let panel: HTMLElement
   const navigate = async () => {
     copyStatus = ""
     const previous = destination(hash)
@@ -84,7 +85,7 @@
     // Nested views restore the selected row or focus the requested comment.
     if (previous && previous === destination(hash)) return
     await tick()
-    heading?.focus()
+    panel.querySelector("h1")?.focus()
   }
 
   let username = ""
@@ -214,13 +215,11 @@
 </header>
 
 <main class:wide={authorized && !!page} class:workspace={authorized && workspace}>
-  <section class="panel">
-    {#if authorized && page}
-      <a class="back" href="#home">← Service home</a>
+  <section class="panel" bind:this={panel}>
+    {#if !(established && authorized && workspace)}
+      {#if authorized && page}<Breadcrumbs />{/if}
+      <h1 tabindex="-1">{authorized && page ? page.title : "Your comment service"}</h1>
     {/if}
-    <h1 tabindex="-1" bind:this={heading}>
-      {authorized && page ? page.title : "Your comment service"}
-    </h1>
     {#if $sessionState === "loggedOut" || loginError || signingIn}
       <p>Sign in as a moderator, administrator or owner.</p>
       <form class="simple-comment" on:submit|preventDefault={signIn}>
@@ -456,7 +455,7 @@
     box-shadow: 0 6px 24px #18467c09;
   }
 
-  h1 {
+  .panel :global(h1) {
     margin: 0 0 0.75rem;
     line-height: 1.25;
     font-size: clamp(1.45rem, 5vw, 1.8rem);
@@ -553,10 +552,6 @@
   }
   .wide {
     width: min(100% - 2rem, 43rem);
-  }
-  .back {
-    display: inline-block;
-    margin-bottom: 1.25rem;
   }
   nav {
     display: grid;

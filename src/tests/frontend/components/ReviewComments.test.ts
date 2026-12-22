@@ -336,7 +336,7 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   await screen.findByText(/no more comments/i)
   expect(location.hash).toEqual("#review/topic-two/second")
   await fireEvent.click(
-    screen.getByRole("link", { name: /Back to review comments/ })
+    screen.getByRole("link", { name: /Back to Review comments/ })
   )
   await waitFor(() => expect(location.hash).toBe("#review"))
   await rerender({ hash: location.hash })

@@ -14,6 +14,7 @@
   import View from "carbon-icons-svelte/lib/View.svelte"
   import ActionIcon from "../components/ActionIcon.svelte"
   import PublicationStatus from "../components/PublicationStatus.svelte"
+  import Breadcrumbs from "./Breadcrumbs.svelte"
   import Conversation from "./Conversation.svelte"
   import { getHeldComments } from "./held-client"
 
@@ -216,6 +217,10 @@
   $: scopeDraft(context?.[1])
 </script>
 
+{#if hash === "#review" || phase === "denied"}
+  <Breadcrumbs />
+  <h1 tabindex="-1">Review comments</h1>
+{/if}
 {#if phase === "denied"}
   <p role="alert">Moderator access could not be verified.</p>
 {:else if hash === "#review"}
@@ -295,7 +300,6 @@
   </div>
 {:else}
   <div class="actions">
-    <a href="#review">← Back to review comments</a>
     {#if selected}
       <button on:click={next} disabled={phase === "advancing" || posting}>
         {phase === "advancing" ? "Loading next comment…" : "Next review item"}
@@ -310,6 +314,8 @@
         bind:draft bind:posting discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}/>
     {/key}
   {:else}
+    <Breadcrumbs parent="review" />
+    <h1 tabindex="-1">Discussion unavailable</h1>
     <p role="alert">This discussion is unavailable. Return to the review list to check the comment.</p>
     {#if selected && !selected.topic}
       <p class="text" dir="auto">{selected.text}</p>

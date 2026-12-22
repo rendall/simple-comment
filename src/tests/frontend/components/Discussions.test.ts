@@ -119,9 +119,17 @@ test("shows summary metadata and keeps search, sort, page, scroll and focus afte
   await rerender({ hash: "#discussions/books" })
   await screen.findByText("No comments yet.")
   expect(get).toHaveBeenCalledWith("books")
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Book reviews"
+  )
   expect(
-    screen.getByRole("link", { name: /Back to discussions/ })
-  ).toHaveAttribute("href", "#discussions")
+    screen.getByRole("navigation", { name: "Breadcrumb" })
+  ).toHaveTextContent(/Service home.*Discussions/)
+  expect(screen.queryByText(/Back to/)).toBeNull()
+  expect(screen.getByRole("link", { name: "Discussions" })).toHaveAttribute(
+    "href",
+    "#discussions"
+  )
   await rerender({ hash: "#discussions" })
   expect(screen.getByRole("searchbox")).toHaveValue("book")
   expect(screen.getByRole("combobox")).toHaveValue("title")
@@ -156,9 +164,7 @@ test("a loaded detail uses its ID without fetching the list or creating missing 
   const { rerender } = open("#discussions/books")
   expect(await screen.findByRole("alert")).toHaveTextContent("unavailable")
   expect(list).not.toHaveBeenCalled()
-  expect(
-    screen.getByRole("link", { name: /Back to discussions/ })
-  ).toBeVisible()
+  expect(screen.getByRole("link", { name: "Discussions" })).toBeVisible()
   await rerender({ hash: "#discussions/%2F.." })
   expect(screen.getByRole("alert")).toHaveTextContent("invalid")
   expect(get).toHaveBeenCalledTimes(1)

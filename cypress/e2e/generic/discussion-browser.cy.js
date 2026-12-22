@@ -81,7 +81,7 @@ describe("Browse discussions", () => {
     cy.contains("Page 2").should("exist")
     cy.get(row).click()
     cy.wait("@detail")
-    cy.contains("a", "Back to discussions").click()
+    cy.contains("nav[aria-label=Breadcrumb] a", "Discussions").click()
     cy.get(row).should("be.focused")
     cy.document().then(doc =>
       expect(doc.documentElement.scrollWidth).to.be.at.most(375)
@@ -95,7 +95,7 @@ describe("Browse discussions", () => {
     })
     cy.visit("/#discussions/book-9")
     cy.contains("This discussion is unavailable.").should("be.visible")
-    cy.contains("a", "Back to discussions").should(
+    cy.contains("nav[aria-label=Breadcrumb] a", "Discussions").should(
       "have.attr",
       "href",
       "#discussions"

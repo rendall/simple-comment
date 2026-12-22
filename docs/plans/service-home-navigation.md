@@ -2,7 +2,7 @@
 
 [F01, F06–F08 and ownership](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751) · [Assessment](https://github.com/rendall/simple-comment/issues/530#issuecomment-7958015075) · [#533](https://github.com/rendall/simple-comment/pull/533) at `1771bb2` including [#552](https://github.com/rendall/simple-comment/pull/552)
 
-**Product direction approved.** This plan and checklist need [one maintainer approval](../norms/plan.md#approval-sequence) before implementation.
+**Approved together by the maintainer on 22 December 2026.** [Part B](https://github.com/rendall/simple-comment/issues/530#issuecomment-7961485111) shares one focused staging acceptance with [Part A](https://github.com/rendall/simple-comment/issues/530#issuecomment-7960616755).
 
 ## Goal and scope
 
@@ -30,9 +30,9 @@ Limit changes to Service Home in `src/entry/` and affected tests. Preserve serve
 
 ### Orient readers and restore their place · behavior · C6a, C6b, T6
 
-- [ ] C6a [frontend] In `ServiceHome.svelte` reuse `destination` and `navigate` for labelled breadcrumbs such as **Home → Discussions → title**. Replace redundant returns in Discussions and ReviewComments. Preserve nested focus handling. AC6 → T6.
-- [ ] C6b [frontend] In `Conversation.svelte` use the existing protected read for the detail heading. Set automatic text direction and neutral loading, untitled and unavailable fallbacks. Expose no identifiers or stale titles. AC6 → T6.
-- [ ] T6 [components] Extend ServiceHome and Discussions tests across Home, sections, direct links and errors. Assert one heading, correct ancestors and no duplicate return. Exercise breadcrumb and browser Back after search, sorting and pagination. Check `enter` restores the row or results fallback and scroll. AC6.
+- [x] C6a [frontend] In `ServiceHome.svelte` reuse `destination` and `navigate` for labelled breadcrumbs such as **Home → Discussions → title**. Replace redundant returns in Discussions and ReviewComments. Preserve nested focus handling. AC6 → T6.
+- [x] C6b [frontend] In `Conversation.svelte` use the existing protected read for the detail heading. Set automatic text direction and neutral loading, untitled and unavailable fallbacks. Expose no identifiers or stale titles. AC6 → T6.
+- [x] T6 [components] Extend ServiceHome and Discussions tests across Home, sections, direct links and errors. Assert one heading, correct ancestors and no duplicate return. Exercise breadcrumb and browser Back after search, sorting and pagination. Check `enter` restores the row or results fallback and scroll. AC6.
 
 ### Keep review controls reachable · behavior · C1a, C1b, T1
 

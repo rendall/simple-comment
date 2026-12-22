@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, setContext, tick } from "svelte"
   import { getOneDiscussion } from "../apiClient"
+  import Breadcrumbs from "./Breadcrumbs.svelte"
   import ActionIcon from "../components/ActionIcon.svelte"
   import CommentInput from "../components/CommentInput.svelte"
   import CommentList from "../components/CommentList.svelte"
@@ -150,7 +151,10 @@
 </script>
 
 <section class="conversation" bind:this={panel}>
-  <h2 tabindex="-1" bind:this={heading}>{discussion?.title || discussionId}</h2>
+  <Breadcrumbs parent={commentId ? "review" : "discussions"} />
+  <h1 dir="auto" tabindex="-1" bind:this={heading}>
+    {discussion ? discussion.title || "Untitled discussion" : loading ? "Discussion" : "Discussion unavailable"}
+  </h1>
   {#if discussion}
     <slot />
   {/if}
@@ -197,7 +201,6 @@
 
 <style>
   .conversation { overflow-wrap: anywhere; }
-  h2 { margin: 0.75rem 0 0.5rem; line-height: 1.25; }
   [role="alert"] { color: #983d2c; }
   button {
     color: #125fae;
