@@ -2,7 +2,7 @@
 
 [#530 budget review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7966488454) · [#533 at `dbe008c`](https://github.com/rendall/simple-comment/commit/dbe008ce87167d116a67440938673ec8464c609c) · [Earlier measurements](../performance-service-home-widget.md) · [Approval sequence](../norms/plan.md#approval-sequence)
 
-**Proposed by Aura · 22 December 2026.** Nora recommends the trial. The maintainer decides dependency adoption and budgets separately.
+**Proposed by Aura · 22 December 2026.** Nora recommends the trial and a bounded Lighthouse comparison. The maintainer decides dependency adoption and budgets separately.
 
 ## Goal and intent
 
@@ -24,6 +24,15 @@ Exclude application rewrites, syntax target changes, extra splitting, CSS cleanu
 | AC4 | Exercise compiled artifacts with existing local fixtures in explicit and automatic API modes. Check signed-out startup, sign-in, posting, Markdown, reply input and cancellation, and one representative moderation flow with correct visibility. Verify Home creation and review under F31/F32. Compare the [HTTPS CSP matrix](../CSP_TESTING.md#baseline-matrix) by profile with the accepted baseline. Preserve the ten passing profiles and report the five known gaps separately. Any new violation or functional regression blocks adoption. |
 | AC5 | Record matched raw/gzip bytes, Home entry size and repeated frontend build times. Run the existing asset reporter and compare with the original limits of 228,000/74,000 initial and 332,000/117,000 combined raw/gzip bytes in both API modes. Preserve the live branch gate. Any miss goes back to the maintainer with the measured gap. |
 | AC6 | Use [paired browser diagnostics](../PERFORMANCE.md#compare-production-revisions) with ten alternating matched iterations on empty and 20-comment discussions. Report sample spread and paired medians for first readable content, Markdown, Reply readiness, host blocking and traffic. Include actual typing. Investigate repeatable slowdowns against same-build variability. Unresolved material regressions or inconclusive evidence preclude a positive recommendation. |
+| AC7 | Quantify the widget’s cost to a publisher using the controlled Lighthouse comparison below. Retain the individual observations, configuration, medians, ranges and paired differences. Flag incomplete loads and inconclusive differences. Keep AC6 independent. |
+
+### Publisher impact (AC7)
+
+Reuse the [local article and 20-comment fixture](../../scripts/performance/fixture-server.ts) with fixed anonymous responses. Compare the article alone, with esbuild and with Terser. Hold the markup, content, asset encoding and API mode constant apart from the embed. Verify the actual requests, including the deferred parser. Reuse earlier measurements only for matching widget assets and conditions.
+
+Run all six orders once under simulated mobile conditions. Use three rotating orders for a smaller desktop comparison. Start each navigation with a fresh browser profile. Retain Lighthouse and Chromium versions, device and throttling settings, build hashes, order and per-run reports. For each profile, report the Performance score, FCP, LCP, Speed Index, TBT, CLS, HTTP requests and transferred bytes. Compare each widget with the bare page and Terser with esbuild within each round. Identify any changes to the largest painted element.
+
+These are local lab observations for one article. Keep Lighthouse outside the project dependencies and CI. Introduce no score thresholds. Defer broader publisher research to post-1.0.
 
 ## Decision and handoff
 
