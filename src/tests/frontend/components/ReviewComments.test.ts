@@ -7,7 +7,11 @@ import {
 } from "@testing-library/svelte"
 import { tick } from "svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { approveComment, getOneDiscussion } from "../../../apiClient"
+import {
+  approveComment,
+  getOneDiscussion,
+  postComment,
+} from "../../../apiClient"
 import { getHeldComments } from "../../../entry/held-client"
 import ReviewComments from "../../../entry/ReviewComments.svelte"
 import { ApiNetworkError } from "../../../lib/public-error"
@@ -22,6 +26,7 @@ vi.mock("../../../entry/held-client", () => ({ getHeldComments: vi.fn() }))
 vi.mock("../../../apiClient", async importOriginal => ({
   ...(await importOriginal<typeof import("../../../apiClient")>()),
   approveComment: vi.fn(),
+  postComment: vi.fn(),
   getOneDiscussion: vi.fn(),
 }))
 vi.mock("../../../frontend-utilities", async importOriginal => ({
@@ -115,7 +120,11 @@ test("filters and pages the oldest automatic holds, ignoring superseded reads", 
   delayed.resolve(page([first]))
   await tick()
   expect(screen.queryByText("A discussion")).toBeNull()
-  expect(screen.getByText("Off topic.")).toBeInTheDocument()
+  expect(screen.getByText("Off topic.").tagName).toBe("BDI")
+  expect(screen.getByText("Unpublished", { selector: "strong" })).toBeVisible()
+  expect(
+    button("Publish").querySelector('svg[aria-hidden="true"]')
+  ).toBeTruthy()
   await select("Order", "newest")
   await fireEvent.click(button("Next page"))
   expect(load).toHaveBeenLastCalledWith(
@@ -429,4 +438,56 @@ test("publishes the exact reviewed manual text and restores queue focus", async 
   await waitFor(() =>
     expect(screen.getByText("A discussion").closest("article")).toHaveFocus()
   )
+})
+
+test("separates the automatic status from a missing reason", async () => {
+  load.mockResolvedValueOnce(page([{ ...first, heldReason: null }]))
+  show()
+  expect(
+    await screen.findByText("Awaiting moderation", { selector: "strong" })
+  ).toBeVisible()
+  expect(screen.getByText("No reason recorded")).toBeVisible()
+  expect(
+    button("Approve").querySelector('svg[aria-hidden="true"]')
+  ).toBeTruthy()
+})
+
+test("keeps a draft only through selections in the same discussion", async () => {
+  const sibling = { ...first, id: "next", text: "Next here" }
+  const read = vi.mocked(getOneDiscussion)
+  read
+    .mockResolvedValueOnce(topic(first))
+    .mockResolvedValueOnce(topic(sibling))
+    .mockResolvedValueOnce(topic(second))
+    .mockResolvedValueOnce(topic(first))
+  const { rerender } = show("#review/topic-one/first")
+  const editor = () => screen.findByPlaceholderText("Your comment")
+  await fireEvent.input(await editor(), { target: { value: "Unsent" } })
+  await rerender({ hash: "#review/topic-one/next" })
+  expect(await editor()).toHaveValue("Unsent")
+  await rerender({ hash: "#review/topic-two/second" })
+  expect(await editor()).toHaveValue("")
+  await rerender({ hash: "#review/topic-one/first" })
+  expect(await editor()).toHaveValue("")
+})
+
+test("keeps the active save mounted before advancing a review", async () => {
+  load.mockResolvedValueOnce(page([first]))
+  vi.mocked(getOneDiscussion).mockResolvedValueOnce(topic(first))
+  const pending =
+    Promise.withResolvers<Awaited<ReturnType<typeof postComment>>>()
+  vi.mocked(postComment).mockReturnValueOnce(pending.promise)
+  const { rerender } = show()
+  await fireEvent.click(
+    await screen.findByRole("button", { name: "Open in context" })
+  )
+  await rerender({ hash: location.hash })
+  const draft = await screen.findByPlaceholderText("Your comment")
+  await fireEvent.input(draft, { target: { value: "Answer" } })
+  await fireEvent.submit(draft.closest("form")!)
+  expect(button("Next review item")).toBeDisabled()
+  pending.reject({ status: 503 })
+  await screen.findByRole("alert")
+  expect(button("Next review item")).toBeEnabled()
+  expect(draft).toHaveValue("Answer")
 })

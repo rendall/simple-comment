@@ -88,7 +88,7 @@ describe("Deferred Markdown downloads in the production widget", () => {
 
       cy.wait("@topic")
       cy.get("#simple-comment .skeleton-comment").should("not.exist")
-      if (hasPlaceholder) cy.contains("Unpublished.").should("be.visible")
+      if (hasPlaceholder) cy.contains("Unpublished").should("be.visible")
       cy.get("#simple-comment .comment-markdown").should("not.exist")
       cy.then(() => expect(requests).to.equal(0))
     })

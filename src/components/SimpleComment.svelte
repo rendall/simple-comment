@@ -36,5 +36,7 @@
 
 <section class="simple-comment">
   <SelfDisplay {authService} {currentUser} />
-  <DiscussionDisplay {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} />
+  {#key discussionId}
+    <DiscussionDisplay {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} />
+  {/key}
 </section>

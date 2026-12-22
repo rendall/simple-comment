@@ -156,7 +156,7 @@ test("renders authorized held text on refresh while leaving moderation metadata 
   expect(rendered.tagName).toBe("STRONG")
   const article = within(rendered.closest("article")!)
   expect(article.getByRole("status")).toHaveTextContent("**Reason**")
-  expect(screen.getByText("Unpublished.")).toBeInTheDocument()
+  expect(screen.getByText("Unpublished")).toBeInTheDocument()
   expect(screen.getByText("**Deletion reason**").tagName).toBe("P")
   expect(screen.queryByText(/Deleted body/)).not.toBeInTheDocument()
 
@@ -206,7 +206,7 @@ test("waits for a visible body and renders only text still visible after a viewe
     .mockResolvedValue(discussion(plain, redacted))
   const widget = showDiscussion(reviewer)
 
-  await screen.findByText("Unpublished.")
+  await screen.findByText("Unpublished")
   expect(loadCommentMarkdown).not.toHaveBeenCalled()
 
   await widget.rerender({ viewerRevision: 1 })
@@ -215,7 +215,7 @@ test("waits for a visible body and renders only text still visible after a viewe
   expect(loadCommentMarkdown).toHaveBeenCalled()
 
   await widget.rerender({ viewerRevision: 2, currentUser: undefined })
-  await screen.findByText("Unpublished.")
+  await screen.findByText("Unpublished")
   loader.resolve(renderMarkdown)
   await waitFor(() => expect(renderMarkdown).toHaveBeenCalledWith(plain.text))
   expect(renderMarkdown).not.toHaveBeenCalledWith(held.text)
@@ -320,7 +320,7 @@ test("falls back to escaped source when rendering fails for a visible comment", 
     )
   const { container, rerender } = showDiscussion()
 
-  await screen.findByText("Unpublished.")
+  await screen.findByText("Unpublished")
   await waitFor(() => expect(display).toHaveBeenCalledExactlyOnceWith(source))
   const fallback = container.querySelector("#fallback .comment-markdown")!
   expectEscapedParagraphs(fallback, lines)

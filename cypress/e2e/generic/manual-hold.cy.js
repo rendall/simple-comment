@@ -350,7 +350,7 @@ describe("Manual comment holds", () => {
     cy.reload()
     waitForDiscussion(reader)
     cy.get(`#${publishedId}`)
-      .should("contain.text", "Unpublished.")
+      .should("contain.text", "Unpublished")
       .and("not.contain.text", publishedText)
       .and("not.contain.text", reason)
     cy.get(`#${publishedId} #${replyId}`).should("contain.text", replyText)

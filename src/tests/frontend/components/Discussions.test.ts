@@ -49,6 +49,18 @@ const open = (hash = "#discussions", currentUser = moderator) =>
     onAccessLost,
   })
 beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+  Element.prototype.animate ??= vi.fn(() => ({
+    cancel() {},
+    finished: Promise.resolve(),
+  })) as never
   vi.resetAllMocks()
   vi.spyOn(window, "scrollTo").mockImplementation(() => {})
   list.mockResolvedValue(first)
@@ -59,7 +71,10 @@ beforeEach(() => {
     body: { ...summary, dateCreated: new Date(dateCreated), replies: [] },
   })
 })
-afterEach(() => history.replaceState(null, "", "/"))
+afterEach(() => {
+  vi.unstubAllGlobals()
+  history.replaceState(null, "", "/")
+})
 test("shows summary metadata and keeps search, sort, page, scroll and focus after return", async () => {
   const { rerender } = open()
   await screen.findByText("Book reviews")

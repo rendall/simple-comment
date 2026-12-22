@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, setContext, tick } from "svelte"
   import { getOneDiscussion } from "../apiClient"
+  import ActionIcon from "../components/ActionIcon.svelte"
   import CommentInput from "../components/CommentInput.svelte"
   import CommentList from "../components/CommentList.svelte"
   import { threadComments } from "../frontend-utilities"
@@ -30,8 +31,8 @@
   let outcome = ""
   let deletionOutcome = ""
   let initialFocus = true
-  let composer: HTMLDetailsElement
-  let startedWriting = false
+  export let draft = ""
+  export let posting = false
   let generation = 0
   let active = true
 
@@ -40,7 +41,8 @@
     discussion = undefined
     comments = []
     outcome = deletionOutcome = showReply = ""
-    loading = startedWriting = false
+    draft = ""
+    loading = false
   }
 
   setContext(discussionWriteFailed, (error: unknown) => {
@@ -136,8 +138,6 @@
   const saved = ({ detail }: CustomEvent<{comment: Comment}>) => {
     if (!discussion) return
     const { comment } = detail
-    if (comment.parentId === discussionId && !comments.some(row => row.id === comment.id))
-      composer.open = false
     present(discussion, [comment, ...comments.filter(row => row.id !== comment.id)])
     if (loading) void refreshDiscussion()
   }
@@ -164,17 +164,16 @@
   {#if discussion}
     <div class="simple-comment">
       <section class="simple-comment-discussion">
-        <details bind:this={composer} on:toggle={() => { if (composer?.open) startedWriting = true }}>
-          <summary>Write a comment</summary>
-          {#if startedWriting}
-            <CommentInput
-              {authService}
-              commentId={discussionId}
-              {currentUser}
-              on:posted={saved}
-            />
-          {/if}
-        </details>
+        {#if !showReply || posting}
+          <CommentInput {authService} commentId={discussionId} {currentUser}
+            bind:commentText={draft} bind:posting on:posted={saved} />
+        {:else}
+          <div class="button-row">
+            <button class="comment-reply-button" on:click={() => showReply = ""}>
+              <ActionIcon name="reply" /> Reply
+            </button>
+          </div>
+        {/if}
         {#if discussion.replies?.length}
           <CommentList
             {authService}
@@ -200,7 +199,7 @@
   .conversation { overflow-wrap: anywhere; }
   h2 { margin: 0.75rem 0 0.5rem; line-height: 1.25; }
   [role="alert"] { color: #983d2c; }
-  button, summary {
+  button {
     color: #125fae;
     cursor: pointer;
     font: inherit;
@@ -210,7 +209,6 @@
   }
   .conversation .simple-comment { width: 100%; background: white; }
   .conversation .simple-comment-discussion { margin: 1rem 0; }
-  details { margin-bottom: 1.25rem; }
   .conversation :global(li.comment[aria-current="true"]) {
     scroll-margin-top: 1.5rem;
   }
