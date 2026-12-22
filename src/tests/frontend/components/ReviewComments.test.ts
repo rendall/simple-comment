@@ -7,7 +7,11 @@ import {
 } from "@testing-library/svelte"
 import { tick } from "svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { approveComment, getOneDiscussion } from "../../../apiClient"
+import {
+  approveComment,
+  getOneDiscussion,
+  postComment,
+} from "../../../apiClient"
 import { getHeldComments } from "../../../entry/held-client"
 import ReviewComments from "../../../entry/ReviewComments.svelte"
 import { ApiNetworkError } from "../../../lib/public-error"
@@ -22,6 +26,7 @@ vi.mock("../../../entry/held-client", () => ({ getHeldComments: vi.fn() }))
 vi.mock("../../../apiClient", async importOriginal => ({
   ...(await importOriginal<typeof import("../../../apiClient")>()),
   approveComment: vi.fn(),
+  postComment: vi.fn(),
   getOneDiscussion: vi.fn(),
 }))
 vi.mock("../../../frontend-utilities", async importOriginal => ({
@@ -464,4 +469,25 @@ test("keeps a draft only through selections in the same discussion", async () =>
   expect(await editor()).toHaveValue("")
   await rerender({ hash: "#review/topic-one/first" })
   expect(await editor()).toHaveValue("")
+})
+
+test("keeps the active save mounted before advancing a review", async () => {
+  load.mockResolvedValueOnce(page([first]))
+  vi.mocked(getOneDiscussion).mockResolvedValueOnce(topic(first))
+  const pending =
+    Promise.withResolvers<Awaited<ReturnType<typeof postComment>>>()
+  vi.mocked(postComment).mockReturnValueOnce(pending.promise)
+  const { rerender } = show()
+  await fireEvent.click(
+    await screen.findByRole("button", { name: "Open in context" })
+  )
+  await rerender({ hash: location.hash })
+  const draft = await screen.findByPlaceholderText("Your comment")
+  await fireEvent.input(draft, { target: { value: "Answer" } })
+  await fireEvent.submit(draft.closest("form")!)
+  expect(button("Next review item")).toBeDisabled()
+  pending.reject({ status: 503 })
+  await screen.findByRole("alert")
+  expect(button("Next review item")).toBeEnabled()
+  expect(draft).toHaveValue("Answer")
 })

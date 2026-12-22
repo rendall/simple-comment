@@ -32,6 +32,7 @@
   let deletionOutcome = ""
   let initialFocus = true
   export let draft = ""
+  export let posting = false
   let generation = 0
   let active = true
 
@@ -163,9 +164,9 @@
   {#if discussion}
     <div class="simple-comment">
       <section class="simple-comment-discussion">
-        {#if !showReply}
+        {#if !showReply || posting}
           <CommentInput {authService} commentId={discussionId} {currentUser}
-            bind:commentText={draft} on:posted={saved} />
+            bind:commentText={draft} bind:posting on:posted={saved} />
         {:else}
           <div class="button-row">
             <button class="comment-reply-button" on:click={() => showReply = ""}>

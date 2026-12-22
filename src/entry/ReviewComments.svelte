@@ -38,6 +38,7 @@
   let page: HeldPage | undefined
   let selected: HeldComment | undefined
   let draft = ""
+  let posting = false
   let draftTopic: string | undefined
   let position: { id: string; index: number; top: number } | undefined
   let queue: HTMLDivElement
@@ -163,7 +164,7 @@
   }
 
   const next = async () => {
-    if (!selected || phase !== "ready") return
+    if (!selected || phase !== "ready" || posting) return
     const operation = ++generation
     phase = "advancing"
     status = error = ""
@@ -175,6 +176,7 @@
       })
       if (!owns(operation)) return
       phase = "ready"
+      if (posting) return
       if (!result.items.length) {
         status = "No more comments in this queue."
         return
@@ -192,6 +194,7 @@
     generation++
     if (phase === "denied") return
     status = error = actionId = ""
+    posting = false
     if (value === "#review") {
       selected = undefined
       void loadPage(!!position)
@@ -206,10 +209,11 @@
   $: context = /^#review\/([a-z0-9-]+)\/([a-zA-Z0-9_-]+)$/.exec(hash)
 
   // A new selection remounts Conversation. Only its topic and viewer own the draft.
-  $: if (draftTopic !== context?.[1]) {
-    draftTopic = context?.[1]
-    draft = ""
+  const scopeDraft = (topic?: string) => {
+    if (draftTopic !== topic) draft = ""
+    draftTopic = topic
   }
+  $: scopeDraft(context?.[1])
 </script>
 
 {#if phase === "denied"}
@@ -293,7 +297,7 @@
   <div class="actions">
     <a href="#review">← Back to review comments</a>
     {#if selected}
-      <button on:click={next} disabled={phase === "advancing"}>
+      <button on:click={next} disabled={phase === "advancing" || posting}>
         {phase === "advancing" ? "Loading next comment…" : "Next review item"}
       </button>
     {/if}
@@ -303,7 +307,7 @@
   {#if context}
     {#key hash}
       <Conversation {authService} {currentUser} {viewerRevision} {getViewerRevision}
-        bind:draft discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}/>
+        bind:draft bind:posting discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}/>
     {/key}
   {:else}
     <p role="alert">This discussion is unavailable. Return to the review list to check the comment.</p>

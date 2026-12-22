@@ -47,6 +47,7 @@
   }
   let showReply = discussionId
   let draft = ""
+  let posting = false
   let submissionViewer: number | undefined
 
   const { state, send } = useMachine(discussionMachine)
@@ -55,7 +56,7 @@
 
   const onDiscussionReadError = (error: unknown) => {
     const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }
-    if (status === 401 || status === 403 || status === 404) draft = ""
+    if (status === 401 || status === 403 || (status === 404 && discussion.id)) draft = ""
     if (
       status === 404 &&
       (body === `Topic '${discussionId}' not found` || body === "Topic not found")
@@ -176,8 +177,9 @@
   // subscription catches up. Redact immediately and invalidate old writes.
   setContext(discussionWriteFailed, async (error: { status?: number }, moderation = false) => {
     if (denied || (error?.status !== 401 && error?.status !== 403)) return
+    // A write can be refused even when the viewer still has access.
+    if (!moderation) return authService.reverify()
     draft = ""
-    if (!moderation) return
     denied = true
     invalidations++
     const invalidated = ++latestLoad
@@ -245,11 +247,11 @@
       ]}
     </p>
   {/if}
-  {#if showReply === discussionId}
+  {#if showReply === discussionId || posting}
     <CommentInput
       {authService}
       commentId={discussionId}
-      bind:commentText={draft}
+      bind:commentText={draft} bind:posting
       on:authenticated={() => submissionViewer = getViewerRevision()}
       {currentUser}
       on:posted={onCommentPosted}

@@ -437,14 +437,6 @@ $highlight-text-color: color.scale(
         }
       }
 
-      .comment-reply-button,
-      .overflow-menu-button,
-      .overflow-menu button {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-      }
-
       .comment-submit-button,
       .comment-update-button {
         color: white;
@@ -616,6 +608,9 @@ $highlight-text-color: color.scale(
           row-gap: 0;
 
           button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
             border: none;
             min-width: 2.75rem;
             padding: 0 0.25rem;

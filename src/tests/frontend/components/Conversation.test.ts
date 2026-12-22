@@ -391,3 +391,21 @@ test("keeps the Remove dialog through pending native cancellation and retryable 
   expect(reason).toHaveValue("Required")
   expect(api.deleteComment).toHaveBeenCalledOnce()
 })
+
+test("Escape returns to Unpublish even after opening another reply", async () => {
+  read.mockResolvedValue(discussion(parent, target, child))
+  open()
+  const row = await more(parent.text!)
+  await fireEvent.click(row.getByRole("button", { name: "Unpublish" }))
+  await fireEvent.click(
+    within(screen.getByText(child.text!).closest("article")!).getByRole(
+      "button",
+      { name: "Reply" }
+    )
+  )
+  const field = row.getByLabelText(/Reason for/)
+  field.focus()
+  await fireEvent.keyDown(field, { key: "Escape" })
+  expect(row.getByRole("button", { name: "Unpublish" })).toHaveFocus()
+  expect(screen.getByPlaceholderText("Your reply")).toBeVisible()
+})

@@ -460,3 +460,38 @@ test("restores only the current viewer's top-level draft after replying", async 
   await tick()
   expect(editor()).toHaveValue("")
 })
+
+test.each([true, false])(
+  "opening Reply during a post keeps the correct top-level result (saved=%s)",
+  async saved => {
+    await showDiscussion(author)
+    const pending = await submitPost()
+    const row = within(screen.getByText(original.text).closest("article")!)
+    await fireEvent.click(row.getByRole("button", { name: "Reply" }))
+    const reply = screen.getByPlaceholderText("Your reply")
+    await fireEvent.input(reply, { target: { value: "Other text" } })
+    await respond(
+      pending,
+      saved ? success(posted, 201) : unavailable("Try later")
+    )
+    if (saved) expect(await screen.findByText(posted.text)).toBeVisible()
+    expect(reply).toHaveValue("Other text")
+    await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(screen.getByPlaceholderText("Your comment")).toHaveValue(
+      saved ? "" : posted.text
+    )
+    expect(postComment).toHaveBeenCalledOnce()
+  }
+)
+
+test("removes the previous account's reply text on logout", async () => {
+  const { viewer } = await showDiscussion(author)
+  await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
+  await fireEvent.input(screen.getByPlaceholderText("Your reply"), {
+    target: { value: "Private reply" },
+  })
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(original))
+  viewer.set(undefined)
+  await tick()
+  expect(screen.queryByDisplayValue("Private reply")).toBeNull()
+})

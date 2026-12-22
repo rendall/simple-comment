@@ -28,6 +28,8 @@
   export let placeholder = "Your comment"
 
   export let commentText = ""
+  export let posting = false
+  let writer = currentUser?.id
   let authStatus = ""
   let showSessionStatus = false
   let sessionStatusTimer: ReturnType<typeof setTimeout> | undefined
@@ -187,8 +189,13 @@
     }
   })
 
-  // The outcome user bridges the update of the authoritative user prop.
-  $: if (currentUser !== undefined) authOutcomeUser = undefined
+  // Only a matching sign-in can transfer a submitted reply to its new owner.
+  const changeWriter = (id?: string) => {
+    if (onCancel && writer !== id && (!id || authOutcomeUser?.id !== id)) commentText = ""
+    writer = id
+    if (id) authOutcomeUser = undefined
+  }
+  $: changeWriter(currentUser?.id)
 
   $: {
     const stateHandlers: [string, () => void][] = [
@@ -204,6 +211,8 @@
     })
   }
 
+  // Keep a pending post mounted if the reader opens a reply.
+  $: posting = $state.value === "posting"
   $: isProcessing = (
     ["validating", "loggingIn", "posting", "deleting"] as StateValue[]
   ).includes($state.value)
@@ -243,7 +252,7 @@
       {#if $state.context.error === "Comment is required."}
         Comment is required.
       {:else}
-        {getPublicErrorMessage($state.context.error, "post")} Your draft is still here.
+        {getPublicErrorMessage($state.context.error, "post")}{commentText ? " Your draft is still here." : ""}
       {/if}
     </p>
   {/if}

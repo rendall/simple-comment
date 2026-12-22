@@ -679,14 +679,18 @@ const missingTopic: ServerResponse<Discussion> = {
 }
 
 test("loads a missing discussion after one successful creation", async () => {
+  const initial = Promise.withResolvers<ServerResponse<Discussion>>()
   vi.mocked(getOneDiscussion)
-    .mockRejectedValueOnce(missingTopic)
+    .mockReturnValueOnce(initial.promise)
     .mockResolvedValueOnce(discussion(comment))
   vi.mocked(createNewTopic).mockResolvedValueOnce(success("Topic created", 201))
 
   showDiscussion()
-
+  const draft = screen.getByPlaceholderText("Your comment")
+  await fireEvent.input(draft, { target: { value: "First visit" } })
+  initial.reject(missingTopic)
   expect(await screen.findByText(comment.text!)).toBeInTheDocument()
+  expect(draft).toHaveValue("First visit")
   expect(createNewTopic).toHaveBeenCalledTimes(1)
   expect(getOneDiscussion).toHaveBeenCalledTimes(2)
 })
@@ -1009,4 +1013,24 @@ test("keeps a private reason out of a redacted held row", async () => {
   await screen.findByText("Unpublished")
   expect(screen.queryByText("Reason")).toBeNull()
   expect(screen.queryByText(held.heldReason!)).toBeNull()
+})
+
+test("checks access after a refusal without losing text while the viewer remains authorized", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment))
+  vi.mocked(postComment).mockRejectedValueOnce({ status: 403 })
+  const authService = auth.createAuthService({ initialUser: author })
+  const reverify = vi
+    .spyOn(authService, "reverify")
+    .mockResolvedValue(undefined)
+  render(DiscussionDisplay, { discussionId, authService, currentUser: author })
+  await screen.findByText(comment.text!)
+  const draft = screen.getByPlaceholderText("Your comment")
+  await fireEvent.input(draft, { target: { value: "Keep this" } })
+  await fireEvent.submit(draft.closest("form")!)
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Your draft is still here."
+  )
+  expect(draft).toHaveValue("Keep this")
+  expect(reverify).toHaveBeenCalledOnce()
+  expect(postComment).toHaveBeenCalledOnce()
 })

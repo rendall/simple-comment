@@ -178,6 +178,7 @@
   }
 
   const cancelHold = async () => {
+    if (openMenu) openMenu.showReply = showReply
     closeHoldForm()
     holdError = ""
     await tick()
@@ -347,7 +348,7 @@
   }
 
   $: if (openMenu && (
-    openMenu.showReply !== showReply ||
+    (openMenu.showReply !== showReply && !isEnteringHoldReason) ||
     openMenu.authorId !== comment.user?.id ||
     openMenu.isHeld !== isHeld ||
     openMenu.canEdit !== canEdit(comment) ||
