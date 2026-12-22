@@ -4,7 +4,7 @@
   import { getPublicErrorMessage, readServerError } from "../lib/public-error"
 
   export let onOpen: (id: string, created: boolean) => void
-  export let onAccessLost: () => void
+  export let onAccessLost: (message: string) => void
 
   let title = ""
   let id = ""
@@ -53,11 +53,11 @@
         error = "A discussion with this identifier already exists."
       } else {
         error = getPublicErrorMessage(failure, "discussion")
-        if (status === 401 || status === 403) onAccessLost()
+        if (status === 401 || status === 403) onAccessLost(error)
       }
       return
     } finally {
-      pending = false
+      if (active) pending = false
     }
     if (active) onOpen(requested, true)
   }

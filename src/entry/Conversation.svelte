@@ -173,9 +173,7 @@
     </h1>
     <slot name="navigation" />
   </section>
-  {#if discussion}
-    <slot />
-  {/if}
+  <slot />
   {#if failure}
     <p role="alert">{failure}</p>
     <button on:click={refreshDiscussion}>Try again</button>

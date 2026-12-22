@@ -28,7 +28,7 @@
   let loading = false
   let generation = 0
   let resultArea: HTMLElement
-  let returnTo: { id: string; top: number } | undefined
+  let returnTo: { id: string; top: number; offset?: number } | undefined
   let refreshOnReturn = false
   let managing = ""
   let createdId = ""
@@ -43,13 +43,14 @@
     query = defaultQuery
     results = returnTo = undefined
     createdId = managing = ""
-    creating = false
+    creating = pending = false
     refreshOnReturn = loading = false
     failure = ""
     onAccessLost()
   }
 
   const load = async (next: typeof query, focus = true) => {
+    const origin = document.activeElement
     query = next
     failure = ""
     loading = true
@@ -69,7 +70,9 @@
       if (current()) {
         loading = false
         await tick()
-        if (focus && current()) resultArea?.focus()
+        const stillHere = document.activeElement === origin ||
+          (!origin?.isConnected && document.activeElement === document.body)
+        if (focus && current() && stillHere) resultArea?.focus()
       }
     }
   }
@@ -79,8 +82,8 @@
     search = ""
     void submit()
   }
-  const savePosition = (id: string) => {
-    returnTo = { id, top: window.scrollY }
+  const savePosition = (id: string, link?: HTMLAnchorElement) => {
+    returnTo = { id, top: window.scrollY, offset: link?.getBoundingClientRect().top }
   }
   const openNewTopic = (id: string, created: boolean) => {
     if (hash !== listRoute || viewerRevision !== getViewerRevision()) return
@@ -108,7 +111,11 @@
     const row = Array.from(resultArea.querySelectorAll("a"))
       .find(link => link.hash === href(position.id))
     ;(row ?? resultArea).focus({ preventScroll: true })
-    window.scrollTo(0, position.top)
+    // A creation form above the row may have closed while we were away.
+    const top = row && position.offset !== undefined
+      ? window.scrollY + row.getBoundingClientRect().top - position.offset
+      : position.top
+    window.scrollTo(0, top)
   }
   $: void enter(hash)
   $: discussionId = /^#discussions\/([a-z0-9-]+)$/.exec(hash)?.[1]
@@ -127,7 +134,10 @@
     {/if}
   </div>
   {#if creating && canCreate}
-    <CreateDiscussion bind:pending onOpen={openNewTopic} onAccessLost={accessLost} />
+    <CreateDiscussion bind:pending onOpen={openNewTopic} onAccessLost={message => {
+      accessLost()
+      failure = message
+    }} />
   {/if}
   <form role="search" on:submit|preventDefault={submit}>
     <label for="discussion-search">Search by title or identifier</label>
@@ -162,7 +172,7 @@
         <ul>
           {#each results.items as topic (topic.id)}
             <li>
-              <a href={href(topic.id)} on:click={() => savePosition(topic.id)}>
+              <a href={href(topic.id)} on:click={event => savePosition(topic.id, event.currentTarget)}>
                 <span>
                   <strong dir="auto">{topic.title || "Untitled discussion"}</strong>
                   <code>{topic.id}</code>

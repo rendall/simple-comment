@@ -295,3 +295,79 @@ test("returning after a denied detail reloads the list without the private searc
   })
   expect(window.scrollTo).not.toHaveBeenCalled()
 })
+
+const submitCreation = async (id: string) => {
+  await fireEvent.click(button("Create discussion"))
+  const title = screen.getByLabelText("Discussion title")
+  await fireEvent.input(title, { target: { value: summary.title } })
+  await fireEvent.input(screen.getByLabelText("Discussion identifier"), {
+    target: { value: id },
+  })
+  await fireEvent.submit(title.closest("form")!)
+}
+
+test("a slow search leaves focus in a newly opened creation form", async () => {
+  const delayed = Promise.withResolvers<TopicPage>()
+  open("#discussions", admin)
+  await screen.findByText("similar")
+  list.mockReturnValueOnce(delayed.promise)
+  await fireEvent.click(button("Search"))
+  await fireEvent.click(button("Create discussion"))
+  const title = screen.getByLabelText("Discussion title")
+  await fireEvent.input(title, { target: { value: "New title" } })
+  delayed.resolve(page)
+  await screen.findByText("books")
+  expect(title).toHaveFocus()
+})
+
+test.each([503, 403])(
+  "shows setup immediately after creation and clears it on denial (read %s)",
+  async status => {
+    const { rerender } = open("#discussions", admin)
+    await screen.findByText("similar")
+    const read = Promise.withResolvers<Awaited<ReturnType<typeof get>>>()
+    get.mockReturnValueOnce(read.promise)
+    vi.mocked(apiRequest).mockResolvedValueOnce(
+      new Response("Created", { status: 201 })
+    )
+    await submitCreation("books")
+    await waitFor(() => expect(location.hash).toBe("#discussions/books"))
+    await rerender({ hash: location.hash })
+    expect(screen.getByText("Loading discussion…")).toBeVisible()
+    expect(screen.getByText("Use on website")).toBeVisible()
+    read.reject({ status })
+    await screen.findByRole("alert")
+    if (status === 403) {
+      expect(screen.queryByText("Use on website")).toBeNull()
+      expect(onAccessLost).toHaveBeenCalledOnce()
+    } else {
+      expect(screen.getByText("Use on website")).toBeVisible()
+    }
+  }
+)
+
+test("only the current creation can release its pending controls", async () => {
+  const { rerender } = open("#discussions", admin)
+  await screen.findByText("similar")
+  const old = Promise.withResolvers<Response>()
+  const current = Promise.withResolvers<Response>()
+  vi.mocked(apiRequest)
+    .mockReturnValueOnce(old.promise)
+    .mockReturnValueOnce(current.promise)
+  await submitCreation("first")
+  await rerender({ hash: "#discussions/books" })
+  await screen.findByText("No comments yet.")
+  await rerender({ hash: "#discussions" })
+  await submitCreation("second")
+  old.reject({ status: 403 })
+  await tick()
+  await tick()
+  expect(button("Cancel")).toBeDisabled()
+  expect(screen.getByLabelText("Discussion title")).toBeDisabled()
+  expect(onAccessLost).not.toHaveBeenCalled()
+  current.reject({ status: 403 })
+  await waitFor(() => expect(onAccessLost).toHaveBeenCalledOnce())
+  expect(screen.getByRole("alert")).toBeVisible()
+  expect(screen.queryByLabelText("Discussion title")).toBeNull()
+  expect(button("Create discussion")).toBeEnabled()
+})

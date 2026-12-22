@@ -82,9 +82,9 @@
     copyStatus = ""
     const previous = destination(hash)
     hash = location.hash
-    // Nested views restore the selected row or focus the requested comment.
-    if (previous && previous === destination(hash)) return
     await tick()
+    // Leave nested focus intact. Direct links have no saved row on return.
+    if (previous && previous === destination(hash) && document.activeElement !== document.body) return
     panel.querySelector("h1")?.focus()
   }
 
