@@ -79,6 +79,27 @@ test.each([
   expect(urls()).toEqual(["verify", "user/" + id, "auth"])
 })
 
+test("names the password action and keeps the value when toggled", async () => {
+  respond("No session", 401)
+  render(ServiceHome)
+  const password = await screen.findByLabelText("Password")
+  await fireEvent.input(password, { target: { value: "example-password" } })
+  expect(password).toHaveAttribute("type", "password")
+
+  const toggle = screen.getByRole("button", { name: "Show password" })
+  expect(toggle).toHaveAttribute("type", "button")
+  await fireEvent.click(toggle)
+  expect(toggle).toHaveAccessibleName("Hide password")
+  expect(password).toHaveAttribute("type", "text")
+  expect(password).toHaveValue("example-password")
+
+  await fireEvent.click(toggle)
+  expect(toggle).toHaveAccessibleName("Show password")
+  expect(password).toHaveAttribute("type", "password")
+  expect(password).toHaveValue("example-password")
+  expect(urls()).toEqual(["verify"])
+})
+
 test("retries credentials and verifies the owner after first login", async () => {
   respond("No session", 401)
   respond("Bad credentials", 401)
