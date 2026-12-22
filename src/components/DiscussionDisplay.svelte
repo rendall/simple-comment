@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getPublicErrorMessage } from "../lib/public-error"
+  import ActionIcon from "./ActionIcon.svelte"
   import CommentList from "./CommentList.svelte"
   import type {
     Discussion,
@@ -245,8 +246,9 @@
     />
   {:else}
     <div class="button-row">
-      <button on:click={onReplyClick} class="comment-reply-button">Reply</button
-      >
+      <button on:click={onReplyClick} class="comment-reply-button">
+        <ActionIcon name="reply" /> Reply
+      </button>
     </div>
   {/if}
 

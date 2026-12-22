@@ -305,7 +305,7 @@ test("keeps visible replies beneath a redacted held ancestor", async () => {
   }
   vi.mocked(getOneDiscussion).mockResolvedValue(discussion(placeholder, child))
   showDiscussion()
-  const label = "Awaiting moderation."
+  const label = "Awaiting moderation"
   await screen.findByText(label)
   expect(screen.queryByText(held.heldReason!)).not.toBeInTheDocument()
   expect(screen.getByText(label).closest("li")?.id).toBe(held.id)
@@ -367,9 +367,10 @@ test("lets a moderator unpublish a published comment and publish the current tex
   expect(holdComment).toHaveBeenCalledTimes(2)
   expect(holdComment).toHaveBeenLastCalledWith(comment.id, reason)
   const heldRow = rowFor(savedHold.text!)
-  expect(heldRow.getByRole("status")).toHaveTextContent(
-    `Unpublished. ${reason}`
-  )
+  const status = within(heldRow.getByRole("status"))
+  expect(status.getByText("Unpublished").tagName).toBe("STRONG")
+  expect(status.getByText("Reason")).toBeVisible()
+  expect(status.getByText(reason).tagName).toBe("BDI")
   expect(
     heldRow.queryByRole("button", { name: "Reply" })
   ).not.toBeInTheDocument()
@@ -482,10 +483,10 @@ test("keeps a redacted manually hidden leaf beneath an automatically held ancest
   )
   showDiscussion()
 
-  const hidden = "Unpublished."
+  const hidden = "Unpublished"
   const leafRow = (await screen.findByText(hidden)).closest("li")!
   expect(leafRow.id).toBe(leaf.id)
-  const ancestorRow = screen.getByText("Awaiting moderation.").closest("li")!
+  const ancestorRow = screen.getByText("Awaiting moderation").closest("li")!
   expect(ancestorRow.id).toBe(ancestor.id)
   expect(ancestorRow).toContainElement(leafRow)
   expect(screen.getByText(comment.text!).closest("li")).toContainElement(
@@ -583,7 +584,7 @@ test("clears a moderator's edit and Unpublish form when switching directly to an
 
   currentUser.set(outsider)
   await screen.findByText(nextViewer.text)
-  expect(screen.getByText("Unpublished.")).toBeInTheDocument()
+  expect(screen.getByText("Unpublished")).toBeInTheDocument()
   expect(screen.queryByText(ownHold.heldReason!)).not.toBeInTheDocument()
   expect(screen.queryByPlaceholderText("Your edit")).not.toBeInTheDocument()
   expect(
@@ -971,4 +972,37 @@ test("drops a pending removal and its private reason when moderator access ends"
   expect(screen.getByRole("button", { name: "Delete" })).toBeVisible()
   expect(screen.queryByRole("button", { name: "Remove" })).toBeNull()
   expect(getOneDiscussion).toHaveBeenCalledTimes(2)
+})
+
+test("names actions with text and keeps icons decorative across disclosure states", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(
+    discussion({ ...comment, user: moderator }, child)
+  )
+  showDiscussion(moderator)
+  await screen.findByText(comment.text!)
+  const row = rowFor(comment.text!)
+  const trigger = row.getByRole("button", { name: "Moderate" })
+  expect(trigger).toHaveAttribute("aria-expanded", "false")
+  expect(trigger.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
+  await fireEvent.click(trigger)
+  expect(trigger).toHaveAttribute("aria-expanded", "true")
+  for (const name of ["Reply", "Edit", "Delete", "Unpublish"])
+    expect(
+      row.getByRole("button", { name }).querySelector('svg[aria-hidden="true"]')
+    ).toBeTruthy()
+  await fireEvent.keyDown(row.getByRole("button", { name: "Unpublish" }), {
+    key: "Escape",
+  })
+  expect(trigger).toHaveFocus()
+  expect(trigger).toHaveAttribute("aria-expanded", "false")
+})
+
+test("keeps a private reason out of a redacted held row", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(
+    discussion({ ...held, text: null, isManuallyHeld: true }, child)
+  )
+  showDiscussion()
+  await screen.findByText("Unpublished")
+  expect(screen.queryByText("Reason")).toBeNull()
+  expect(screen.queryByText(held.heldReason!)).toBeNull()
 })

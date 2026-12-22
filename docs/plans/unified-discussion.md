@@ -2,7 +2,7 @@
 
 [F02–F05 and ownership](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751) · [Assessment](https://github.com/rendall/simple-comment/issues/530#issuecomment-7958015075) · [#533](https://github.com/rendall/simple-comment/pull/533) at `1771bb2` including [#552](https://github.com/rendall/simple-comment/pull/552)
 
-**Product direction approved.** This document needs one [combined approval from the maintainer](../norms/plan.md#approval-sequence) before implementation.
+**Approved together by the maintainer on 22 December 2026.** [Part A](https://github.com/rendall/simple-comment/issues/530#issuecomment-7960616755) shares one focused staging acceptance with [Part B](https://github.com/rendall/simple-comment/issues/530#issuecomment-7961485111).
 
 ## Goal and boundaries
 
@@ -30,11 +30,11 @@ Reuse shared components and existing permission checks. Preserve public contract
 
 ### Align status and actions · behavior · C2, T2, C3a, C3b, T3
 
-- [ ] C2 [frontend] Align status, reason and direction isolation in `CommentDisplay.svelte`, `ReviewComments.svelte` and `simple-comment-style.scss`. Preserve the queue’s missing-reason fallback. AC2 → T2.
-- [ ] T2 [components] Extend DiscussionDisplay.moderation and ReviewComments tests for both states, correct actions, missing reasons and author, moderator and unrelated visitor visibility. Assert no private reason in unauthorized DOM. AC2.
-- [ ] C3a [frontend] Use matching decorative icons in CommentDisplay, DiscussionDisplay and ReviewComments. Reuse local assets where practical. Keep text as the accessible name. AC3 → T3.
-- [ ] C3b [frontend] Update the controls around `CommentDisplay.toggleActions` for the wrapping subordinate row, synchronized chevron and `aria-expanded`. Keep author-only actions, disclosure focus and confirmation safeguards. AC3 → T3.
-- [ ] T3 [components] Check each icon/label pair, role-specific actions, disclosure states and keyboard order. Verify one authorized request per confirmation and unchanged exact-text approval. AC3.
+- [x] C2 [frontend] Align status, reason and direction isolation in `CommentDisplay.svelte`, `ReviewComments.svelte` and `simple-comment-style.scss`. Preserve the queue’s missing-reason fallback. AC2 → T2.
+- [x] T2 [components] Extend DiscussionDisplay.moderation and ReviewComments tests for both states, correct actions, missing reasons and author, moderator and unrelated visitor visibility. Assert no private reason in unauthorized DOM. AC2.
+- [x] C3a [frontend] Use matching decorative icons in CommentDisplay, DiscussionDisplay and ReviewComments. Reuse local assets where practical. Keep text as the accessible name. AC3 → T3.
+- [x] C3b [frontend] Update the controls around `CommentDisplay.toggleActions` for the wrapping subordinate row, synchronized chevron and `aria-expanded`. Keep author-only actions, disclosure focus and confirmation safeguards. AC3 → T3.
+- [x] T3 [components] Check each icon/label pair, role-specific actions, disclosure states and keyboard order. Verify one authorized request per confirmation and unchanged exact-text approval. AC3.
 
 ### Protect the interrupted draft · behavior · C4a, C4b, C4c, T4
 

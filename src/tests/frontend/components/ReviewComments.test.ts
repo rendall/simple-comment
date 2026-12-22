@@ -115,7 +115,11 @@ test("filters and pages the oldest automatic holds, ignoring superseded reads", 
   delayed.resolve(page([first]))
   await tick()
   expect(screen.queryByText("A discussion")).toBeNull()
-  expect(screen.getByText("Off topic.")).toBeInTheDocument()
+  expect(screen.getByText("Off topic.").tagName).toBe("BDI")
+  expect(screen.getByText("Unpublished", { selector: "strong" })).toBeVisible()
+  expect(
+    button("Publish").querySelector('svg[aria-hidden="true"]')
+  ).toBeTruthy()
   await select("Order", "newest")
   await fireEvent.click(button("Next page"))
   expect(load).toHaveBeenLastCalledWith(
@@ -429,4 +433,16 @@ test("publishes the exact reviewed manual text and restores queue focus", async 
   await waitFor(() =>
     expect(screen.getByText("A discussion").closest("article")).toHaveFocus()
   )
+})
+
+test("separates the automatic status from a missing reason", async () => {
+  load.mockResolvedValueOnce(page([{ ...first, heldReason: null }]))
+  show()
+  expect(
+    await screen.findByText("Awaiting moderation", { selector: "strong" })
+  ).toBeVisible()
+  expect(screen.getByText("No reason recorded")).toBeVisible()
+  expect(
+    button("Approve").querySelector('svg[aria-hidden="true"]')
+  ).toBeTruthy()
 })

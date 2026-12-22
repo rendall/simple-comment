@@ -11,6 +11,9 @@
   } from "../lib/held-comments"
   import { apiRouteHint, readServerError } from "../lib/public-error"
   import type { User } from "../lib/simple-comment-types"
+  import View from "carbon-icons-svelte/lib/View.svelte"
+  import ActionIcon from "../components/ActionIcon.svelte"
+  import PublicationStatus from "../components/PublicationStatus.svelte"
   import Conversation from "./Conversation.svelte"
   import { getHeldComments } from "./held-client"
 
@@ -243,9 +246,7 @@
       {#each page.items as item, index (item.id)}
         <article tabindex="-1" data-comment={item.id}>
           <div class="meta">
-            <span class:manual={item.isManuallyHeld}>
-              {item.isManuallyHeld ? "Unpublished" : "Awaiting moderation"}
-            </span>
+            <PublicationStatus manual={item.isManuallyHeld} reason={item.heldReason || "No reason recorded"} />
             <time datetime={item.dateCreated}>{new Date(item.dateCreated).toLocaleString()}</time>
           </div>
           <h2>{item.topic ? item.topic.title || item.topic.id : "Discussion unavailable"}</h2>
@@ -253,7 +254,6 @@
             {#if item.author} <bdi>@{item.author.id}</bdi>{/if}
           </p>
           <p class="text" dir="auto">{item.text}</p>
-          <p class="reason"><strong>Reason</strong> <bdi>{item.heldReason || "No reason recorded"}</bdi></p>
           {#if actionId === item.id && error}<p role="alert">{error}</p>{/if}
           <div class="actions">
             {#if item.topic}
@@ -262,9 +262,9 @@
             <button class:primary={!item.isManuallyHeld}
               disabled={phase === "approving"} on:click={() => approve(item, index)}>
               {#if item.isManuallyHeld}
-                {phase === "approving" && actionId === item.id ? "Publishing…" : "Publish"}
+                <View size={18} /> {phase === "approving" && actionId === item.id ? "Publishing…" : "Publish"}
               {:else}
-                {phase === "approving" && actionId === item.id ? "Approving…" : "Approve"}
+                <ActionIcon name="approve" /> {phase === "approving" && actionId === item.id ? "Approving…" : "Approve"}
               {/if}
             </button>
           </div>
@@ -346,16 +346,9 @@
   button.primary:hover:enabled { background: #0e559f; }
   button:disabled { opacity: 0.65; cursor: default; }
   a { color: #125fae; text-underline-offset: 0.2em; }
-  .count, .meta, .reason, bdi { color: #49627c; font-size: 0.95rem; }
+  .count, .meta, bdi { color: #49627c; font-size: 0.95rem; }
   .meta { justify-content: space-between; gap: 0.5rem; }
-  .meta span {
-    font-weight: 600;
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.4rem;
-    background: #fff1d2;
-    color: #724017;
-  }
-  .meta .manual { background: #eef1f6; color: #40516b; }
+  .actions button { display: inline-flex; gap: 0.4rem; align-items: center; }
   article { padding-block: 1.25rem; border-top: 1px solid #d5e5f4; }
   article h2 { font-size: 1.15rem; line-height: 1.3; margin: 0.85rem 0 0; }
   article p { margin: 0.35rem 0; }
@@ -366,6 +359,5 @@
     font-family: "SimpleComment comment", Georgia, serif;
     padding-block: 0.5rem;
   }
-  .reason strong { margin-inline-end: 0.35rem; }
   [role="alert"] { color: #983d2c; }
 </style>
