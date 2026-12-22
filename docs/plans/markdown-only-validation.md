@@ -22,7 +22,7 @@ At `ae790dc`, the eligible set included 211 Markdown files under `docs/`, six na
 
 Use the locked Prettier and Markdownlint checks on literal surviving filenames, including guides ignored by repository-wide formatting. A deletion-only change validates the comparison and reports zero surviving files. Review removed references manually. No application install, build or tests on this path. Full runs retain installation, routing fixtures, lint, formatting, type checks, production build, budgets and test suites.
 
-Refresh the intended base before `yarn run ci:local`. Use `--base origin/<target>` on intermediate PRs and `--full` when needed. A guide-only child PR may qualify even when the parent integration branch contains application changes. Reclassify the complete integration PR against `master`.
+Refresh the intended base before `yarn run ci:local`. Use [the full target branch ref](../norms/ci-parity.md#local-validation-before-a-pr) and `--base FETCH_HEAD` on intermediate PRs and `--full` when needed. A guide-only child PR may qualify even when the parent integration branch contains application changes. Reclassify the complete integration PR against `master`.
 
 ### AC3 · One engineering result
 

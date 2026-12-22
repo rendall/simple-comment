@@ -62,6 +62,12 @@ test("local route invokes the checker on clean docs and full install on uncertai
   file("docs/foo.md", "# Hello\n")
   commit()
   assert.equal(run().status, 0)
+  git("tag", "origin/master", "HEAD")
+  assert.equal(
+    run().status,
+    0,
+    "a local tag must not shadow the tracking branch"
+  )
   assert.equal(run("--base", base).status, 0)
   assert.equal(run("--base", "missing").status, 13)
   assert.equal(run("--full").status, 13)

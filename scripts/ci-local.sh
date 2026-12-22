@@ -9,7 +9,7 @@ set -euo pipefail
 TZ="UTC"
 export TZ
 
-base=origin/master
+base=refs/remotes/origin/master
 case "${1:-}" in
   "") ;;
   --base) base=${2:?Provide the base revision} ; shift 2 ;;

@@ -34,16 +34,17 @@ To run a particular suite on its own:
 - `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
 - `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
 
-Before submitting a pull request, commit your changes and refresh the base for [local validation](norms/ci-parity.md#local-validation-before-a-pr).
+Before submitting a pull request, commit your changes and refresh the actual base for [local validation](norms/ci-parity.md#local-validation-before-a-pr). Set `remote` to the repository receiving the PR (often `upstream` for forks) and `target` to its destination branch. Fetch the full branch ref to avoid selecting a same-named tag.
 
 ```sh
-git fetch origin master
-yarn run ci:local
+remote=origin
+target=master
+git fetch "$remote" "refs/heads/$target" && yarn run ci:local --base FETCH_HEAD
 ```
 
-For another target, set `target` to its branch name. Run `git fetch origin "$target"` and on success use `yarn run ci:local --base FETCH_HEAD`. After a target change, [close and reopen the PR and verify the new run](norms/ci-parity.md#after-changing-the-target-branch).
+After a target change, [close and reopen the PR and verify the new run](norms/ci-parity.md#after-changing-the-target-branch).
 
-With a clean checkout based on the current base, a repository guide correction runs just the locked Markdown checks on added or modified files. Deletion-only changes report zero surviving files. Review removed references and changed links yourself. Use `yarn run ci:local --base <ref>` for another verified base or `yarn run ci:local --full` to force application validation. The command never fetches Git history.
+On a clean branch based on the current target, a repository guide correction runs just the locked Markdown checks on added or modified files. Deletion-only changes report zero surviving files. Review removed references and changed links yourself. Use `yarn run ci:local --base <ref>` for another verified base or `yarn run ci:local --full` to force application validation. The command never fetches Git history.
 
 Changes to website copy, any file in `src/`, mixed changes, dirty trees, missing or outdated comparison evidence and unknown paths select the full install, lint, format, typecheck, production build, asset and test gates. Keep both versions of moved paths in mind. The [PR workflow](../.github/workflows/netlify-api-test.yml) validates the same paths on PRs to all branches. Its final engineering result is independent of Netlify. Review [release readiness](norms/implementation.md#release-readiness-before-merging-into-master) separately before merging into `master`. CodeQL remains independent. Avoid skip directives in commit messages, PR titles and squash messages.
 
