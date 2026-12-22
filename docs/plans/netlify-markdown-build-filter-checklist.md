@@ -1,24 +1,42 @@
-# Netlify Markdown build filtering checklist
+# Deliberate staging and production filtering checklist
 
-[Plan](netlify-markdown-build-filter.md) · [Issue #366](https://github.com/rendall/simple-comment/issues/366) · [Original checklist](https://github.com/rendall/simple-comment/blob/cd80c5b48d50ccdf71a19f967fb1e4254df4020f/docs/plans/netlify-markdown-build-filter-checklist.md)
+[Plan and rollout](netlify-markdown-build-filter.md) · [#366](https://github.com/rendall/simple-comment/issues/366) · [#550](https://github.com/rendall/simple-comment/pull/550) · [Previous checklist](https://github.com/rendall/simple-comment/blob/32f113c/docs/plans/netlify-markdown-build-filter-checklist.md)
 
-## Local behavior
+**For review.** Retain [earlier evidence](https://github.com/rendall/simple-comment/issues/366#issuecomment-7911197257) only for unchanged behavior. Reopen changed items. Obtain implementation approval before code changes and separate maintainer authorization before any hosted rehearsal, settings change or promotion.
 
-- [x] C01 / T01 (AC1) Reuse the audited classifier and disposable Git tests for whole ranges, additions, deletion, moves, modes, controls and shipped paths.
-- [x] C02 / T02 (AC2) Run the release marker writer with synthetic metadata. Verify identity, allowed fields, opt-out and no-store configuration. Keep marker creation after the existing successful build.
-- [x] C03–C04 / T03 (AC2–4) Exercise the ignore command on Node 18. Verify production, branch and PR decisions, disabled and hook paths, failed publication, rollback, reverted code, divergent and shallow history, fetch errors, stale metadata and both exit codes. See `scripts/tests/netlify-release.test.mjs`.
-- [x] C05 (AC4) Document [operator controls](../INSTALLATION.md#optional-git-build-filtering) and the separate [GitHub proposal](https://github.com/rendall/simple-comment/pull/549).
-- [ ] T05 (AC1–4) Link full local CI and GitHub Actions evidence in #366. Separate provider results from fixtures.
+## Production decisions · behavior · C01–C04, T01–T03
 
-## Hosted acceptance after reset · T04
+Only a verified production guide change may skip.
 
-Expected January 1, 2027. Maintainer approval required. Use an isolated site and database. Record revision, context, deploy ID, decision log and check links without private inputs. The Git integration can request builds automatically. Do not retry quota refusals.
+- [x] C01 [Git, AC1] Reuse `markdownDelta` and `reviewChanges` from `scripts/classify-markdown-changes.mjs`. Verified at `32f113c` by the classifier fixtures. Repeat T01 on the revised head.
+- [ ] T01 [Git, AC1] Run `node --test scripts/tests/classify-markdown-changes.test.mjs`. Check additions, deletion, moves across the boundary, both shipped directories, text, mixed inputs and unavailable history.
+- [ ] C02 [build, AC2] Restrict `release` and `publishMarker` in `scripts/netlify-release.mjs` to production. Keep `scripts/write-netlify-release-marker.mjs` after successful builds and the two no-store headers in `netlify.toml`. Verify with T02.
+- [ ] T02 [artifacts, AC2] Exercise configured and assistant builds with synthetic metadata. Confirm failed builds cannot publish a marker. Inspect `dist/.well-known/simple-comment-release.json`, allowed fields and header rules. Check opt-out, invalid identity and all nonproduction contexts emit no marker. Confirm actual response headers in T04a.
+- [ ] C03 [filter, AC1–2] Keep `published` and `docsSincePublish` on the production origin. Remove `preview`, PR metadata lookup and branch URL handling. Make `skipBuild` bypass all nonproduction contexts before Git or HTTP access. Verify with T03a–b.
+- [ ] C04 [operations, AC4] Preserve the disabled, observation and incoming-hook paths in `skipBuild` and the continue-on-error behavior of `scripts/should-skip-netlify-build.mjs`. Verify with T03c.
+- [ ] T03a [fixtures, AC1] Replace preview and branch skip expectations in `scripts/tests/netlify-release.test.mjs`. Assert exit 1 and zero requests for staging, another branch, previews and unknown contexts even with `1` set.
+- [ ] T03b [fixtures, AC1–2] Check exit 0 for consecutive eligible landings. Require exit 1 for earlier unpublished or reverted code, mixed merges, unexpected marker identity, stale responses, rollback to a code gap, network errors, identical or missing revisions and the history limit.
+- [ ] T03c [fixtures, AC4] Run `node --test scripts/tests/netlify-release.test.mjs` with Node 18 before dependency installation. Assert normal builds with unset, `observe` or hook inputs, including unchanged Git. Check logs for synthetic secret leakage.
 
-- [ ] AC2 / AC4. Confirm master, enabled branches, preview settings, effective ignore command and available Git history and metadata. Start with `SIMPLE_COMMENT_SKIP_MARKDOWN_BUILDS` unset. Set `observe` for Builds in the test production and branch contexts. Confirm the marker and headers against published deploys after publish and rollback. Verify opt-out.
-- [ ] AC1 / AC3. On the rehearsal site set `1` for Builds in Deploy Previews. A docs PR passes validation and the final gate without provider results or an application build. A malformed guide fails. Confirm an application PR actually deploys, requires both rules checks and blocks on failed validation or missing or failed preview. Check the PR title and squash text for skip directives.
-- [ ] AC2. Set `1` separately for the verified test production and branch contexts. Confirm consecutive docs pushes leave the published deploy unchanged, shipped Markdown and code deploy, and a docs push after an unpublished application change rebuilds.
-- [ ] AC4. Use an authorized private hook with unchanged Git content and a changed harmless external input. Confirm a fresh published deploy ID and effective change. Observe retry behavior separately. After approval, migrate checks before enabling the real preview opt-in. Repeat only in approved contexts. Remove the variables to roll back.
+## Operator guidance and regression · behavior · C05, T05
 
-## Closeout · mechanical
+Make the deployment decision reproducible before requesting activation.
 
-- [ ] R01 (AC1–4) Archive both records after hosted verification and maintainer acceptance. Repair links and retain decisions, evidence and deferrals. Mark complete only in the archive.
+- [ ] C05 [guidance, AC1–4] Revise `docs/INSTALLATION.md` for production-only opt-in, deliberate staging, private rebuilds and rollback. Check against the plan, effective `netlify.toml` and [#549](https://github.com/rendall/simple-comment/pull/549). Remove obsolete preview and branch opt-in instructions.
+- [ ] T05 [CI, AC1–4] Run `yarn run ci:local` on the whole PR. Check the revised fixtures, both build paths and existing budgets. Link the revision, local and Actions results and any limitations on #366. Keep the two PRs independently reviewable.
+
+## Hosted acceptance · behavior · T04a–T04g
+
+Pending availability after the expected January 1, 2027 reset. Rehearse on an isolated site and database first. Record context, Git commit and tree, deploy ID, immutable URL, observed decision and results without secrets. Stop and record any quota refusal.
+
+- [ ] T04a [baseline, AC2] Inventory settings and confirm available Git history. In the rehearsal site's production context publish with `observe`. Check both build modes, response freshness, marker identity and the marker after rollback.
+- [ ] T04b [filter, AC1–2] Enable `1` there. Confirm consecutive guides keep the same published ID. Prove shipped Markdown and application changes deploy. After an unpublished code change, confirm a guide push publishes the missing code.
+- [ ] T04c [rebuild, AC4] Change a harmless external input with unchanged Git. Verify an authorized private hook publishes a new ID with the intended behavior. Unset the option and verify normal building resumes.
+- [ ] T04d [staging, AC3] Promote a reviewed commit. Check the deployed tree and isolation. Prove a feature update leaves staging unchanged, a deliberate second promotion builds, and a failed candidate cannot be accepted.
+- [ ] T04e [migration, AC3] Before retiring #533 access, compare its chosen candidate on staging, confirm actual API routes and session behavior and link reused evidence. Preserve the three overrides through acceptance. Record changed checks and obtain the maintainer's transition decision.
+- [ ] T04f [cutover, AC3–4] With approval, follow the [settings order and rollback](netlify-markdown-build-filter.md#settings-proposal) with #549. Confirm ordinary PRs complete without previews, only selected branches deploy and recovery restores required checks. Record the observed configuration.
+- [ ] T04g [production, AC1–4] After separate approval, verify the production marker before activation. Observe the next ordinary guide skip and application publication with smoke results. Do not generate extra releases for evidence. Leave unobserved cases pending.
+
+## Closeout · mechanical · R01
+
+- [ ] R01 [governance] After maintainer acceptance archive the plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark complete in the archived copy.
