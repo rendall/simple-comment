@@ -100,7 +100,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-test("filters and pages the oldest automatic holds, ignoring superseded reads", async () => {
+test("filters and pages held comments, ignoring superseded reads", async () => {
   const delayed = Promise.withResolvers<HeldPage>()
   const hidden = { ...second, isManuallyHeld: true, heldReason: "Off topic." }
   load
@@ -111,8 +111,10 @@ test("filters and pages the oldest automatic holds, ignoring superseded reads", 
     .mockResolvedValueOnce(page([hidden], "more"))
     .mockResolvedValueOnce(page([first, hidden]))
   show()
-  expect(load).toHaveBeenCalledWith(
-    expect.objectContaining({ held: "automatic", order: "oldest" })
+  expect(screen.getByLabelText("Show")).toHaveDisplayValue("Both states")
+  expect(screen.getByLabelText("Order")).toHaveDisplayValue("Oldest posted")
+  expect(load).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ held: "all", order: "oldest" })
   )
   expect(screen.getByText(/Loading comments/)).toBeInTheDocument()
   await select("Show", "manual")
@@ -154,7 +156,9 @@ test("distinguishes a failed read from an empty queue, with retry", async () => 
   expect(screen.queryByText(/no comments are awaiting moderation/i)).toBeNull()
   await fireEvent.click(button("Try again"))
   expect(
-    await screen.findByText(/no comments are awaiting moderation/i)
+    await screen.findByText(
+      "No comments are awaiting moderation or unpublished."
+    )
   ).toBeVisible()
 })
 
@@ -301,7 +305,7 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   })
   const { rerender } = show()
   await screen.findByText("A discussion")
-  await select("Show", "all")
+  await select("Show", "automatic")
   await fireEvent.click(
     await screen.findByRole("button", { name: "Next page" })
   )
@@ -331,7 +335,7 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   expect(location.hash).toEqual("#review/topic-one/first")
   await fireEvent.click(button("Next review item"))
   expect(load).toHaveBeenLastCalledWith({
-    held: "all",
+    held: "automatic",
     order: "oldest",
     limit: 1,
     after: heldCursor(selected),
@@ -356,12 +360,12 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   await waitFor(() => expect(location.hash).toBe("#review"))
   await rerender({ hash: location.hash })
   expect(load).toHaveBeenLastCalledWith({
-    held: "all",
+    held: "automatic",
     order: "oldest",
     after: "next-page",
   })
   expect(await screen.findByText("Another discussion")).toBeVisible()
-  expect(screen.getByLabelText("Show")).toHaveValue("all")
+  expect(screen.getByLabelText("Show")).toHaveValue("automatic")
   expect(screen.getByRole("article")).toHaveFocus()
   expect(window.scrollTo).toHaveBeenLastCalledWith(0, 300)
 })
@@ -427,17 +431,15 @@ test("denied in-context approval purges the held row through the host", async ()
   expect(screen.queryByText(selected.text)).toBeNull()
 })
 
-test("publishes the exact reviewed manual text and restores queue focus", async () => {
+test("shows both states on entry and restores queue focus after publishing", async () => {
   const manual = { ...second, isManuallyHeld: true, text: "  سطر\n ثانٍ  " }
-  load
-    .mockResolvedValueOnce(page([]))
-    .mockResolvedValueOnce(page([manual, first]))
+  load.mockResolvedValueOnce(page([manual, first]))
   const pending =
     Promise.withResolvers<Awaited<ReturnType<typeof approveComment>>>()
   approve.mockReturnValueOnce(pending.promise)
   show()
-  await select("Show", "all")
   const submit = await screen.findByRole("button", { name: "Publish" })
+  expect(screen.getByLabelText("Show")).toHaveValue("all")
   expect(button("Approve")).toBeEnabled()
   await fireEvent.click(submit)
   expect(button("Publishing…")).toBeDisabled()
