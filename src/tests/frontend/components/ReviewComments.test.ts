@@ -311,6 +311,14 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   expect(location.hash).toEqual("#review/topic-one/first")
   await rerender({ hash: location.hash })
   await screen.findByText("Surrounding discussion")
+  const bar = screen.getByRole("region", { name: "Review navigation" })
+  expect(within(bar).getByRole("heading", { level: 1 })).toHaveTextContent(
+    "A discussion"
+  )
+  expect(bar).toContainElement(button("Next review item"))
+  expect(
+    within(bar).getByRole("link", { name: "Back to Review comments" })
+  ).toHaveAttribute("href", "#review")
   const selectedRow = document.getElementById("first")!
   expect(selectedRow).toHaveAttribute("aria-current", "true")
   expect(document.getElementById("parent")).toContainElement(selectedRow)
@@ -332,11 +340,18 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   await rerender({ hash: location.hash })
   expect(await screen.findByText("Another held comment")).toBeVisible()
   expect(read).toHaveBeenLastCalledWith("topic-two")
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Another discussion"
+  )
+  expect(document.getElementById("second")).toHaveAttribute(
+    "aria-current",
+    "true"
+  )
   await fireEvent.click(button("Next review item"))
   await screen.findByText(/no more comments/i)
   expect(location.hash).toEqual("#review/topic-two/second")
   await fireEvent.click(
-    screen.getByRole("link", { name: /Back to review comments/ })
+    screen.getByRole("link", { name: /Back to Review comments/ })
   )
   await waitFor(() => expect(location.hash).toBe("#review"))
   await rerender({ hash: location.hash })
@@ -490,4 +505,40 @@ test("keeps the active save mounted before advancing a review", async () => {
   await screen.findByRole("alert")
   expect(button("Next review item")).toBeEnabled()
   expect(draft).toHaveValue("Answer")
+})
+
+test("keeps context through failed advancement and retries from the same cursor", async () => {
+  const pending = Promise.withResolvers<HeldPage>()
+  load
+    .mockResolvedValueOnce(page([first]))
+    .mockReturnValueOnce(pending.promise)
+    .mockResolvedValueOnce(page([]))
+  vi.mocked(getOneDiscussion).mockResolvedValueOnce(topic(first))
+  const { rerender } = show()
+  await fireEvent.click(
+    await screen.findByRole("button", { name: "Open in context" })
+  )
+  await rerender({ hash: location.hash })
+  await screen.findByText("Nested response")
+  const bar = screen.getByRole("region", { name: "Review navigation" })
+  const advance = button("Next review item")
+  advance.focus()
+  await fireEvent.click(advance)
+  expect(advance).toHaveAttribute("aria-disabled", "true")
+  expect(advance).toHaveAttribute("aria-busy", "true")
+  await fireEvent.click(advance)
+  expect(load).toHaveBeenCalledTimes(2)
+  expect(advance).toHaveFocus()
+  pending.reject({ status: 503 })
+  expect(await within(bar).findByRole("alert")).toHaveTextContent(
+    /could not be loaded/
+  )
+  expect(document.getElementById("first")).toHaveAttribute(
+    "aria-current",
+    "true"
+  )
+  await fireEvent.click(button("Next review item"))
+  expect(advance).toHaveFocus()
+  expect(load.mock.calls[2]).toEqual(load.mock.calls[1])
+  expect(await within(bar).findByRole("status")).toHaveTextContent(/No more/)
 })

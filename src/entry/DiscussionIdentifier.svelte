@@ -6,11 +6,12 @@
   const copy = async () => {
     const input = field
     const id = discussionId
+    const current = () => input.isConnected && field === input && discussionId === id
     try {
       await navigator.clipboard.writeText(id)
-      if (field === input && discussionId === id) status = "Identifier copied."
+      if (current()) status = "Identifier copied."
     } catch {
-      if (field !== input || discussionId !== id) return
+      if (!current()) return
       input.focus()
       input.select()
       status = "Use your browser’s Copy command to copy the selected identifier."
@@ -28,7 +29,7 @@
 </div>
 {#if status}<p role="status">{status}</p>{/if}
 <details>
-  <summary>Use this discussion on your website</summary>
+  <summary>Use on website</summary>
   <p>
     The standard embed selects a discussion from the webpage address. To open this
     one instead, paste the embed from <a href="#connect">Connect your website</a>
@@ -68,9 +69,7 @@
     cursor: pointer;
     padding-block: 0.6rem;
   }
-  details {
-    margin-bottom: 0.9rem;
-  }
+  details { margin-top: 0.3rem; }
   pre {
     background: #f5faff;
     padding: 0.8rem;

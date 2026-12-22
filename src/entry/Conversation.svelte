@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, setContext, tick } from "svelte"
   import { getOneDiscussion } from "../apiClient"
+  import Breadcrumbs from "./Breadcrumbs.svelte"
   import ActionIcon from "../components/ActionIcon.svelte"
   import CommentInput from "../components/CommentInput.svelte"
   import CommentList from "../components/CommentList.svelte"
@@ -23,6 +24,10 @@
 
   let panel: HTMLElement
   let heading: HTMLHeadingElement
+  let header: HTMLElement
+  let headerWidth: number
+  let headerHeight: number
+  let lastJump: number
   let discussion: Discussion | undefined
   let comments: Comment[] = []
   let showReply = ""
@@ -54,6 +59,28 @@
     onAccessLost()
   })
 
+  const measureBar = () =>
+    panel.style.setProperty("--review-clearance", header.offsetHeight + 12 + "px")
+
+  const offset = (row: HTMLElement) =>
+    window.scrollY + (row.closest("ul.comment-replies.is-root")?.scrollTop ?? 0)
+
+  const reveal = (row: HTMLElement) => {
+    row.scrollIntoView?.({ block: "start" })
+    lastJump = offset(row)
+  }
+
+  // Reflow on rotation and feedback after Next can cover the selection.
+  // Follow it only until the reader scrolls away or moves into the thread.
+  const reflow = () => {
+    measureBar()
+    const row = panel.querySelector<HTMLElement>('li[aria-current="true"]')
+    // Scroll anchoring can adjust by the height of new toolbar feedback.
+    if (!row || Math.abs(offset(row) - lastJump) > header.offsetHeight) return
+    if (row === document.activeElement || header.contains(document.activeElement)) reveal(row)
+  }
+  $: if (commentId && headerWidth && headerHeight) reflow()
+
   const markSelection = async () => {
     await tick()
     if (!active || viewerRevision !== getViewerRevision() || !commentId) return
@@ -67,7 +94,8 @@
     row.tabIndex = -1
     if (initialFocus) {
       row.focus({ preventScroll: true })
-      row.scrollIntoView?.({ block: "start" })
+      measureBar()
+      reveal(row)
       initialFocus = false
     }
   }
@@ -150,10 +178,16 @@
 </script>
 
 <section class="conversation" bind:this={panel}>
-  <h2 tabindex="-1" bind:this={heading}>{discussion?.title || discussionId}</h2>
-  {#if discussion}
-    <slot />
-  {/if}
+  <section bind:this={header} bind:clientWidth={headerWidth} bind:offsetHeight={headerHeight}
+    class:review-bar={!!commentId}
+    aria-label={commentId ? "Review navigation" : undefined}>
+    <Breadcrumbs parent={commentId ? "review" : "discussions"} />
+    <h1 dir="auto" tabindex="-1" bind:this={heading} title={discussion?.title}>
+      {discussion ? discussion.title || "Untitled discussion" : loading ? "Discussion" : "Discussion unavailable"}
+    </h1>
+    <slot name="navigation" />
+  </section>
+  <slot />
   {#if failure}
     <p role="alert">{failure}</p>
     <button on:click={refreshDiscussion}>Try again</button>
@@ -197,7 +231,6 @@
 
 <style>
   .conversation { overflow-wrap: anywhere; }
-  h2 { margin: 0.75rem 0 0.5rem; line-height: 1.25; }
   [role="alert"] { color: #983d2c; }
   button {
     color: #125fae;
@@ -209,8 +242,33 @@
   }
   .conversation .simple-comment { width: 100%; background: white; }
   .conversation .simple-comment-discussion { margin: 1rem 0; }
-  .conversation :global(li.comment[aria-current="true"]) {
-    scroll-margin-top: 1.5rem;
+  .review-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding-block: 0.45rem 0.65rem;
+    background: white;
+    border-bottom: 1px solid #d5e5f4;
+  }
+  .review-bar ~ .simple-comment :global(:is(button, textarea, input, a, [tabindex])) {
+    scroll-margin-top: var(--review-clearance);
+  }
+  .review-bar :global(nav) {
+    grid-column: 1 / -1;
+    margin-bottom: 0.25rem;
+  }
+  .conversation .review-bar h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .conversation :global(li.comment[aria-current="true"] > .comment-body) {
     background: #edf6ff;

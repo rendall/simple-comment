@@ -1,14 +1,16 @@
 <script lang="ts">
-  import { onDestroy } from "svelte"
+  import { onDestroy, onMount } from "svelte"
   import { apiRequest, objToQuery, resolveBody } from "../apiClient"
   import { getPublicErrorMessage, readServerError } from "../lib/public-error"
 
-  export let onOpen: (id: string) => void
-  export let onAccessLost: () => void
+  export let onOpen: (id: string, created: boolean) => void
+  export let onAccessLost: (message: string) => void
 
   let title = ""
   let id = ""
-  let pending = false
+  export let pending = false
+  let titleInput: HTMLInputElement
+  onMount(() => titleInput.focus())
   let error = ""
   let duplicate = ""
   let active = true
@@ -51,61 +53,51 @@
         error = "A discussion with this identifier already exists."
       } else {
         error = getPublicErrorMessage(failure, "discussion")
-        if (status === 401 || status === 403) onAccessLost()
+        if (status === 401 || status === 403) onAccessLost(error)
       }
       return
     } finally {
-      pending = false
+      if (active) pending = false
     }
-    if (active) onOpen(requested)
+    if (active) onOpen(requested, true)
   }
 </script>
 
-<details>
-  <summary>Create discussion</summary>
-  <form on:submit|preventDefault={create} on:input={clearFeedback}>
-    <label for="new-topic-title">Discussion title</label>
-    <input id="new-topic-title" bind:value={title} disabled={pending} required dir="auto" />
-    <label for="new-topic-id">Discussion identifier</label>
-    <input
-      id="new-topic-id"
-      bind:value={id}
-      disabled={pending}
-      required
-      spellcheck={false}
-      autocapitalize="off"
-      autocomplete="off"
-      aria-describedby="new-topic-help"
-      placeholder="spring-festival"
-    />
-    <p id="new-topic-help">
-      Your website uses this identifier to open the discussion. Choose a unique
-      combination of lowercase letters, digits and hyphens.
-    </p>
-    {#if error}<p role="alert">{error}</p>{/if}
-    <div class="actions">
-      <button type="submit" disabled={pending}>
-        {pending ? "Creating…" : "Create discussion"}
+<form on:submit|preventDefault={create} on:input={clearFeedback}>
+  <label for="new-topic-title">Discussion title</label>
+  <input id="new-topic-title" bind:this={titleInput} bind:value={title} disabled={pending} required dir="auto" />
+  <label for="new-topic-id">Discussion identifier</label>
+  <input
+    id="new-topic-id"
+    bind:value={id}
+    disabled={pending}
+    required
+    spellcheck={false}
+    autocapitalize="off"
+    autocomplete="off"
+    aria-describedby="new-topic-help"
+    placeholder="spring-festival"
+  />
+  <p id="new-topic-help">
+    Your website uses this identifier to open the discussion. Choose a unique
+    combination of lowercase letters, digits and hyphens.
+  </p>
+  {#if error}<p role="alert">{error}</p>{/if}
+  <div class="actions">
+    <button type="submit" disabled={pending}>
+      {pending ? "Creating…" : "Create discussion"}
+    </button>
+    {#if duplicate}
+      <button type="button" class="existing" on:click={() => onOpen(duplicate, false)}>
+        Open existing discussion
       </button>
-      {#if duplicate}
-        <button type="button" class="existing" on:click={() => onOpen(duplicate)}>
-          Open existing discussion
-        </button>
-      {/if}
-    </div>
-  </form>
-</details>
+    {/if}
+  </div>
+</form>
 
 <style>
-  details {
-    margin-block: 0.75rem;
-  }
-  summary {
-    cursor: pointer;
-    color: #125fae;
-    padding-block: 0.55rem;
-  }
   form {
+    margin-bottom: 1rem;
     padding: 1rem;
     background: #f5faff;
     border-radius: 0.75rem;

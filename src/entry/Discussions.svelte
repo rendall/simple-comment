@@ -4,6 +4,8 @@
   import { Privilege, type User } from "../lib/simple-comment-types"
   import { getPublicErrorMessage } from "../lib/public-error"
   import { getTopicPage, type TopicPage, type TopicSort } from "./topic-browser"
+  import More from "carbon-icons-svelte/lib/OverflowMenuHorizontal.svelte"
+  import Breadcrumbs from "./Breadcrumbs.svelte"
   import Conversation from "./Conversation.svelte"
   import CreateDiscussion from "./CreateDiscussion.svelte"
   import DiscussionIdentifier from "./DiscussionIdentifier.svelte"
@@ -26,8 +28,12 @@
   let loading = false
   let generation = 0
   let resultArea: HTMLElement
-  let returnTo: { id: string; top: number } | undefined
+  let returnTo: { id: string; top: number; offset?: number } | undefined
   let refreshOnReturn = false
+  let managing = ""
+  let createdId = ""
+  let creating = false
+  let pending = false
   $: canCreate = currentUser.isAdmin &&
     (currentUser.privilege === Privilege.Admin || currentUser.privilege === Privilege.Owner)
 
@@ -36,15 +42,19 @@
     search = ""
     query = defaultQuery
     results = returnTo = undefined
+    createdId = managing = ""
+    creating = pending = false
     refreshOnReturn = loading = false
     failure = ""
     onAccessLost()
   }
 
   const load = async (next: typeof query, focus = true) => {
+    const origin = document.activeElement
     query = next
     failure = ""
     loading = true
+    managing = ""
     results = undefined
     const read = ++generation
     const current = () => read === generation && viewerRevision === getViewerRevision()
@@ -60,7 +70,9 @@
       if (current()) {
         loading = false
         await tick()
-        if (focus && current()) resultArea?.focus()
+        const stillHere = document.activeElement === origin ||
+          (!origin?.isConnected && document.activeElement === document.body)
+        if (focus && current() && stillHere) resultArea?.focus()
       }
     }
   }
@@ -70,10 +82,12 @@
     search = ""
     void submit()
   }
-  const savePosition = (id: string) => {
-    returnTo = { id, top: window.scrollY }
+  const savePosition = (id: string, link?: HTMLAnchorElement) => {
+    returnTo = { id, top: window.scrollY, offset: link?.getBoundingClientRect().top }
   }
-  const openNewTopic = (id: string) => {
+  const openNewTopic = (id: string, created: boolean) => {
+    if (hash !== listRoute || viewerRevision !== getViewerRevision()) return
+    createdId = created ? id : ""
     savePosition(id)
     refreshOnReturn = true
     location.hash = href(id)
@@ -82,7 +96,11 @@
   // The list lives for this viewer and section only. Neither search text nor
   // private summaries go into history or browser storage.
   const enter = async (route: string) => {
-    if (route !== listRoute) return
+    if (route !== href(createdId)) createdId = ""
+    if (route !== listRoute) {
+      creating = pending = false
+      return
+    }
     if (refreshOnReturn || (!results && !failure && !loading)) {
       refreshOnReturn = false
       await load(query, false)
@@ -93,7 +111,11 @@
     const row = Array.from(resultArea.querySelectorAll("a"))
       .find(link => link.hash === href(position.id))
     ;(row ?? resultArea).focus({ preventScroll: true })
-    window.scrollTo(0, position.top)
+    // A creation form above the row may have closed while we were away.
+    const top = row && position.offset !== undefined
+      ? window.scrollY + row.getBoundingClientRect().top - position.offset
+      : position.top
+    window.scrollTo(0, top)
   }
   $: void enter(hash)
   $: discussionId = /^#discussions\/([a-z0-9-]+)$/.exec(hash)?.[1]
@@ -101,6 +123,22 @@
 </script>
 
 {#if hash === listRoute}
+  <Breadcrumbs />
+  <div class="listing-heading">
+    <h1 tabindex="-1">Discussions</h1>
+    {#if canCreate}
+      <button type="button" aria-expanded={creating} disabled={pending}
+        on:click={() => creating = !creating}>
+        {creating ? "Cancel" : "Create discussion"}
+      </button>
+    {/if}
+  </div>
+  {#if creating && canCreate}
+    <CreateDiscussion bind:pending onOpen={openNewTopic} onAccessLost={message => {
+      accessLost()
+      failure = message
+    }} />
+  {/if}
   <form role="search" on:submit|preventDefault={submit}>
     <label for="discussion-search">Search by title or identifier</label>
     <div class="search">
@@ -123,9 +161,6 @@
       </select>
     </label>
   </div>
-  {#if canCreate}
-    <CreateDiscussion onOpen={openNewTopic} onAccessLost={accessLost} />
-  {/if}
   <section bind:this={resultArea} class="results" tabindex="-1" aria-label="Discussion results">
     {#if loading}
       <p role="status">Loading discussions…</p>
@@ -137,7 +172,7 @@
         <ul>
           {#each results.items as topic (topic.id)}
             <li>
-              <a href={href(topic.id)} on:click={() => savePosition(topic.id)}>
+              <a href={href(topic.id)} on:click={event => savePosition(topic.id, event.currentTarget)}>
                 <span>
                   <strong dir="auto">{topic.title || "Untitled discussion"}</strong>
                   <code>{topic.id}</code>
@@ -145,6 +180,16 @@
                 {#if topic.isLocked}<span class="lock">Locked</span>{/if}
                 <time datetime={topic.dateCreated}>{date.format(new Date(topic.dateCreated))}</time>
               </a>
+              {#if canCreate}
+                <button class="manage" aria-expanded={managing === topic.id}
+                  aria-label={`Manage ${topic.title || "Untitled discussion"} (${topic.id})`}
+                  on:click={() => managing = managing === topic.id ? "" : topic.id}>
+                  <More size={22} />
+                </button>
+                {#if managing === topic.id}
+                  <div class="setup"><DiscussionIdentifier discussionId={topic.id} /></div>
+                {/if}
+              {/if}
             </li>
           {/each}
         </ul>
@@ -165,28 +210,36 @@
     {/if}
   </section>
 {:else}
-  <a class="return" href={listRoute}>← Back to discussions</a>
   {#if discussionId}
     {#key discussionId}
       <Conversation
         {authService} {currentUser} {viewerRevision} {getViewerRevision}
         {discussionId} onAccessLost={accessLost}
       >
-        {#if canCreate}
-          <DiscussionIdentifier {discussionId} />
-        {:else}
-          <code>{discussionId}</code>
+        {#if canCreate && createdId === discussionId}
+          <div class="setup">
+            <div class="confirmation">
+              <strong role="status">Discussion created</strong>
+              <button on:click={event => {
+                createdId = ""
+                event.currentTarget.closest(".conversation")?.querySelector("h1")?.focus()
+              }}>Dismiss</button>
+            </div>
+            <DiscussionIdentifier {discussionId} />
+          </div>
         {/if}
       </Conversation>
     {/key}
   {:else}
+    <Breadcrumbs parent="discussions" />
+    <h1 tabindex="-1">Discussion unavailable</h1>
     <p role="alert">This discussion identifier is invalid.</p>
   {/if}
 {/if}
 
 <style>
   form, .tools { margin: 0 0 1rem; }
-  .search, .tools, .tools label, nav, li a {
+  .listing-heading, .confirmation, .search, .tools, .tools label, nav, li a {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -211,10 +264,27 @@
   button:enabled:hover, li a:hover { background: #edf6ff; }
   .submit, .submit:enabled:hover { background: #136ac2; color: white; border-color: #136ac2; }
   .submit:enabled:hover { background: #0e559f; }
-  .return { display: inline-block; padding-block: 0.5rem; }
   .results { margin: 1rem 0; scroll-margin-top: 1rem; overflow-wrap: anywhere; }
   ul { list-style: none; padding: 0; margin: 0; }
-  li { border-top: 1px solid #d5e5f4; }
+  .listing-heading, .confirmation { justify-content: space-between; margin-bottom: 0.8rem; }
+  .listing-heading h1 { margin: 0; }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-top: 1px solid #d5e5f4;
+  }
+  .manage { display: grid; place-items: center; padding: 0; width: 2.75rem; border-color: transparent; }
+  .manage[aria-expanded="true"] { background: #edf6ff; }
+  .setup {
+    grid-column: 1 / -1;
+    background: #f5faff;
+    border: 1px solid #d5e5f4;
+    border-radius: 0.6rem;
+    padding: 0.9rem 0.9rem 0.3rem;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
   li:last-child { border-bottom: 1px solid #d5e5f4; }
   li a { padding: 0.8rem 0.35rem; text-decoration: none; }
   li a:hover strong { text-decoration: underline; }

@@ -34,11 +34,11 @@ const reader = { ...author, id: "hold-reader", name: "Unrelated Reader" }
 const commentBody = id => cy.get(`#${id} > article.comment-body`)
 const openCommentMenu = id =>
   commentBody(id).find(".overflow-menu-button").click()
+// Icon and label have a separating space. Match only the complete action.
+const unpublish = /^\s*Unpublish\s*$/
 const openHoldForm = () => {
   openCommentMenu(publishedId)
-  commentBody(publishedId)
-    .contains("button", /^Unpublish$/)
-    .click()
+  commentBody(publishedId).contains("button", unpublish).click()
 }
 const reasonField = () =>
   cy
@@ -204,15 +204,13 @@ describe("Manual comment holds", () => {
   it("shows Unpublish only to moderators on published comments", () => {
     visitDiscussion()
     openCommentMenu(publishedId)
-    commentBody(publishedId)
-      .contains("button", /^Unpublish$/)
-      .should("be.visible")
+    commentBody(publishedId).contains("button", unpublish).should("be.visible")
     openCommentMenu(automaticallyHeldId)
     commentBody(automaticallyHeldId)
-      .contains("button", /^Approve$/)
+      .contains("button", /^\s*Approve\s*$/)
       .should("be.visible")
     commentBody(automaticallyHeldId)
-      .contains("button", /^Unpublish$/)
+      .contains("button", unpublish)
       .should("not.exist")
 
     cy.then(() => {
@@ -223,9 +221,7 @@ describe("Manual comment holds", () => {
     waitForDiscussion(author)
     openCommentMenu(publishedId)
     commentBody(publishedId).find(".comment-edit-button").should("be.visible")
-    commentBody(publishedId)
-      .contains("button", /^Unpublish$/)
-      .should("not.exist")
+    commentBody(publishedId).contains("button", unpublish).should("not.exist")
   })
 
   it("requires a non-blank reason and clears a canceled draft", () => {
@@ -238,9 +234,7 @@ describe("Manual comment holds", () => {
     submitHold().should("be.enabled")
     cancelHold().click()
     submitHold().should("not.exist")
-    commentBody(publishedId)
-      .contains("button", /^Unpublish$/)
-      .click()
+    commentBody(publishedId).contains("button", unpublish).click()
     reasonField().should("have.value", "")
     submitHold().should("be.disabled")
     cy.then(() => expect(holdRequests).to.equal(0))
