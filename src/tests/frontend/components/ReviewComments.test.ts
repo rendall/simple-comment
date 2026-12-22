@@ -446,3 +446,22 @@ test("separates the automatic status from a missing reason", async () => {
     button("Approve").querySelector('svg[aria-hidden="true"]')
   ).toBeTruthy()
 })
+
+test("keeps a draft only through selections in the same discussion", async () => {
+  const sibling = { ...first, id: "next", text: "Next here" }
+  const read = vi.mocked(getOneDiscussion)
+  read
+    .mockResolvedValueOnce(topic(first))
+    .mockResolvedValueOnce(topic(sibling))
+    .mockResolvedValueOnce(topic(second))
+    .mockResolvedValueOnce(topic(first))
+  const { rerender } = show("#review/topic-one/first")
+  const editor = () => screen.findByPlaceholderText("Your comment")
+  await fireEvent.input(await editor(), { target: { value: "Unsent" } })
+  await rerender({ hash: "#review/topic-one/next" })
+  expect(await editor()).toHaveValue("Unsent")
+  await rerender({ hash: "#review/topic-two/second" })
+  expect(await editor()).toHaveValue("")
+  await rerender({ hash: "#review/topic-one/first" })
+  expect(await editor()).toHaveValue("")
+})

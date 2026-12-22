@@ -46,6 +46,8 @@
     dateCreated: undefined,
   }
   let showReply = discussionId
+  let draft = ""
+  let submissionViewer: number | undefined
 
   const { state, send } = useMachine(discussionMachine)
 
@@ -53,6 +55,7 @@
 
   const onDiscussionReadError = (error: unknown) => {
     const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }
+    if (status === 401 || status === 403 || status === 404) draft = ""
     if (
       status === 404 &&
       (body === `Topic '${discussionId}' not found` || body === "Topic not found")
@@ -172,7 +175,9 @@
   // A denied moderator write can signal a role change before the viewer
   // subscription catches up. Redact immediately and invalidate old writes.
   setContext(discussionWriteFailed, async (error: { status?: number }, moderation = false) => {
-    if (!moderation || denied || (error?.status !== 401 && error?.status !== 403)) return
+    if (denied || (error?.status !== 401 && error?.status !== 403)) return
+    draft = ""
+    if (!moderation) return
     denied = true
     invalidations++
     const invalidated = ++latestLoad
@@ -189,6 +194,9 @@
   const changeViewer = (revision: number) => {
     if (revision === visibleViewer) return
     visibleViewer = revision
+    // Only the input that requested this sign-in may carry its submission across it.
+    if (revision !== submissionViewer) draft = ""
+    submissionViewer = undefined
     denied = false
     updateDiscussionDisplay(discussion, repliesFlatArray.map(publicComment))
     refreshDiscussion()
@@ -241,6 +249,8 @@
     <CommentInput
       {authService}
       commentId={discussionId}
+      bind:commentText={draft}
+      on:authenticated={() => submissionViewer = getViewerRevision()}
       {currentUser}
       on:posted={onCommentPosted}
     />

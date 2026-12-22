@@ -4,7 +4,14 @@ import { resolve } from "node:path"
 import type { Writable } from "svelte/store"
 import { get, readable, writable } from "svelte/store"
 import { beforeEach, describe, expect, test, vi } from "vitest"
-import { getOneUser, postComment, verifySelf } from "../../../apiClient"
+import {
+  createGuestSession,
+  getOneDiscussion,
+  getOneUser,
+  postComment,
+  verifySelf,
+} from "../../../apiClient"
+import SimpleComment from "../../../components/SimpleComment.svelte"
 import CommentInput from "../../../components/CommentInput.svelte"
 import { createAuthService } from "../../../lib/auth-service"
 import type {
@@ -24,6 +31,7 @@ vi.mock("../../../apiClient", () => ({
   createUser: vi.fn(),
   deleteAuth: vi.fn(),
   createGuestSession: vi.fn(),
+  getOneDiscussion: vi.fn(),
   getOneUser: vi.fn(),
   postAuth: vi.fn(),
   postComment: vi.fn(),
@@ -142,6 +150,51 @@ describe("CommentInput auth-service delegation", () => {
       vi.fn(() => ({ cancel: vi.fn(), finished: Promise.resolve() }) as never)
     mockGetOneUser.mockResolvedValue({ ok: true, body: defaultUser } as never)
     mockPostComment.mockResolvedValue(validPostCommentResponse)
+  })
+
+  test("carries only the submitted guest text through the widget's identity change", async () => {
+    const guest = {
+      ...defaultUser,
+      id: "guest-ab123-abc12",
+      challenge: "test-only",
+    }
+    const topic = {
+      id: "topic-1",
+      title: "Test",
+      isLocked: false,
+      dateCreated: new Date(),
+      replies: [],
+    }
+    vi.mocked(getOneDiscussion).mockResolvedValue({
+      ...validPostCommentResponse,
+      body: topic,
+    })
+    vi.mocked(verifySelf)
+      .mockRejectedValueOnce({ status: 401 })
+      .mockResolvedValueOnce(guest)
+    vi.mocked(createGuestSession).mockResolvedValueOnce({
+      ...validPostCommentResponse,
+      body: { id: guest.id },
+    })
+    mockPostComment.mockClear()
+    render(SimpleComment, { discussionId: topic.id, title: topic.title })
+    await fireEvent.input(await screen.findByLabelText("Display Name"), {
+      target: { value: guest.name },
+    })
+    await fireEvent.input(screen.getByLabelText("Email"), {
+      target: { value: guest.email },
+    })
+    await submitComment()
+    await waitFor(() =>
+      expect(mockPostComment).toHaveBeenCalledExactlyOnceWith(
+        topic.id,
+        postedComment.text
+      )
+    )
+    await waitFor(() =>
+      expect(screen.getByPlaceholderText("Your comment")).toHaveValue("")
+    )
+    localStorage.removeItem("simple_comment_user")
   })
 
   test("requests auth through authService for unauthenticated comment submit", async () => {

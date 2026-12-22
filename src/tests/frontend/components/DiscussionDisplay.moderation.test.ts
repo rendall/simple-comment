@@ -822,6 +822,9 @@ test("returns focus on unpublish cancellation and clears the reason when access 
   await openMenu(comment.text!)
   const row = rowFor(comment.text!)
   const open = () => row.getByRole("button", { name: "Unpublish" })
+  await fireEvent.input(screen.getByPlaceholderText("Your comment"), {
+    target: { value: "Private draft" },
+  })
   await fireEvent.click(open())
   expect(row.getByRole("textbox")).toHaveFocus()
   expect(row.getByText(/Only the original author and moderators/)).toBeVisible()
@@ -839,6 +842,7 @@ test("returns focus on unpublish cancellation and clears the reason when access 
   expect(row.queryByRole("textbox")).toBeNull()
   expect(screen.queryByText(held.text!)).toBeNull()
   expect(screen.queryByRole("button", { name: "Moderate" })).toBeNull()
+  expect(screen.getByPlaceholderText("Your comment")).toHaveValue("")
   expect(reverify).toHaveBeenCalledOnce()
   check.resolve()
   expect(await screen.findByText(held.text!)).toBeVisible()

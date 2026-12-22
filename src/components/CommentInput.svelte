@@ -27,7 +27,7 @@
   export let autofocus = false
   export let placeholder = "Your comment"
 
-  let commentText = ""
+  export let commentText = ""
   let authStatus = ""
   let showSessionStatus = false
   let sessionStatusTimer: ReturnType<typeof setTimeout> | undefined
@@ -108,6 +108,7 @@
     switch (authOutcome.status) {
       case "success":
         authOutcomeUser = authOutcome.user
+        dispatch("authenticated")
         authService.clearAuthOutcome(authOutcome.requestId)
         send("SUCCESS")
         break
@@ -149,9 +150,11 @@
       return
     }
     const { body } = response as ServerResponse<Comment>
-    if (requestViewer === getViewerRevision()) dispatch("posted", { comment: body })
+    if (requestViewer === getViewerRevision()) {
+      commentText = ""
+      dispatch("posted", { comment: body })
+    }
     send({ type: "RESET" })
-    commentText = ""
   }
 
   const dismissEmptyReply = (event: KeyboardEvent) => {

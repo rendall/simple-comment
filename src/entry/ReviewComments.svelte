@@ -37,6 +37,8 @@
   let cursors: (string | undefined)[] = [undefined]
   let page: HeldPage | undefined
   let selected: HeldComment | undefined
+  let draft = ""
+  let draftTopic: string | undefined
   let position: { id: string; index: number; top: number } | undefined
   let queue: HTMLDivElement
   let phase: "loading" | "ready" | "failed" | "advancing" | "approving" | "denied" = "loading"
@@ -57,6 +59,7 @@
     position = undefined
     cursors = [undefined]
     status = error = actionId = ""
+    draft = ""
     phase = "denied"
     onAccessLost()
   }
@@ -201,6 +204,12 @@
 
   $: route(hash)
   $: context = /^#review\/([a-z0-9-]+)\/([a-zA-Z0-9_-]+)$/.exec(hash)
+
+  // A new selection remounts Conversation. Only its topic and viewer own the draft.
+  $: if (draftTopic !== context?.[1]) {
+    draftTopic = context?.[1]
+    draft = ""
+  }
 </script>
 
 {#if phase === "denied"}
@@ -294,7 +303,7 @@
   {#if context}
     {#key hash}
       <Conversation {authService} {currentUser} {viewerRevision} {getViewerRevision}
-        discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}/>
+        bind:draft discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}/>
     {/key}
   {:else}
     <p role="alert">This discussion is unavailable. Return to the review list to check the comment.</p>

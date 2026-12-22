@@ -430,3 +430,33 @@ test("drops the replacement response after destroying the widget", async () => {
   expect(screen.queryByText(posted.text)).not.toBeInTheDocument()
   expect(getOneDiscussion).toHaveBeenCalledTimes(3)
 })
+
+test("restores only the current viewer's top-level draft after replying", async () => {
+  const { viewer } = await showDiscussion(author)
+  const editor = () => screen.getByPlaceholderText("Your comment")
+  const respondToRow = () =>
+    fireEvent.click(
+      within(screen.getByText(original.text).closest("article")!).getByRole(
+        "button",
+        { name: "Reply" }
+      )
+    )
+  const cancel = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+  await fireEvent.input(editor(), { target: { value: "Private draft" } })
+  await respondToRow()
+  viewer.set({ ...author })
+  await tick()
+  await cancel()
+  expect(editor()).toHaveValue("Private draft")
+  await respondToRow()
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(original))
+  viewer.set({ ...author, id: "someone-else" })
+  await tick()
+  await cancel()
+  expect(editor()).toHaveValue("")
+  await fireEvent.input(editor(), { target: { value: "Another draft" } })
+  viewer.set(undefined)
+  await tick()
+  expect(editor()).toHaveValue("")
+})

@@ -38,10 +38,10 @@ Reuse shared components and existing permission checks. Preserve public contract
 
 ### Protect the interrupted draft · behavior · C4a, C4b, C4c, T4
 
-- [ ] C4a [frontend] In `Conversation.svelte`, remove the disclosure, lazy mount and `saved` auto-close. Use the ordinary `CommentInput` and one active writing area. AC4 → T4.
-- [ ] C4b [frontend] Bind only top-level text across `DiscussionDisplay` and `Conversation` reply transitions. Keep `CommentInput.postedStateHandler` clearing only the submitted draft. In `ReviewComments`, retain text across keyed views only while its scope matches. AC4 → T4.
-- [ ] C4c [frontend] In both hosts, use discussion identity, viewer revision, teardown and access-loss paths to invalidate text and ignore late completions. Preserve pending-auth guards. AC4 → T4.
-- [ ] T4 [components] Extend Conversation, DiscussionDisplay.refresh, ReviewComments and CommentInput.auth-service tests. Exercise nested replies, cancellation, successful and failed posts, guest submission and Next within and across discussions. Check logout, identity changes, denied writes and stale responses. AC4.
+- [x] C4a [frontend] In `Conversation.svelte`, remove the disclosure, lazy mount and `saved` auto-close. Use the ordinary `CommentInput` and one active writing area. AC4 → T4.
+- [x] C4b [frontend] Bind only top-level text across `DiscussionDisplay` and `Conversation` reply transitions. Keep `CommentInput.postedStateHandler` clearing only the submitted draft. In `ReviewComments`, retain text across keyed views only while its scope matches. AC4 → T4.
+- [x] C4c [frontend] In both hosts, use discussion identity, viewer revision, teardown and access-loss paths to invalidate text and ignore late completions. Preserve pending-auth guards. AC4 → T4.
+- [x] T4 [components] Extend Conversation, DiscussionDisplay.refresh, ReviewComments and CommentInput.auth-service tests. Exercise nested replies, cancellation, successful and failed posts, guest submission and Next within and across discussions. Check logout, identity changes, denied writes and stale responses. AC4.
 
 ### Protect populated forms · behavior · C5a, C5b, T5
 
