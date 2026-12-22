@@ -38,6 +38,18 @@ const signIn = async () => {
 }
 
 beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+  Element.prototype.animate ??= vi.fn(() => ({
+    cancel() {},
+    finished: Promise.resolve(),
+  })) as never
   location.hash = ""
   localStorage.removeItem("simple-comment.latest-release")
   releaseRequest
@@ -195,18 +207,6 @@ const notice =
   "This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information."
 
 const openTest = () => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    }
-  )
-  Element.prototype.animate ??= vi.fn(() => ({
-    cancel() {},
-    finished: Promise.resolve(),
-  })) as never
   history.replaceState(null, "", "/?topicId=another#test")
   return render(ServiceHome)
 }
