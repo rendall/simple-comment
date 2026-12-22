@@ -184,6 +184,14 @@
     unpublishButton?.focus()
   }
 
+  const dismissEmptyHold = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && !event.isComposing && !holdReason && !isHiding &&
+      document.activeElement === reasonInput && !document.querySelector("dialog[open]")) {
+      event.preventDefault()
+      void cancelHold()
+    }
+  }
+
   const restoreActionFocus = async () => {
     await tick()
     if (document.activeElement === document.body) actionButton?.focus()
@@ -283,11 +291,16 @@
     onUpdateSuccess(updated)
   }
 
+  const cancelConfirmation = () => {
+    if (!removalReason) void dismiss()
+  }
+
   const showConfirmation = (dialog: HTMLDialogElement) => {
     dialog.onkeydown = event => {
-      if (event.key === "Escape" && !event.isComposing) {
+      if (event.key === "Escape") {
         event.preventDefault()
-        return dismiss()
+        if (!event.isComposing) cancelConfirmation()
+        return
       }
       if (event.key !== "Tab") return
       event.preventDefault()
@@ -367,7 +380,7 @@
   class:is-rtl={isRtl(comment.text)}
 >
   {#if confirming}
-    <dialog aria-label={deletion + " comment"} use:showConfirmation on:cancel|preventDefault={dismiss}>
+    <dialog aria-label={deletion + " comment"} use:showConfirmation on:cancel|preventDefault={cancelConfirmation}>
       <h3>{deletion} comment</h3>
       <p>The comment text will be removed. Visible replies will stay in the thread.</p>
       {#if !own}
@@ -478,7 +491,7 @@
           <p>Only the original author and moderators can see the reason.</p>
           <label>
             Reason for unpublishing (required)
-            <textarea bind:this={reasonInput} dir="auto" bind:value={holdReason} required disabled={isHiding}></textarea>
+            <textarea bind:this={reasonInput} on:keydown={dismissEmptyHold} dir="auto" bind:value={holdReason} required disabled={isHiding}></textarea>
           </label>
           <div class="comment-hold-actions">
             <button type="submit" disabled={isHiding || !holdReason.trim()}>

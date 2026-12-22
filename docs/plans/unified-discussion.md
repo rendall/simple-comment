@@ -45,9 +45,9 @@ Reuse shared components and existing permission checks. Preserve public contract
 
 ### Protect populated forms · behavior · C5a, C5b, T5
 
-- [ ] C5a [frontend] Match `CommentInput.dismissEmptyReply` in the Unpublish form. Reuse `cancelHold` and guard pending writes, IME composition and active dialogs. AC5 → T5.
-- [ ] C5b [frontend] Guard `CommentDisplay.showConfirmation` and native dialog cancel before `dismiss`. Keep modal focus containment, explicit Cancel and blank-reason validation. AC5 → T5.
-- [ ] T5 [components] Exercise the AC5 matrix for all three forms, including erased text, whitespace, retry, pending submission, focus return and permission loss. Check Escape cannot also close the surrounding disclosure. AC5.
+- [x] C5a [frontend] Match `CommentInput.dismissEmptyReply` in the Unpublish form. Reuse `cancelHold` and guard pending writes, IME composition and active dialogs. AC5 → T5.
+- [x] C5b [frontend] Guard `CommentDisplay.showConfirmation` and native dialog cancel before `dismiss`. Keep modal focus containment, explicit Cancel and blank-reason validation. AC5 → T5.
+- [x] T5 [components] Exercise the AC5 matrix for all three forms, including erased text, whitespace, retry, pending submission, focus return and permission loss. Check Escape cannot also close the surrounding disclosure. AC5.
 
 ### Verify the candidate and hand it over · mechanical · T6a, T6b, T7, V1–V3, G1
 
