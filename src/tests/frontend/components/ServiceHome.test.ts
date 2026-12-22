@@ -71,6 +71,9 @@ test("verifies before opening the home, with no discussion requests", async () =
   expect(screen.getByRole("status")).toHaveTextContent("Checking")
   expect(screen.queryByLabelText("Password")).toBeNull()
   await waitFor(() => expect(screen.getByText("@owner")).toBeVisible())
+  expect(
+    screen.getByText("Find, create and moderate discussions.")
+  ).toBeVisible()
   expect(releaseRequest).toHaveBeenCalledTimes(1)
   expect(urls()).toEqual(["verify", "user/owner"])
 })
@@ -400,6 +403,9 @@ test.each(["#test", "#connect", "#help"])(
     expect(
       screen.getByRole("link", { name: "Review comments" })
     ).toHaveAttribute("href", "#review")
+    expect(
+      screen.queryByText("Find, create and moderate discussions.")
+    ).toBeNull()
     expect(screen.getByRole("link", { name: "Discussions" })).toHaveAttribute(
       "href",
       "#discussions"

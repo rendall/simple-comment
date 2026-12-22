@@ -16,9 +16,6 @@ const create = async () => {
   const onOpen = vi.fn()
   const onAccessLost = vi.fn()
   const view = render(CreateDiscussion, { onOpen, onAccessLost })
-  await fireEvent.click(
-    screen.getByText("Create discussion", { selector: "summary" })
-  )
   const heading = screen.getByLabelText("Discussion title")
   const identifier = screen.getByLabelText("Discussion identifier")
   await fireEvent.input(heading, { target: { value: title } })
@@ -58,7 +55,7 @@ test.each(destinations)(
     })
     expect(onOpen).not.toHaveBeenCalled()
     pending.resolve(new Response("Created", { status: 201 }))
-    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(id))
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(id, true))
     expect(onOpen).toHaveBeenCalledOnce()
   }
 )
@@ -90,7 +87,7 @@ test("a conflict preserves both inputs and offers the saved discussion without w
   expect(heading).toHaveValue(title)
   expect(identifier).toHaveValue(id)
   await fireEvent.click(open)
-  expect(onOpen).toHaveBeenCalledWith(id)
+  expect(onOpen).toHaveBeenCalledWith(id, false)
   expect(request).toHaveBeenCalledOnce()
   await fireEvent.input(identifier, { target: { value: "different" } })
   expect(
@@ -113,7 +110,7 @@ test.each([200, 503])(
     expect(onOpen).not.toHaveBeenCalled()
     request.mockResolvedValueOnce(new Response("Created", { status: 201 }))
     await submit()
-    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(id))
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(id, true))
     expect(request).toHaveBeenCalledTimes(2)
   }
 )

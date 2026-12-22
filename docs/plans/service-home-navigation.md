@@ -42,13 +42,13 @@ Limit changes to Service Home in `src/entry/` and affected tests. Preserve serve
 
 ### Make management tools easy to find · behavior · C7a, C7b, T7, C8a, C8b, C8c, T8
 
-- [ ] C7a [frontend] In `Discussions.svelte` remove detail identifiers. Place a labelled, keyboard-operable disclosure beside each permitted row link, outside the link. Retain the existing `canCreate` guard. AC7 → T7.
-- [ ] C7b [frontend] Reuse `DiscussionIdentifier.svelte`, its `copy` fallback, escaped snippet and Connect link for both entry points. AC7 → T7, T8.
-- [ ] T7 [components] Verify row actions never open the thread. Check the right ID and snippet, clipboard denial, late completions after switching rows, absent controls for moderators and a clean ordinary conversation. AC7.
-- [ ] C8a [frontend] Apply the approved description in `ServiceHome.svelte` using existing permissions. Retain browsing and moderation wording for viewers without creation access. AC8 → T8.
-- [ ] C8b [frontend] Move the guarded `CreateDiscussion.svelte` entry beside the listing heading as a secondary button. Preserve form validation and duplicate recovery. AC8 → T8.
-- [ ] C8c [frontend] Distinguish confirmed 201 creation from **Open existing discussion** in `CreateDiscussion.create` and `Discussions.openNewTopic`. Scope the confirmation to that discussion and viewer. Clear on dismissal, departure, reload or access change. AC7 → T8.
-- [ ] T8 [components] Test owner, admin and moderator views, invalid input, pending and denied requests. Create under a nonmatching filter. Verify automatic opening, immediate setup, dismissal and clean re-entry. Opening a duplicate must never signal creation. AC7, AC8.
+- [x] C7a [frontend] In `Discussions.svelte` remove detail identifiers. Place a labelled, keyboard-operable disclosure beside each permitted row link, outside the link. Retain the existing `canCreate` guard. AC7 → T7.
+- [x] C7b [frontend] Reuse `DiscussionIdentifier.svelte`, its `copy` fallback, escaped snippet and Connect link for both entry points. AC7 → T7, T8.
+- [x] T7 [components] Verify row actions never open the thread. Check the right ID and snippet, clipboard denial, late completions after switching rows, absent controls for moderators and a clean ordinary conversation. AC7.
+- [x] C8a [frontend] Apply the approved description in `ServiceHome.svelte` using existing permissions. Retain browsing and moderation wording for viewers without creation access. AC8 → T8.
+- [x] C8b [frontend] Move the guarded `CreateDiscussion.svelte` entry beside the listing heading as a secondary button. Preserve form validation and duplicate recovery. AC8 → T8.
+- [x] C8c [frontend] Distinguish confirmed 201 creation from **Open existing discussion** in `CreateDiscussion.create` and `Discussions.openNewTopic`. Scope the confirmation to that discussion and viewer. Clear on dismissal, departure, reload or access change. AC7 → T8.
+- [x] T8 [components] Test owner, admin and moderator views, invalid input, pending and denied requests. Create under a nonmatching filter. Verify automatic opening, immediate setup, dismissal and clean re-entry. Opening a duplicate must never signal creation. AC7, AC8.
 
 ### Verify and hand over the candidate · mechanical · T9, T10, V1, V2, V3, G1
 

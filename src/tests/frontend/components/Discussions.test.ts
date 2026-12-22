@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
 import { beforeEach, afterEach, expect, test, vi } from "vitest"
 import { tick } from "svelte"
-import { getOneDiscussion, createNewTopic } from "../../../apiClient"
+import {
+  apiRequest,
+  getOneDiscussion,
+  createNewTopic,
+} from "../../../apiClient"
 import { getTopicPage, type TopicPage } from "../../../entry/topic-browser"
 import Discussions from "../../../entry/Discussions.svelte"
 import { createAuthService } from "../../../lib/auth-service"
@@ -11,6 +15,7 @@ vi.mock("../../../apiClient", async orig => ({
   ...(await orig<typeof import("../../../apiClient")>()),
   getOneDiscussion: vi.fn(),
   createNewTopic: vi.fn(),
+  apiRequest: vi.fn(),
 }))
 vi.mock("../../../entry/topic-browser", () => ({ getTopicPage: vi.fn() }))
 
@@ -82,6 +87,7 @@ test("shows summary metadata and keeps search, sort, page, scroll and focus afte
   expect(screen.getByText("Locked")).toBeVisible()
   expect(screen.getByText("Untitled discussion")).toBeVisible()
   expect(screen.queryByText("Create discussion")).toBeNull()
+  expect(screen.queryByRole("button", { name: /Manage / })).toBeNull()
   expect(get).not.toHaveBeenCalled()
   expect(list).toHaveBeenLastCalledWith({
     q: "",
@@ -186,19 +192,77 @@ test("an older result cannot replace a newer sort or its error", async () => {
   await fireEvent.click(screen.getByRole("button", { name: "Try again" }))
   expect(await screen.findByText("similar")).toBeVisible()
 })
-test("administrator can create and copy, moderators cannot", async () => {
-  const { rerender } = open("#discussions", {
-    ...moderator,
-    privilege: 2,
-    isAdmin: true,
-  })
-  await screen.findByText("Create discussion", { selector: "summary" })
+const admin = { ...moderator, privilege: 2, isAdmin: true }
+const button = (name: string | RegExp) => screen.getByRole("button", { name })
+
+test("keeps setup in the correct listing row and ignores a late clipboard result", async () => {
+  const pending = Promise.withResolvers<void>()
+  const writeText = vi.fn().mockReturnValueOnce(pending.promise)
+  vi.stubGlobal("navigator", { clipboard: { writeText } })
+  const { rerender } = open("#discussions", admin)
+  await screen.findByText("similar")
+  expect(button("Create discussion")).toBeVisible()
+  expect(button(/Manage .*similar/).closest("a")).toBeNull()
+  await fireEvent.click(button(/Manage .*similar/))
+  expect(screen.getByText("Use on website")).toBeVisible()
+  expect(screen.getByLabelText("Discussion identifier")).toHaveValue("similar")
+  await fireEvent.click(button("Copy identifier"))
+  expect(writeText).toHaveBeenCalledWith("similar")
+  await fireEvent.click(button(/Manage .*untitled/))
+  pending.resolve()
+  await tick()
+  expect(screen.getByLabelText("Discussion identifier")).toHaveValue("untitled")
+  expect(screen.queryByText("Identifier copied.")).toBeNull()
+  expect(get).not.toHaveBeenCalled()
   await rerender({ hash: "#discussions/books" })
-  expect(
-    await screen.findByRole("button", { name: "Copy identifier" })
-  ).toBeVisible()
-  expect(screen.getByLabelText("Discussion identifier")).toHaveValue("books")
+  await screen.findByText("No comments yet.")
+  expect(screen.queryByText("books")).toBeNull()
+  expect(screen.queryByText("Copy identifier")).toBeNull()
+  expect(screen.queryByText("Use on website")).toBeNull()
 })
+
+test.each([201, 409])(
+  "offers immediate setup only after a confirmed creation (%s)",
+  async status => {
+    const { rerender } = open("#discussions", admin)
+    await screen.findByText("similar")
+    await fireEvent.input(screen.getByRole("searchbox"), {
+      target: { value: "another" },
+    })
+    await fireEvent.click(button("Search"))
+    vi.mocked(apiRequest).mockResolvedValueOnce(
+      new Response("Result", { status })
+    )
+    await fireEvent.click(button("Create discussion"))
+    const title = screen.getByLabelText("Discussion title")
+    expect(title).toHaveFocus()
+    await fireEvent.input(title, { target: { value: summary.title } })
+    await fireEvent.input(screen.getByLabelText("Discussion identifier"), {
+      target: { value: "books" },
+    })
+    await fireEvent.submit(title.closest("form")!)
+    if (status === 409)
+      await fireEvent.click(await screen.findByText("Open existing discussion"))
+    await waitFor(() => expect(location.hash).toBe("#discussions/books"))
+    await rerender({ hash: location.hash })
+    await screen.findByText("No comments yet.")
+    if (status === 201) {
+      expect(screen.getByText("Use on website")).toBeVisible()
+      expect(screen.getByLabelText("Discussion identifier")).toHaveValue(
+        "books"
+      )
+      await fireEvent.click(button("Dismiss"))
+      expect(screen.queryByText("Use on website")).toBeNull()
+    }
+    expect(screen.queryByText("Copy identifier")).toBeNull()
+    await rerender({ hash: "#discussions" })
+    expect(screen.getByRole("searchbox")).toHaveValue("another")
+    await rerender({ hash: "#discussions/books" })
+    await screen.findByText("No comments yet.")
+    expect(screen.queryByText("Use on website")).toBeNull()
+    expect(apiRequest).toHaveBeenCalledOnce()
+  }
+)
 test("a permission denial triggers a viewer check and clears results", async () => {
   list.mockResolvedValueOnce(first).mockRejectedValueOnce({ status: 403 })
   open()

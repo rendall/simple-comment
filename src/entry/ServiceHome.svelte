@@ -264,7 +264,11 @@
               {#each destinations as item}
                 <a href={item.hash} aria-label={item.title}>
                   <span><svelte:component this={item.icon} size={24} /></span>
-                  <span class="destination"><strong>{item.title}</strong><small>{item.description}</small></span>
+                  <span class="destination">
+                    <strong>{item.title}</strong>
+                    <small>{administrator && item.hash === "#discussions"
+                      ? "Find, create and moderate discussions." : item.description}</small>
+                  </span>
                   <ArrowRight size={20} />
                 </a>
               {/each}
