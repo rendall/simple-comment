@@ -1,38 +1,77 @@
-# Markdown-only local and hosted validation
+# Engineering validation and release readiness
 
-[Issue #380](https://github.com/rendall/simple-comment/issues/380) · [Executable checklist](markdown-only-validation-checklist.md) · [Original proposal](https://github.com/rendall/simple-comment/blob/a522d7989862209f28094e2ec419a233e7b9f850/docs/plans/markdown-only-validation.md)
+[Issue #380](https://github.com/rendall/simple-comment/issues/380) · [PR #549](https://github.com/rendall/simple-comment/pull/549) · [Executable checklist](markdown-only-validation-checklist.md) · [Production filtering and staging in #550](https://github.com/rendall/simple-comment/pull/550)
 
-The maintainer authorized focused implementation and PRs in December 2026. Protection and provider settings require separate approval. This revises the proposal to cover both shipped directories and to resolve the missing checks identified in [#366](https://github.com/rendall/simple-comment/issues/366).
+**For review.** The maintainer approved deliberate staging and the pre-merge release decision. This plan and its checklist await review. Implementation, settings changes and merges require separate authorization. The [previous plan](https://github.com/rendall/simple-comment/blob/406bc9e/docs/plans/markdown-only-validation.md) and [December evidence](https://github.com/rendall/simple-comment/issues/380#issuecomment-7910920599) cover the existing PR, including the preview gate proposed for removal.
 
 ## Goal and scope
 
-Give guide edits fast feedback and a complete PR decision. Preserve full validation and deployment evidence for application changes. Keep CodeQL independent. Netlify filtering, live configuration and operator rebuilds belong to #366.
+Give every engineering PR a conclusive GitHub Actions result appropriate to its changes, independent of Netlify. Promote a stable candidate when hosted verification is warranted. Since merging into `master` can deploy immediately, decide release readiness **before merge**.
 
-## Audit and acceptance criteria
+Keep local parity, the shared classifier, application checks, existing budgets and independent CodeQL. Update the PR template and contributor guidance. Use existing review conventions for product acceptance. No automatic release gate, provider polling, deployment orchestration or new service. #550 owns Netlify settings, operator guidance and published-revision filtering. The changes remain independently reviewable.
 
-1. **AC1 · Comparison.** At `ae790dc`, 211 of 220 tracked Markdown files live in `docs/`. Six named root guides and the PR template are also repository-only. The Vite public tree includes `src/static/img/showcase/README.md`. The unconfigured build copies `src/deployment-pages/installation-assistant/vendor/README.md` along with the entire assistant. Reviewed build scripts, frontend, Functions and test inputs. Allow only the [audited locations](../../scripts/classify-markdown-changes.mjs). Both sides of every move must qualify. Reject unusual modes, unknown inputs, empty comparisons, missing, shallow or divergent history and comparison errors. A new build input must narrow the allowlist in the same change.
-2. **AC2 · Validation.** Compare the clean committed tree to the current ancestor base. GitHub reads the classifier from the event base and verifies both merge parents and the head tree. An absent base classifier selects full validation, including this implementation PR. Run pinned Prettier 3.8.1 and Markdownlint 0.42.2 with existing rules and an isolated npm lock under Node 24.23.0. Use literal filenames, including under `docs/`, and no application dependencies for this path. Full runs retain all application steps plus routing fixtures.
-3. **AC3 · Required result.** Every PR to master enters the workflow. The legacy aggregate accepts only successful quality with explicitly classified Markdown and both application jobs skipped, or full validation with all three jobs successful. The final `deployment-gate` runs even after failure. Successful Markdown needs no provider callback. Full requires successful validation and authenticated provider results on the PR head. Missing results time out, lookup errors fail and ambiguous results block. Rerun the gate after a late provider result or redeploy. A completed Actions job is a snapshot and cannot continuously observe subsequent redeploys.
+## Acceptance criteria
+
+### AC1 · Compare the entire PR
+
+Use the current target branch as the base. Compare the clean committed tree across the full base-to-head range. On GitHub, read the [classifier](../../scripts/classify-markdown-changes.mjs) from the event base and verify the test merge parents and tree against the recorded base and head. For a missing classifier, dirty tree, missing or divergent history, empty diff, unusual file mode or comparison error, require full validation.
+
+At `ae790dc`, the eligible set included 211 Markdown files under `docs/`, six named root files and `.github/PULL_REQUEST_TEMPLATE.md`. Only ordinary non-executable Markdown at audited locations qualifies. Count additions, deletions and both sides of moves. Always validate shipped assets, including `src/static/` and `src/deployment-pages/installation-assistant/`, visible copy, dependencies, configuration, scripts and mixed or unknown files in full. Narrow the classifier and fixtures with any new build input.
+
+### AC2 · Keep local and hosted validation aligned
+
+Use the locked Prettier and Markdownlint checks on literal surviving filenames, including guides ignored by repository-wide formatting. A deletion-only change validates the comparison and reports zero surviving files. Review removed references manually. No application install, build or tests on this path. Full runs retain installation, routing fixtures, lint, formatting, type checks, production build, budgets and test suites.
+
+Refresh the intended base before `yarn run ci:local`. Use `--base origin/<target>` on intermediate PRs and `--full` when needed. A guide-only child PR may qualify even when the parent integration branch contains application changes. Reclassify the complete integration PR against `master`.
+
+### AC3 · One engineering result
+
+Use `pull_request` across target branches in [the PR workflow](../../.github/workflows/netlify-api-test.yml). Removing the master-only filter covers integration branches without maintaining a branch list or adding a duplicate push workflow. Avoid workflow-level path filters and skip directives. After retargeting, hold integration until a fresh result covers the actual base and head. A previous check on the same head alone is insufficient. The [#533](https://github.com/rendall/simple-comment/pull/533) integration branch at `d747464` still has a master-only workflow. Confirm availability on older bases and coordinate any update with the maintainer. Record missing coverage separately from local results.
+
+Keep `test-netlify-functions` as the final engineering result. Run it even after upstream failures. Accept exactly these combinations.
+
+| Path                                  | Quality                           | Build                 | Tests                 |
+| ------------------------------------- | --------------------------------- | --------------------- | --------------------- |
+| Verified Markdown                     | Success including document checks | Intentionally skipped | Intentionally skipped |
+| Full, including uncertain comparisons | Success                           | Success               | Success               |
+
+Failures, cancellations, unexpected skips and missing or unknown results cannot pass. Remove `deployment-gate`, `scripts/preview-gate.mjs`, provider-specific tests and check/status read permissions. Neither path waits for Netlify. A green check establishes engineering validation only.
+
+### AC4 · Record release readiness before merging into master
+
+Use a short PR section. The tech lead records the risk assessment and either the staging evidence or the reason for omitting staging. Consider any earlier unpublished code that this release might publish. The maintainer reviews the applicable evidence before authorizing release. GitHub will enforce engineering checks. Reviewers must enforce this release decision.
+
+| Change                                                   | Evidence expected                              |
+| -------------------------------------------------------- | ---------------------------------------------- |
+| Repository-only guides                                   | Document checks and reference review           |
+| Internal refactoring or tests                            | Engineering verification                       |
+| Small, low-risk runtime correction                       | Focused checks and a reasoned staging decision |
+| User-facing feature                                      | Staging product acceptance                     |
+| Authentication, security, database or deployment changes | Relevant hosted verification                   |
+
+For overlapping risks, cover each applicable outcome. Required hosted work remains pending during an outage.
+
+1. Link the engineering result, reviewed head and target, independent review and risk decision. Review changes to CI or decision scripts independently of their own green result.
+2. Where staged, record the accepted commit and Git tree, deploy ID, immutable deploy URL, relevant configuration differences, tests and acceptance. Keep sensitive values out of the PR.
+3. Compare the accepted tree with the prospective merge tree on the current base. A squash can change the SHA while preserving content. Inspect differing paths and external inputs. Retain unaffected evidence for a guide typo. Reverify material changes and renew affected acceptance. Reconcile again if the base or head changes.
+4. Record the maintainer's decision and outstanding blockers. Hold the merge if evidence is missing, stale or unsuccessful. After merge, check the resulting tree and actual publication or intended skip. Smoke-test a published release.
 
 ## Settings proposal
 
-Read-only inspection of [master](https://github.com/rendall/simple-comment/branches) via `GET /repos/rendall/simple-comment/branches/master` confirmed protection for non-admins. No additional branch rules were returned. The admin endpoint returned 403. Preserve the existing strictness, review, bypass and other settings. Have the administrator snapshot them before rollout.
+Read-only inspection of `master` at `ae790dc` confirmed four required contexts for non-admins. No additional branch rules were returned. The earlier administrative query returned HTTP 403. The administrator must snapshot current settings and review the exact delta separately. Preserve other protections, review rules, bypasses and strictness.
 
-| Required context on master | App ID                 | Proposed change |
-| -------------------------- | ---------------------- | --------------- |
-| test-netlify-functions     | 15368 (GitHub Actions) | Keep            |
-| deployment-gate            | 15368 (GitHub Actions) | Add first       |
-| deploy/netlify             | 13473 (Netlify)        | Remove last     |
-| Header rules               | 13473 (Netlify)        | Remove last     |
-| Redirect rules             | 13473 (Netlify)        | Remove last     |
+| Context                  | Source app           | Proposed action                        |
+| ------------------------ | -------------------- | -------------------------------------- |
+| `test-netlify-functions` | GitHub Actions 15368 | Keep required                          |
+| `deployment-gate`        | GitHub Actions 15368 | Never add                              |
+| `deploy/netlify`         | Netlify 13473        | Remove together with both rules checks |
+| `Header rules`           | Netlify 13473        | Remove                                 |
+| `Redirect rules`         | Netlify 13473        | Remove                                 |
 
-The read-only gate checks the latest deploy status from Netlify bot 40209326, the exact preview URL for this PR, and two completed Netlify app checks from the same project and deploy ID. Only success or the specific neutral no-rules outcome is valid for rule checks. The pending status URL ties results to the deploy when available. For manual retries, rule checks must post after the previous final status. Reject truncated evidence. The site identity is specific to this repository. Fork operators need to adapt it before requiring the gate.
-
-1. Keep all existing requirements and filtering disabled through the outage. A temporary merge exception requires a separate maintainer decision. The old requirements can block these PRs. After reset, land the reviewed workflow with native checks passing. Test the application and docs paths under the existing requirements on fresh PRs. Avoid copied skip directives in PR titles and squash messages.
-2. Before replacing independent checks, protect the Actions definition and decision scripts against unreviewed changes. Require trusted owner review for `.github/workflows/**`, `.github/CODEOWNERS` and `scripts/**` (proposed owner `@rendall`, subject to maintainer review of self-approval constraints). App binding alone cannot distinguish jobs defined by different workflows. If trusted review cannot be enforced, retain native requirements. Add the new Actions context alongside the four current requirements. Verify green and blocking outcomes on current heads including the hosted checklist.
-3. Only after approval and proof, remove the three raw Netlify requirements together. Leave the integration enabled. Require both Actions contexts. Enable #366 filtering last. Update outstanding PRs to the reviewed base before relying on the new checks.
-4. **Rollback.** Disable the Netlify ignore opt-ins, restore all three app-bound Netlify contexts before removing the new gate, retain the legacy aggregate, refresh missing previews and verify the saved settings. Revert the workflow only after restoring protection. Keep merges blocked if the provider is unavailable.
+1. Keep all existing checks during review and the reported December outage. A temporary exception would require a separate maintainer decision. Verify the revised workflow, review process and staging handoff under the existing protections. Where the workflow must land first, require current checks and release approval for that merge.
+2. After proof and separate settings approval, pause merges. Remove the three Netlify requirements together before #550 disables automatic previews. Confirm successful and blocking PR results without provider callbacks. Confirm the reviewer holds a release with a missing decision even when automated checks pass. Resume only after verification.
+3. **Rollback.** Pause merges. Restore automatic previews with #550 and obtain fresh results. Restore the three Netlify contexts with their original app bindings, keep the engineering check and verify the snapshot before resuming. Keep merges blocked if the provider is unavailable.
 
 ## Verification and closeout
 
-Run the [checklist](markdown-only-validation-checklist.md) with disposable Git histories, controlled GitHub responses and full CI. The maintainer owns settings and post-reset acceptance. Keep these records active until observed hosted results are linked. The reported allowance reset is January 1, 2027. Neither a local fixture nor a successful validation aggregate proves deployment.
+Engineering records local and Actions evidence on #380. The maintainer owns release approval, protection changes and hosted acceptance with #366. Recheck availability after the expected January 1, 2027 reset. December preview successes do not confirm allowance recovery. Record quota refusals as external blockers. Keep the [checklist](markdown-only-validation-checklist.md) active through observed acceptance.
