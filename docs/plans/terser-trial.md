@@ -1,0 +1,32 @@
+# Trial Terser for production JavaScript
+
+[#530 budget review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7966488454) · [#533 at `dbe008c`](https://github.com/rendall/simple-comment/commit/dbe008ce87167d116a67440938673ec8464c609c) · [Earlier measurements](../performance-service-home-widget.md) · [Approval sequence](../norms/plan.md#approval-sequence)
+
+**Proposed by Aura · 22 December 2026.** Nora recommends the trial. The maintainer decides dependency adoption and budgets separately.
+
+## Goal and intent
+
+Find out whether Vite’s standard Terser minifier can recover the original widget budgets while preserving functionality and responsiveness. The isolated `9bb18d8` probe saved 5,204 initial and 6,102 combined gzip bytes. Median local frontend build time rose from 9.57 to 15.65 seconds. Verify the trade-off on the current F31/F32 source before making a permanent decision.
+
+## Scope and safeguards
+
+Limit the trial to Vite’s default production JavaScript builds for the widget and Home. Propose `terser` 5.51.4 as an exact direct development dependency, matching the current Webpack resolution and Vite 6.4.5’s optional peer range. Retain esbuild for CSS, current JS and CSS targets, normal source maps and default safe minifier settings. Preserve custom config ownership, other modes, Webpack, API routing, permissions and privacy.
+
+Exclude application rewrites, syntax target changes, extra splitting, CSS cleanup, new infrastructure and other optimizations. Keep the [temporary limits](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533) enforced. No production, shared settings or master changes. A failed trial leaves the current esbuild build in place.
+
+## Acceptance criteria and validation
+
+| ID | Outcome and evidence |
+| --- | --- |
+| AC1 | Clean frozen installs work with Node 24.23.0 and Yarn 1.22.22 using both CI and Netlify’s production environment with `--production=false`. Confirm direct resolution and review the lockfile, license and dependency changes. Repeat clean production builds from the same inputs yield identical runtime bytes, chunk names and maps under matched paths. Explain any path-only differences across roots. |
+| AC2 | Compare manifests, source maps and browser requests. Keep separate Home and widget graphs, one initial widget JS request, deferred Markdown, existing public paths, unchanged CSS and targets. Empty topics avoid the parser. Formatted content loads it on demand. No Home-only code or release request reaches the widget. |
+| AC3 | For both entries and the deferred chunk, resolve the emitted map links, trace representative generated positions back to the right sources and compare retained license notices with the baseline. Verify the [documented custom sites](../DEVELOPMENT.md#customizing-your-server-site), extension, replacement and explicit minifier overrides. Check development, watch and preview behavior. A broken custom config must still fail visibly. |
+| AC4 | Exercise compiled artifacts with existing local fixtures in explicit and automatic API modes. Check signed-out startup, sign-in, posting, Markdown, reply input and cancellation, and one representative moderation flow with correct visibility. Verify Home creation and review under F31/F32. Compare the [HTTPS CSP matrix](../CSP_TESTING.md#baseline-matrix) by profile with the accepted baseline. Preserve the ten passing profiles and report the five known gaps separately. Any new violation or functional regression blocks adoption. |
+| AC5 | Record matched raw/gzip bytes, Home entry size and repeated frontend build times. Run the existing asset reporter and compare with the original limits of 228,000/74,000 initial and 332,000/117,000 combined raw/gzip bytes in both API modes. Preserve the live branch gate. Any miss goes back to the maintainer with the measured gap. |
+| AC6 | Use [paired browser diagnostics](../PERFORMANCE.md#compare-production-revisions) with ten alternating matched iterations on empty and 20-comment discussions. Report sample spread and paired medians for first readable content, Markdown, Reply readiness, host blocking and traffic. Include actual typing. Investigate repeatable slowdowns against same-build variability. Unresolved material regressions or inconclusive evidence preclude a positive recommendation. |
+
+## Decision and handoff
+
+The engineering report will identify revisions, toolchain, raw evidence, limitations and the build-time cost. Reuse earlier acceptance for unchanged behavior. Require applicable local CI, focused review and available PR checks. If the trial passes, recommend restoring the original limits. The maintainer must approve adoption and the final budget values before they take effect.
+
+Coordinate one promotion of the reviewed candidate with the [existing staging assignment](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669). Confirm slot release, exact revision and tree, deploy ID and immutable URL. The maintainer and PM check the built widget and Home plus [F31 and F32](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384) together. Preserve `9bb18d8` until handoff. Keep unperformed hosted checks open on #530. Archive the approved documents after acceptance. #533 requires a separate release decision.
