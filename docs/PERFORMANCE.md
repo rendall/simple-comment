@@ -442,4 +442,6 @@ On 22 December 2026 the maintainer authorized a [temporary exception and joint r
 | Combined raw | 332,000 | 332,000 |
 | Combined gzip | 117,000 | 117,500 |
 
+The [widget investigation](performance-service-home-widget.md) traces the growth through the accepted revision and compares local options for the joint review.
+
 These limits apply only during #533 refinement. The exception expires at the joint performance review after Parts A and B. Restore the prior limits or record and enforce an explicitly approved replacement before merging #533 into master.
