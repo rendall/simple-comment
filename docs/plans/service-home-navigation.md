@@ -36,9 +36,9 @@ Limit changes to Service Home in `src/entry/` and affected tests. Preserve serve
 
 ### Keep review controls reachable · behavior · C1a, C1b, T1
 
-- [ ] C1a [frontend] In `ReviewComments.svelte` keep `open`, `next` and `restore` authoritative. Place Back, title, Next and advancement feedback together above the full thread. Preserve direct-link recovery without inventing a missing queue cursor. AC1 → T1.
-- [ ] C1b [frontend] Keep the review bar sticky in the existing scroll container. In `Conversation.markSelection` allow for its rendered height before the initial jump. Preserve highlighting without jumping on refresh. AC1 → T9.
-- [ ] T1 [components] Extend ReviewComments and Conversation tests for filtered ordering, approval before Next, page boundaries, missing targets, pending, failure, retry and queue end. Check title and highlight follow selection. Verify Back restores the original queue, focus and position. AC1, AC6.
+- [x] C1a [frontend] In `ReviewComments.svelte` keep `open`, `next` and `restore` authoritative. Place Back, title, Next and advancement feedback together above the full thread. Preserve direct-link recovery without inventing a missing queue cursor. AC1 → T1.
+- [x] C1b [frontend] Keep the review bar sticky in the existing scroll container. In `Conversation.markSelection` allow for its rendered height before the initial jump. Preserve highlighting without jumping on refresh. AC1 → T9.
+- [x] T1 [components] Extend ReviewComments and Conversation tests for filtered ordering, approval before Next, page boundaries, missing targets, pending, failure, retry and queue end. Check title and highlight follow selection. Verify Back restores the original queue, focus and position. AC1, AC6.
 
 ### Make management tools easy to find · behavior · C7a, C7b, T7, C8a, C8b, C8c, T8
 

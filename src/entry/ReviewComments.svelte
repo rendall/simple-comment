@@ -299,23 +299,26 @@
     {/if}
   </div>
 {:else}
-  <div class="actions">
+  {#snippet navigation()}
     {#if selected}
-      <button on:click={next} disabled={phase === "advancing" || posting}>
+      <button class="next" on:click={next} disabled={phase === "advancing" || posting}>
         {phase === "advancing" ? "Loading next comment…" : "Next review item"}
       </button>
     {/if}
-  </div>
-  {#if error}<p role="alert">{error}</p>{/if}
-  {#if status}<p role="status">{status}</p>{/if}
+    {#if error}<p class="feedback" role="alert">{error}</p>{/if}
+    {#if status}<p class="feedback" role="status">{status}</p>{/if}
+  {/snippet}
   {#if context}
     {#key hash}
       <Conversation {authService} {currentUser} {viewerRevision} {getViewerRevision}
-        bind:draft bind:posting discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}/>
+        bind:draft bind:posting discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}>
+        <svelte:fragment slot="navigation">{@render navigation()}</svelte:fragment>
+      </Conversation>
     {/key}
   {:else}
     <Breadcrumbs parent="review" />
     <h1 tabindex="-1">Discussion unavailable</h1>
+    {@render navigation()}
     <p role="alert">This discussion is unavailable. Return to the review list to check the comment.</p>
     {#if selected && !selected.topic}
       <p class="text" dir="auto">{selected.text}</p>
@@ -364,7 +367,8 @@
   button.primary { color: white; background: #136ac2; border-color: #136ac2; }
   button.primary:hover:enabled { background: #0e559f; }
   button:disabled { opacity: 0.65; cursor: default; }
-  a { color: #125fae; text-underline-offset: 0.2em; }
+  .next { max-width: 46vw; font-size: 0.95rem; padding-inline: 0.65rem; }
+  .feedback { grid-column: 1 / -1; margin: 0.3rem 0 0; font-size: 0.95rem; }
   .count, .meta, bdi { color: #49627c; font-size: 0.95rem; }
   .meta { justify-content: space-between; gap: 0.5rem; }
   .actions button { display: inline-flex; gap: 0.4rem; align-items: center; }

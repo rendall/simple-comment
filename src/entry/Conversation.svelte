@@ -24,6 +24,8 @@
 
   let panel: HTMLElement
   let heading: HTMLHeadingElement
+  let header: HTMLElement
+  let headerWidth: number
   let discussion: Discussion | undefined
   let comments: Comment[] = []
   let showReply = ""
@@ -55,6 +57,18 @@
     onAccessLost()
   })
 
+  const reveal = (row: HTMLElement) => {
+    row.style.scrollMarginTop = header.offsetHeight + 12 + "px"
+    row.scrollIntoView?.({ block: "start" })
+  }
+
+  // Reflow above a deep link can move it off screen on rotation. Never
+  // follow a selection after the reader moves focus to a control or draft.
+  $: if (headerWidth && commentId) {
+    const focused = panel?.querySelector<HTMLElement>('li[aria-current="true"]:focus')
+    if (focused) reveal(focused)
+  }
+
   const markSelection = async () => {
     await tick()
     if (!active || viewerRevision !== getViewerRevision() || !commentId) return
@@ -68,7 +82,7 @@
     row.tabIndex = -1
     if (initialFocus) {
       row.focus({ preventScroll: true })
-      row.scrollIntoView?.({ block: "start" })
+      reveal(row)
       initialFocus = false
     }
   }
@@ -151,10 +165,14 @@
 </script>
 
 <section class="conversation" bind:this={panel}>
-  <Breadcrumbs parent={commentId ? "review" : "discussions"} />
-  <h1 dir="auto" tabindex="-1" bind:this={heading}>
-    {discussion ? discussion.title || "Untitled discussion" : loading ? "Discussion" : "Discussion unavailable"}
-  </h1>
+  <section bind:this={header} bind:clientWidth={headerWidth} class:review-bar={!!commentId}
+    aria-label={commentId ? "Review navigation" : undefined}>
+    <Breadcrumbs parent={commentId ? "review" : "discussions"} />
+    <h1 dir="auto" tabindex="-1" bind:this={heading} title={discussion?.title}>
+      {discussion ? discussion.title || "Untitled discussion" : loading ? "Discussion" : "Discussion unavailable"}
+    </h1>
+    <slot name="navigation" />
+  </section>
   {#if discussion}
     <slot />
   {/if}
@@ -212,8 +230,30 @@
   }
   .conversation .simple-comment { width: 100%; background: white; }
   .conversation .simple-comment-discussion { margin: 1rem 0; }
-  .conversation :global(li.comment[aria-current="true"]) {
-    scroll-margin-top: 1.5rem;
+  .review-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding-block: 0.45rem 0.65rem;
+    background: white;
+    border-bottom: 1px solid #d5e5f4;
+  }
+  .review-bar :global(nav) {
+    grid-column: 1 / -1;
+    margin-bottom: 0.25rem;
+  }
+  .conversation .review-bar h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .conversation :global(li.comment[aria-current="true"] > .comment-body) {
     background: #edf6ff;

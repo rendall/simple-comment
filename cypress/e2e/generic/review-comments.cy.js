@@ -83,6 +83,13 @@ describe("Review comments in Service Home", () => {
     cy.wait("@discussion")
     cy.get("#parent #review-item").should("have.attr", "aria-current", "true")
     cy.get("#review-item #child").should("contain", "A reply")
+    cy.get('[aria-label="Review navigation"]')
+      .should("have.css", "position", "sticky")
+      .within(() => {
+        cy.get("h1").should("have.text", "A moderated discussion")
+        cy.contains("a", "Back to Review comments").should("be.visible")
+        cy.contains("button", "Next review item").should("be.visible")
+      })
     cy.go("back")
     cy.wait("@held")
     cy.get("article").should("be.focused")
