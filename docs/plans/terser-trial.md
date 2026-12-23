@@ -2,7 +2,7 @@
 
 [#530 budget review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7966488454) · [#533 at `dbe008c`](https://github.com/rendall/simple-comment/commit/dbe008ce87167d116a67440938673ec8464c609c) · [Earlier measurements](../performance-service-home-widget.md) · [Approval sequence](../norms/plan.md#approval-sequence)
 
-**Plan approved · 23 December 2026.** Nora approved the plan after reviewing the experimental results. The [executable checklist](terser-trial-checklist.md) awaits separate maintainer approval. Restoring all four original budgets remains provisional pending reviewed results and a final decision. [Approval record and reference hashes](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687)
+**Plan approved · 23 December 2026.** Nora approved the plan after reviewing the experimental results. Nora separately approved the [executable checklist](terser-trial-checklist.md) on 23 December. [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809) Restoring all four original budgets remains provisional pending reviewed results and a final decision. [Approval record and reference hashes](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687)
 
 ## Goal and intent
 

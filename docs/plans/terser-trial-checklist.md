@@ -2,16 +2,18 @@
 
 [Approved plan](terser-trial.md) · [Approval, reference hashes and post-1.0 findings](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) · [Decision and handoff](terser-trial.md#decision-and-handoff)
 
-**For separate maintainer review.** Target `530-umbrella-complete-service-home-for-10` (#533). Record the candidate SHA, evidence and exceptions against each ID. Keep the temporary gate enforced. Do not change production, shared settings or master.
+**Approved for implementation · 23 December 2026.** [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809). Target `530-umbrella-complete-service-home-for-10` (#533). Record the candidate SHA, evidence and exceptions against each ID. Keep the temporary gate enforced. Do not change production, shared settings or master.
 
 ## 1. Make production minification reproducible
 
 Mechanical · T01, C01, T02, T03. Establish a clean baseline and a reproducible installation.
 
-- [ ] T01 `[baseline]` Verify the working tree and #533 head against `dbe008c`. Record any intervening changes affecting builds or fixtures. Confirm Node 24.23.0, Yarn 1.22.22 and the reporter’s zlib version. **AC1, AC5**
-- [ ] C01 `[dependencies]` Pin `terser` 5.51.4 in `package.json` devDependencies and update only the necessary Yarn 1 lock entries in `yarn.lock`. **AC1 → T02, T03**
-- [ ] T02 `[dependencies]` Review the dependency diff, integrity, BSD-2-Clause license and Vite peer range. Confirm the existing Webpack resolution and absence of new runtime dependencies. **AC1**
-- [ ] T03 `[install]` In separate clean directories, run `yarn install --frozen-lockfile --production=false` under CI and under `NODE_ENV=production` as configured for Netlify. Verify direct 5.51.4 resolution and unchanged lockfiles in both. **AC1**
+- [x] T01 `[baseline]` Verify the working tree and #533 head against `dbe008c`. Record any intervening changes affecting builds or fixtures. Confirm Node 24.23.0, Yarn 1.22.22 and the reporter’s zlib version. **AC1, AC5**
+- [x] C01 `[dependencies]` Pin `terser` 5.51.4 in `package.json` devDependencies and update only the necessary Yarn 1 lock entries in `yarn.lock`. **AC1 → T02, T03**
+- [x] T02 `[dependencies]` Review the dependency diff, integrity, BSD-2-Clause license and Vite peer range. Confirm the existing Webpack resolution and absence of new runtime dependencies. **AC1**
+- [x] T03 `[install]` In separate clean directories, run `yarn install --frozen-lockfile --production=false` under CI and under `NODE_ENV=production` as configured for Netlify. Verify direct 5.51.4 resolution and unchanged lockfiles in both. **AC1**
+
+**Installation evidence.** The #533 head matched `dbe008c`. Both fresh installs passed with the pinned toolchain and zlib `1.3.2.1-motley-9f9f52c`. The added selector shares the existing tarball and verified SHA-512. Vite 6.4.5 and terser-webpack-plugin 5.6.1 resolved the same file. Yarn skipped the unchanged optional unix-dgram native module after its Node 24 compilation failed.
 
 ## 2. Verify delivered output
 
