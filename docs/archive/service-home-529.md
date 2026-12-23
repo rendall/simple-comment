@@ -1,5 +1,9 @@
 # Prepare discussions in Service Home
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The [original creation flow](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384) was accepted. [F31](create-discussions-from-titles.md) subsequently replaced manual identifier entry with title-only creation and automatic collision handling. Webpage associations remain separate.
+
 [Issue #529](https://github.com/rendall/simple-comment/issues/529) · [Service Home #530](https://github.com/rendall/simple-comment/issues/530)
 
 The delegated feature-branch lead reviewed and approved this technical plan and then the separate executable checklist on 17 December 2026. Maintainer acceptance and release are pending.
@@ -31,7 +35,7 @@ The acceptance criteria are AC1–AC7 in #529. Test authorization and persistenc
 
 - [x] C03 [docs] Explain manual posting, permission boundaries and embedding in the [creation guide](../create-discussion.md). AC1, AC5, AC6.
 - [x] V01 [integration] Record focused verification, production asset evidence and outstanding release checks with #530. AC1–AC7.
-- [ ] R01 [governance] After acceptance, archive this plan and checklist together, preserve decisions and evidence, repair links and mark complete in the archived copy.
+- [x] R01 [governance] After acceptance, archive this plan and checklist together, preserve decisions and evidence, repair links and mark complete in the archived copy.
 
 ## Verification on 17 December 2026
 

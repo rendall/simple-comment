@@ -1,5 +1,9 @@
 # Discussion summaries for Service Home
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The [cross-review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7791428567) and [acceptance record](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384) cover the bounded listing and discussion reads. Paging relied on engineering evidence. Page associations and activity summaries remained outside this assignment.
+
 Part of [#528](https://github.com/rendall/simple-comment/issues/528) under [#530](https://github.com/rendall/simple-comment/issues/530). The delegated feature-branch lead reviewed and approved this plan first and its executable checklist separately on 17 December 2026. Final maintainer review remains open.
 
 ## Plan
@@ -19,7 +23,7 @@ Extend the existing topic list with an explicit summary view. Preserve the unqua
 ### Mechanical T04–T05
 
 - [x] T04 [delivery] Document the contract and query evidence, check types and formatting, and verify integration with the API reference and independent builds. AC2, AC7.
-- [ ] T05 [governance] After maintainer acceptance archive this plan and checklist together, preserve decisions and evidence, repair affected links and mark closeout only in the archived copy.
+- [x] T05 [governance] After maintainer acceptance archive this plan and checklist together, preserve decisions and evidence, repair affected links and mark closeout only in the archived copy.
 
 ## Verification evidence
 

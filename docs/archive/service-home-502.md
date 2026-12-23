@@ -1,5 +1,9 @@
 # Service Home integration for 1.0
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The [integration record](https://github.com/rendall/simple-comment/issues/530#issuecomment-7791428567) verifies both squash merges in #531 and #532 and the independent reviews (S4). The [original Home acceptance](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384) covers navigation, Test and Help. The subsequent F16 work remains with [#502](https://github.com/rendall/simple-comment/issues/502) and #435.
+
 [Umbrella #530](https://github.com/rendall/simple-comment/issues/530) · [Integration #502](https://github.com/rendall/simple-comment/issues/502)
 
 ## Plan
@@ -20,8 +24,8 @@ Use the issue criteria as the acceptance contract. The API work covers #526 AC1�
 
 ### Mechanical
 
-- [ ] S4 [review] Record both merges and independent review results on [#530](https://github.com/rendall/simple-comment/issues/530) after the UI merge. The integration lead records completion there with remaining acceptance work.
-- [ ] S5 [governance] After final maintainer acceptance archive the plans and checklists together, preserve decisions and evidence, repair links and mark closeout only in the archive.
+- [x] S4 [review] Record both merges and independent review results on [#530](https://github.com/rendall/simple-comment/issues/530) after the UI merge. The integration lead records completion there with remaining acceptance work.
+- [x] S5 [governance] After final maintainer acceptance archive the plans and checklists together, preserve decisions and evidence, repair links and mark closeout only in the archive.
 
 ## Integration evidence on 17 December 2026
 

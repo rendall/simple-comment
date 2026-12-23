@@ -1,5 +1,9 @@
 # Browse discussions in Service Home
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The [accepted walkthrough](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384) covered search, sorting, opening discussions and context restoration. The earlier narrow-screen and paging evidence stands.
+
 [Issue #528](https://github.com/rendall/simple-comment/issues/528) · [Service Home #530](https://github.com/rendall/simple-comment/issues/530)
 
 The delegated integration lead reviewed and approved this technical plan, then reviewed and approved the executable checklist separately for the feature branch on 17 December 2026. Final maintainer acceptance remains open.
@@ -44,4 +48,4 @@ The #241 queue refreshes on return or advance so its server state takes preceden
 
 ### Closeout · mechanical
 
-- [ ] R01 [governance] After maintainer acceptance archive the plan and checklist together, preserve decisions and evidence, repair references and record remaining deferrals.
+- [x] R01 [governance] After maintainer acceptance archive the plan and checklist together, preserve decisions and evidence, repair references and record remaining deferrals.

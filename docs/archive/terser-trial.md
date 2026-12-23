@@ -1,5 +1,9 @@
 # Trial Terser for production JavaScript
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The [adoption decision](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599) restored all four original budgets. The [archived checklist](terser-trial-checklist.md) records staging and final acceptance. The [performance record](../PERFORMANCE.md#production-javascript-minification-on-533) preserves the post-1.0 research.
+
 [#530 budget review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7966488454) · [#533 at `dbe008c`](https://github.com/rendall/simple-comment/commit/dbe008ce87167d116a67440938673ec8464c609c) · [Earlier measurements](../performance-service-home-widget.md) · [Approval sequence](../norms/plan.md#approval-sequence)
 
 **Plan approved · 23 December 2026.** Nora approved the plan after reviewing the experimental results. Nora separately approved the [executable checklist](terser-trial-checklist.md) on 23 December. [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809) The maintainer and PM [approved adoption and restoration of all four original limits](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599) after [review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915). [Approval record and reference hashes](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687)
