@@ -19,6 +19,12 @@ export const requiredDatabaseIndexes: readonly DatabaseIndexRequirement[] = [
     unique: false,
   },
   {
+    collection: "comments",
+    field: "isApproved",
+    name: "isApproved_1",
+    unique: false,
+  },
+  {
     collection: "users",
     field: "id",
     name: "id_unique",

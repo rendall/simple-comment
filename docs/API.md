@@ -10,6 +10,8 @@ A `comment` is text that a user posts in reply to either another `comment` or a 
 
 The comment endpoint is for the creation, reading, updating and deleting (CRUD) of individual comments. All comments must have a parent, that is, something it replies to, whether a `topic` or `comment`
 
+For a cross-discussion review queue, active moderators, administrators and the owner can request `GET /comment?held=automatic`. Choose `manual` or `all` for the other filters. Follow the [held comments contract](held-comments.md) for ordering, continuation and unavailable context. This private read never approves or changes a comment.
+
 ## `/topic`
 
 A topic is a root comment that groups a discussion and has no parent. For `POST /topic`, authenticated administrators may create directly. When `canFirstVisitCreateTopic` is disabled, anonymous callers receive 401 and authenticated non-administrators receive 403.
@@ -17,6 +19,10 @@ A topic is a root comment that groups a discussion and has no parent. For `POST 
 With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit topic ID nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [policy](POLICY.md) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 The `/topic` endpoint handles CRUD for these root comments. `GET /topic` lists topics. `GET /topic/{topicId}` returns the discussion and replies visible to the requesting viewer.
+
+Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary`. This bounded form supports title and ID search, sorting and pagination under the same access policy as the original list.
+
+Use `POST /topic?manual=true` to prepare an unlocked discussion with an explicit ID and a nonblank title. Only active administrators and the owner can use this form, even when ordinary first visits are allowed. A duplicate ID returns HTTP 409 and leaves the existing discussion unchanged. See [discussion creation](create-discussion.md).
 
 ## `/user`
 

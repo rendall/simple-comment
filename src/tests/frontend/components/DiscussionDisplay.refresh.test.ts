@@ -142,7 +142,7 @@ const submitEdit = async () => {
   await fireEvent.input(screen.getByPlaceholderText("Your edit"), {
     target: { value: edited.text },
   })
-  await fireEvent.click(screen.getByRole("button", { name: "Update comment" }))
+  await fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
   expect(putComment).toHaveBeenCalledWith(original.id, edited.text)
   return write
 }
@@ -332,7 +332,7 @@ test.each(successfulWrites)(
     vi.mocked(action).mockResolvedValueOnce(response)
     await fireEvent.click(
       screen.getByRole("button", {
-        name: editing ? "Update comment" : "Add comment",
+        name: editing ? "Save changes" : "Add comment",
       })
     )
     expect(await screen.findByText(response.body.text)).toBeVisible()
@@ -367,9 +367,7 @@ test.each(["refresh", "rejection"])(
     )
     expect(putComment).toHaveBeenCalledTimes(1)
     vi.mocked(putComment).mockResolvedValueOnce(success(edited))
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Update comment" })
-    )
+    await fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
     expect(putComment).toHaveBeenNthCalledWith(2, original.id, edited.text)
     expect(await screen.findByText(edited.text)).toBeVisible()
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
@@ -408,10 +406,10 @@ test("a delayed edit acknowledgement cannot restore a deleted parent", async () 
   const deleted = { ...original, text: null, dateDeleted: new Date() }
 
   await respond(read, discussion(deleted, child))
-  expect(screen.getByText(/This comment was deleted/)).toBeInTheDocument()
+  expect(screen.getByText(/Comment unavailable since/)).toBeInTheDocument()
   await respond(write, success(edited))
 
-  expect(screen.getByText(/This comment was deleted/)).toBeInTheDocument()
+  expect(screen.getByText(/Comment unavailable since/)).toBeInTheDocument()
   expect(screen.getByText(child.text)).toBeInTheDocument()
   expect(screen.queryByText(edited.text)).not.toBeInTheDocument()
   expect(getOneDiscussion).toHaveBeenCalledTimes(2)
@@ -431,4 +429,69 @@ test("drops the replacement response after destroying the widget", async () => {
   expect(threadComments).not.toHaveBeenCalled()
   expect(screen.queryByText(posted.text)).not.toBeInTheDocument()
   expect(getOneDiscussion).toHaveBeenCalledTimes(3)
+})
+
+test("restores only the current viewer's top-level draft after replying", async () => {
+  const { viewer } = await showDiscussion(author)
+  const editor = () => screen.getByPlaceholderText("Your comment")
+  const respondToRow = () =>
+    fireEvent.click(
+      within(screen.getByText(original.text).closest("article")!).getByRole(
+        "button",
+        { name: "Reply" }
+      )
+    )
+  const cancel = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+  await fireEvent.input(editor(), { target: { value: "Private draft" } })
+  await respondToRow()
+  viewer.set({ ...author })
+  await tick()
+  await cancel()
+  expect(editor()).toHaveValue("Private draft")
+  await respondToRow()
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(original))
+  viewer.set({ ...author, id: "someone-else" })
+  await tick()
+  await cancel()
+  expect(editor()).toHaveValue("")
+  await fireEvent.input(editor(), { target: { value: "Another draft" } })
+  viewer.set(undefined)
+  await tick()
+  expect(editor()).toHaveValue("")
+})
+
+test.each([true, false])(
+  "opening Reply during a post keeps the correct top-level result (saved=%s)",
+  async saved => {
+    await showDiscussion(author)
+    const pending = await submitPost()
+    const row = within(screen.getByText(original.text).closest("article")!)
+    await fireEvent.click(row.getByRole("button", { name: "Reply" }))
+    const reply = screen.getByPlaceholderText("Your reply")
+    await fireEvent.input(reply, { target: { value: "Other text" } })
+    await respond(
+      pending,
+      saved ? success(posted, 201) : unavailable("Try later")
+    )
+    if (saved) expect(await screen.findByText(posted.text)).toBeVisible()
+    expect(reply).toHaveValue("Other text")
+    await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(screen.getByPlaceholderText("Your comment")).toHaveValue(
+      saved ? "" : posted.text
+    )
+    expect(postComment).toHaveBeenCalledOnce()
+  }
+)
+
+test("removes the previous account's reply text on logout", async () => {
+  const { viewer } = await showDiscussion(author)
+  await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
+  await fireEvent.input(screen.getByPlaceholderText("Your reply"), {
+    target: { value: "Private reply" },
+  })
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(original))
+  viewer.set(undefined)
+  await tick()
+  expect(screen.queryByDisplayValue("Private reply")).toBeNull()
 })

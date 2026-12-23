@@ -120,9 +120,10 @@ describe("Comment delete", () => {
     for (const signedFirst of [false, true]) {
       it(`keeps actions usable when the ${signedFirst ? "public" : "signed-in"} response arrives last`, () => {
         openDuringRefresh({ signedFirst })
-        cy.get(trigger).should("not.exist")
+        cy.get(trigger).should("have.attr", "aria-expanded", "true")
         cy.get(`#${commentId} .comment-edit-button`).should("be.visible")
         cy.get(remove).click()
+        cy.get("dialog .confirm-delete").click()
         cy.wait("@remove")
         cy.wait("@afterDelete")
         cy.get(`#${commentId}`).should("not.exist")
@@ -181,6 +182,10 @@ describe("Comment delete", () => {
     cy.get(`#${commentId} .overflow-menu-button`).click()
     cy.get(`#${commentId} .comment-delete-button`).click()
 
+    cy.get("dialog").contains("button", "Cancel").should("be.focused")
+    cy.press(Cypress.Keyboard.Keys.ESC)
+    cy.get(`#${commentId} .comment-delete-button`).should("be.focused").click()
+    cy.get("dialog .confirm-delete").click()
     cy.wait("@deleteComment")
     cy.get(`#${commentId}`).should("not.exist")
   })
@@ -226,7 +231,7 @@ describe("Comment delete", () => {
     cy.visit("/")
     waitForSignedInDiscussion(userId)
 
-    cy.get(`#${parent.id}`).contains("This comment was deleted")
+    cy.get(`#${parent.id}`).contains("Comment unavailable since")
     cy.get(`#${parent.id} #${reply.id}`).contains(
       "article.comment-body p",
       commentText
@@ -234,6 +239,7 @@ describe("Comment delete", () => {
     cy.get(`#${reply.id} .overflow-menu-button`).click()
     cy.get(`#${reply.id} .comment-delete-button`).click()
 
+    cy.get("dialog .confirm-delete").click()
     cy.wait("@deleteReply")
     cy.get(`#${reply.id}`).should("not.exist")
     cy.get(`#${parent.id}`).should("not.exist")

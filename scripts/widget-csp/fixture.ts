@@ -1,4 +1,5 @@
-import { execFileSync, spawn } from "node:child_process"
+import { promisify } from "node:util"
+import { execFile, execFileSync, spawn } from "node:child_process"
 import { randomBytes, X509Certificate, createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { createServer, type Server } from "node:https"
@@ -16,6 +17,42 @@ export const hosts = {
 
 export const apiPath = "/.netlify/functions"
 export const root = resolve(import.meta.dirname, "../..")
+
+const run = promisify(execFile)
+export const buildFixture = async (directory: string, apiBase: string) => {
+  const options = {
+    cwd: root,
+    env: { ...process.env, CI: "true", NODE_ENV: "production" },
+  }
+  await Promise.all([
+    run(
+      process.execPath,
+      [
+        "node_modules/vite/bin/vite.js",
+        "build",
+        "--config",
+        "vite.config.ts",
+        "--outDir",
+        join(directory, "dist"),
+      ],
+      {
+        ...options,
+        env: { ...options.env, SIMPLE_COMMENT_API_URL: apiBase },
+      }
+    ),
+    run(
+      process.execPath,
+      [
+        "node_modules/webpack/bin/webpack.js",
+        "--config",
+        "webpack.netlify.functions.cjs",
+        "--output-path",
+        join(directory, "functions"),
+      ],
+      options
+    ),
+  ])
+}
 
 const mime = new Map([
   [".js", "text/javascript"],
@@ -41,7 +78,8 @@ export const startBackend = async (
   tmp: string,
   uri: string,
   publisherOrigins: string[],
-  partitioned: boolean
+  partitioned: boolean,
+  allowedPages?: string[]
 ) => {
   const reservation = createTcpServer()
   const port = await listen(reservation)
@@ -49,10 +87,12 @@ export const startBackend = async (
   const origin = `http://127.0.0.1:${port}`
   const env = {
     PATH: process.env.PATH,
+    HOME: tmp,
     DB_CONNECTION_STRING: uri,
     DATABASE_NAME: "widget-csp",
     JWT_SECRET: randomBytes(32).toString("hex"),
     ALLOW_ORIGIN: publisherOrigins.join(","),
+    TOPIC_CREATION_ALLOWED_PAGES: allowedPages?.join(","),
     PARTITIONED_COOKIES: String(partitioned),
     SIMPLE_COMMENT_MODERATOR_ID: "csp-fixture-owner",
     SIMPLE_COMMENT_MODERATOR_PASSWORD: randomBytes(24).toString("hex"),
@@ -99,7 +139,14 @@ export const startBackend = async (
       }).catch(() => undefined)
       if (response?.status === 401) {
         await response.body?.cancel()
-        return { origin, stop }
+        return {
+          origin,
+          stop,
+          owner: {
+            id: env.SIMPLE_COMMENT_MODERATOR_ID,
+            password: env.SIMPLE_COMMENT_MODERATOR_PASSWORD,
+          },
+        }
       }
       await response?.body?.cancel()
       await pause(125)
@@ -169,7 +216,7 @@ const proxyFunction = async (
   }
 }
 
-export const startFixture = async (tmp: string) => {
+export const startFixture = async (tmp: string, publicPath = apiPath) => {
   const keyPath = join(tmp, "key.pem")
   const certPath = join(tmp, "cert.pem")
   execFileSync(
@@ -213,6 +260,7 @@ export const startFixture = async (tmp: string) => {
     method: string
     status?: number
     site?: string
+    hasCookie?: boolean
     partitioned?: boolean
   }> = []
   const dist = resolve(tmp, "dist")
@@ -227,6 +275,7 @@ export const startFixture = async (tmp: string) => {
       host,
       path: pathname,
       method: req.method ?? "GET",
+      hasCookie: Boolean(req.headers.cookie),
       site: req.headers["sec-fetch-site"] as string | undefined,
     }
     traffic.push(request)
@@ -245,13 +294,17 @@ export const startFixture = async (tmp: string) => {
       }
       if (
         host === hosts.service &&
-        pathname.startsWith(apiPath + "/") &&
+        pathname.startsWith(publicPath + "/") &&
         backend
       ) {
         await hold?.(request.method, pathname)
         Object.assign(
           request,
-          await proxyFunction(req, res, `${backend}${req.url}`)
+          await proxyFunction(
+            req,
+            res,
+            backend + apiPath + req.url!.slice(publicPath.length)
+          )
         )
         return
       }

@@ -1,0 +1,25 @@
+# Approved plan for #343 · Reply and removal
+
+[Issue #343](https://github.com/rendall/simple-comment/issues/343) · [Original proposal](https://github.com/rendall/simple-comment/issues/343#issuecomment-7807331091) · [Executable checklist](reply-composer-checklist.md)
+
+The maintainer approved this plan in the project conversation with the presentation clarifications incorporated below. The maintainer [approved the checklist with an Escape clarification](https://github.com/rendall/simple-comment/issues/343#issuecomment-7816863335) at `86c0c0b`. [#534](https://github.com/rendall/simple-comment/issues/534) integrated at e834747. Keep [#533](https://github.com/rendall/simple-comment/pull/533) unmerged pending maintainer acceptance.
+
+**Goal.** Readers can open and dismiss a reply without losing their place. Authors and moderators can understand and confirm a destructive action before a request is sent.
+
+**Accepted and archived.** The maintainer passed all 31 checks in the [#537 walkthrough](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876). See the [integration and closeout record](reply-composer-checklist.md#acceptance-and-closeout).
+
+## In scope and acceptance
+
+**R1 · Reply.** In the widget and Service Home conversations, opening a reply to a parent or nested comment focuses its textarea and immediately shows **Cancel** and the submission control. Keep Cancel enabled on empty drafts, including after erasure. Cancel always returns focus to the invoking Reply button. Only the focused reply textarea handles Escape. Close an empty reply and restore focus unless composing with an IME, a dialog is active or existing pending guards prevent dismissal. Leave nonempty text and its editor intact. Use **Reply** for reply submission, **Add comment** for new top-level posts and **Save changes** for edits. Disable Reply for blank or whitespace-only text and enable it for a valid draft subject to pending guards. Preserve existing validation, pending guards and signed-out **Log in** and **Sign up** actions with no draft. Check switching among drafts and report any loss separately before considering a redesign.
+
+**R2 · Position and styling.** The maintainer explicitly superseded the two-way animation requirement after [#545](https://github.com/rendall/simple-comment/pull/545). [Comparison and decision](reply-composer-checklist.md#immediate-replies). Expand and contract immediately for all motion preferences. Preserve the reader’s position when the document scrolls or the comment list scrolls independently. Rapid changes must leave one active reply and predictable focus. Share footer and composer typography, spacing, shape and focus treatment. Emphasize submission, keep Reply triggers and Cancel quieter, distinguish disabled controls and reserve strongest destructive styling for final confirmation.
+
+**R3 · Confirmation.** Use **Delete** for the author, including a moderator acting on their own comment, and **Remove** for a moderator acting on another author’s comment. Use **Delete comment** and **Remove comment** in the respective confirmation headings and final confirmation buttons. Accessible names may be more descriptive. Both dialogs explain that the text is removed and visible replies remain. Only removal requires **Reason for removal (required)**. Explain that only the original author and moderators can see it. Reject blank reasons. Preserve input and accessible error feedback on recoverable failure for the same authorized viewer and target. Clear private state on loss of access. Reuse existing deletion handling. Keep reversible **Unpublish**, **Approve** and **Publish** separate.
+
+**R4 · Dialog interaction.** Give each dialog an accessible name, focus Cancel first, contain keyboard focus and support Escape. Cancel and dismissal restore focus without a request. Explicit confirmation sends one authorized request. On success move focus to the surviving thread position or next logical control. Keep controls in the interface direction beside RTL text and fit the entire Remove comment label on narrow screens.
+
+## Validation and closeout
+
+Extend shared input, discussion and Conversation tests for R1–R4, including guest and registered posting, account-only actions, errors, viewer changes and request counts. In built widget, scrollable demo and Home, exercise long nested conversations at desktop and narrow widths, keyboard navigation, rapid toggles, reduced motion and Arabic content. Verify both destructive flows on disposable comments and reload as author, moderator and unrelated visitor to check replies and reason privacy. Run local CI and compare matched production assets and interactions with the integration base under unchanged budgets.
+
+One frontend engineer owns shared components and styles across #539 then #343. Keep this PR focused on composer and confirmation behavior on the #533 feature branch. Preserve API, permissions, moderation policy and draft storage. Exclude #344 and future #537 ideas. Supply #538 writers with confirmed copy and link evidence on #537 for the maintainer and PM walkthrough before closeout.
