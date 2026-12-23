@@ -23,8 +23,12 @@ The 20 Assistant tests passed. Chromium exercised the unconfigured build at 1050
 
 ### Installer guidance · C03–C04
 
-- [ ] C03 [Docs, A] Walk the four stages and recovery paths in `docs/INSTALLATION.md` and `docs/MONGODB_ATLAS.md`. Compare the labels and permissions against the walkthrough and shipped UI.
-- [ ] C04 [Docs, C] Align supporting instructions. Inspect screenshots for secrets, check the desktop and narrow layouts, and verify links and anchors.
+- [x] C03 [Docs, A] Walk the four stages and recovery paths in `docs/INSTALLATION.md` and `docs/MONGODB_ATLAS.md`. Compare the labels and permissions against the walkthrough and shipped UI.
+- [x] C04 [Docs, C] Align supporting instructions. Inspect screenshots for secrets, check the desktop and narrow layouts, and verify links and anchors.
+
+The [installation guide](../INSTALLATION.md) and [Atlas walkthrough](../MONGODB_ATLAS.md) include eight sanitized Atlas screenshots and nine screenshots from the local application with fictitious data. Checked the images, links, section targets and manual alternatives. The Atlas walkthrough reached the firewall decision. The remaining hosted instructions use the linked provider documentation.
+
+On a fresh local MongoDB instance, `simple-comment-user` with only `readWrite` on `simple-comment-db` could prepare both collections, verify all four required indexes and read and write a comment. An unrelated database denied access. Chromium exercised compiled assets and function handlers with local request routing. The owner signed in, posted and reloaded. In a separate signed-out session, the copied embed displayed a visitor’s saved comment after reload. This exercise did not verify hosted routing or cross-site session isolation.
 
 ### Acceptance and closeout · C05–C06
 
