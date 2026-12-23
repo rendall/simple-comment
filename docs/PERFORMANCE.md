@@ -431,9 +431,15 @@ This guide is the index for reference baselines, targets, approved budgets and a
 
 In reviews for changes that affect a budget, link the entry and show the measured effect against the limit, or link the approved exception. Product-level trade-offs and limits are decisions for the product owner, with maintainer approval for budget changes and exceptions under the [performance policy](PERFORMANCE_POLICY.md).
 
+### Production JavaScript minification on #533
+
+On 23 December 2026 the maintainer and PM [approved Terser 5.51.4 and restored the original budgets](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599). The [reviewed results](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915) show savings of 5,204 initial and 6,102 combined gzip bytes on the relative API build. The median local frontend build took about six seconds longer. CSS still uses esbuild. The [same gate](#required-production-asset-budgets) enforces the [original limits](../scripts/embed-asset-budgets.json) for the widget.
+
+The [post-1.0 research record](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) covers stylesheet timing, font transfer, layout shifts, initialization timing and potential Lighthouse budgets. Keep the [simulated](https://github.com/rendall/simple-comment/issues/530#issuecomment-7972903726) and [directly throttled](https://github.com/rendall/simple-comment/issues/530#issuecomment-7984626184) measurements separate. Lighthouse remains diagnostic.
+
 ### Temporary exception for Service Home refinements on #533
 
-On 22 December 2026 the maintainer authorized a [temporary exception and joint review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for the shared controls, publication status and draft safeguards. The [matched build results](archive/unified-discussion.md#engineering-evidence) explain the increase. [Enforcement](#required-production-asset-budgets) continues with the [branch limits](../scripts/embed-asset-budgets.json).
+**Expired on 23 December 2026.** On 22 December the maintainer authorized a [temporary exception and joint review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for the shared controls, publication status and draft safeguards. The [matched build results](archive/unified-discussion.md#engineering-evidence) explain the increase.
 
 | Widget bytes | Prior limit | Temporary ceiling |
 | --- | ---: | ---: |
@@ -444,4 +450,4 @@ On 22 December 2026 the maintainer authorized a [temporary exception and joint r
 
 The [widget investigation](performance-service-home-widget.md) traces the growth through the accepted revision and compares local options for the joint review.
 
-These limits apply only during #533 refinement. The exception expires at the joint performance review after Parts A and B. Restore the prior limits or record and enforce an explicitly approved replacement before merging #533 into master.
+The temporary ceilings applied only to #533 during refinement. The [joint decision](#production-javascript-minification-on-533) ended the exception.

@@ -1,12 +1,14 @@
 # Widget size through the Service Home refinements
 
-22 December 2026 · [#533](https://github.com/rendall/simple-comment/pull/533) · [Accepted walkthrough](https://github.com/rendall/simple-comment/issues/530#issuecomment-7965875324) · [Budget decision pending](PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533)
+22 December 2026 · [#533](https://github.com/rendall/simple-comment/pull/533) · [Accepted walkthrough](https://github.com/rendall/simple-comment/issues/530#issuecomment-7965875324) · [Final budget decision](PERFORMANCE.md#production-javascript-minification-on-533)
 
-**Recommendation for the budget review.** Test Vite’s Terser option in a separate build change before raising the permanent limits. The isolated build recovered 5,204 initial gzip bytes and 6,102 combined gzip bytes at the current browser targets. It fit all four prior budgets with room to spare. The median local frontend build took about six seconds longer. No build setting, dependency, product behavior or ceiling changed in this investigation.
+**Outcome · 23 December 2026.** The maintainer and PM [adopted Terser and restored all four original budgets](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599) after [independent review and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915). The measurements below describe the earlier investigation.
+
+**Recommendation at the time of the review.** Test Vite’s Terser option in a separate build change before raising the permanent limits. The isolated build recovered 5,204 initial gzip bytes and 6,102 combined gzip bytes at the current browser targets. It fit all four prior budgets with room to spare. The median local frontend build took about six seconds longer. No build setting, dependency, product behavior or ceiling changed in this investigation.
 
 ## Where the widget stands
 
-All figures are bytes. Initial includes the single startup script and stylesheet. Combined adds the deferred Markdown script once. The [temporary exception](PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533) continues until the joint decision before release.
+All figures are bytes. Initial includes the single startup script and stylesheet. Combined adds the deferred Markdown script once. The [temporary exception](PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533) was in effect when these measurements were taken.
 
 | Metric | Prior limit | Accepted and refined widget | Temporary limit | Temporary room |
 | --- | ---: | ---: | ---: | ---: |
