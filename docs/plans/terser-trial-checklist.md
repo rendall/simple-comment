@@ -2,7 +2,7 @@
 
 [Approved plan](terser-trial.md) · [Approval, reference hashes and post-1.0 findings](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) · [Decision and handoff](terser-trial.md#decision-and-handoff)
 
-**Approved for implementation · 23 December 2026.** [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809). Target `530-umbrella-complete-service-home-for-10` (#533). Record the candidate SHA, evidence and exceptions against each ID. Keep the temporary gate enforced. Do not change production, shared settings or master.
+**Approved for implementation · 23 December 2026.** [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809). Target `530-umbrella-complete-service-home-for-10` (#533). Record the candidate SHA, evidence and exceptions against each ID. Keep the temporary gate enforced until the adoption decision. Do not change production, shared settings or master.
 
 ## 1. Make production minification reproducible
 
@@ -59,12 +59,14 @@ Behavior · T11, T12a–T12c, T13–T15. After T05, cite [existing verification]
 Mechanical · T16, T17a–T17b, T18a–T18b, T19–T21. Follow the plan’s decision and handoff sequence.
 
 - [x] T16 `[CI]` Run `yarn run ci:local` on the implementation before opening the PR. Resolve failures or record a specific blocker. **Decision and handoff**
-- [ ] T17a `[PR]` Open a focused PR against the #533 branch with the diff, evidence, limitations and remaining checks. **AC1–AC7**
-- [ ] T17b `[review]` Obtain independent review and resolve findings. Record checks on the final revision. Identify unavailable runs, including any excluded by branch targeting. **AC1–AC7**
-- [ ] T18a `[report]` Present measured savings, build cost, limitations, links to raw evidence and any gaps on #530. Escalate unresolved material regressions or inconclusive required checks. On failure retain esbuild. **AC1–AC7**
-- [ ] T18b `[decision]` Recommend restoring all four original limits only after successful review and verification. Record explicit maintainer decisions before adoption or a budget edit. **AC1–AC7, Decision and handoff**
+- [x] T17a `[PR]` Open a focused PR against the #533 branch with the diff, evidence, limitations and remaining checks. **AC1–AC7**
+- [x] T17b `[review]` Obtain independent review and resolve findings. Record checks on the final revision. Identify unavailable runs, including any excluded by branch targeting. **AC1–AC7**
+- [x] T18a `[report]` Present measured savings, build cost, limitations, links to raw evidence and any gaps on #530. Escalate unresolved material regressions or inconclusive required checks. On failure retain esbuild. **AC1–AC7**
+- [x] T18b `[decision]` Recommend restoring all four original limits only after successful review and verification. Record explicit maintainer decisions before adoption or a budget edit. **AC1–AC7, Decision and handoff**
 - [ ] T19 `[staging]` Coordinate one reviewed candidate with the [staging assignment](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669). Preserve `9bb18d8` until slot release and authorized handoff. Record the candidate revision, tree, Netlify deploy ID and immutable URL. **Decision and handoff**
 - [ ] T20 `[acceptance]` Record maintainer and PM confirmation of the built widget and Home together with [F31 and F32](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384). Preserve #537 and #530 evidence. Track outstanding checks on #530 and leave #533 unmerged pending release approval. **AC4, Decision and handoff**
 - [ ] T21 `[governance]` After acceptance or explicit disposition, archive both documents together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. **Decision and handoff**
 
-**Local verification.** `yarn run ci:local` passed on the implementation with 55 tooling, 10 environment, 1,235 backend, 369 frontend unit and 256 component tests. The existing MongoDB dynamic dependency warning remains. Independent review of the diff and evidence found no blockers. Track the final PR revision, hosted check availability and decisions on [#530](https://github.com/rendall/simple-comment/issues/530).
+**Local verification.** `yarn run ci:local` passed on the implementation with 55 tooling, 10 environment, 1,235 backend, 369 frontend unit and 256 component tests. The existing MongoDB dynamic dependency warning remains. Independent review of the diff and evidence found no blockers. [PR #560](https://github.com/rendall/simple-comment/pull/560) targets #533. The [review report](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915) records the reviewed revision, preview checks and GitHub Actions branch restriction.
+
+**Decision · 23 December 2026.** The maintainer and PM [approved Terser 5.51.4 and restoration of all four original budgets](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599). With the original gate restored, local CI passed all 55 build checks and 1,870 tests. Fresh relative and automatic builds each matched all 30 reviewed runtime files. The gate rejected the previous esbuild output for initial raw, initial gzip and combined gzip. The [performance record](../PERFORMANCE.md#production-javascript-minification-on-533) preserves the rationale and research follow-ups. Track the final integration checks, staging assignment and confirmation on [#530](https://github.com/rendall/simple-comment/issues/530).

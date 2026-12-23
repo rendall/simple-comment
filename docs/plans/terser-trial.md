@@ -2,7 +2,7 @@
 
 [#530 budget review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7966488454) · [#533 at `dbe008c`](https://github.com/rendall/simple-comment/commit/dbe008ce87167d116a67440938673ec8464c609c) · [Earlier measurements](../performance-service-home-widget.md) · [Approval sequence](../norms/plan.md#approval-sequence)
 
-**Plan approved · 23 December 2026.** Nora approved the plan after reviewing the experimental results. Nora separately approved the [executable checklist](terser-trial-checklist.md) on 23 December. [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809) Restoring all four original budgets remains provisional pending reviewed results and a final decision. [Approval record and reference hashes](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687)
+**Plan approved · 23 December 2026.** Nora approved the plan after reviewing the experimental results. Nora separately approved the [executable checklist](terser-trial-checklist.md) on 23 December. [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809) The maintainer and PM [approved adoption and restoration of all four original limits](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599) after [review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915). [Approval record and reference hashes](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687)
 
 ## Goal and intent
 
@@ -12,7 +12,7 @@ Find out whether Vite’s standard Terser minifier can recover the original widg
 
 Limit the trial to Vite’s default production JavaScript builds for the widget and Home. Propose `terser` 5.51.4 as an exact direct development dependency, matching the current Webpack resolution and Vite 6.4.5’s optional peer range. Retain esbuild for CSS, current JS and CSS targets, normal source maps and default safe minifier settings. Preserve custom config ownership, other modes, Webpack, API routing, permissions and privacy.
 
-Exclude application rewrites, syntax target changes, extra splitting, CSS cleanup, new infrastructure and other optimizations. Keep the [temporary limits](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533) enforced. No production, shared settings or master changes. A failed trial leaves the current esbuild build in place.
+Exclude application rewrites, syntax target changes, extra splitting, CSS cleanup, new infrastructure and other optimizations. Keep the [temporary limits](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533) enforced until the adoption decision. No production, shared settings or master changes. A failed trial leaves the current esbuild build in place.
 
 ## Acceptance criteria and validation
 
