@@ -2,7 +2,7 @@
 
 [#530 budget review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7966488454) · [#533 at `dbe008c`](https://github.com/rendall/simple-comment/commit/dbe008ce87167d116a67440938673ec8464c609c) · [Earlier measurements](../performance-service-home-widget.md) · [Approval sequence](../norms/plan.md#approval-sequence)
 
-**Proposed by Aura · 22 December 2026.** Nora recommends the trial and a bounded Lighthouse comparison. The maintainer decides dependency adoption and budgets separately.
+**Plan approved · 23 December 2026.** Nora approved the plan after reviewing the experimental results. The [executable checklist](terser-trial-checklist.md) awaits separate maintainer approval. Restoring all four original budgets remains provisional pending reviewed results and a final decision. [Approval record and reference hashes](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687)
 
 ## Goal and intent
 
@@ -33,6 +33,10 @@ Reuse the [local article and 20-comment fixture](../../scripts/performance/fixtu
 Run all six orders once under simulated mobile conditions. Use three rotating orders for a smaller desktop comparison. Start each navigation with a fresh browser profile. Retain Lighthouse and Chromium versions, device and throttling settings, build hashes, order and per-run reports. For each profile, report the Performance score, FCP, LCP, Speed Index, TBT, CLS, HTTP requests and transferred bytes. Compare each widget with the bare page and Terser with esbuild within each round. Identify any changes to the largest painted element.
 
 These are local lab observations for one article. Keep Lighthouse outside the project dependencies and CI. Introduce no score thresholds. Defer broader publisher research to post-1.0.
+
+## Deferred performance research
+
+Retain the [post-1.0 findings](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) on stylesheet timing, font transfer, layout shifts and the sensitivity of simulated first paint to widget initialization. Compare representative publisher pages and measurement variability before considering Lighthouse-based budgets. These are future research questions outside this trial.
 
 ## Decision and handoff
 
