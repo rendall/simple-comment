@@ -1,4 +1,5 @@
 import {
+  atlasConnectionString,
   trustedProjectSlug,
   serializeSettings,
   createSigningKey,
@@ -67,6 +68,13 @@ for (const button of assistant.querySelectorAll("[data-step], [data-go]")) {
 const settingInputs = "input[name]:not([type=radio])"
 const inputs = Array.from(assistant.querySelectorAll(settingInputs))
 const touched = new Set()
+const atlasMode = document.getElementById("atlas-mode")
+const atlasFields = document.getElementById("atlas-fields")
+const completeFields = document.getElementById("complete-fields")
+const atlasUsername = document.getElementById("atlas-username")
+const atlasPassword = document.getElementById("atlas-password")
+const atlasTemplate = document.getElementById("atlas-template")
+const completeUri = document.getElementById("database-uri")
 const addressInput = document.getElementById("service-origin")
 addressInput.value = productionOrigin(location.href)
 const clientSites = document.getElementById("client-sites")
@@ -84,9 +92,19 @@ const stepReady = (step, settings) =>
 const readSettings = () => ({
   ...Object.fromEntries(
     inputs
-      .filter(input => input !== addressInput)
+      .filter(
+        input =>
+          input !== addressInput && !input.closest("[data-connection-fields]")
+      )
       .map(input => [input.name, input.value])
   ),
+  DB_CONNECTION_STRING: atlasMode.checked
+    ? atlasConnectionString(
+        atlasTemplate.value,
+        atlasUsername.value,
+        atlasPassword.value
+      )
+    : completeUri.value,
   ...deploymentSettings(
     addressInput.value,
     clientInputs().map(input => input.value),
@@ -126,6 +144,45 @@ const onInput = event => {
 }
 
 for (const input of inputs) input.addEventListener("input", onInput)
+
+const setSecretVisibility = (toggle, reveal) => {
+  const input = document.getElementById(toggle.dataset.toggle)
+  const label = input.labels[0].textContent.toLowerCase()
+  input.type = reveal ? "text" : "password"
+  const action = reveal ? "Hide" : "Show"
+  toggle.textContent = action
+  toggle.setAttribute("aria-label", action + " " + label)
+  toggle.setAttribute("aria-pressed", String(reveal))
+}
+
+for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
+  toggle.addEventListener("click", () =>
+    setSecretVisibility(toggle, toggle.getAttribute("aria-pressed") !== "true")
+  )
+}
+
+const syncDatabaseMode = () => {
+  for (const [group, active] of [
+    [atlasFields, atlasMode.checked],
+    [completeFields, !atlasMode.checked],
+  ]) {
+    group.hidden = !active
+    for (const field of group.querySelectorAll("input"))
+      field.disabled = !active
+    if (!active) {
+      for (const toggle of group.querySelectorAll("[data-toggle]"))
+        setSecretVisibility(toggle, false)
+    }
+  }
+}
+
+for (const mode of assistant.querySelectorAll('input[name="database-mode"]')) {
+  mode.addEventListener("change", () => {
+    syncDatabaseMode()
+    settingsChanged()
+  })
+}
+syncDatabaseMode()
 
 let clientRowId = 0
 const removeClientRow = input => {
@@ -235,25 +292,13 @@ for (const input of sessionInputs) {
 }
 document.addEventListener("settingschange", refreshSessionRecommendation)
 
-for (const toggle of assistant.querySelectorAll("[data-toggle]")) {
-  const input = document.getElementById(toggle.dataset.toggle)
-  const label = input.labels[0].textContent.toLowerCase()
-  toggle.addEventListener("click", () => {
-    const reveal = input.type === "password"
-    input.type = reveal ? "text" : "password"
-    const action = reveal ? "Hide" : "Show"
-    toggle.textContent = action
-    toggle.setAttribute("aria-label", action + " " + label)
-    toggle.setAttribute("aria-pressed", String(reveal))
-  })
-}
-
 const showFirstInvalid = (step = null) => {
   const fields = Array.from(assistant.querySelectorAll(settingInputs))
   const candidates = step
     ? fields.filter(input => document.getElementById(step).contains(input))
     : fields
   for (const input of candidates) {
+    if (input.disabled) continue
     refreshField(input)
     if (input.validity.valid) continue
     touched.add(input)
@@ -350,7 +395,12 @@ togglePreview.addEventListener("click", () => {
   renderPreview()
 })
 
-document.addEventListener("settingschange", renderPreview)
+document.addEventListener("settingschange", () => {
+  // An edit can replace the credentials the installer chose to reveal.
+  secretsVisible = false
+  togglePreview.textContent = "Show secrets"
+  renderPreview()
+})
 renderPreview()
 
 const bindCopy = ({
