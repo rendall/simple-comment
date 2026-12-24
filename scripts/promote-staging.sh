@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The owner must first reserve the slot in the shared acceptance record.
-# See docs/INSTALLATION.md. No bare force or implicit tracking-branch lease.
+# See docs/DEPLOYMENT.md. No bare force or implicit tracking-branch lease.
 set -euo pipefail
 
 stop() { printf '%s\n' "$1" >&2; exit 1; }

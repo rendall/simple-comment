@@ -19,6 +19,8 @@ import type {
   UserId,
 } from "../../../src/lib/simple-comment-types"
 import { AbstractDbService } from "../../../src/lib/AbstractDbService"
+import type { HeldPage } from "../../lib/held-comments"
+import type { TopicPage } from "../../lib/topic-query"
 
 type Method = "get" | "post" | "delete" | "put"
 
@@ -204,6 +206,10 @@ describe("Ensures API specs match controller service", () => {
       throw "Error: not implemented"
     }
 
+    commentListGET = async (): Promise<Success<HeldPage> | Error> => {
+      throw "Error: not implemented"
+    }
+
     commentAPPROVE = async (): Promise<Success | Error> => {
       throw "Error: not implemented"
     }
@@ -258,6 +264,10 @@ describe("Ensures API specs match controller service", () => {
     topicListGET = async (
       _authUser?: UserId
     ): Promise<Success<Discussion[]> | Error> => {
+      throw "Error: not implemented"
+    }
+
+    topicPageGET = async (): Promise<Success<TopicPage> | Error> => {
       throw "Error: not implemented"
     }
 
@@ -328,6 +338,7 @@ describe("Ensures API specs match controller service", () => {
     ["/topic/{topicId}", "get", "topicGET"],
     ["/topic/{topicId}", "put", "topicPUT"],
     ["/topic/{topicId}", "delete", "topicDELETE"],
+    ["/comment", "get", "commentListGET"],
     ["/comment/{commentId}", "post", "commentPOST"],
     ["/comment/{commentId}", "get", "commentGET"],
     ["/comment/{commentId}", "put", "commentPUT"],

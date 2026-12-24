@@ -19,20 +19,21 @@
   import { useMachine } from "@xstate/svelte"
   import { LoginTab } from "../lib/simple-comment-types"
   import type { AuthOutcomeState, AuthService } from "../lib/auth-service"
-  import { useViewerRevision } from "../lib/discussion-viewer"
+  import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
   export let currentUser: User | undefined
   export let commentId: CommentId
   export let authService: AuthService
-  export let onCancel = null
+  export let onCancel: (() => void) | null = null
   export let autofocus = false
   export let placeholder = "Your comment"
 
-  let commentText = ""
+  export let commentText = ""
+  export let posting = false
+  let writer = currentUser?.id
   let authStatus = ""
   let showSessionStatus = false
   let sessionStatusTimer: ReturnType<typeof setTimeout> | undefined
-  let buttonCopy: string
-  let textareaRef: Element
+  let textareaRef: HTMLTextAreaElement
   let textAreaWidth = "100%"
   let textAreaHeight = "7rem"
   let loginTabSelect: LoginTab = LoginTab.guest
@@ -42,12 +43,13 @@
   const { state, send } = useMachine(commentPostMachine)
   $: sessionState = authService.sessionState
   const getViewerRevision = useViewerRevision()
+  const writeFailed = useWriteFailure()
   let requestViewer: number
   const dispatch = createEventDispatcher()
 
   const onSubmit = e => {
     e.preventDefault()
-    if (checkingSession) return
+    if (checkingSession || isProcessing || blankReply) return
     authStatus = ""
     send({ type: "SUBMIT" })
   }
@@ -71,7 +73,7 @@
     })
 
   const validatingStateHandler = () => {
-    if (loginTabSelect === LoginTab.guest && !commentText.length) {
+    if (loginTabSelect === LoginTab.guest && !hasText) {
       send({ type: "ERROR", error: "Comment is required." })
       return
     }
@@ -81,8 +83,7 @@
   }
 
   const validatedStateHandler = () => {
-    const hasComment = commentText && commentText.length
-    if (hasComment) send("POST")
+    if (hasText) send("POST")
     else send("RESET")
   }
 
@@ -109,6 +110,7 @@
     switch (authOutcome.status) {
       case "success":
         authOutcomeUser = authOutcome.user
+        dispatch("authenticated")
         authService.clearAuthOutcome(authOutcome.requestId)
         send("SUCCESS")
         break
@@ -135,9 +137,10 @@
       const response = await postComment(commentId, commentText)
       if (requestViewer !== getViewerRevision()) return send("RESET")
       if (isResponseOk(response)) send({ type: "SUCCESS", response })
-      else send({ type: "ERROR", error: response })
+      else throw response
     } catch (error) {
       if (requestViewer !== getViewerRevision()) return send("RESET")
+      writeFailed?.(error)
       send({ type: "ERROR", error })
     }
   }
@@ -149,27 +152,17 @@
       return
     }
     const { body } = response as ServerResponse<Comment>
-    if (requestViewer === getViewerRevision()) dispatch("posted", { comment: body })
+    if (requestViewer === getViewerRevision()) {
+      commentText = ""
+      dispatch("posted", { comment: body })
+    }
     send({ type: "RESET" })
-    commentText = ""
   }
 
-  const getButtonCopy = (
-    select: LoginTab,
-    comment: string,
-    loginStatus: string
-  ) => {
-    if (comment.length || loginStatus === "loggedIn") return "Add comment"
-    else
-      switch (select) {
-        case LoginTab.signup:
-          return "Sign up" // Try "Face add", "User follow", "Login" or "Add"
-        case LoginTab.login:
-          return "Log in" // "Login" icon
-        case LoginTab.guest:
-        default:
-          return "Add comment" // "Add comment" icon
-      }
+  const dismissEmptyReply = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && onCancel && !commentText && !isProcessing &&
+      !event.isComposing && document.activeElement === textareaRef && !document.querySelector("dialog[open]"))
+      onCancel()
   }
 
   const resizeObserver = new ResizeObserver(([textArea]) => {
@@ -183,6 +176,7 @@
   })
 
   onMount(() => {
+    if (onCancel) textareaRef.focus({ preventScroll: true })
     resizeObserver.observe(textareaRef)
   })
 
@@ -195,8 +189,13 @@
     }
   })
 
-  // The outcome user bridges the update of the authoritative user prop.
-  $: if (currentUser !== undefined) authOutcomeUser = undefined
+  // Only a matching sign-in can transfer a submitted reply to its new owner.
+  const changeWriter = (id?: string) => {
+    if (onCancel && writer !== id && (!id || authOutcomeUser?.id !== id)) commentText = ""
+    writer = id
+    if (id) authOutcomeUser = undefined
+  }
+  $: changeWriter(currentUser?.id)
 
   $: {
     const stateHandlers: [string, () => void][] = [
@@ -212,6 +211,8 @@
     })
   }
 
+  // Keep a pending post mounted if the reader opens a reply.
+  $: posting = $state.value === "posting"
   $: isProcessing = (
     ["validating", "loggingIn", "posting", "deleting"] as StateValue[]
   ).includes($state.value)
@@ -221,11 +222,12 @@
     ($sessionState === "idle" || $sessionState === "verifying")
   $: updateSessionStatus(checkingSession && !isProcessing)
 
-  $: buttonCopy = getButtonCopy(
-    loginTabSelect,
-    commentText,
-    (currentUser ?? authOutcomeUser) ? "loggedIn" : undefined
-  )
+  $: hasText = onCancel ? commentText.trim().length > 0 : commentText.length > 0
+  $: accountOnly = !currentUser && !authOutcomeUser && !hasText && loginTabSelect !== LoginTab.guest
+  $: blankReply = onCancel && !hasText && !accountOnly
+  $: buttonCopy = accountOnly
+    ? loginTabSelect === LoginTab.signup ? "Sign up" : "Log in"
+    : onCancel ? "Reply" : "Add comment"
 </script>
 
 <SkeletonCommentInput
@@ -238,6 +240,7 @@
   <textarea
     class="comment-field"
     bind:this={textareaRef}
+    on:keydown={dismissEmptyReply}
     bind:value={commentText}
     required={loginTabSelect === LoginTab.guest}
     {autofocus}
@@ -249,7 +252,7 @@
       {#if $state.context.error === "Comment is required."}
         Comment is required.
       {:else}
-        {getPublicErrorMessage($state.context.error, "post")} Your draft is still here.
+        {getPublicErrorMessage($state.context.error, "post")}{commentText ? " Your draft is still here." : ""}
       {/if}
     </p>
   {/if}
@@ -262,7 +265,7 @@
       <p>{authStatus}</p>
     {/if}
   </div>
-  {#if !currentUser || (commentText && commentText.length)}
+  {#if onCancel || !currentUser || hasText}
     <div class="button-row">
       {#if onCancel !== null}
         <button class="comment-cancel-button" type="button" on:click={onCancel}
@@ -272,7 +275,7 @@
       <button
         class="comment-submit-button"
         type="submit"
-        disabled={checkingSession}>{buttonCopy}</button
+        disabled={checkingSession || isProcessing || !!blankReply}>{buttonCopy}</button
       >
     </div>
   {/if}

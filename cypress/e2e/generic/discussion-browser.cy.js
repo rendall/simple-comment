@@ -1,0 +1,105 @@
+/// <reference types="cypress" />
+
+const api = "/.netlify/functions"
+const staff = {
+  id: "reader-reviewer",
+  name: "Reader reviewer",
+  email: "reader@example.test",
+  privilege: 1,
+  isModerator: true,
+  isAdmin: false,
+  isOwner: false,
+}
+const topic = index => ({
+  id: "book-" + index,
+  title: "Book club",
+  dateCreated: "2026-03-17T17:56:59.000Z",
+  isLocked: false,
+})
+
+describe("Browse discussions", () => {
+  beforeEach(() => {
+    cy.viewport(375, 812)
+    cy.intercept(
+      "GET",
+      "https://raw.githubusercontent.com/rendall/simple-comment/master/releases/latest.json",
+      { body: { version: "1.0.0" } }
+    )
+    cy.intercept("GET", api + "/verify", {
+      body: { user: staff.id, exp: Date.now() / 1000 + 3600 },
+    })
+    cy.intercept("GET", api + "/user/" + staff.id, { body: staff })
+    cy.intercept("POST", api + "/topic*", () => {
+      throw new Error("Browsing must not create discussions")
+    })
+  })
+
+  it("uses the keyboard and restores the list on browser Back and explicit return", () => {
+    cy.intercept({ method: "GET", pathname: api + "/topic" }, req => {
+      expect(req.query.view).to.equal("summary")
+      expect(req.query.limit).to.equal("25")
+      const second = req.query.page === "2"
+      if (second) {
+        expect(req.query.sort).to.equal("title")
+        expect(req.query.q).to.equal("book")
+      }
+      req.reply({
+        body: {
+          items: Array.from({ length: 25 }, (_, i) =>
+            topic((second ? 25 : 0) + i)
+          ),
+          hasMore: !second,
+        },
+      })
+    }).as("list")
+    cy.intercept("GET", api + "/topic/book-42", {
+      body: { ...topic(42), replies: [] },
+    }).as("detail")
+    cy.visit("/#discussions")
+    cy.wait("@list")
+    cy.get("#discussion-search").type("book{enter}")
+    cy.wait("@list")
+    cy.contains("label", "Sort by").find("select").select("Title A–Z")
+    cy.wait("@list")
+    cy.contains("button", "Next").click()
+    cy.wait("@list")
+    const row = 'a[href="#discussions/book-42"]'
+    cy.get(row).scrollIntoView().focus()
+    cy.window().its("scrollY").as("position", { type: "static" })
+    cy.press(Cypress.Keyboard.Keys.ENTER)
+    cy.wait("@detail")
+    cy.location("hash").should("eq", "#discussions/book-42")
+    cy.contains("No comments yet.").should("be.visible")
+    cy.contains("Copy identifier").should("not.exist")
+    cy.go("back")
+    cy.get(row).should("be.focused")
+    cy.get("@position").then(top =>
+      cy.window().its("scrollY").should("be.closeTo", top, 2)
+    )
+    cy.get("#discussion-search").should("have.value", "book")
+    cy.contains("label", "Sort by").find("select").should("have.value", "title")
+    cy.contains("Page 2").should("exist")
+    cy.get(row).click()
+    cy.wait("@detail")
+    cy.contains("nav[aria-label=Breadcrumb] a", "Discussions").click()
+    cy.get(row).should("be.focused")
+    cy.document().then(doc =>
+      expect(doc.documentElement.scrollWidth).to.be.at.most(375)
+    )
+  })
+
+  it("reads a deep link without re-creating a missing topic", () => {
+    cy.intercept("GET", api + "/topic/book-9", {
+      statusCode: 404,
+      body: "Topic 'book-9' not found",
+    })
+    cy.visit("/#discussions/book-9")
+    cy.contains("This discussion is unavailable.").should("be.visible")
+    cy.contains("nav[aria-label=Breadcrumb] a", "Discussions").should(
+      "have.attr",
+      "href",
+      "#discussions"
+    )
+    cy.get("textarea.comment-field").should("not.exist")
+  })
+})

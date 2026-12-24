@@ -28,7 +28,7 @@ Read from the canonical production origin with a fresh query, no redirects and a
 
 `staging` and `staging-2` are deployment pointers. Never develop on them or merge them back. After engineering review the tech lead reserves the branch for one acceptance activity. Require an explicit release or handoff from its owner and the recorded previous full SHA, or verified absence for a new branch. Record the owner, activity, slot, source revision and tree before promotion.
 
-Move only the named staging ref to the exact reviewed commit with an explicit `--force-with-lease` against that reservation. This permits divergent candidates without a merge. Stop on an active reservation, unknown tip, race, no-op or historical skip directive. Check for suppression before accepting a deploy. See the [operator procedure](../INSTALLATION.md#promote-a-staging-candidate).
+Move only the named staging ref to the exact reviewed commit with an explicit `--force-with-lease` against that reservation. This permits divergent candidates without a merge. Stop on an active reservation, unknown tip, race, no-op or historical skip directive. Check for suppression before accepting a deploy. See the [operator procedure](../DEPLOYMENT.md#promote-a-staging-candidate).
 
 A later feature push leaves the hosted candidate unchanged. Promote corrections explicitly. Provision `staging-2` only for genuine concurrent work. Check origins, session configuration, nonproduction credentials and data isolation first. Share synthetic data only where safe. Use separate databases when test writes could interfere.
 

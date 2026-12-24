@@ -22,13 +22,29 @@ For a small installation without managed backups, use MongoDB Database Tools, in
 
 A backup is useful only if you can restore it. Repeat the rehearsal after material changes to your backup process. Schedule regular backups and take a fresh recoverable one before a significant upgrade. Database Tools commands and privileges vary by provider and tier; this guide does not prescribe a universal restore command.
 
+## Check for updates
+
+Service Home shows the package version declared by your build. A **development build** label means that the package version has no matching stable release number in the checkout. Even a matching number cannot identify local changes to a fork. Keep the exact revision in your own deployment records.
+
+When you open Service Home as an administrator or owner, your browser checks the [public release file](https://raw.githubusercontent.com/rendall/simple-comment/master/releases/latest.json). It saves a successful result locally for 24 hours. **Check for updates** requests the file again, even if you dismissed an update. A failed check leaves the installed version unchanged. No update installs automatically.
+
+**Dismiss** remembers the available major and minor version in this browser on this site. Dismissing 1.3.2 also hides automatic notices for 1.3.3 and other 1.3.x patches. A newer 1.4.0 or 2.0.0 can prompt again. Manual checks keep that preference. Clearing site data removes it. If browser storage is blocked, dismissal lasts only until you reload or leave Service Home.
+
+The browser requests one public file without cookies, a referrer, an installed version or account details. Normal network information, including the browser's origin and IP address, can reach GitHub. Sites with restrictive Content Security Policy must allow connections to `https://raw.githubusercontent.com` for this check to work. A blocked request leaves other Service Home features usable. The embedded widget does not perform this check.
+
+### Publish a stable version (project maintainers)
+
+Keep [the release marker](../releases/latest.json) at `{"version":null}` until the first stable release. When publishing a stable release, set its `version` to the new stable number from [package.json](../package.json), for example `{"version":"1.0.1"}`. Include the matching files in the release checkout and publish the marker on upstream `master`. Keep the marker unchanged on development commits, prereleases and routine redeploys. The next development cycle should use a development package version.
+
+Verify the [canonical HTTPS file](https://raw.githubusercontent.com/rendall/simple-comment/master/releases/latest.json) returns the published number and permits anonymous cross-origin reads. Check it from an independent installation using **Check for updates**. This publication step belongs to the upstream release. Operators updating a fork only need to take the matching source files and rebuild.
+
 ## Update your installation
 
 1. Review the changes you intend to deploy, including any [moderation upgrade guidance](MODERATION.md#upgrading-an-existing-installation) and database requirements below. Record the current deployed commit and keep the matching widget files.
 2. Confirm backup and restore readiness. Test the new release on an isolated installation, with its own database and credentials, before introducing it to your community. Do not run first-time setup against an existing live database indiscriminately.
 3. Update your fork deliberately. GitHub explains [how to sync a fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork). Review incoming changes and retain your own customization. If your production branch is linked to Netlify, updating that branch may trigger a live deploy; plan the timing and [lock or control production publishing](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/#locked-deploys) if needed. Do not discard local customizations to resolve a conflict.
 4. Apply only the required database changes using the matching release checkout. For the unique user ID index, follow the account-write gate below.
-5. Publish the compatible release and verify your own demonstration page. If you publish widget files separately on your website, replace the whole generated asset set with files from the same build. Check a fresh discussion, guest or ordinary-user posting, owner login and moderation visibility using the [installation smoke checks](INSTALLATION.md#5-check-your-installation). If notifications are enabled, check delivery as well.
+5. Publish the compatible release and verify your Service Home and website. If you publish widget files separately on your website, replace the whole generated asset set with files from the same build. Check a fresh discussion, guest or ordinary-user posting, owner login and moderation visibility using the [installation checks](INSTALLATION.md#try-your-comment-service) and [moderation checks](MODERATION.md#verify-a-deployment). If notifications are enabled, check delivery as well.
 
 The widget sends the guest profile to `POST /gauth`, which creates the account before issuing the session. Publish the matching widget files with the API and reload open demo tabs before testing guest sign-in. Older widget builds may send a request without the required profile. [Guest authentication API](API.md#gauth)
 
@@ -51,6 +67,8 @@ To change `PARTITIONED_COOKIES`, deploy the chosen mode with a fresh `JWT_SECRET
 For an authentication rollback, rebuild a compatible release with a fresh key, trusted session-origin checks and matching widget files. Netlify retains each deploy’s Functions settings. Verify that former deployments still holding a retired key are out of service or access-restricted. Check sign-in, reply and logout before reopening participation. [Configuration](CONFIGURATION.md#partitioned-sessions) · [Netlify Functions settings](https://docs.netlify.com/build/functions/environment-variables/#overrides-and-limitations)
 
 ## Upgrading an existing installation
+
+For the [held comments queue](held-comments.md#database-setup), use the same check, apply and final check sequence below with `--only=comments.isApproved`. This non-unique index speeds up filtering and leaves existing comments unchanged.
 
 Verify the target and confirm backup and restore readiness. Use the command from the release checkout. Check the existing indexes, rehearse on a copy, and choose a change window based on build cost and available resources. For a selective rollout of the comment parent index, run these steps in order. Review the first result before applying and run the final check to confirm the new state. [Staging and rollout procedure](archive/database-index-setup.md#staging-and-rollout)
 

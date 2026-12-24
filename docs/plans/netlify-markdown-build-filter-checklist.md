@@ -22,7 +22,7 @@ Only a verified production guide change may skip.
 
 Make the deployment decision reproducible before requesting activation.
 
-- [x] C05 [guidance, AC1–4] Revise `docs/INSTALLATION.md` for production-only opt-in, deliberate staging, private rebuilds and rollback. Check against the plan, effective `netlify.toml` and [#549](https://github.com/rendall/simple-comment/pull/549). Remove obsolete preview and branch opt-in instructions.
+- [x] C05 [guidance, AC1–4] Use [the deployment guide](../DEPLOYMENT.md) for production-only opt-in, deliberate staging, private rebuilds and rollback. Check against the plan, effective `netlify.toml` and [#549](https://github.com/rendall/simple-comment/pull/549). Remove obsolete preview and branch opt-in instructions.
 - [x] C06 [staging, AC3] Document a single owner and release record per slot, skip checks, an exact leased update of the deployment pointer and a ban on development and merging back. Guard the push in `scripts/promote-staging.sh`. Verify with T06 and T04d.
 - [x] T06 [local Git, AC3] In `scripts/tests/staging.test.mjs`, use a disposable bare remote. Exercise creation, divergent reassignment, preserved trees, active or stale slots, missing authority, wrong refs, unchanged tips and historical skip markers. No live pushes.
 - [ ] T05 [CI, AC1–4] Run `yarn run ci:local` on the whole PR. Check the revised fixtures, both build paths and existing budgets. Link the revision, local and Actions results and any limitations on #366. Keep the two PRs independently reviewable. Final run links belong on #366 after the push.
@@ -42,3 +42,7 @@ Pending availability after the expected January 1, 2027 reset. Rehearse on an is
 ## Closeout · mechanical · R01
 
 - [ ] R01 [governance] After maintainer acceptance archive the plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark complete in the archived copy.
+
+## Integration update
+
+The operator procedure moved out of the first-time installation guide after #562. See [the original T05 verification](https://github.com/rendall/simple-comment/issues/366#issuecomment-7949222538), [first staging promotion and technical comparison](https://github.com/rendall/simple-comment/issues/366#issuecomment-7955637991) and [final Service Home acceptance](https://github.com/rendall/simple-comment/issues/530#issuecomment-7988919628). These observations cover part of T04d and the application comparison in T04e. Keep the remaining hosted checks, protection changes and production activation separate.

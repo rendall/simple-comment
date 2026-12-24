@@ -1,23 +1,63 @@
 name: Simple Comment
+run-name: "PR #${{ github.event.pull_request.number }} to ${{ github.base_ref }} (${{ github.event.action }})"
 
 on:
   pull_request:
-    branches: [master]
+    # After retargeting, close and reopen the PR. See docs/norms/ci-parity.md.
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
 
 jobs:
   quality-gate:
+    outputs:
+      mode: ${{ steps.route.outputs.mode }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Use the Node version from .nvmrc
         uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
 
+      - name: Verify the entire PR using the base classifier
+        id: route
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # A previous result on the same head cannot stand in for this merge.
+          if [[ "$(git show -s --format=%P HEAD)" != "$BASE $HEAD_SHA" ]]; then
+            echo "::error::Checkout does not match the event base and head."
+            exit 1
+          fi
+          mode=full
+          if git show "$BASE:scripts/classify-markdown-changes.mjs" > "$RUNNER_TEMP/classify.mjs" &&
+             result=$(node "$RUNNER_TEMP/classify.mjs" "$RUNNER_TEMP/files.json" "$BASE" "$HEAD_SHA") &&
+             [[ "$result" == markdown ]]; then
+            mode=markdown
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          {
+            echo "Validation path: $mode"
+            echo "- Base: $BASE"
+            echo "- Head: $HEAD_SHA"
+            echo "- Test merge: $GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate repository Markdown
+        if: steps.route.outputs.mode == 'markdown'
+        run: bash scripts/validate-markdown.sh "$RUNNER_TEMP/files.json"
+
       - name: Install
+        if: steps.route.outputs.mode != 'markdown'
         # CI/local parity governance: any required PR-gate CI step/env change in this
         # workflow MUST be reflected in scripts/ci-local.sh / yarn run ci:local.
         # Source of truth: docs/norms/ci-parity.md
@@ -25,19 +65,27 @@ jobs:
           npm install yarn@1.22.22 --no-package-lock -g
           yarn --frozen-lockfile --production=false
 
+      - name: Test validation routing and job outcomes
+        if: steps.route.outputs.mode != 'markdown'
+        run: bash scripts/test-validation.sh
+
       - name: Lint
+        if: steps.route.outputs.mode != 'markdown'
         run: yarn run lint
 
       - name: Format
+        if: steps.route.outputs.mode != 'markdown'
         run: yarn run prettier --list-different .
 
       - name: Typecheck
+        if: steps.route.outputs.mode != 'markdown'
         run: yarn run typecheck
 
   build-gate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: quality-gate
+    if: needs.quality-gate.outputs.mode != 'markdown'
 
     steps:
       - uses: actions/checkout@v5
@@ -83,17 +131,15 @@ jobs:
   test-netlify-functions:
     runs-on: ubuntu-latest
     needs: [quality-gate, build-gate, test-gate]
-    if: ${{ always() }}
-
+    if: always()
     steps:
-      - name: Fail if any required gate job failed
-        run: |
-          if [ "${{ needs.quality-gate.result }}" != "success" ] || \
-             [ "${{ needs.build-gate.result }}" != "success" ] || \
-             [ "${{ needs.test-gate.result }}" != "success" ]; then
-            echo "One or more required gate jobs failed"
-            exit 1
-          fi
-
-      - name: Preserve legacy required check context
-        run: echo "All staged gate jobs passed"
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Require the exact validation results for this path
+        env:
+          MODE: ${{ needs.quality-gate.outputs.mode }}
+          QUALITY: ${{ needs.quality-gate.result }}
+          BUILD: ${{ needs.build-gate.result }}
+          TEST: ${{ needs.test-gate.result }}
+        run: bash scripts/validation-result.sh

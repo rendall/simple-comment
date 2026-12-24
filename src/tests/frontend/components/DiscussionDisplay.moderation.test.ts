@@ -20,6 +20,7 @@ import {
 import DiscussionDisplay from "../../../components/DiscussionDisplay.svelte"
 import SimpleComment from "../../../components/SimpleComment.svelte"
 import * as auth from "../../../lib/auth-service"
+import { ApiNetworkError } from "../../../lib/public-error"
 import type {
   Comment,
   Discussion,
@@ -113,7 +114,9 @@ const showDiscussion = (currentUser?: User) => {
 const rowFor = (text: string) =>
   within(screen.getByText(text).closest("article")!)
 const openMenu = (text: string) =>
-  fireEvent.click(rowFor(text).getByRole("button", { name: /more options/ }))
+  fireEvent.click(
+    rowFor(text).getByRole("button", { name: /more options|Moderate/ })
+  )
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -166,7 +169,7 @@ test("shows the saved publication state of a create and a nested edit", async ()
   await fireEvent.input(screen.getByPlaceholderText("Your edit"), {
     target: { value: "Submitted edit" },
   })
-  await fireEvent.click(screen.getByRole("button", { name: "Update comment" }))
+  await fireEvent.click(screen.getByRole("button", { name: "Save changes" }))
   await screen.findByText(updated.text)
   expect(putComment).toHaveBeenCalledWith(child.id, "Submitted edit")
   expect(rowFor(updated.text).getByRole("status")).toHaveTextContent(
@@ -179,11 +182,12 @@ test("shows the saved publication state of a create and a nested edit", async ()
 })
 
 test("lets a level-one moderator re-review changed text after a stale approval", async () => {
+  const refresh = Promise.withResolvers<ReturnType<typeof discussion>>()
   const revised = { ...held, text: "New held text after moderator review" }
   const published = { ...revised, isApproved: true, heldReason: undefined }
   vi.mocked(getOneDiscussion)
     .mockResolvedValueOnce(discussion(held))
-    .mockResolvedValueOnce(discussion(revised))
+    .mockReturnValueOnce(refresh.promise)
     .mockResolvedValue(discussion(published))
   vi.mocked(approveComment)
     .mockRejectedValueOnce({ status: 409 })
@@ -199,6 +203,11 @@ test("lets a level-one moderator re-review changed text after a stale approval",
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Review the updated text"
   )
+  expect(
+    rowFor(held.text!).getByRole("button", { name: "Approve" })
+  ).toBeDisabled()
+  expect(approveComment).toHaveBeenCalledOnce()
+  refresh.resolve(discussion(revised))
   await screen.findByText(revised.text)
   const revisedRow = rowFor(revised.text)
   if (!revisedRow.queryByRole("button", { name: "Approve" }))
@@ -210,6 +219,45 @@ test("lets a level-one moderator re-review changed text after a stale approval",
   ).toBeInTheDocument()
   expect(revisedRow.queryByRole("status")).not.toBeInTheDocument()
 })
+
+test.each(["Unpublish", "Approve", "Remove"])(
+  "shows route guidance when only the %s request fails",
+  async action => {
+    const target = action === "Approve" ? held : comment
+    vi.mocked(getOneDiscussion).mockResolvedValue(discussion(target))
+    const failure = new ApiNetworkError("private")
+    vi.mocked(approveComment).mockRejectedValueOnce(failure)
+    vi.mocked(holdComment).mockRejectedValueOnce(failure)
+    vi.mocked(deleteComment).mockRejectedValueOnce(failure)
+    showDiscussion(moderator)
+    await screen.findByText(target.text!)
+    await openMenu(target.text!)
+    const row = rowFor(target.text!)
+    await fireEvent.click(row.getByRole("button", { name: action }))
+    if (action !== "Approve") {
+      const hide = action === "Unpublish"
+      await fireEvent.input(
+        screen.getByLabelText(
+          hide
+            ? "Reason for unpublishing (required)"
+            : "Reason for removal (required)"
+        ),
+        {
+          target: { value: "Reason" },
+        }
+      )
+      await fireEvent.click(
+        screen.getByRole("button", {
+          name: hide ? "Unpublish comment" : "Remove comment",
+        })
+      )
+    }
+    const error = await screen.findByRole("alert")
+    expect(error).toHaveTextContent(/API route.*trailing slash/)
+    expect(error).not.toHaveTextContent(/private|redirect/)
+    expect(getOneDiscussion).toHaveBeenCalledTimes(1)
+  }
+)
 
 test("requires a moderator removal reason and refreshes the remaining thread", async () => {
   const reason = "Reason shown only to authorized readers"
@@ -229,13 +277,16 @@ test("requires a moderator removal reason and refreshes the remaining thread", a
   await screen.findByText(held.text!)
   await openMenu(held.text!)
   await fireEvent.click(
-    rowFor(held.text!).getByRole("button", { name: "Delete" })
+    rowFor(held.text!).getByRole("button", { name: "Remove" })
   )
   const remove = screen.getByRole("button", { name: "Remove comment" })
   expect(remove).toBeDisabled()
-  await fireEvent.input(screen.getByLabelText("Reason for removal"), {
-    target: { value: ` ${reason} ` },
-  })
+  await fireEvent.input(
+    screen.getByLabelText("Reason for removal (required)"),
+    {
+      target: { value: ` ${reason} ` },
+    }
+  )
   await fireEvent.click(remove)
 
   expect(deleteComment).toHaveBeenCalledWith(held.id, reason)
@@ -254,7 +305,7 @@ test("keeps visible replies beneath a redacted held ancestor", async () => {
   }
   vi.mocked(getOneDiscussion).mockResolvedValue(discussion(placeholder, child))
   showDiscussion()
-  const label = "This comment is awaiting moderation."
+  const label = "Awaiting moderation"
   await screen.findByText(label)
   expect(screen.queryByText(held.heldReason!)).not.toBeInTheDocument()
   expect(screen.getByText(label).closest("li")?.id).toBe(held.id)
@@ -266,7 +317,7 @@ test("keeps visible replies beneath a redacted held ancestor", async () => {
   ).toBeInTheDocument()
 })
 
-test("lets a moderator hide a published comment and approve the current text", async () => {
+test("lets a moderator unpublish a published comment and publish the current text", async () => {
   const reason = "Please revise this comment"
   const published: Comment = { ...comment, isApproved: undefined }
   const savedHold: Comment = {
@@ -295,17 +346,19 @@ test("lets a moderator hide a published comment and approve the current text", a
   await screen.findByText(published.text!)
   await openMenu(published.text!)
   await fireEvent.click(
-    rowFor(published.text!).getByRole("button", { name: "Hide" })
+    rowFor(published.text!).getByRole("button", { name: "Unpublish" })
   )
-  const hideButton = screen.getByRole("button", { name: "Hide comment" })
-  const reasonField = screen.getByRole("textbox", { name: "Reason for hiding" })
+  const hideButton = screen.getByRole("button", { name: "Unpublish comment" })
+  const reasonField = screen.getByRole("textbox", {
+    name: "Reason for unpublishing (required)",
+  })
   expect(hideButton).toBeDisabled()
   await fireEvent.input(reasonField, { target: { value: "  " } })
   expect(hideButton).toBeDisabled()
   await fireEvent.input(reasonField, { target: { value: ` ${reason} ` } })
   await fireEvent.click(hideButton)
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "The comment could not be hidden"
+    "The comment could not be unpublished"
   )
   expect(getOneDiscussion).toHaveBeenCalledTimes(1)
   await fireEvent.click(hideButton)
@@ -314,23 +367,26 @@ test("lets a moderator hide a published comment and approve the current text", a
   expect(holdComment).toHaveBeenCalledTimes(2)
   expect(holdComment).toHaveBeenLastCalledWith(comment.id, reason)
   const heldRow = rowFor(savedHold.text!)
-  expect(heldRow.getByRole("status")).toHaveTextContent(
-    `Hidden pending moderation. ${reason}`
-  )
+  const status = within(heldRow.getByRole("status"))
+  expect(status.getByText("Unpublished").tagName).toBe("STRONG")
+  expect(status.getByText("Reason")).toBeVisible()
+  expect(status.getByText(reason).tagName).toBe("BDI")
   expect(
     heldRow.queryByRole("button", { name: "Reply" })
   ).not.toBeInTheDocument()
   expect(screen.getByText(child.text!)).toBeInTheDocument()
   expect(
-    screen.queryByRole("textbox", { name: "Reason for hiding" })
+    screen.queryByRole("textbox", {
+      name: "Reason for unpublishing (required)",
+    })
   ).not.toBeInTheDocument()
-  if (!heldRow.queryByRole("button", { name: "Approve" }))
+  if (!heldRow.queryByRole("button", { name: "Publish" }))
     await openMenu(savedHold.text!)
   expect(
-    heldRow.queryByRole("button", { name: "Hide" })
+    heldRow.queryByRole("button", { name: "Unpublish" })
   ).not.toBeInTheDocument()
 
-  await fireEvent.click(heldRow.getByRole("button", { name: "Approve" }))
+  await fireEvent.click(heldRow.getByRole("button", { name: "Publish" }))
   expect(approveComment).toHaveBeenCalledWith(comment.id, savedHold.text)
   expect(
     await heldRow.findByRole("button", { name: "Reply" })
@@ -338,7 +394,7 @@ test("lets a moderator hide a published comment and approve the current text", a
   expect(heldRow.queryByRole("status")).not.toBeInTheDocument()
 })
 
-test("clears the Hide conflict after approving the refreshed comment", async () => {
+test("clears the Unpublish conflict after approving the refreshed comment", async () => {
   const manuallyHeld: Comment = {
     ...comment,
     text: "Refreshed text under review",
@@ -358,27 +414,29 @@ test("clears the Hide conflict after approving the refreshed comment", async () 
   await screen.findByText(comment.text!)
   await openMenu(comment.text!)
   await fireEvent.click(
-    rowFor(comment.text!).getByRole("button", { name: "Hide" })
+    rowFor(comment.text!).getByRole("button", { name: "Unpublish" })
   )
   await fireEvent.input(
-    screen.getByRole("textbox", { name: "Reason for hiding" }),
+    screen.getByRole("textbox", { name: "Reason for unpublishing (required)" }),
     {
       target: { value: "Reason for my hold request" },
     }
   )
-  await fireEvent.click(screen.getByRole("button", { name: "Hide comment" }))
+  await fireEvent.click(
+    screen.getByRole("button", { name: "Unpublish comment" })
+  )
 
   await screen.findByText(manuallyHeld.text!)
   const heldRow = rowFor(manuallyHeld.text!)
   expect(heldRow.getByRole("alert")).toHaveTextContent(
-    "This comment is already held"
+    "This comment is already out of public view"
   )
   expect(heldRow.getByRole("status")).toHaveTextContent(
     manuallyHeld.heldReason!
   )
-  if (!heldRow.queryByRole("button", { name: "Approve" }))
+  if (!heldRow.queryByRole("button", { name: "Publish" }))
     await openMenu(manuallyHeld.text!)
-  await fireEvent.click(heldRow.getByRole("button", { name: "Approve" }))
+  await fireEvent.click(heldRow.getByRole("button", { name: "Publish" }))
 
   expect(approveComment).toHaveBeenCalledWith(
     manuallyHeld.id,
@@ -391,7 +449,7 @@ test("clears the Hide conflict after approving the refreshed comment", async () 
   expect(heldRow.queryByRole("alert")).not.toBeInTheDocument()
 })
 
-test("keeps the Hide action from ordinary authors", async () => {
+test("keeps the Unpublish action from ordinary authors", async () => {
   vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment))
   showDiscussion(author)
   await screen.findByText(comment.text!)
@@ -400,7 +458,7 @@ test("keeps the Hide action from ordinary authors", async () => {
     rowFor(comment.text!).getByRole("button", { name: "Delete" })
   ).toBeInTheDocument()
   expect(
-    rowFor(comment.text!).queryByRole("button", { name: "Hide" })
+    rowFor(comment.text!).queryByRole("button", { name: "Unpublish" })
   ).not.toBeInTheDocument()
 })
 
@@ -425,12 +483,10 @@ test("keeps a redacted manually hidden leaf beneath an automatically held ancest
   )
   showDiscussion()
 
-  const hidden = "Hidden pending moderation."
+  const hidden = "Unpublished"
   const leafRow = (await screen.findByText(hidden)).closest("li")!
   expect(leafRow.id).toBe(leaf.id)
-  const ancestorRow = screen
-    .getByText("This comment is awaiting moderation.")
-    .closest("li")!
+  const ancestorRow = screen.getByText("Awaiting moderation").closest("li")!
   expect(ancestorRow.id).toBe(ancestor.id)
   expect(ancestorRow).toContainElement(leafRow)
   expect(screen.getByText(comment.text!).closest("li")).toContainElement(
@@ -441,7 +497,7 @@ test("keeps a redacted manually hidden leaf beneath an automatically held ancest
   ).not.toBeInTheDocument()
 })
 
-test("clears a moderator's edit and Hide form when switching directly to an ordinary account", async () => {
+test("clears a moderator's edit and Unpublish form when switching directly to an ordinary account", async () => {
   const currentUser = writable<User | undefined>(moderator)
   const authService = auth.createAuthService({ initialUser: moderator })
   vi.spyOn(auth, "createAuthService").mockReturnValueOnce({
@@ -497,12 +553,18 @@ test("clears a moderator's edit and Hide form when switching directly to an ordi
   await screen.findByText(ownHold.text!)
   const submitHold = async (text: string, reason: string) => {
     await openMenu(text)
-    await fireEvent.click(rowFor(text).getByRole("button", { name: "Hide" }))
+    await fireEvent.click(
+      rowFor(text).getByRole("button", { name: "Unpublish" })
+    )
     await fireEvent.input(
-      screen.getByRole("textbox", { name: "Reason for hiding" }),
+      screen.getByRole("textbox", {
+        name: "Reason for unpublishing (required)",
+      }),
       { target: { value: reason } }
     )
-    await fireEvent.click(screen.getByRole("button", { name: "Hide comment" }))
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Unpublish comment" })
+    )
   }
 
   await submitHold(comment.text!, "Reason for the first hold")
@@ -515,18 +577,20 @@ test("clears a moderator's edit and Hide form when switching directly to an ordi
   await fireEvent.input(screen.getByPlaceholderText("Your edit"), {
     target: { value: editDraft },
   })
-  const holdDraft = "Private Hide reason draft"
+  const holdDraft = "Private Unpublish reason draft"
   await submitHold(second.text, holdDraft)
   expect(screen.getByDisplayValue(editDraft)).toBeInTheDocument()
   expect(screen.getByDisplayValue(holdDraft)).toBeInTheDocument()
 
   currentUser.set(outsider)
   await screen.findByText(nextViewer.text)
-  expect(screen.getByText("Hidden pending moderation.")).toBeInTheDocument()
+  expect(screen.getByText("Unpublished")).toBeInTheDocument()
   expect(screen.queryByText(ownHold.heldReason!)).not.toBeInTheDocument()
   expect(screen.queryByPlaceholderText("Your edit")).not.toBeInTheDocument()
   expect(
-    screen.queryByRole("textbox", { name: "Reason for hiding" })
+    screen.queryByRole("textbox", {
+      name: "Reason for unpublishing (required)",
+    })
   ).not.toBeInTheDocument()
 
   staleRead.resolve(discussion(ownHold, comment, second))
@@ -615,14 +679,18 @@ const missingTopic: ServerResponse<Discussion> = {
 }
 
 test("loads a missing discussion after one successful creation", async () => {
+  const initial = Promise.withResolvers<ServerResponse<Discussion>>()
   vi.mocked(getOneDiscussion)
-    .mockRejectedValueOnce(missingTopic)
+    .mockReturnValueOnce(initial.promise)
     .mockResolvedValueOnce(discussion(comment))
   vi.mocked(createNewTopic).mockResolvedValueOnce(success("Topic created", 201))
 
   showDiscussion()
-
+  const draft = screen.getByPlaceholderText("Your comment")
+  await fireEvent.input(draft, { target: { value: "First visit" } })
+  initial.reject(missingTopic)
   expect(await screen.findByText(comment.text!)).toBeInTheDocument()
+  expect(draft).toHaveValue("First visit")
   expect(createNewTopic).toHaveBeenCalledTimes(1)
   expect(getOneDiscussion).toHaveBeenCalledTimes(2)
 })
@@ -699,4 +767,270 @@ test("an unrelated structured 404 shows an error without starting a topic", asyn
   )
   expect(container.querySelector(".instructions, .skeleton-comment")).toBeNull()
   expect(createNewTopic).not.toHaveBeenCalled()
+})
+
+test("keeps Moderate open across a same-viewer refresh and returns focus on Escape", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment, child))
+  const { rerender } = showDiscussion(moderator)
+  await screen.findByText(child.text!)
+  const row = rowFor(child.text!)
+  const disclosure = row.getByRole("button", { name: "Moderate" })
+  expect(disclosure).toHaveAttribute("aria-expanded", "false")
+  expect(row.getByRole("button", { name: "Reply" })).toBeVisible()
+  await fireEvent.click(disclosure)
+  await rerender({ currentUser: { ...moderator } })
+  expect(disclosure).toHaveAttribute("aria-expanded", "true")
+  expect(row.getByRole("button", { name: "Remove" })).toBeVisible()
+  const unpublish = row.getByRole("button", { name: "Unpublish" })
+  unpublish.focus()
+  await fireEvent.keyDown(unpublish, { key: "Escape" })
+  expect(disclosure).toHaveFocus()
+  expect(disclosure).toHaveAttribute("aria-expanded", "false")
+  expect(row.queryByRole("button", { name: "Remove" })).toBeNull()
+  expect(holdComment).not.toHaveBeenCalled()
+})
+
+test("owners can approve their own held comment but cannot remove it as another author", async () => {
+  const owner = { ...moderator, isOwner: true, isAdmin: true }
+  vi.mocked(getOneDiscussion).mockResolvedValue(
+    discussion({ ...held, user: owner })
+  )
+  showDiscussion(owner)
+  await screen.findByText(held.text!)
+  const row = rowFor(held.text!)
+  expect(row.getByRole("status")).toHaveClass("comment-publication-status")
+  expect(row.queryByRole("button", { name: "Reply" })).toBeNull()
+  await fireEvent.click(row.getByRole("button", { name: "Moderate" }))
+  for (const name of ["Edit", "Delete", "Approve"])
+    expect(row.getByRole("button", { name })).toBeEnabled()
+  expect(row.queryByRole("button", { name: "Remove" })).toBeNull()
+})
+
+test("returns focus on unpublish cancellation and clears the reason when access is denied", async () => {
+  const privateComment = { ...held, id: "private" }
+  vi.mocked(getOneDiscussion).mockResolvedValue(
+    discussion(comment, privateComment)
+  )
+  vi.mocked(holdComment).mockRejectedValueOnce({ status: 403 })
+  const check = Promise.withResolvers<void>()
+  const authService = auth.createAuthService({ initialUser: moderator })
+  const reverify = vi
+    .spyOn(authService, "reverify")
+    .mockReturnValueOnce(check.promise)
+  render(DiscussionDisplay, {
+    discussionId,
+    authService,
+    currentUser: moderator,
+  })
+  await screen.findByText(comment.text!)
+  await openMenu(comment.text!)
+  const row = rowFor(comment.text!)
+  const open = () => row.getByRole("button", { name: "Unpublish" })
+  await fireEvent.input(screen.getByPlaceholderText("Your comment"), {
+    target: { value: "Private draft" },
+  })
+  await fireEvent.click(open())
+  expect(row.getByRole("textbox")).toHaveFocus()
+  expect(row.getByText(/Only the original author and moderators/)).toBeVisible()
+  await fireEvent.click(row.getByRole("button", { name: "Cancel" }))
+  expect(open()).toHaveFocus()
+  expect(holdComment).not.toHaveBeenCalled()
+  await fireEvent.click(open())
+  await fireEvent.input(row.getByRole("textbox"), {
+    target: { value: "Private feedback" },
+  })
+  await fireEvent.click(row.getByRole("button", { name: "Unpublish comment" }))
+  expect(
+    await screen.findByText(/Moderator access could not be verified/)
+  ).toBeVisible()
+  expect(row.queryByRole("textbox")).toBeNull()
+  expect(screen.queryByText(held.text!)).toBeNull()
+  expect(screen.queryByRole("button", { name: "Moderate" })).toBeNull()
+  expect(screen.getByPlaceholderText("Your comment")).toHaveValue("")
+  expect(reverify).toHaveBeenCalledOnce()
+  check.resolve()
+  expect(await screen.findByText(held.text!)).toBeVisible()
+  expect(holdComment).toHaveBeenCalledOnce()
+  expect(screen.queryByDisplayValue("Private feedback")).toBeNull()
+  await openMenu(comment.text!)
+  await fireEvent.click(open())
+  expect(row.getByRole("textbox")).toBeEnabled()
+  expect(row.getByRole("textbox")).toHaveValue("")
+})
+
+test("confirms an author's deletion, restores focus on dismissal, and keeps visible replies", async () => {
+  const request = Promise.withResolvers<ServerResponse<string>>()
+  vi.mocked(getOneDiscussion)
+    .mockResolvedValueOnce(discussion(comment, child))
+    .mockResolvedValue(
+      discussion({ ...comment, text: null, dateDeleted: new Date() }, child)
+    )
+  vi.mocked(deleteComment).mockReturnValueOnce(request.promise)
+  showDiscussion(author)
+  await screen.findByText(comment.text!)
+  await openMenu(comment.text!)
+  const trigger = rowFor(comment.text!).getByRole("button", { name: "Delete" })
+  await fireEvent.click(trigger)
+  const modal = within(screen.getByRole("dialog", { name: "Delete comment" }))
+  expect(modal.getByRole("button", { name: "Cancel" })).toHaveFocus()
+  expect(modal.queryByRole("textbox")).toBeNull()
+  expect(modal.getByText(/Visible replies/)).toBeVisible()
+  await fireEvent.click(modal.getByRole("button", { name: "Cancel" }))
+  expect(trigger).toHaveFocus()
+  expect(deleteComment).not.toHaveBeenCalled()
+  await fireEvent.click(trigger)
+  const submit = screen.getByRole("button", { name: "Delete comment" })
+  await fireEvent.click(submit)
+  expect(submit).toBeDisabled()
+  await fireEvent.click(submit)
+  expect(deleteComment).toHaveBeenCalledExactlyOnceWith(comment.id, undefined)
+  request.resolve(success("Comment deleted", 202))
+  await screen.findByText(/Comment unavailable/)
+  expect(screen.queryByRole("dialog")).toBeNull()
+  expect(document.getElementById(comment.id)).toHaveFocus()
+  expect(screen.getByText(child.text!)).toBeVisible()
+})
+
+test("allows only focused, empty, non-composing replies to handle Escape", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment, child))
+  showDiscussion(author)
+  await screen.findByText(child.text!)
+  const trigger = (text: string) =>
+    rowFor(text).getByRole("button", { name: "Reply" })
+  await fireEvent.click(trigger(child.text!))
+  const field = screen.getByPlaceholderText("Your reply")
+  expect(field).toHaveFocus()
+  const escape = { key: "Escape" }
+  await fireEvent.keyDown(field, { ...escape, isComposing: true })
+  expect(field).toHaveFocus()
+  await fireEvent.input(field, { target: { value: "Typing" } })
+  await fireEvent.keyDown(field, escape)
+  expect(field).toHaveValue("Typing")
+  await fireEvent.input(field, { target: { value: "" } })
+  const cancel = screen.getByRole("button", { name: "Cancel" })
+  cancel.focus()
+  await fireEvent.keyDown(cancel, escape)
+  expect(field).toBeInTheDocument()
+  await openMenu(comment.text!)
+  await fireEvent.click(
+    rowFor(comment.text!).getByRole("button", { name: "Delete" })
+  )
+  field.focus()
+  await fireEvent.keyDown(field, escape)
+  expect(field).toBeInTheDocument()
+  const modal = screen.getByRole("dialog")
+  await fireEvent.keyDown(modal, escape)
+  expect(screen.queryByRole("dialog")).toBeNull()
+  field.focus()
+  await fireEvent.keyDown(field, escape)
+  expect(field).not.toBeInTheDocument()
+  expect(trigger(child.text!)).toHaveFocus()
+  expect(deleteComment).not.toHaveBeenCalled()
+})
+
+test("restores focus on immediate cancellation and gives the latest reply exclusive focus", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment, child))
+  showDiscussion(author)
+  await screen.findByText(child.text!)
+  const trigger = (text: string) =>
+    rowFor(text).getByRole("button", { name: "Reply" })
+  await fireEvent.click(trigger(comment.text!))
+  const field = screen.getByPlaceholderText("Your reply")
+  expect(field).toHaveFocus()
+  await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+  expect(trigger(comment.text!)).toHaveFocus()
+  await fireEvent.click(trigger(comment.text!))
+  await fireEvent.input(screen.getByPlaceholderText("Your reply"), {
+    target: { value: "A draft" },
+  })
+  await fireEvent.click(trigger(child.text!))
+  const active = screen.getByPlaceholderText("Your reply")
+  expect(active).toHaveFocus()
+  expect(active).toHaveValue("")
+  expect(active.closest("li")?.id).toBe(child.id)
+  expect(postComment).not.toHaveBeenCalled()
+})
+
+test("drops a pending removal and its private reason when moderator access ends", async () => {
+  const request = Promise.withResolvers<ServerResponse<string>>()
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment))
+  vi.mocked(deleteComment).mockReturnValueOnce(request.promise)
+  const { rerender } = showDiscussion(moderator)
+  await screen.findByText(comment.text!)
+  await openMenu(comment.text!)
+  await fireEvent.click(screen.getByRole("button", { name: "Remove" }))
+  await fireEvent.input(
+    screen.getByLabelText("Reason for removal (required)"),
+    {
+      target: { value: "Private reason" },
+    }
+  )
+  await fireEvent.click(screen.getByRole("button", { name: "Remove comment" }))
+  expect(deleteComment).toHaveBeenCalledExactlyOnceWith(
+    comment.id,
+    "Private reason"
+  )
+  await rerender({ currentUser: author, viewerRevision: 1 })
+  expect(screen.queryByRole("dialog")).toBeNull()
+  expect(screen.queryByDisplayValue("Private reason")).toBeNull()
+  request.resolve(success("Comment deleted", 202))
+  await request.promise
+  await screen.findByText(comment.text!)
+  await openMenu(comment.text!)
+  expect(screen.getByRole("button", { name: "Delete" })).toBeVisible()
+  expect(screen.queryByRole("button", { name: "Remove" })).toBeNull()
+  expect(getOneDiscussion).toHaveBeenCalledTimes(2)
+})
+
+test("names actions with text and keeps icons decorative across disclosure states", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(
+    discussion({ ...comment, user: moderator }, child)
+  )
+  showDiscussion(moderator)
+  await screen.findByText(comment.text!)
+  const row = rowFor(comment.text!)
+  const trigger = row.getByRole("button", { name: "Moderate" })
+  expect(trigger).toHaveAttribute("aria-expanded", "false")
+  expect(trigger.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(2)
+  await fireEvent.click(trigger)
+  expect(trigger).toHaveAttribute("aria-expanded", "true")
+  for (const name of ["Reply", "Edit", "Delete", "Unpublish"])
+    expect(
+      row.getByRole("button", { name }).querySelector('svg[aria-hidden="true"]')
+    ).toBeTruthy()
+  await fireEvent.keyDown(row.getByRole("button", { name: "Unpublish" }), {
+    key: "Escape",
+  })
+  expect(trigger).toHaveFocus()
+  expect(trigger).toHaveAttribute("aria-expanded", "false")
+})
+
+test("keeps a private reason out of a redacted held row", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(
+    discussion({ ...held, text: null, isManuallyHeld: true }, child)
+  )
+  showDiscussion()
+  await screen.findByText("Unpublished")
+  expect(screen.queryByText("Reason")).toBeNull()
+  expect(screen.queryByText(held.heldReason!)).toBeNull()
+})
+
+test("checks access after a refusal without losing text while the viewer remains authorized", async () => {
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion(comment))
+  vi.mocked(postComment).mockRejectedValueOnce({ status: 403 })
+  const authService = auth.createAuthService({ initialUser: author })
+  const reverify = vi
+    .spyOn(authService, "reverify")
+    .mockResolvedValue(undefined)
+  render(DiscussionDisplay, { discussionId, authService, currentUser: author })
+  await screen.findByText(comment.text!)
+  const draft = screen.getByPlaceholderText("Your comment")
+  await fireEvent.input(draft, { target: { value: "Keep this" } })
+  await fireEvent.submit(draft.closest("form")!)
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Your draft is still here."
+  )
+  expect(draft).toHaveValue("Keep this")
+  expect(reverify).toHaveBeenCalledOnce()
+  expect(postComment).toHaveBeenCalledOnce()
 })

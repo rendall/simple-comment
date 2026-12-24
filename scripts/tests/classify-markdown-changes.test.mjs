@@ -101,3 +101,30 @@ test("moves across the boundary, executable mode and symlinks", t => {
   commit()
   assert.equal(mode(third), "full")
 })
+
+test("retargeting the same head changes the required validation", t => {
+  const { git, file, commit, base, mode } = fixture(t)
+  file("app.js", "integration change")
+  const integration = commit()
+  file("docs/guide.md")
+  const head = commit()
+  const checkoutMerge = target => {
+    const merge = git(
+      "commit-tree",
+      head + "^{tree}",
+      "-p",
+      target,
+      "-p",
+      head,
+      "-m",
+      "test merge"
+    )
+    git("checkout", "-q", merge)
+  }
+  checkoutMerge(integration)
+  assert.equal(mode(integration, head), "markdown")
+  assert.equal(mode(base, head), "full")
+  checkoutMerge(base)
+  assert.equal(mode(base, head), "full")
+  assert.equal(mode(integration, head), "full")
+})
