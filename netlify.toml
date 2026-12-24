@@ -1,5 +1,6 @@
 [build]
-  command = "node scripts/build-netlify.mjs"
+  command = "node scripts/build-netlify.mjs && node scripts/write-netlify-release-marker.mjs"
+  ignore = "node ./scripts/should-skip-netlify-build.mjs"
   functions = "functions"
   publish = "dist"
 
@@ -23,3 +24,9 @@
   port = 5000
   publish = "dist"
   autoLaunch = false
+
+[[headers]]
+  for = "/.well-known/simple-comment-release.json"
+  [headers.values]
+    Cache-Control = "no-store"
+    Netlify-CDN-Cache-Control = "no-store"
