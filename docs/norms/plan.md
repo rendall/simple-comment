@@ -1,121 +1,39 @@
 # Plan Conventions
 
-Use this guide to turn a brainstormed implementation design into a formal, checklist-ready plan.
-
-Goal: produce a plan that is clear, collaborative, traceable, and faithful to user intent.
-
-## Source of Truth
-
-The approved plan is the source of truth for checklist authoring and implementation intent.
-
-If implementation fails the approved plan intent, implementation has failed even if code compiles/tests pass.
+Use this guide for work that requires a plan under [AGENTS.md](../../AGENTS.md#authorization). The plan records the agreed outcome and scope. A passing test suite alone cannot establish that the implementation delivers that outcome.
 
 ## Collaboration Requirement
-Plan refinement is collaborative by default.
 
-Do not treat a brainstorm draft as finalized plan scope without stepping through details together.
-
-Before checklist authoring, collaborators must explicitly confirm:
-
-- intended outcomes
-- scope boundaries
-- acceptance criteria
-- unresolved ambiguities/deferments
+Refine the intended result, scope, acceptance criteria and any deferrals with the maintainer. A proposal remains exploratory until approved.
 
 ## Plan Sections
 
-Include whatever sections are necessary to surface goal and intent clearly. More than that is noise that can hinder clarity.
+Write for someone who was absent from the discussion. Give each requirement a stable heading or identifier so the checklist can refer to it.
 
-### Required
+- **Goal** states the problem to solve.
+- **Intent** describes what success looks like in plain language. Combine it with the goal when one statement covers both.
+- **In Scope** and **Out of Scope** define the boundaries.
+- **Acceptance Criteria** describe observable outcomes a reviewer can check.
 
-A formal plan must include:
-
-- `Goal` (plain-language objective)
-- `Intent` (Plain-language, human-readable statement of what success means, without jargon)
-- `In Scope`
-- `Out of Scope`
-- `Acceptance Criteria`
-
-### Possible
-
-A formal plan may include:
-
-- `Constraints` (technical/process constraints)
-- `Risks and Mitigations`
-- `Open Questions / Assumptions`
-- `Validation Strategy` *required* when the plan changes behavior, contracts, or build outputs
-
-## Plain-Language Intent Standard
-
-The `Plain-Language Intent` section must be understandable by a contributor who did not write the plan.
-
-Clarity rules:
-
-- prefer everyday language over specialized shorthand
-- define unavoidable technical terms in-line
-- avoid overloaded terms without context
-- avoid stacked clauses that hide multiple decisions
-
-If neither collaborator can rewrite intent in plain language, pause planning and simplify before proceeding.
-
-## Ambiguity and Risk Surfacing
-
-During plan refinement, explicitly surface:
-
-- ambiguous wording
-- hidden assumptions
-- cross-surface coupling risks
-- potential contract/behavior conflicts
-
-Any unresolved ambiguity must be either:
-
-- resolved in the plan text, or
-- captured as an explicit deferment with owner/follow-up phase.
+Include constraints, assumptions and risks where they affect decisions. Check for conflicts with existing contracts and dependencies between systems. Resolve material ambiguities before approval or agree on a deferral with the maintainer and record its owner or follow-up phase.
 
 ## Validation Strategy (When Required)
 
-When a plan changes behavior, contracts, or build outputs, include a `Validation Strategy` section that states required evidence.
-
-The strategy should specify applicable evidence levels:
-
-- unit
-- integration/smoke
-- contract/parity
-- non-functional checks (performance/size/timing), only when in scope
-
-For each required evidence type, define what is considered pass/fail in plain language.
+Include a validation strategy for changes to behavior, contracts or build outputs. State which evidence establishes each affected outcome and what counts as a pass or failure. Choose relevant unit, integration, browser, contract or performance checks. Reuse existing evidence when it covers the same behavior under comparable conditions.
 
 ## Phase Closeout
 
-Identify any hosted verification or maintainer review required for final acceptance, including work that can only happen after merge. Record the evidence needed to resolve it and the responsible person or follow-up issue. Distinguish acceptance requirements from explicitly deferred work that can proceed independently.
-
-A phase is complete when its acceptance requirements are resolved and its plan and checklist are archived under `docs/archive/`. The [standard checklist closeout item](checklist.md#mandatory-phase-closeout) applies to every implementation phase.
+Identify any hosted verification or maintainer review needed for acceptance, including checks that can only happen after merge. Record the evidence required and the owner or tracking issue. Keep independent follow-ups separate from acceptance. Include the [standard closeout item](checklist.md#mandatory-phase-closeout) in the checklist.
 
 ## Plan QC Modes
 
-Two QC modes are supported:
+**Conformance review** is the default. Check intent, scope, required sections, risks, testable acceptance criteria and validation coverage. Report gaps and whether the proposal is ready for approval. Keep optional improvements separate under **Advisory** so they do not silently become requirements.
 
-- `Conformance QC` (default): fidelity to user intent, scope, and required plan structure.
-- `Advisory QC` (optional): optional improvements beyond current plan.
+## Approval sequence
 
-Conformance QC output format:
+Use the [authorization rules](../../AGENTS.md#authorization) to choose the process.
 
-- `Intent clarity issues`
-- `Missing required sections`
-- `Ambiguities/assumptions to resolve`
-- `Validation strategy gaps`
-- `Traceability readiness`
-- `Pass/Fail: ready for checklist authoring`
+- **Combined approval.** For a bounded, low-risk enhancement, draft one concise document with the intended outcome, scope, acceptance criteria, verification method and [executable checklist](checklist.md). Obtain a single explicit maintainer approval for both parts before implementation.
+- **Separate approvals.** For other planned changes, obtain maintainer approval of the plan before drafting the checklist. Obtain approval of the checklist before implementation.
 
-Advisory suggestions must be separated under a distinct `Advisory` section.
-
-## Exit Criteria for Checklist Authoring
-
-Checklist authoring under `docs/norms/checklist.md` may begin only when:
-
-- required plan sections are present
-- plan text contains clear, quoteable statements under stable section headings so checklist items can cite source intent directly
-- acceptance criteria are explicit and testable/checkable
-- if required, `Validation Strategy` defines checkable evidence expectations
-- plain-language intent is approved by collaborators
-- conformance QC result is `Pass`
+In either process, complete the conformance review before seeking approval and keep each action traceable to a verifiable outcome.

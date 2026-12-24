@@ -1,17 +1,16 @@
 # CI Parity Norms
 
-Use this guide when a local command mirrors a pull-request CI validation workflow.
+[Development guide](../DEVELOPMENT.md#contributor-quick-start-canonical) · [Cypress browser tests](../CYPRESS.md)
 
-Goal: prevent drift between PR-gate validation behavior and local pre-push validation behavior.
+## Local Validation Before a PR
 
-## Scope
+Run `yarn run ci:local` before opening a PR. The only exception is a PR limited to human-readable Markdown edits, such as correcting prose, fixing links or archiving an accepted plan.
 
-Local parity in this repository applies to dependency-resolution + validation behavior.
+Check the entire diff. Run full local CI if it changes executable examples, commands, build or test inputs, contracts, security guidance, governance rules or acceptance requirements. If in doubt, run full local CI.
 
-## Contributor Entry Point
+For an eligible PR, check the diff for whitespace errors, verify changed links and anchors, and check the accuracy of affected instructions and references. Record these checks and the reason for omitting local CI in the PR. A stricter requirement in an approved plan still applies.
 
-- Canonical quick-start and contributor command entry point: [the development guide](../DEVELOPMENT.md#contributor-quick-start-canonical).
-- Secondary references: this document for parity governance details and `docs/CYPRESS.md` for Cypress-specific guidance.
+All required GitHub checks still apply.
 
 ## Required Parity
 
@@ -30,9 +29,3 @@ Local parity in this repository applies to dependency-resolution + validation be
 - PR-gate workflow: `.github/workflows/netlify-api-test.yml`
 - Local parity script: `scripts/ci-local.sh`
 - Local parity command: `yarn run ci:local`
-
-## Validation Matrix
-
-- **Required PR gate (parity path):** `yarn run ci:local`
-- **Deeper optional checks:** `yarn run test:cypress`
-- **Intentionally excluded from parity path:** CI runner/bootstrap setup (`actions/checkout`, `actions/setup-node`, global tool install) and separate security-analysis workflows (for example CodeQL).

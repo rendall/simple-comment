@@ -92,7 +92,7 @@ yarn setup:database --check
 
 The first command prepares the required database indexes. The second verifies them without making changes.
 
-All three requirements (`comments.parentId`, `comments.id` and `users.id`) should report `compatible`. If either command fails, resolve the reported problem before starting Simple Comment. Do not delete records or indexes to get past an error.
+All four requirements (`comments.parentId`, `comments.id`, `comments.isApproved` and `users.id`) should report `compatible`. If either command fails, resolve the reported problem before starting Simple Comment. Do not delete records or indexes to get past an error.
 
 ## 5. Run Simple Comment
 

@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { releaseUrl } from "../../../entry/release-updates"
+import * as apiBase from "../../../lib/api-base"
 import ServiceHome from "../../../entry/ServiceHome.svelte"
 
 vi.hoisted(() => {
@@ -7,6 +9,7 @@ vi.hoisted(() => {
 })
 
 const request = vi.fn<typeof fetch>()
+const releaseRequest = vi.fn<typeof fetch>()
 const respond = (data: unknown, status = 200) =>
   request.mockResolvedValueOnce(Response.json(data, { status }))
 const claim = (user = "owner") => ({
@@ -35,9 +38,27 @@ const signIn = async () => {
 }
 
 beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+  Element.prototype.animate ??= vi.fn(() => ({
+    cancel() {},
+    finished: Promise.resolve(),
+  })) as never
   location.hash = ""
+  localStorage.removeItem("simple-comment.latest-release")
+  releaseRequest
+    .mockReset()
+    .mockImplementation(async () => Response.json({ version: null }))
   request.mockReset().mockRejectedValue(new Error("Unexpected request"))
-  vi.stubGlobal("fetch", request)
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
+    input === releaseUrl ? releaseRequest(input, init) : request(input, init)
+  )
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -50,13 +71,16 @@ test("verifies before opening the home, with no discussion requests", async () =
   expect(screen.getByRole("status")).toHaveTextContent("Checking")
   expect(screen.queryByLabelText("Password")).toBeNull()
   await waitFor(() => expect(screen.getByText("@owner")).toBeVisible())
+  expect(
+    screen.getByText("Find, create and moderate discussions.")
+  ).toBeVisible()
+  expect(releaseRequest).toHaveBeenCalledTimes(1)
   expect(urls()).toEqual(["verify", "user/owner"])
 })
 
 test.each([
   ["guest-ab123-abc12", 0],
   ["ordinary", 0],
-  ["moderator", 1],
 ] as const)("allows %s to sign out of a denied session", async (id, level) => {
   respond(claim(id))
   respond(profile(level, id))
@@ -68,6 +92,27 @@ test.each([
   await fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
   expect(await screen.findByLabelText("Username")).toBeVisible()
   expect(urls()).toEqual(["verify", "user/" + id, "auth"])
+})
+
+test("names the password action and keeps the value when toggled", async () => {
+  respond("No session", 401)
+  render(ServiceHome)
+  const password = await screen.findByLabelText("Password")
+  await fireEvent.input(password, { target: { value: "example-password" } })
+  expect(password).toHaveAttribute("type", "password")
+
+  const toggle = screen.getByRole("button", { name: "Show password" })
+  expect(toggle).toHaveAttribute("type", "button")
+  await fireEvent.click(toggle)
+  expect(toggle).toHaveAccessibleName("Hide password")
+  expect(password).toHaveAttribute("type", "text")
+  expect(password).toHaveValue("example-password")
+
+  await fireEvent.click(toggle)
+  expect(toggle).toHaveAccessibleName("Show password")
+  expect(password).toHaveAttribute("type", "password")
+  expect(password).toHaveValue("example-password")
+  expect(urls()).toEqual(["verify"])
 })
 
 test("retries credentials and verifies the owner after first login", async () => {
@@ -165,18 +210,6 @@ const notice =
   "This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information."
 
 const openTest = () => {
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    }
-  )
-  Element.prototype.animate ??= vi.fn(() => ({
-    cancel() {},
-    finished: Promise.resolve(),
-  })) as never
   history.replaceState(null, "", "/?topicId=another#test")
   return render(ServiceHome)
 }
@@ -246,6 +279,46 @@ const openConnect = (api: string) => {
 }
 afterEach(() => vi.unstubAllEnvs())
 
+test("suggests checking the automatic route without exposing network details", async () => {
+  vi.spyOn(apiBase, "getApiBase").mockReturnValue({
+    automatic: true,
+    url: "https://service.example/api",
+  })
+  request.mockRejectedValueOnce(new TypeError("private"))
+  render(ServiceHome)
+  const alert = await screen.findByRole("alert")
+  expect(alert).toHaveTextContent(/trailing slash/i)
+  expect(alert).not.toHaveTextContent(/private|password/i)
+})
+
+test.each(["*/.netlify/functions", "*/api/v1"])(
+  "uses the public asset origin without the API prefix for %s",
+  async api => {
+    const origin = "https://comments.example.org:4443"
+    vi.stubGlobal("location", new URL(origin + "/#connect"))
+    openConnect(api)
+    const field =
+      await screen.findByLabelText<HTMLTextAreaElement>("Embed HTML")
+    expect(field.value).toContain(
+      `href="${origin}/css/simple-comment-style.css"`
+    )
+    expect(field.value).toContain(`src="${origin}/js/simple-comment.js"`)
+    expect(field.value).not.toContain(api.slice(1))
+  }
+)
+
+test.each([
+  "https://deploy-preview-4--comments.netlify.app",
+  "https://deploy-preview-4--comments.netlify.app.",
+  "https://localhost:5000",
+  "http://example.org",
+])("does not suggest an automatic production embed from %s", async origin => {
+  vi.stubGlobal("location", new URL(origin + "/#connect"))
+  openConnect("*/api/v1")
+  await screen.findByText("Check your API address")
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+})
+
 test("offers the same three elements as the assistant, with manual copy fallback", async () => {
   const origin = "https://comments.example.org"
   openConnect(origin + "/.netlify/functions")
@@ -301,6 +374,7 @@ test.each([401, 500])(
     await waitFor(() =>
       expect(screen.queryByText("Checking your session…")).toBeNull()
     )
+    expect(releaseRequest).not.toHaveBeenCalled()
     expect(screen.getByText("Installation guide")).toHaveAttribute(
       "href",
       expect.stringContaining("INSTALLATION.md")
@@ -312,6 +386,304 @@ test.each([401, 500])(
     expect(screen.getByText("Simple Comment website")).toHaveAttribute(
       "href",
       "https://simplecomment.org/"
+    )
+  }
+)
+
+test.each(["#test", "#connect", "#help"])(
+  "moderator can only enter review and browsing from %s",
+  async hash => {
+    history.replaceState(null, "", "/" + hash)
+    respond(claim("mod"))
+    respond(profile(1, "mod"))
+    render(ServiceHome)
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "administrator or owner"
+    )
+    expect(
+      screen.getByRole("link", { name: "Review comments" })
+    ).toHaveAttribute("href", "#review")
+    expect(
+      screen.queryByText("Find, create and moderate discussions.")
+    ).toBeNull()
+    expect(screen.getByRole("link", { name: "Discussions" })).toHaveAttribute(
+      "href",
+      "#discussions"
+    )
+    expect(
+      screen.queryByRole("link", { name: "Test your installation" })
+    ).toBeNull()
+    expect(
+      screen.queryByRole("link", { name: "Connect your website" })
+    ).toBeNull()
+    expect(
+      screen.queryByRole("link", { name: "Help and documentation" })
+    ).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: "Check for updates" })
+    ).toBeNull()
+    expect(releaseRequest).not.toHaveBeenCalled()
+    expect(urls()).toEqual(["verify", "user/mod"])
+  }
+)
+
+test("moderators enter the combined review queue and lose held text when demoted", async () => {
+  history.replaceState(null, "", "/#review")
+  respond(claim("mod"))
+  respond(profile(1, "mod"))
+  respond({
+    items: [
+      {
+        id: "review1",
+        parentId: "demo",
+        dateCreated: "2026-02-01T10:00:00.000Z",
+        author: null,
+        text: "Private material for review",
+        heldReason: "Link",
+        isManuallyHeld: false,
+        topic: { id: "demo", title: "A topic" },
+      },
+    ],
+    nextCursor: null,
+  })
+  const verification = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(verification.promise)
+  respond(profile(0, "mod"))
+  render(ServiceHome)
+  const text = await screen.findByText("Private material for review")
+  expect(text).toBeVisible()
+  expect(urls()[2]).toBe("comment?held=all&order=oldest")
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await waitFor(() => expect(urls()[3]).toBe("verify"))
+  expect(text).toBeVisible()
+  verification.resolve(Response.json(claim("mod")))
+  await screen.findByRole("alert")
+  expect(screen.queryByText("Private material for review")).toBeNull()
+  expect(screen.queryByRole("link", { name: "Review comments" })).toBeNull()
+})
+
+test("moderator browsing has no create entry and cleanup discards a late response", async () => {
+  history.replaceState(null, "", "/#discussions")
+  respond(claim("mod"))
+  respond(profile(1, "mod"))
+  const read = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(read.promise)
+  respond("Signed out", 202)
+  render(ServiceHome)
+  await screen.findByText("Loading discussions…")
+  expect(screen.queryByText("Create discussion")).toBeNull()
+  expect(urls()[2]).toContain("topic?view=summary")
+  await fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
+  await screen.findByLabelText("Username")
+  read.resolve(
+    Response.json({
+      items: [
+        {
+          id: "old",
+          title: "Previous title",
+          isLocked: false,
+          dateCreated: new Date().toISOString(),
+        },
+      ],
+      hasMore: false,
+    })
+  )
+  await read.promise
+  expect(screen.queryByText("Previous title")).toBeNull()
+})
+
+test("owner Help links point to task guidance and keep one session", async () => {
+  respond(claim())
+  respond(profile())
+  render(ServiceHome)
+  await screen.findByText("@owner")
+  expect(
+    screen.getByRole("button", { name: "Check for updates" })
+  ).toBeVisible()
+  location.hash = "#help"
+  const title = await screen.findByRole("heading", {
+    name: "Help and documentation",
+  })
+  await waitFor(() => expect(title).toHaveFocus())
+  expect(screen.getByRole("heading", { level: 1 })).toBe(title)
+  expect(
+    screen.getByRole("navigation", { name: "Breadcrumb" })
+  ).toHaveTextContent("Service home")
+  for (const name of [
+    "MODERATION",
+    "POLICY",
+    "NOTIFICATIONS",
+    "FORMATTING",
+    "STYLING",
+    "MAINTENANCE",
+    "TROUBLESHOOTING",
+  ])
+    expect(
+      document.querySelector('main a[href$="/' + name + '.md"]')
+    ).not.toBeNull()
+  expect(urls()).toEqual(["verify", "user/owner"])
+})
+
+test("keeps Moderate expanded after the same moderator returns to a discussion", async () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
+  history.replaceState(null, "", "/#review/demo/held")
+  respond(claim("mod"))
+  respond(profile(1, "mod"))
+  respond({
+    id: "demo",
+    title: "A discussion",
+    replies: [
+      {
+        id: "held",
+        parentId: "demo",
+        text: "Held text",
+        isApproved: false,
+        dateCreated: "2026-02-01T10:00:00.000Z",
+      },
+    ],
+  })
+  const verification = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(verification.promise)
+  respond(profile(1, "mod"))
+  render(ServiceHome)
+  const trigger = await screen.findByRole("button", { name: "Moderate" })
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "A discussion"
+  )
+  expect(
+    screen.getByRole("link", { name: "Back to Review comments" })
+  ).toHaveAttribute("href", "#review")
+  expect(screen.queryByRole("button", { name: "Next review item" })).toBeNull()
+  trigger.focus()
+  await fireEvent.click(trigger)
+  expect(screen.getByRole("button", { name: "Approve" })).toBeVisible()
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await waitFor(() => expect(urls()[3]).toBe("verify"))
+  expect(trigger).toBeVisible()
+  expect(trigger).toHaveFocus()
+  expect(screen.queryByText("Checking your session…")).toBeNull()
+  verification.resolve(Response.json(claim("mod")))
+  await waitFor(() => expect(urls()[4]).toBe("user/mod"))
+  await waitFor(() => expect(screen.getByText("Sign out")).toBeEnabled())
+  expect(trigger).toBeVisible()
+  expect(trigger).toHaveFocus()
+  expect(trigger).toHaveAttribute("aria-expanded", "true")
+  expect(screen.getByRole("button", { name: "Approve" })).toBeVisible()
+  expect(urls()).toEqual([
+    "verify",
+    "user/mod",
+    "topic/demo",
+    "verify",
+    "user/mod",
+  ])
+})
+
+test("keeps a focused Test draft through verification and clears it on failure", async () => {
+  respond(claim())
+  respond(profile())
+  respond({ id: topic, replies: [] })
+  const verification = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(verification.promise)
+  respond(profile())
+  const { container } = openTest()
+  await screen.findByText(notice)
+  const draft = container.querySelector("textarea")!
+  await fireEvent.input(draft, { target: { value: "private draft" } })
+  draft.focus()
+  const updates = screen.getByText("Check for updates")
+  const hidden = vi.spyOn(document, "hidden", "get")
+  hidden.mockReturnValue(true)
+  await fireEvent(document, new Event("visibilitychange"))
+  expect(draft).toBeVisible()
+  hidden.mockReturnValue(false)
+  await fireEvent(document, new Event("visibilitychange"))
+  await waitFor(() => expect(urls()[3]).toBe("verify"))
+  expect(draft).toBeVisible()
+  expect(draft).toHaveFocus()
+  expect(updates).toBeVisible()
+  verification.resolve(Response.json(claim()))
+  await waitFor(() => expect(urls()[4]).toBe("user/owner"))
+  await waitFor(() => expect(screen.getByText("Sign out")).toBeEnabled())
+  expect(draft).toHaveFocus()
+  expect(draft).toHaveValue("private draft")
+  respond("Unavailable", 503)
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await screen.findByText("Try again")
+  expect(draft).not.toBeInTheDocument()
+  expect(screen.queryByText(notice)).toBeNull()
+})
+
+test("retires the Test draft before a different owner's profile arrives", async () => {
+  respond(claim())
+  respond(profile())
+  respond({ id: topic, replies: [] })
+  respond(claim("other"))
+  const next = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(next.promise)
+  respond({ id: topic, replies: [] })
+  const { container } = openTest()
+  await screen.findByText(notice)
+  const draft = container.querySelector("textarea")!
+  await fireEvent.input(draft, { target: { value: "private draft" } })
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await waitFor(() => expect(urls()[4]).toBe("user/other"))
+  expect(draft).not.toBeInTheDocument()
+  expect(screen.getByText("Checking your session…")).toBeVisible()
+  next.resolve(Response.json(profile(3, "other")))
+  await screen.findByText(notice)
+  expect(container.querySelector("textarea")).toHaveValue("")
+})
+
+test("returning after local expiry clears the viewer before verification completes", async () => {
+  const now = Date.now()
+  const clock = vi.spyOn(Date, "now").mockReturnValue(now)
+  respond({ user: "owner", exp: (now + 60000) / 1000 })
+  respond(profile())
+  const verification = Promise.withResolvers<Response>()
+  request.mockReturnValueOnce(verification.promise)
+  render(ServiceHome)
+  await screen.findByText("@owner")
+  window.dispatchEvent(new Event("pagehide"))
+  clock.mockReturnValue(now + 61000)
+  window.dispatchEvent(new Event("pageshow"))
+  await screen.findByText("Checking your session…")
+  expect(screen.queryByText("@owner")).toBeNull()
+  verification.resolve(new Response(null, { status: 401 }))
+  await screen.findByLabelText("Username")
+})
+
+test.each([
+  ["#discussions", "Discussions"],
+  ["#review", "Review comments"],
+  ["#connect", "Connect your website"],
+  ["#test", "Test your installation"],
+])(
+  "uses a single section heading and home breadcrumb on %s",
+  async (hash, title) => {
+    history.replaceState(null, "", "/" + hash)
+    respond(claim())
+    respond(profile())
+    if (hash === "#discussions") respond({ items: [], hasMore: false })
+    if (hash === "#review") respond({ items: [], nextCursor: null })
+    if (hash === "#test")
+      respond({ id: "simple-comment-installation-test", title, replies: [] })
+    render(ServiceHome)
+    await screen.findByRole("navigation", { name: "Breadcrumb" })
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title)
+    expect(screen.getByRole("link", { name: "Service home" })).toHaveAttribute(
+      "href",
+      "#home"
     )
   }
 )

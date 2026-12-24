@@ -42,7 +42,7 @@ Current local state:
 Observed command evidence on 2026-03-23:
 
 - `yarn knip` reported:
-  - unused files including `cypress.config.ts`, `jest-mongodb-config.js`, `src/simple-comment-icebreakers.ts`, and `src/scss/simple-comment-style.scss`
+  - unused files including `cypress.config.ts`, `jest-mongodb-config.js`, the former secondary widget helper, and `src/scss/simple-comment-style.scss`
   - unused dependencies including `@typescript-eslint/*`, `eslint-plugin-svelte`, `eslint-config-prettier`, `http-server`, `jest-environment-jsdom`, and `mongodb-memory-server`
   - unlisted dependency `jsdom`
   - unlisted binaries `netlify` and `cypress`

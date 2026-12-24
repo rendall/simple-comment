@@ -24,6 +24,7 @@
   type={togglePassword ? "password" : "text"}
   onIconClick={onClick}
   {...inputProps}
+  iconLabel={togglePassword ? "Show password" : "Hide password"}
 >
   <svelte:component
     this={togglePassword ? View : ViewOff}

@@ -15,7 +15,7 @@ The report is JSON. It lists each measured file and the raw and gzip byte totals
 - **Initial** starts at `js/simple-comment.js` and `css/simple-comment-style.css`, follows local static imports and re-exports, and includes any widget preloads you supply.
 - **Deferred** follows the regular embed's literal dynamic imports and the dependencies in their Vite preload tables. The current regular embed uses this path for Markdown. Files already counted in the initial group contribute zero additional deferred bytes.
 
-The reporter measures JavaScript and CSS. It counts each file once and gzips each file separately at level 6 with Node's bundled zlib. Demo page assets, source maps, fonts, API responses, and HTTP overhead are outside this measurement. The totals describe the build under the reported compression settings. [Public embed contract](INSTALLATION.md#embed-the-widget)
+The reporter measures JavaScript and CSS. It counts each file once and gzips each file separately at level 6 with Node's bundled zlib. Demo page assets, source maps, fonts, API responses, and HTTP overhead are outside this measurement. The totals describe the build under the reported compression settings. [Public embed contract](INSTALLATION.md#add-comments-to-your-website)
 
 If the host page explicitly preloads a widget asset, include its path relative to the build directory. Repeat `--preload` for additional files.
 
@@ -112,12 +112,14 @@ The command defaults to ten measured iterations per case. Each iteration uses fr
 
 - **Reader milestones.** The topic completion timestamp is the Resource Timing response end. The tool samples the first visible frame with the expected body and the first with the marker rendered in bold. These animation frame observations are paint proxies. One frame can satisfy both. The empty case uses the first visible empty state after the topic has completed and the skeleton has cleared.
 - **Reply.** An input click opens Reply on the selected comment after its body is in view. Both intervals end at the first sampled frame with its visible, enabled reply composer. One starts at the trusted click event timestamp. The other starts at `DOMContentLoaded` event start, when the default embed initializes. The tool confirms that the composer accepts typed text and leaves it unsubmitted. It records the delay from the readable frame to the successful click and any repeated click attempt after a layout shift.
-- **Widget traffic.** The report counts starts and sums completed encoded response-body bytes at each recorded reader milestone and the end of the host window. It lists paths still in flight at each boundary. Counted requests include the stylesheet, scripts, verification, topic and requested deferred assets. Verification returns the expected anonymous HTTP 401. Bytes exclude headers and the host document. The fixture server uses gzip level 6 and the browser HTTP cache is disabled. Eager Markdown builds can legitimately include the parser in their initial JavaScript. Lazy builds report parser assets as deferred even if they arrive before the first sampled frame.
+- **Widget traffic.** The report counts starts and sums completed encoded response-body bytes at each recorded reader milestone and the end of the host window. It lists paths still in flight at each boundary. Counted requests include the stylesheet, scripts, WOFF2 fonts, verification, topic and requested deferred assets. Verification returns the expected anonymous HTTP 401. Bytes exclude headers and the host document. The fixture server uses gzip level 6 and the browser HTTP cache is disabled. Eager Markdown builds can legitimately include the parser in their initial JavaScript. Lazy builds report parser assets as deferred even if they arrive before the first sampled frame.
 - **Host impact.** Matched passive visits record the render time of the same tagged heading and main-thread blocking within the default 1,000 ms window from navigation start. For each long task, count the overlap between the portion after its first 50 ms and the observation window. The longest task is reported at its full measured duration if any part intersects the window. Deltas are embed-on minus embed-off. Added requests and encoded bytes use the same window. Reply runs in a separate visit.
 
 All timestamps are relative to navigation start in their own visit. The report flags heading or passive reader milestones outside the observation window and retains their timing values. The visit watchdog defaults to 30 seconds. Missing milestones or incompatible setup produce an actionable diagnostic and a nonzero exit, with any earlier completed samples retained. Use `--timeout-ms` to allow a longer diagnostic visit and `--host-window-ms` to select a different observation window. Record these settings and use matching values in the runs being compared.
 
 ### Maintain a timing reference
+
+Keep the build's `font/` directory alongside its scripts and styles. The browser requests the actual font files used by each discussion. When comparing historical reports, check the recorded requests for differences in font traffic. The asset budgets cover JavaScript and CSS only.
 
 Use one environment for the base and candidate, keep competing workloads idle during the runs, and retain the reports and build inputs. Record the source revision, operating system and runtime profile, CPU and memory allocation, Node, Yarn, Vite and Chromium versions, the build options, cache and encoding settings, view size, fixtures, raw samples and timing summaries. Use `--environment` to label the profile in the report. To establish a replacement environment, measure a known reference revision with the same procedure there and retain both profiles and sets of results.
 
@@ -428,3 +430,24 @@ This guide is the index for reference baselines, targets, approved budgets and a
 - **Exception.** Link the affected budget, the scoped departure, supporting evidence, rationale, approval and any review date or conditions.
 
 In reviews for changes that affect a budget, link the entry and show the measured effect against the limit, or link the approved exception. Product-level trade-offs and limits are decisions for the product owner, with maintainer approval for budget changes and exceptions under the [performance policy](PERFORMANCE_POLICY.md).
+
+### Production JavaScript minification on #533
+
+On 23 December 2026 the maintainer and PM [approved Terser 5.51.4 and restored the original budgets](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599). The [reviewed results](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915) show savings of 5,204 initial and 6,102 combined gzip bytes on the relative API build. The median local frontend build took about six seconds longer. CSS still uses esbuild. The [same gate](#required-production-asset-budgets) enforces the [original limits](../scripts/embed-asset-budgets.json) for the widget.
+
+The [post-1.0 research record](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) covers stylesheet timing, font transfer, layout shifts, initialization timing and potential Lighthouse budgets. Keep the [simulated](https://github.com/rendall/simple-comment/issues/530#issuecomment-7972903726) and [directly throttled](https://github.com/rendall/simple-comment/issues/530#issuecomment-7984626184) measurements separate. Lighthouse remains diagnostic.
+
+### Temporary exception for Service Home refinements on #533
+
+**Expired on 23 December 2026.** On 22 December the maintainer authorized a [temporary exception and joint review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for the shared controls, publication status and draft safeguards. The [matched build results](archive/unified-discussion.md#engineering-evidence) explain the increase.
+
+| Widget bytes | Prior limit | Temporary ceiling |
+| --- | ---: | ---: |
+| Initial raw | 228,000 | 230,250 |
+| Initial gzip | 74,000 | 75,250 |
+| Combined raw | 332,000 | 332,000 |
+| Combined gzip | 117,000 | 117,500 |
+
+The [widget investigation](performance-service-home-widget.md) traces the growth through the accepted revision and compares local options for the joint review.
+
+The temporary ceilings applied only to #533 during refinement. The [joint decision](#production-javascript-minification-on-533) ended the exception.

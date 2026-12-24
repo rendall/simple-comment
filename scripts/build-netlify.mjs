@@ -15,7 +15,6 @@ const coreSettings = [
   "ALLOW_ORIGIN",
   "PARTITIONED_COOKIES",
   "SIMPLE_COMMENT_API_URL",
-  "SIMPLE_COMMENT_API_URL",
 ]
 
 const run = (command, args) => {

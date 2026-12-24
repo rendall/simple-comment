@@ -20,8 +20,7 @@ const independentHome = (homePage: string): Plugin => ({
     )
       return
 
-    // Top-level inputs would be merged into both graphs. Icebreakers
-    // imports the widget directly and belongs in its graph.
+    // Separate the inputs so Vite does not merge them into both graphs.
     const { index, ...widget } = inputs
     delete options.input
     return {
@@ -57,8 +56,9 @@ const independentHome = (homePage: string): Plugin => ({
   },
 })
 
-export default defineConfig(async ({ mode }): Promise<UserConfig> => {
+export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
   const isProduction = mode === "production"
+  const productionBuild = command === "build" && isProduction
   const { svelte } = await import("@sveltejs/vite-plugin-svelte")
   const env = loadEnv(mode, process.cwd(), "")
   const backendTarget = "http://localhost:9999"
@@ -109,17 +109,14 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
     ],
     build: {
       outDir: distDir,
+      minify: productionBuild ? "terser" : undefined,
+      cssMinify: productionBuild ? "esbuild" : undefined,
       emptyOutDir: true,
       sourcemap: true,
       rollupOptions: {
         input: {
           index: homePage,
-          icebreakers: path.resolve(viteRoot, "icebreakers/index.html"),
           "simple-comment": path.resolve(__dirname, "src/simple-comment.ts"),
-          "simple-comment-icebreakers": path.resolve(
-            __dirname,
-            "src/simple-comment-icebreakers.ts"
-          ),
           "simple-comment-style": path.resolve(
             __dirname,
             "src/scss/simple-comment-style.scss"

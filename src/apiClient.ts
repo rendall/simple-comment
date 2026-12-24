@@ -1,3 +1,5 @@
+import { getApiBase } from "./lib/api-base"
+import { ApiNetworkError } from "./lib/public-error"
 import { isResponseOk } from "./frontend-utilities"
 import type {
   AdminSafeUser,
@@ -26,24 +28,26 @@ export const toSlug = (x: string) => {
   const slug = x.toLowerCase().replace(/[^a-z0-9]+/g, "-")
   return cleanSlug(slug)
 }
-// Set SIMPLE_COMMENT_API_URL
-// in local environment config, following example.env.
-const SIMPLE_COMMENT_API_URL = process.env.SIMPLE_COMMENT_API_URL
 
-const getSimpleCommentURL = () => {
-  if (SIMPLE_COMMENT_API_URL === undefined)
-    throw new Error(
-      "Simple comment URL is not set (SIMPLE_COMMENT_API_URL/SIMPLE_COMMENT_API_URL)"
-    )
-  else return SIMPLE_COMMENT_API_URL
+export const getSimpleCommentURL = () => getApiBase().url
+
+/** Keep all API traffic on the destination selected by this entry point. */
+export const apiRequest = (path: string, options?: RequestInit) => {
+  const { url, automatic } = getApiBase()
+  const init: RequestInit = { ...options, credentials: "include" }
+  if (!automatic) return fetch(url + path, init)
+  return fetch(url + path, { ...init, redirect: "error" }).catch(error => {
+    // Browsers also report blocked redirects as ordinary network failures.
+    if (error instanceof TypeError) throw new ApiNetworkError()
+    throw error
+  })
 }
 
 /** Register a guest and start its cookie session. */
 export const createGuestSession = (profile: GuestProfile) =>
-  fetch(`${getSimpleCommentURL()}/gauth`, {
+  apiRequest("/gauth", {
     body: objToQuery(profile),
     method: "POST",
-    credentials: "include",
   }).then(res => resolveBody<{ id: UserId }>(res))
 
 /** Verify claim in local HTTPCookie, if it exists
@@ -52,9 +56,7 @@ export const createGuestSession = (profile: GuestProfile) =>
  * @returns {ServerResponse<TokenClaim>}
  */
 export const verifyUser = () =>
-  fetch(`${getSimpleCommentURL()}/verify`, {
-    credentials: "include",
-  }).then(res => resolveBody<TokenClaim>(res))
+  apiRequest("/verify").then(res => resolveBody<TokenClaim>(res))
 
 /* getSelf
  * Request information about the current user and display it */
@@ -97,9 +99,9 @@ export const verifySelf = async (
  * @returns {ServerResponse<User[]>}
  */
 export const getAllUsers = () =>
-  fetch(`${getSimpleCommentURL()}/user`, {
-    credentials: "include",
-  }).then(res => resolveBody<AdminSafeUser[] | PublicSafeUser[]>(res))
+  apiRequest("/user").then(res =>
+    resolveBody<AdminSafeUser[] | PublicSafeUser[]>(res)
+  )
 
 /** Fetch user info
  * @async
@@ -108,9 +110,9 @@ export const getAllUsers = () =>
  * @returns {ServerResponse<User>}
  */
 export const getOneUser = (userId: UserId) =>
-  fetch(`${getSimpleCommentURL()}/user/${userId}`, {
-    credentials: "include",
-  }).then(res => resolveBody<AdminSafeUser | PublicSafeUser>(res))
+  apiRequest(`/user/${userId}`).then(res =>
+    resolveBody<AdminSafeUser | PublicSafeUser>(res)
+  )
 
 /** Create a user
  * @async
@@ -119,10 +121,9 @@ export const getOneUser = (userId: UserId) =>
  * @returns {ServerResponse<User>}
  */
 export const createUser = (newUserInfo: NewUser) =>
-  fetch(`${getSimpleCommentURL()}/user`, {
+  apiRequest("/user", {
     body: objToQuery(newUserInfo),
     method: "POST",
-    credentials: "include",
   }).then(res => resolveBody<AdminSafeUser>(res))
 
 /** Update a user
@@ -136,13 +137,12 @@ export const updateUser = ({
   name,
   email,
 }: Pick<User, "id"> & Partial<Pick<User, "name" | "email">>) =>
-  fetch(`${getSimpleCommentURL()}/user/${id}`, {
+  apiRequest(`/user/${id}`, {
     body: objToQuery({
       ...(name !== undefined && { name }),
       ...(email !== undefined && { email }),
     }),
     method: "PUT",
-    credentials: "include",
   }).then(res => resolveBody<AdminSafeUser>(res))
 
 /** Revoke user authentication by expiring the auth token
@@ -151,9 +151,8 @@ export const updateUser = ({
  * @returns {ServerResponse}
  */
 export const deleteAuth = () =>
-  fetch(`${getSimpleCommentURL()}/auth`, {
+  apiRequest("/auth", {
     method: "DELETE",
-    credentials: "include",
   }).then(res => resolveBody(res))
 
 /** Retrieve user authentication
@@ -162,7 +161,6 @@ export const deleteAuth = () =>
  * @returns {ServerResponse<AuthToken>}
  */
 export const postAuth = (user: string, password: string) => {
-  const credentials: RequestCredentials = "include"
   const encode = `${user}:${password}`
 
   // eslint-disable-next-line no-control-regex
@@ -183,14 +181,13 @@ export const postAuth = (user: string, password: string) => {
   const basicCred = window.btoa(encode)
 
   const authReqInfo = {
-    credentials: credentials,
     method: "POST",
     headers: {
       Authorization: `Basic ${basicCred}`,
     },
   }
 
-  return fetch(`${getSimpleCommentURL()}/auth`, authReqInfo).then(res =>
+  return apiRequest("/auth", authReqInfo).then(res =>
     resolveBody<AuthToken>(res)
   )
 }
@@ -208,10 +205,9 @@ export const postComment = (
   targetId: CommentId,
   text: string
 ): Promise<ServerResponse<Comment>> =>
-  fetch(`${getSimpleCommentURL()}/comment/${targetId}`, {
+  apiRequest(`/comment/${targetId}`, {
     body: text,
     method: "POST",
-    credentials: "include",
   }).then(res => resolveBody<Comment>(res))
 
 /** PUT (update) an edited, existing comment
@@ -225,31 +221,22 @@ export const putComment = (
   commentId: CommentId,
   text: string
 ): Promise<ServerResponse<Comment>> =>
-  fetch(`${getSimpleCommentURL()}/comment/${commentId}`, {
+  apiRequest(`/comment/${commentId}`, {
     body: text,
     method: "PUT",
-    credentials: "include",
   }).then(res => resolveBody<Comment>(res))
 
 export const approveComment = (commentId: CommentId, reviewedText: string) =>
-  fetch(
-    `${getSimpleCommentURL()}/comment/${encodeURIComponent(commentId)}/approve`,
-    {
-      body: reviewedText,
-      method: "POST",
-      credentials: "include",
-    }
-  ).then(res => resolveBody<string>(res))
+  apiRequest(`/comment/${encodeURIComponent(commentId)}/approve`, {
+    body: reviewedText,
+    method: "POST",
+  }).then(res => resolveBody<string>(res))
 
 export const holdComment = (commentId: CommentId, reason: string) =>
-  fetch(
-    `${getSimpleCommentURL()}/comment/${encodeURIComponent(commentId)}/hold`,
-    {
-      body: reason,
-      method: "POST",
-      credentials: "include",
-    }
-  ).then(res => resolveBody<string>(res))
+  apiRequest(`/comment/${encodeURIComponent(commentId)}/hold`, {
+    body: reason,
+    method: "POST",
+  }).then(res => resolveBody<string>(res))
 
 /** Delete a comment
  * @async
@@ -258,10 +245,9 @@ export const holdComment = (commentId: CommentId, reason: string) =>
  * @return {ServerResponse}
  */
 export const deleteComment = (commentId: CommentId, reason?: string) =>
-  fetch(`${getSimpleCommentURL()}/comment/${commentId}`, {
+  apiRequest(`/comment/${commentId}`, {
     method: "DELETE",
     ...(reason && { body: reason }),
-    credentials: "include",
   }).then(res => resolveBody<string>(res))
 
 // TOPIC & DISCUSSION
@@ -274,9 +260,7 @@ export const deleteComment = (commentId: CommentId, reason?: string) =>
  * @returns {Discussion}
  */
 export const getOneDiscussion = (topicId: TopicId) =>
-  fetch(`${getSimpleCommentURL()}/topic/${topicId}`, {
-    credentials: "include",
-  }).then(res => resolveBody<Discussion>(res))
+  apiRequest(`/topic/${topicId}`).then(res => resolveBody<Discussion>(res))
 
 /** Fetch all topics
  * @async
@@ -284,9 +268,7 @@ export const getOneDiscussion = (topicId: TopicId) =>
  * @returns {Topic[]}
  */
 export const getAllTopics = () =>
-  fetch(`${getSimpleCommentURL()}/topic`, {
-    credentials: "include",
-  }).then(res => resolveBody<Topic[]>(res))
+  apiRequest("/topic").then(res => resolveBody<Topic[]>(res))
 
 /** Generate a Topic id
  * @function
@@ -309,16 +291,12 @@ export const createNewTopic = (
   isLocked = false
 ) => {
   const body = `id=${id}&title=${title}&isLocked=${isLocked}`
-  const credentials: RequestCredentials = "include"
   const authReqInfo = {
     method: "POST",
     body,
-    credentials,
   }
 
-  return fetch(`${getSimpleCommentURL()}/topic`, authReqInfo).then(res =>
-    resolveBody(res)
-  )
+  return apiRequest("/topic", authReqInfo).then(res => resolveBody(res))
 }
 
 // UTILITY
@@ -357,7 +335,9 @@ export const isValidEmail = (email: string) => {
 }
 
 //  Return the response with the body field read and resolved
-const resolveBody = async <T>(res: Response): Promise<ServerResponse<T>> => {
+export const resolveBody = async <T>(
+  res: Response
+): Promise<ServerResponse<T>> => {
   const textRes = res.clone()
   //TODO: return a "content-type" header from the server to obviate this check
   const body = await res

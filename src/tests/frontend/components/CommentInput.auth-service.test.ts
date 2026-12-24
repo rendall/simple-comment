@@ -4,7 +4,14 @@ import { resolve } from "node:path"
 import type { Writable } from "svelte/store"
 import { get, readable, writable } from "svelte/store"
 import { beforeEach, describe, expect, test, vi } from "vitest"
-import { getOneUser, postComment, verifySelf } from "../../../apiClient"
+import {
+  createGuestSession,
+  getOneDiscussion,
+  getOneUser,
+  postComment,
+  verifySelf,
+} from "../../../apiClient"
+import SimpleComment from "../../../components/SimpleComment.svelte"
 import CommentInput from "../../../components/CommentInput.svelte"
 import { createAuthService } from "../../../lib/auth-service"
 import type {
@@ -24,6 +31,7 @@ vi.mock("../../../apiClient", () => ({
   createUser: vi.fn(),
   deleteAuth: vi.fn(),
   createGuestSession: vi.fn(),
+  getOneDiscussion: vi.fn(),
   getOneUser: vi.fn(),
   postAuth: vi.fn(),
   postComment: vi.fn(),
@@ -143,6 +151,61 @@ describe("CommentInput auth-service delegation", () => {
     mockGetOneUser.mockResolvedValue({ ok: true, body: defaultUser } as never)
     mockPostComment.mockResolvedValue(validPostCommentResponse)
   })
+
+  test.each(["top-level", "inline"])(
+    "carries a submitted %s guest post through the widget’s identity change",
+    async kind => {
+      const guest = {
+        ...defaultUser,
+        id: "guest-ab123-abc12",
+        challenge: "test-only",
+      }
+      const topic = {
+        id: "topic-1",
+        title: "Test",
+        isLocked: false,
+        dateCreated: new Date(),
+        replies: [{ ...postedComment, id: "parent", text: "A question" }],
+      }
+      vi.mocked(getOneDiscussion).mockResolvedValue({
+        ...validPostCommentResponse,
+        body: topic,
+      })
+      vi.mocked(verifySelf)
+        .mockRejectedValueOnce({ status: 401 })
+        .mockResolvedValueOnce(guest)
+      vi.mocked(createGuestSession).mockResolvedValueOnce({
+        ...validPostCommentResponse,
+        body: { id: guest.id },
+      })
+      mockPostComment.mockClear()
+      render(SimpleComment, { discussionId: topic.id, title: topic.title })
+      await screen.findByText("A question")
+      if (kind === "inline")
+        await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
+      await fireEvent.input(await screen.findByLabelText("Display Name"), {
+        target: { value: guest.name },
+      })
+      await fireEvent.input(screen.getByLabelText("Email"), {
+        target: { value: guest.email },
+      })
+      const input = screen.getByPlaceholderText(
+        kind === "inline" ? "Your reply" : "Your comment"
+      )
+      await fireEvent.input(input, { target: { value: postedComment.text } })
+      await fireEvent.submit(input.closest("form")!)
+      await waitFor(() =>
+        expect(mockPostComment).toHaveBeenCalledExactlyOnceWith(
+          kind === "inline" ? "parent" : topic.id,
+          postedComment.text
+        )
+      )
+      await waitFor(() =>
+        expect(screen.getByPlaceholderText("Your comment")).toHaveValue("")
+      )
+      localStorage.removeItem("simple_comment_user")
+    }
+  )
 
   test("requests auth through authService for unauthenticated comment submit", async () => {
     const { authService } = renderCommentInput()
@@ -372,4 +435,74 @@ describe("CommentInput auth-service delegation", () => {
     expect(commentInputSource).not.toMatch(/\bdispatchableStore\b/)
     expect(commentInputSource).not.toMatch(/\bloginStateStore\b/)
   })
+})
+
+describe("reply submission", () => {
+  beforeEach(() => {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      disconnect() {}
+    } as never
+    mockPostComment.mockReset().mockResolvedValue(validPostCommentResponse)
+  })
+
+  test("keeps Cancel available and checks trimmed input without changing the saved text", async () => {
+    const authService = createAuthServiceStub()
+    render(
+      CommentInput as never,
+      {
+        authService,
+        currentUser: defaultUser,
+        commentId: "parent",
+        onCancel: vi.fn(),
+      } as never
+    )
+    const field = screen.getByPlaceholderText("Your comment")
+    const submit = screen.getByRole("button", { name: "Reply" })
+    for (const value of ["", "  \n", "first draft", ""]) {
+      await fireEvent.input(field, { target: { value } })
+      expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled()
+      if (value.trim()) expect(submit).toBeEnabled()
+      else {
+        expect(submit).toBeDisabled()
+        await fireEvent.submit(field.closest("form")!)
+      }
+    }
+    expect(mockPostComment).not.toHaveBeenCalled()
+    await fireEvent.input(field, { target: { value: "  Hello  " } })
+    await fireEvent.click(submit)
+    expect(mockPostComment).toHaveBeenCalledExactlyOnceWith(
+      "parent",
+      "  Hello  "
+    )
+  })
+
+  test.each([
+    ["Login", "Log in"],
+    ["Signup", "Sign up"],
+  ])(
+    "allows an empty reply to request %s without posting",
+    async (tab, action) => {
+      const authService = createAuthServiceStub()
+      mockPostComment.mockClear()
+      render(
+        CommentInput as never,
+        { authService, commentId: "parent", onCancel: vi.fn() } as never
+      )
+      await fireEvent.click(await screen.findByRole("button", { name: tab }))
+      const submit = screen.getByRole("button", { name: action })
+      expect(submit).toBeEnabled()
+      await fireEvent.click(submit)
+      expect(authService.requestAuth).toHaveBeenCalledOnce()
+      authService.authOutcomeStore.set({
+        requestId: "request-1",
+        status: "success",
+        user: defaultUser,
+      })
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Reply" })).toBeDisabled()
+      )
+      expect(mockPostComment).not.toHaveBeenCalled()
+    }
+  )
 })

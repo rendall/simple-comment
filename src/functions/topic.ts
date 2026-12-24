@@ -28,6 +28,7 @@ import {
 } from "./../lib/messages"
 import { MongodbService } from "../lib/MongodbService"
 import { getBackendEnv } from "../lib/env"
+import { parseTopicQuery, type TopicPage } from "../lib/topic-query"
 
 const { dbConnectionString, databaseName } = getBackendEnv()
 
@@ -64,11 +65,15 @@ export const handler = async (event: NetlifyRequest) => {
 
   const handleMethod = (
     method: NetlifyRequest["httpMethod"]
-  ): Promise<Success<Discussion> | Success<Topic[]> | Error> => {
+  ): Promise<Success<Discussion> | Success<Topic[] | TopicPage> | Error> => {
     switch (method) {
-      case "GET":
+      case "GET": {
         if (targetId) return service.topicGET(targetId, authUserId)
-        else return service.topicListGET(authUserId)
+        const query = parseTopicQuery(event)
+        return query
+          ? service.topicPageGET(query, authUserId)
+          : service.topicListGET(authUserId)
+      }
       case "POST": {
         if (targetId)
           return new Promise<Error>(resolve =>
@@ -77,13 +82,30 @@ export const handler = async (event: NetlifyRequest) => {
               body: `${event.path} is not valid`,
             })
           )
-        if (isDefined(event.body)) {
-          return service.topicPOST(
-            getNewTopicInfo(event.body),
-            authUserId,
-            getTopicCreationSource(event, eventHeaders)
-          )
-        } else return new Promise<Error>(resolve => resolve(error400BadRequest))
+        if (!isDefined(event.body)) return Promise.resolve(error400BadRequest)
+        const manual = event.queryStringParameters?.manual
+        const values = event.multiValueQueryStringParameters?.manual
+        if (
+          (manual !== undefined && manual !== "true") ||
+          (values && (values.length !== 1 || values[0] !== "true"))
+        )
+          return Promise.resolve(error400BadRequest)
+
+        let topic: Topic
+        try {
+          topic = getNewTopicInfo(event.body)
+        } catch (error) {
+          if (error instanceof URIError)
+            return Promise.resolve(error400BadRequest)
+          throw error
+        }
+        return service.topicPOST(
+          topic,
+          authUserId,
+          manual || values
+            ? "manual"
+            : getTopicCreationSource(event, eventHeaders)
+        )
       }
       case "PUT":
         if (isDefined(event.body))

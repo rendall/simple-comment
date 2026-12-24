@@ -88,14 +88,13 @@ describe("Deferred Markdown downloads in the production widget", () => {
 
       cy.wait("@topic")
       cy.get("#simple-comment .skeleton-comment").should("not.exist")
-      if (hasPlaceholder)
-        cy.contains("Hidden pending moderation.").should("be.visible")
+      if (hasPlaceholder) cy.contains("Unpublished").should("be.visible")
       cy.get("#simple-comment .comment-markdown").should("not.exist")
       cy.then(() => expect(requests).to.equal(0))
     })
   }
 
-  it("starts with a plain body and shares the load across the Icebreakers and regular widgets", () => {
+  it("starts with a plain body and shares one download across three widgets", () => {
     const id = "lazy-markdown"
     const regular = "markdown-regular"
     const later = "markdown-later"
@@ -111,20 +110,7 @@ describe("Deferred Markdown downloads in the production widget", () => {
       return download.pending.then(() => serveUncached(request))
     }).as("parser")
 
-    cy.visit("/icebreakers/", {
-      onBeforeLoad(win) {
-        win.history.replaceState(null, "", `/icebreakers/${id}`)
-        win.localStorage.setItem(
-          "icebreakerQuestions",
-          JSON.stringify(["Lazy Markdown"])
-        )
-        win.localStorage.setItem(
-          "icebreakerQuestionsTimeStamp",
-          "9999999999999"
-        )
-      },
-    })
-    cy.contains(".question-of-the-day", "Lazy Markdown").should("be.visible")
+    cy.visit(`/?topicId=${id}`)
     cy.get('#first-plain .comment-markdown > p[dir="auto"]').should(
       paragraphs => {
         expect(paragraphs).to.have.length(2)

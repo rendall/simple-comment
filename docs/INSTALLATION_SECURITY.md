@@ -14,7 +14,8 @@ Simple Comment enforces account and moderation permissions on the server. Ordina
 
 - Use a strong, distinct password or another secure sign-in method for each service, including your email account. Enable multifactor authentication wherever available. Keep recovery codes in a safe place.
 - Limit GitHub repository access, Netlify project access and Atlas project access to people who need it. Review permissions and integrations periodically; revoke unused access and tokens.
-- Give the comment service a dedicated database user limited to its own database. Keep any more privileged maintenance or restore credentials separate. Review the [database access guidance](MONGODB_ATLAS.md#create-a-database-user) and restrict network access where your hosting allows it.
+- Create a [dedicated database user](MONGODB_ATLAS.md#create-a-database-user) with only `readWrite` on the Simple Comment database. Keep maintenance and restore credentials separate.
+- [Network access in Atlas](MONGODB_ATLAS.md#allow-netlify-to-connect) applies to every cluster in a project. Prefer fixed outgoing addresses for builds and functions where available. If you permit connection attempts from any IPv4 address, use a project dedicated to Simple Comment and check every database user’s credentials and privileges.
 - Keep your own website and comment service on the recommended same-site arrangement. Prefer exact entries in [`ALLOW_ORIGIN`](CONFIGURATION.md#allowed-origins-and-new-discussions). A hostname wildcard trusts every matching site with browser sessions. Exclude unreviewed code and third-party subdomains. Page restrictions cannot protect a session or make an existing discussion private. See the [configuration reference](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 ### Installing with AI assistance

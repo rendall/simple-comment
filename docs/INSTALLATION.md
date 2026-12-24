@@ -1,166 +1,181 @@
 # Install Simple Comment
 
-Add a comment section to your own website, with comments and user accounts stored in a database you control.
+Add a comment section to your website and keep the comments and accounts in a database you control. You can set up the service in your browser. To put the discussion on a page, you’ll need permission to add HTML and scripts to that website.
 
-Complete the installation in your web browser. No programming experience or development tools required.
-
-You can try the [live demo](https://simplecomment.org/) before installing anything. Your own installation will be independent of that demo.
+[Try the demo](https://simplecomment.org/) · [Deploy](#1-deploy) · [Configure](#2-configure) · [Database](#3-database) · [Connect](#4-connect)
 
 ## Before you begin
 
-The recommended installation uses three online services, each of which offers a free plan:
+You can create your accounts as you go. Have a password manager handy and decide which website should display comments. You can try the service on its own first.
 
-| Service                                        | Purpose                                |
-| ---------------------------------------------- | -------------------------------------- |
-| [GitHub](https://github.com/)                  | Keep your own copy of Simple Comment.  |
-| [Netlify](https://www.netlify.com/)            | Run your comment service.              |
-| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store your comments and user accounts. |
+| Service | What you’ll use it for |
+| --- | --- |
+| [GitHub](https://github.com/) | Keep your own copy of Simple Comment, called a fork. |
+| [Netlify](https://app.netlify.com/) | Run your comment service at a permanent web address. |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store discussions, comments and user accounts. |
 
-You can create your accounts now or as you work through this guide. If you already have accounts with these services, you can use them.
+Simple Comment is free and open source. These services offer free plans with [Netlify usage allowances](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [Atlas limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/). You can start on those plans. If Atlas asks for payment, [check for a free cluster](MONGODB_ATLAS.md#only-paid-plans-or-a-payment-request) before continuing.
 
-Simple Comment itself is free and open source. Hosting and database usage are subject to the providers' respective [Netlify allowances](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [Atlas limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/).
+**You’ll publish twice.** The first deployment puts the Installation Assistant at your service address. After you save its settings in Netlify, the second deployment replaces the Assistant with your running comment service.
+
+Already have a working service? Go straight to [adding comments to a website](#add-comments-to-your-website). To change an existing installation, [edit just the settings you need](CONFIGURATION.md#on-netlify). Keep your existing credentials and data.
 
 ## 1. Deploy
 
-**Your goal:** Get your own copy of Simple Comment running on Netlify.
-
 ### Fork Simple Comment
 
-Sign in to GitHub and open the [Simple Comment repository](https://github.com/rendall/simple-comment).
+1. Sign in to GitHub and open [rendall/simple-comment](https://github.com/rendall/simple-comment).
+2. Select **Fork** near the top of the page. Choose your account as the **Owner**.
+3. Keep the suggested repository name. Copying just the default branch is enough.
+4. Select **Create fork**. Check that the name above the files starts with your account name.
 
-Select **Fork** to create your own copy of the project. You can keep the suggested repository name.
-
-If you need help, follow [GitHub's guide to forking a repository](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo).
+If you already have your own fork, open it. Your fork can be public. Never put passwords or private settings in it. [GitHub’s forking guide](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
 
 ### Deploy on Netlify
 
-Sign in to Netlify and import your newly created GitHub repository.
+1. Open your [Netlify dashboard](https://app.netlify.com/). Select **Add new project → Import a Git repository**.
+2. Choose **GitHub** and give Netlify access to your fork. If it’s missing from the list, check the selected GitHub account and which repositories Netlify can access.
+3. Select **your account’s** copy of `simple-comment`. Choose a project name you’ll recognize. Keep the default branch and the build settings supplied by the repository.
+4. **Leave environment variables empty for this first deployment.** The Assistant opens when no Simple Comment settings have been supplied.
+5. Select **Publish**. Wait for the production deployment to show **Published**.
+6. Open the permanent HTTPS address shown on the project overview, for example `https://my-comments.netlify.app`. Save this address. You’ll come back here to manage comments.
 
-Follow [Netlify's guide to deploying from a repository](https://docs.netlify.com/start/quickstarts/deploy-from-repository/).
-
-When setting up your project:
-
-- Select your own fork of Simple Comment, not the original repository.
-- Keep the supplied build and deployment settings.
-- Do not add any environment variables yet.
-
-Publish your project.
-
-Once Netlify has successfully deployed Simple Comment, open your project's website address. It will normally look something like:
-
-`https://my-comment-service.netlify.app`
-
-You should see a welcome page congratulating you on deploying your own copy of Simple Comment.
+Use the main project address throughout setup. A deploy preview, an individual deployment link and the Netlify dashboard have different addresses. [Netlify’s deployment guide](https://docs.netlify.com/start/quickstarts/deploy-from-repository/)
 
 ### Meet your Installation Assistant
 
-Your newly deployed website is now your Installation Assistant. It will guide you through the rest of the installation.
+You should see **Welcome to Simple Comment!** with **Deploy** complete and **Configure** open. If you’re looking at the Deploy panel, select **Continue to Configure**.
 
-The assistant has four steps:
+**Keep this tab open.** Settings stay in this page while you switch steps. Refreshing or closing it clears your entries. Open Netlify and Atlas in separate tabs.
 
-1. **Deploy** — You've already completed this!
-2. **Configure** — Set up your owner account and website details.
-3. **Database** — Give your comments and user accounts a place to live.
-4. **Connect** — Apply your settings and get your comment service working.
-
-The following sections accompany the Installation Assistant. Keep your assistant open in a separate browser tab and return to it as you complete each step.
+If the Assistant doesn’t appear, [check your first deployment](TROUBLESHOOTING.md#netlify-deployment-fails). For manual setup, see [Prepare a new configuration](CONFIGURATION.md#prepare-a-new-configuration).
 
 ## 2. Configure
 
-**Your goal:** Decide how you will manage Simple Comment and where your comments will appear.
-
-Open the **Configure** step in your Installation Assistant and follow its instructions.
-
 ### Your owner account
 
-Choose the username, password and contact email address for your owner account.
-
-Save your password somewhere private, preferably in a password manager.
+1. Keep `site-owner` or choose an **Owner username** you’ll recognize. Use 5–36 lowercase letters, digits, dashes or underscores.
+2. Generate a strong, unique **Owner password**. Save it with your username and service address. These are the credentials you’ll use to moderate discussions.
+3. Enter a **Contact email** you check regularly. You can set up email notifications later.
 
 ### Your websites
 
-Simple Comment distinguishes between two kinds of website:
+| Field | What to enter |
+| --- | --- |
+| **Server site** | The permanent address of your new comment service. Check the suggested address or enter your own, such as `https://my-comments.netlify.app`. |
+| **Client sites** | Each website you control where you’ll display comments, such as `https://www.example.org`. Enter one address per row. Leave this blank to try the server site alone. |
 
-- **Server site:** Your Simple Comment installation. It handles discussions, accounts and access to your database.
-- **Client sites:** The websites where you want your comment sections to appear.
+Use the HTTPS address up to the end of the site name. For `https://www.example.org/news/article`, enter `https://www.example.org`. Include `www` if visitors see it. If visitors use both versions, add both. The server site is already allowed.
 
-The assistant normally fills in your server site's address automatically. Enter the addresses of any client sites you want to connect.
+![Assistant showing the server address, a client website and the recommended session mode](images/installation/assistant-sites.jpg)
 
-Your server site can also have its own comment sections. You can leave the client site fields empty if you haven't decided where else to use Simple Comment yet.
+Keep the **Sign-in sessions** recommendation. Websites that share a main domain can generally share sign-in sessions. Unrelated sites, including two separate `netlify.app` sites, need **Cross-site sessions**. Visitors may need to sign in separately on each site. Browser support varies.
 
-The assistant will recommend a sign-in session configuration based on your website addresses. It is usually best to follow that recommendation.
+Leave **Advanced service settings** as supplied. The Assistant has generated a private sign-in key for you.
 
-You can leave the advanced settings at their suggested values.
-
-**When you're ready:** Continue to **Database** in your Installation Assistant.
+Select **Continue to Database**. If the page stays on Configure, correct the highlighted field.
 
 ## 3. Database
 
-**Your goal:** Have a database for Simple Comment and obtain the connection string it needs to access it.
+Keep the suggested **Database name** of `simple-comment-db`. You will use this name when giving Simple Comment permission to store data in Atlas.
 
-Open the **Database** step in your Installation Assistant.
+**[Open the MongoDB Atlas setup guide](MONGODB_ATLAS.md)** in a new tab. It shows you how to find or create one Free cluster, set up a restricted user and allow connections from Netlify. You can skip creating the database or loading sample data. Simple Comment will prepare its database during the second deployment.
 
-We recommend MongoDB Atlas. Its **Free** tier is suitable for getting started and does not require a payment card.
+When you come back, leave **Help me complete my Atlas connection string** selected.
 
-Follow our [MongoDB Atlas setup guide](MONGODB_ATLAS.md). It takes you through MongoDB's own website instructions and explains which settings to choose for Simple Comment. You do not need to install anything on your computer.
+| Field | What to enter |
+| --- | --- |
+| **Database name** | The exact database name you granted access to in Atlas, usually `simple-comment-db`. |
+| **Database username** | Your dedicated Atlas database user, usually `simple-comment-user`. |
+| **Database password** | The original password saved for that user. Paste it exactly, including any punctuation. |
+| **Connection string from Atlas** | The address copied from **Connect → Drivers**. Leave placeholders such as `<db_password>` in place. |
 
-When you have finished, return to your Installation Assistant with your database name and completed private connection string. The connection string will look something like this:
+![Guided Database step with the suggested names, separate password and Atlas address fields, and a complete-string alternative](images/installation/assistant-database.jpg)
 
-```text
-mongodb+srv://simple-comment-app:<password>@cluster.example.invalid/?retryWrites=true&w=majority
-```
+The Assistant fills in your database credentials and handles special characters in your browser. If you’ve already prepared a complete private address, select **I have a complete connection string** and paste it unchanged.
 
-Use the actual string from your Atlas cluster and keep it private.
-
-Enter both values in the **Database** step. Simple Comment will prepare its database and verify the required indexes when you deploy.
-
-**When you're ready:** Continue to **Connect** in your Installation Assistant.
+Select **Continue to Connect**. The Assistant checks the format. The production deployment will check whether Simple Comment can reach and use the database.
 
 ## 4. Connect
 
-**Your goal:** Get your comment service working and add a comment section to your website.
-
-Open the **Connect** step in your Installation Assistant.
-
-All the settings you have entered so far have been brought together here.
-
 ### Save your settings and deploy
 
-Follow the assistant's instructions to:
+You’ll move two different things out of the Assistant. **Copy settings** contains secrets for Netlify. **Copy embed snippet** contains public HTML for your website. Keep them separate.
 
-1. Copy your settings and import them into Netlify.
-2. Protect your private settings.
-3. Deploy your comment service.
+![Settings preview with the owner password, signing key and completed database address masked](images/installation/assistant-preview.jpg)
 
-Save your private settings somewhere safe before marking them as secrets in Netlify. Never publish them in your GitHub repository.
+#### Save a private copy
 
-If you intend to add comments to another website, also save the HTML embed snippet supplied by the assistant. You will need it after deployment.
+1. In a private place, select **Show secrets** in **Settings preview**. Save the settings securely in your password manager, including the generated sign-in key and completed database address.
+2. Select **Hide secrets**, then **Copy settings**. The copy contains the real values even while they’re hidden. If copying is unavailable, use **Select settings for manual copy** and your browser’s Copy command.
 
-If anything goes wrong, consult our [troubleshooting guide](TROUBLESHOOTING.md).
+#### Import the settings once
+
+1. In the Netlify project that runs your comment service, open **Project configuration → Environment variables**.
+2. Select **Add a variable → Import from a .env file**. Paste into **Contents of .env file**. You don’t need to create a file.
+3. Leave **Contains secret values** unchecked for this bulk import. You’ll protect the three private values individually below. Marking public configuration as secret can cause the build to fail.
+4. For a new project that runs only your trusted production code, use **All scopes** and **All deploy contexts** where offered. If you run previews or branch builds, [keep production credentials separate](CONFIGURATION.md#scopes-and-deploy-contexts). The database settings must be available to both **Builds** and **Functions** in production.
+5. Select **Import variables**. If the Assistant lists a setting for individual entry, use **Add a variable** to enter its original value separately. You should have nine Simple Comment settings altogether.
+
+If Netlify reports conflicting settings, check that you’re in the right project before replacing anything. [Netlify import instructions](https://docs.netlify.com/build/environment-variables/get-started/#import-variables-with-the-netlify-ui)
+
+#### Protect the three secrets
+
+For each of the following settings, expand it, select **Options → Edit**, check **Contains secret values**, then select **Save variable**.
+
+| Setting | What it protects |
+| --- | --- |
+| `DB_CONNECTION_STRING` | Access to your database |
+| `JWT_SECRET` | The key used to verify sign-ins |
+| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | Your owner password |
+
+Check for closed padlocks on those three settings. Once protected, Netlify hides the full saved production values. Keep your own private copies. [How Netlify handles secrets](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-environment-variable-secrets)
+
+#### Publish the configured service
+
+1. Open **Deploys → Trigger deploy → Deploy project** in Netlify.
+2. Wait until the new production deployment shows **Published**. Simple Comment checks the settings, connects to MongoDB and prepares the database and required indexes.
+3. Open your permanent service address in a new tab. You should see **Your comment service** and a sign-in form.
+
+If the deployment fails, open its **Deploy log** and [check the first error](TROUBLESHOOTING.md#netlify-deployment-fails). Your earlier Assistant may still be the published page. Keep the original tab open while you correct the settings.
 
 ### Try your comment service
 
-Once Netlify has successfully published your configured service, open your server site.
+Enter the **owner username and password from Configure** and select **Sign in**. You can sign in immediately without registering.
 
-Select **Sign in** and enter the owner username and password you chose during configuration.
+![Your comment service showing the owner sign-in form after the second deployment](images/installation/service-sign-in.jpg)
 
-Your owner account is already configured. You do not need to sign up.
+On **Service home**, choose **Test your installation**.
 
-Open **Test your installation**. This is a regular discussion. By default, anyone can read it, and posts may trigger email notifications. Keep sensitive information out of your comment.
+![Service home showing Test your installation and Connect your website](images/installation/service-home.jpg)
 
-Post a message like “Hello, world!” and reload the page to see it again.
+1. Post a short message such as “Hello, world!” This is a real discussion. By default anyone can read it, and posts may trigger notifications. Keep private information out of it.
+2. Reload the page. Look for your comment under **Simple Comment Moderator**, the default display name for the owner. If it’s still there, your service can save and retrieve comments.
+
+![The owner’s Hello, world! comment still visible after reloading the test discussion](images/installation/service-test.jpg)
 
 ### Add comments to your website
 
-Return to **Service home** and select **Connect your website**. Copy the embed HTML. These are the same three elements the Installation Assistant provided.
+Return to **Service home → Connect your website**. Select **Copy embed HTML**. You can come back here whenever you need another copy.
 
-Add them to your website's HTML as follows:
+![Connect your website showing the three elements and Copy embed HTML](images/installation/service-copy.jpg)
 
-1. Place the stylesheet link inside the `<head>` section.
-2. Place the `<div id="simple-comment"></div>` wherever you want the discussion to appear inside the `<body>`.
-3. Place the script element near the end of the page, just before `</body>`.
+<details>
+<summary>If you still have the Installation Assistant open</summary>
 
-Here is a complete example of a simple web page with a comment section:
+Its **Copy embed snippet** button also gives you the public HTML. **Copy settings** includes private passwords. Never paste those settings on a website.
+
+![The public embed snippet contains a stylesheet link, a place for comments and the script](images/installation/assistant-embed.jpg)
+
+</details>
+
+Open the page or template in your website editor. Use a location that accepts custom HTML and scripts. Include each element once per page.
+
+1. Put the stylesheet link in `<head>`.
+2. Place the `<div>` where you want the discussion.
+3. Put the module script after the `<div>`, near the end of `<body>`.
+
+Here is how the pieces fit together. Replace `https://comments.example.org` in both places with the service address from your copied snippet.
 
 ```html
 <!doctype html>
@@ -168,56 +183,47 @@ Here is a complete example of a simple web page with a comment section:
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My website</title>
-
+    <title>My first article</title>
     <link
       rel="stylesheet"
-      href="https://comments.example.com/css/simple-comment-style.css"
+      href="https://comments.example.org/css/simple-comment-style.css"
     />
   </head>
-
   <body>
     <h1>My first article</h1>
     <p>Welcome to my website!</p>
-
-    <!-- Your discussion appears here -->
     <div id="simple-comment"></div>
-
     <script
       type="module"
-      src="https://comments.example.com/js/simple-comment.js"
+      src="https://comments.example.org/js/simple-comment.js"
     ></script>
   </body>
 </html>
 ```
 
-If you are not using the Installation Assistant, you can use the three elements from this example. Replace `https://comments.example.com` in both resource URLs with the HTTPS address of your own Simple Comment server site. Make sure your client site is authorized in your [configuration](CONFIGURATION.md#website-and-api).
+Your comment service supplies the scripts, styles and fonts. If you skipped **Client sites** earlier, [add the website to your allowed addresses](CONFIGURATION.md#allowed-origins-and-new-discussions), check the [session mode](CONFIGURATION.md#partitioned-sessions) and redeploy the service.
 
-You do not need to download or upload any additional JavaScript, stylesheets or fonts. Your server site supplies everything the comment section needs.
+### Check what visitors see
 
-Publish the updated page and open it in your browser. Try signing in and posting a comment on your website. Reload the page to confirm that your comment was saved.
+Before launching a public discussion, check that visitors can reach the comment service. Some Netlify teams start new projects privately. When you’re ready for public access, use **Make public** for the production service if needed. You can keep previews private. [Netlify project visibility](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)
 
-If you use cross-site sessions, test the browsers your visitors are likely to use. See the [configuration reference](CONFIGURATION.md#partitioned-sessions) for further information about cross-site authentication.
+1. Publish your website page and open it in a browser where you’re signed out of Netlify.
+2. Look for the comment section on the page. The new page has its own discussion, so you won’t see the owner’s test comment here.
+3. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
+
+![An example visitor’s saved comment under My first article on a separate website](images/installation/website-discussion.jpg)
+
+Check the browsers your visitors use, especially for unrelated sites. If the test discussion works but your page doesn’t, [check the website integration](TROUBLESHOOTING.md#the-service-works-but-your-website-does-not).
 
 ## You're ready!
 
-You now have your own independent comment service, connected to a database you control.
-
-You can add the same HTML snippet to other pages on your website to give them their own discussions.
+You can reuse the same snippet on other pages to give each one its own discussion. Bookmark your service address for managing discussions and reviewing comments.
 
 ## Make Simple Comment your own
 
-Now that your installation is working, you can explore its other capabilities.
+- [Moderation](MODERATION.md) and [participation policy](POLICY.md) — manage comments and decide who can post.
+- [Styling](STYLING.md) and [email notifications](NOTIFICATIONS.md) — tailor the experience to your website.
+- [Installation security](INSTALLATION_SECURITY.md) and [maintenance](MAINTENANCE.md) — protect accounts, back up your data and update the service.
+- [Configuration](CONFIGURATION.md), [local installation](INSTALLATION_LOCAL.md) and [development](DEVELOPMENT.md) — change settings or work on your own computer.
 
-- [Moderation](MODERATION.md) — Manage discussions and decide what is published.
-- [Participation policy](POLICY.md) — Decide who can read and contribute.
-- [Styling](STYLING.md) — Customize the appearance of your comment sections.
-- [Email notifications](NOTIFICATIONS.md) — Receive notifications about new comments.
-- [Installation security](INSTALLATION_SECURITY.md) — Protect your service and its credentials.
-- [Maintenance](MAINTENANCE.md) — Update Simple Comment and look after your data.
-- [Configuration](CONFIGURATION.md) — Explore advanced settings.
-- [Development](DEVELOPMENT.md) — Build, customize and extend Simple Comment.
-
-If you want to experiment with Simple Comment on your own computer, see [Run Simple Comment locally](INSTALLATION_LOCAL.md). A local installation is not required for the hosted installation described here.
-
-If you encounter a problem or find something in these instructions confusing, please [let us know](https://github.com/rendall/simple-comment/issues). Never include passwords, connection strings or other private credentials in an issue report.
+If something goes wrong, [start with the last step that worked](TROUBLESHOOTING.md). When [asking for help](TROUBLESHOOTING.md#ask-for-help), leave out passwords, connection strings and private settings.

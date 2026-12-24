@@ -1,13 +1,14 @@
 <script lang="ts">
   import type { Comment, User } from "../lib/simple-comment-types"
-  import { createEventDispatcher } from "svelte"
+  import { createEventDispatcher, tick } from "svelte"
   import { isResponseOk } from "../frontend-utilities"
   import { useMachine } from "@xstate/svelte"
   import { commentDeleteMachine } from "../lib/commentDelete.xstate"
+  import { apiRouteHint } from "../lib/public-error"
   import { deleteComment } from "../apiClient"
   import CommentDisplay from "./CommentDisplay.svelte"
   import type { AuthService } from "../lib/auth-service"
-  import { useViewerRevision } from "../lib/discussion-viewer"
+  import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
 
   export let currentUser: User | undefined
   export let authService: AuthService
@@ -19,7 +20,8 @@
 
   const { state, send } = useMachine(commentDeleteMachine)
   const getViewerRevision = useViewerRevision()
-  let deleteErrorId: string | undefined
+  const writeFailed = useWriteFailure()
+  let deleteError: { id: string; message: string; viewer: number } | undefined
 
   //TODO: Loosen tight coupling of CommentDisplay and CommentList
   // The refactor of splitting one component into CommentList and
@@ -39,8 +41,17 @@
     dispatch("reply", { commentId })
   }
 
-  const onDeleteCommentClick = (commentId: string, reason?: string) => () => {
-    deleteErrorId = undefined
+  let nextFocus: HTMLElement[]
+  const onDeleteCommentClick = (commentId: string, reason: string | undefined, body: HTMLElement) => () => {
+    const row = body.parentElement!
+    nextFocus = [
+      row.matches(".has-replies") && row,
+      row.nextElementSibling,
+      row.previousElementSibling,
+      row.parentElement!.closest("li.comment"),
+      row.closest(".simple-comment-discussion"),
+    ].filter(Boolean) as HTMLElement[]
+    deleteError = undefined
     send({ type: "DELETE", commentId, reason })
   }
 
@@ -58,8 +69,16 @@
       if (isResponseOk(response)) {
         dispatch("delete", { commentId })
         send("SUCCESS")
-      } else send({ type: "ERROR", error: response })
+        await tick()
+        const next = nextFocus.find(node => node.isConnected)
+        if (viewer === getViewerRevision() && next) {
+          next.tabIndex = -1
+          next.focus({ preventScroll: true })
+        }
+      } else throw response
     } catch (error) {
+      if (viewer !== getViewerRevision()) return send("RESET")
+      writeFailed?.(error, Boolean(reason))
       if (viewer !== getViewerRevision()) return send("RESET")
       send({ type: "ERROR", error })
     }
@@ -79,21 +98,17 @@
   }
 
   const errorStateHandler = () => {
-    const error = $state.context.error
-    if (error) deleteErrorId = $state.context.commentId
+    const { error, commentId, reason } = $state.context
+    if (error && commentId) deleteError = {
+      id: commentId,
+      viewer: getViewerRevision(),
+      message: apiRouteHint(error) || (reason ? "The comment could not be removed. Try again." : "The comment could not be deleted. Try again."),
+    }
     send({ type: "RESET" })
   }
 
-  $: {
-    const stateHandlers: [string, () => void][] = [
-      ["deleting", deletingStateHandler],
-      ["error", errorStateHandler],
-    ]
-
-    stateHandlers.forEach(([stateValue, stateHandler]) => {
-      if ($state.value === stateValue) stateHandler()
-    })
-  }
+  $: if ($state.matches("deleting")) void deletingStateHandler()
+  $: if ($state.matches("error")) errorStateHandler()
 </script>
 
 <ul class="comment-replies" class:is-root={isRoot} class:is-deep={depth > 4}>
@@ -106,7 +121,7 @@
       {handleReplyEvent}
       {onDeleteCommentClick}
       isDeleting={$state.matches("deleting") && $state.context.commentId === comment.id}
-      deleteFailed={deleteErrorId === comment.id}
+      deleteError={deleteError?.id === comment.id && deleteError.viewer === viewerRevision ? deleteError.message : ""}
       {onDeleteSuccess}
       {onOpenCommentInput}
       {onPostSuccess}

@@ -5,11 +5,10 @@ DIST_DIR="${1:-dist}"
 
 required_files=(
   "$DIST_DIR/js/simple-comment.js"
-  "$DIST_DIR/js/simple-comment-icebreakers.js"
+  "$DIST_DIR/js/index.js"
   "$DIST_DIR/css/simple-comment-style.css"
   "$DIST_DIR/css/index.css"
   "$DIST_DIR/index.html"
-  "$DIST_DIR/icebreakers/index.html"
   "$DIST_DIR/img/simple-comment-logo.svg"
   "$DIST_DIR/img/twitter-card-logo.png"
 )
