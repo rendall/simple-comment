@@ -1,0 +1,8 @@
+{
+  "name": "simple-comment-markdown-validation",
+  "private": true,
+  "dependencies": {
+    "markdownlint": "0.42.2",
+    "prettier": "3.8.1"
+  }
+}

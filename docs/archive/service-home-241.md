@@ -1,5 +1,9 @@
 # Review comments across discussions
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The original review queue passed the [moderation walkthrough](https://github.com/rendall/simple-comment/issues/537#issuecomment-7873870876). [F32](https://github.com/rendall/simple-comment/issues/530#issuecomment-7988442678) confirmed Both states, Oldest posted and filter and focus restoration after returning from context.
+
 [Issue #241](https://github.com/rendall/simple-comment/issues/241) is part of [Service Home #530](https://github.com/rendall/simple-comment/issues/530). The delegated feature-branch lead reviewed and approved the technical plan and then the separate checklist on 17 December 2026. Final maintainer acceptance remains open.
 
 ## Goal and scope
@@ -23,7 +27,7 @@ The acceptance IDs follow #241. Check filters, ordering and cursor paging (AC1),
 ### Mechanical slice Q4–Q5
 
 - [x] **Q4** [Documentation and verification] Update `docs/MODERATION.md`, run focused tests and check the integrated browser flow and widget isolation with #502. Report outstanding evidence for AC1–AC7.
-- [ ] **Q5** [Governance] After maintainer acceptance archive this plan and checklist together, preserve decisions and evidence, repair links and mark complete in the archived copy.
+- [x] **Q5** [Governance] After maintainer acceptance archive this plan and checklist together, preserve decisions and evidence, repair links and mark complete in the archived copy.
 
 ## Verification on the feature branch
 
