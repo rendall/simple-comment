@@ -1,5 +1,12 @@
 type Operation = "auth" | "discussion" | "post" | "edit"
 
+export class ApiNetworkError extends TypeError {}
+
+export const apiRouteHint = (error: unknown) =>
+  error instanceof ApiNetworkError
+    ? "Unable to reach the comment service. Check your connection and the exact API route, including the trailing slash."
+    : ""
+
 // The API client parses JSON when possible. Use these values only to match
 // known responses. Even a field named "message" may contain private details.
 export const readServerError = (error: unknown) => {
@@ -22,6 +29,8 @@ export const getPublicErrorMessage = (
   error: unknown,
   operation: Operation
 ): string => {
+  const hint = apiRouteHint(error)
+  if (hint) return hint
   const { status, detail } = readServerError(error)
   const suffix = status ? ` (${status})` : ""
 
@@ -106,7 +115,7 @@ export const getPublicErrorMessage = (
       status === 400 &&
       detail === "Comment text is same"
     )
-      return "The comment is identical. Edit the comment and push 'Update comment'"
+      return "The comment is identical. Edit the comment and push 'Save changes'"
     if (status === 400) return "The comment was rejected. (400)"
   }
 

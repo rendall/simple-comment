@@ -8,7 +8,7 @@ If you know CSS, you already know how to style Simple Comment.
 
 ## How styling works
 
-First get the widget working on your own website using the [installation guide](INSTALLATION.md#embed-the-widget). Customization is optional.
+First get the widget working on your own website using the [installation guide](INSTALLATION.md#add-comments-to-your-website). Customization is optional.
 
 The frontend build provides a default stylesheet. These examples assume you have published it at the root-relative path shown; use the actual stylesheet address from your installation if it differs.
 

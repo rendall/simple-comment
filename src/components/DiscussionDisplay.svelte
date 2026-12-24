@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getPublicErrorMessage } from "../lib/public-error"
+  import ActionIcon from "./ActionIcon.svelte"
   import CommentList from "./CommentList.svelte"
   import type {
     Discussion,
@@ -12,17 +13,19 @@
   import { isResponseOk, threadComments } from "../frontend-utilities"
   import CommentInput from "./CommentInput.svelte"
   import SkeletonComment from "./low-level/SkeletonComment.svelte"
-  import type { AuthService } from "../lib/auth-service"
-  import { discussionViewer } from "../lib/discussion-viewer"
-  import { onDestroy, setContext } from "svelte"
+  import type { createAuthService } from "../lib/auth-service"
+  import { discussionViewer, discussionWriteFailed } from "../lib/discussion-viewer"
+  import { onDestroy, setContext, tick } from "svelte"
 
   export let discussionId: string
   export let title: string = ""
   export let currentUser: User | undefined
-  export let authService: AuthService
+  export let authService: ReturnType<typeof createAuthService>
   export let viewerRevision = 0
   export let getViewerRevision = () => viewerRevision
-  setContext(discussionViewer, getViewerRevision)
+  let denied = false
+  let invalidations = 0
+  setContext(discussionViewer, () => getViewerRevision() + invalidations)
   let visibleViewer = viewerRevision
   let latestLoad = 0
   let discussionReadPending = false
@@ -43,6 +46,9 @@
     dateCreated: undefined,
   }
   let showReply = discussionId
+  let draft = ""
+  let posting = false
+  let submissionViewer: number | undefined
 
   const { state, send } = useMachine(discussionMachine)
 
@@ -50,6 +56,7 @@
 
   const onDiscussionReadError = (error: unknown) => {
     const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }
+    if (status === 401 || status === 403 || (status === 404 && discussion.id)) draft = ""
     if (
       status === 404 &&
       (body === `Topic '${discussionId}' not found` || body === "Topic not found")
@@ -142,6 +149,7 @@
   }
 
   const refreshDiscussion = () => {
+    if (denied) return
     if ($state.matches("loading")) void loadingStateHandler()
     else if ($state.matches("error")) send("RETRY")
     else send("LOAD")
@@ -165,9 +173,33 @@
     }
   }
 
+  // A denied moderator write can signal a role change before the viewer
+  // subscription catches up. Redact immediately and invalidate old writes.
+  setContext(discussionWriteFailed, async (error: { status?: number }, moderation = false) => {
+    if (denied || (error?.status !== 401 && error?.status !== 403)) return
+    // A write can be refused even when the viewer still has access.
+    if (!moderation) return authService.reverify()
+    draft = ""
+    denied = true
+    invalidations++
+    const invalidated = ++latestLoad
+    discussionReadPending = false
+    updateDiscussionDisplay(discussion, repliesFlatArray.map(publicComment))
+    const result = await authService.reverify()
+    await tick()
+    if (denied && !result && latestLoad === invalidated) {
+      denied = false
+      refreshDiscussion()
+    }
+  })
+
   const changeViewer = (revision: number) => {
     if (revision === visibleViewer) return
     visibleViewer = revision
+    // Only the input that requested this sign-in may carry its submission across it.
+    if (revision !== submissionViewer) draft = ""
+    submissionViewer = undefined
+    denied = false
     updateDiscussionDisplay(discussion, repliesFlatArray.map(publicComment))
     refreshDiscussion()
   }
@@ -215,28 +247,32 @@
       ]}
     </p>
   {/if}
-  {#if showReply === discussionId}
+  {#if showReply === discussionId || posting}
     <CommentInput
       {authService}
       commentId={discussionId}
+      bind:commentText={draft} bind:posting
+      on:authenticated={() => submissionViewer = getViewerRevision()}
       {currentUser}
       on:posted={onCommentPosted}
     />
   {:else}
     <div class="button-row">
-      <button on:click={onReplyClick} class="comment-reply-button">Reply</button
-      >
+      <button on:click={onReplyClick} class="comment-reply-button">
+        <ActionIcon name="reply" /> Reply
+      </button>
     </div>
   {/if}
 
+  {#if denied}<p role="alert">Moderator access could not be verified. Reload to try again.</p>{/if}
   {#if discussion?.replies}
     <CommentList
       {authService}
-      {currentUser}
+      currentUser={denied ? undefined : currentUser}
       {showReply}
       replies={discussion.replies}
       {refreshDiscussion}
-      {viewerRevision}
+      viewerRevision={viewerRevision + invalidations}
       on:reply={onReply}
       on:delete={onCommentDeleted}
       on:posted={onCommentPosted}

@@ -260,6 +260,23 @@ pre {
   gap: 0.9rem;
   margin-block: 1rem;
 }
+.atlas-intro {
+  border-left: 0.25rem solid var(--action);
+  background: var(--pale);
+  padding: 0.7rem 0.9rem;
+}
+.atlas-intro p {
+  margin: 0.3rem 0 0;
+  font-size: 0.94rem;
+}
+#atlas-fields {
+  margin: 0;
+  min-width: 0;
+}
+#store .session-option label {
+  cursor: pointer;
+  font-weight: 400;
+}
 .field {
   min-width: 0;
 }

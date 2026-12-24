@@ -1,8 +1,11 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import test from "node:test"
 import { parse } from "dotenv"
+import { JSDOM } from "jsdom"
 import { MongoClient } from "mongodb"
 import {
+  atlasConnectionString,
   createSigningKey,
   deploymentSettings,
   isStepReady,
@@ -275,6 +278,155 @@ test("database names fit the 63-byte bound and supported character set", () => {
   })
 })
 
+const atlasTarget =
+  "cluster0.example.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+const atlasTemplate = "mongodb+srv://<db_username>:<db_password>@" + atlasTarget
+
+test("guided Atlas entry encodes raw credentials once and preserves the exact destination", () => {
+  const username = "reader+writer@example"
+  const password = " p%40:/?#[]@!$&'()*,;=é "
+  const expected =
+    "mongodb+srv://reader%2Bwriter%40example:%20p%2540%3A%2F%3F%23%5B%5D%40%21%24%26%27%28%29%2A%2C%3B%3D%C3%A9%20@" +
+    atlasTarget
+  for (const prefix of [
+    "<db_username>:<db_password>@",
+    "existing:<password>@",
+    "existing:pre%40filled@",
+    "user:<db_password>@",
+    "",
+  ]) {
+    const template = "mongodb+srv://" + prefix + atlasTarget
+    const uri = atlasConnectionString(template, username, password)
+    assert.equal(uri, expected)
+    const client = new MongoClient(uri)
+    assert.equal(client.options.credentials.username, username)
+    assert.equal(client.options.credentials.password, password)
+    const settings = { ...freshSettings, DB_CONNECTION_STRING: uri }
+    assert.deepEqual(parse(serializeSettings(settings).text), settings)
+  }
+})
+
+test("invalid or unfinished Atlas inputs never produce a connection string", () => {
+  for (const template of [
+    "",
+    replicaSetUri,
+    "https://cluster0.example.mongodb.net/",
+    "mongodb+srv://owner:<password>@",
+    "mongodb+srv://owner:<password>@cluster.mongodb.net.example.test/",
+    "mongodb+srv://cluster.mongodb.net@evil.example.test/",
+    "mongodb+srv://user:p@ss@cluster.mongodb.net/",
+    "mongodb+srv://cluster.mongodb.net:27017/",
+    "mongodb+srv://cluster.mongodb.net/<database>",
+    "mongodb+srv://cluster.mongodb.net/?appName=<name>",
+    "mongodb+srv://cluster.mongodb.net/?appName=bad%xx",
+    atlasTemplate + '";',
+    "mongodb+srv://cluster.mongodb.net/extra/path",
+    atlasTemplate + "\nUNWANTED=1",
+  ]) {
+    assert.ok(validateSetting("atlas-template", template))
+    assert.equal(atlasConnectionString(template, "owner", "sample"), "")
+  }
+  for (const bad of ["", "  ", "<db_password>", "line\nbreak", "\ud800"]) {
+    assert.equal(atlasConnectionString(atlasTemplate, "owner", bad), "")
+    assert.equal(atlasConnectionString(atlasTemplate, bad, "sample"), "")
+  }
+})
+
+test("the Assistant validates only the selected entry method and protects the nine-setting export", async t => {
+  const root = new URL(
+    "../src/deployment-pages/installation-assistant/",
+    import.meta.url
+  )
+  const { window } = new JSDOM(
+    readFileSync(new URL("index.html", root), "utf8"),
+    {
+      url: freshSettings.ALLOW_ORIGIN,
+    }
+  )
+  const { document, navigator } = window
+  const copied = []
+  navigator.clipboard = { writeText: async text => copied.push(text) }
+  // Use one DOM realm for the real module and its events.
+  const globals = {
+    window,
+    document,
+    navigator,
+    location: window.location,
+    Event: window.Event,
+    CustomEvent: window.CustomEvent,
+  }
+  for (const [key, value] of Object.entries(globals)) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key)
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, key, previous)
+      else delete globalThis[key]
+    })
+  }
+  t.after(() => window.close())
+  await import(new URL("assistant.js", root))
+  const get = id => document.getElementById(id)
+  const edit = (id, value) => {
+    get(id).value = value
+    get(id).dispatchEvent(new window.Event("input", { bubbles: true }))
+  }
+  edit("owner-password", freshSettings.SIMPLE_COMMENT_MODERATOR_PASSWORD)
+  edit("owner-email", freshSettings.SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL)
+  edit("service-origin", freshSettings.ALLOW_ORIGIN)
+  get("continue-to-store").click()
+  assert.equal(get("store").hidden, false)
+  assert.equal(get("atlas-username").value, "simple-comment-user")
+  assert.equal(get("atlas-password").type, "password")
+  assert.equal(get("atlas-template").type, "password")
+  assert.equal(get("database-name").value, "simple-comment-db")
+  edit("atlas-template", atlasTemplate)
+  get("copy-settings").click()
+  assert.equal(document.activeElement, get("atlas-password"))
+  assert.equal(copied.length, 0)
+  edit("atlas-password", "fixture@100%")
+  edit("database-name", "my-community")
+  get("continue-to-connect").click()
+  assert.equal(get("connect").hidden, false)
+  assert.doesNotMatch(
+    get("preview-values").textContent,
+    /fixture|mongodb|db_password/
+  )
+  get("copy-settings").click()
+  const expected = {
+    ...freshSettings,
+    JWT_SECRET: get("signing-key").value,
+    DATABASE_NAME: "my-community",
+    DB_CONNECTION_STRING:
+      "mongodb+srv://simple-comment-user:fixture%40100%25@" + atlasTarget,
+  }
+  assert.deepEqual(parse(copied[0]), expected)
+  get("toggle-preview").click()
+  assert.equal(get("preview-values").textContent, copied[0])
+  document.querySelector('[data-step="store"]').click()
+  document.querySelector('[data-toggle="atlas-password"]').click()
+  assert.equal(get("atlas-password").type, "text")
+  get("complete-mode").click()
+  assert.equal(get("atlas-password").type, "password")
+  assert.equal(get("toggle-preview").textContent, "Show secrets")
+  get("continue-to-connect").click()
+  assert.equal(document.activeElement, get("database-uri"))
+  edit("database-uri", replicaSetUri)
+  assert.doesNotMatch(get("preview-values").textContent, /mongodb/)
+  get("copy-settings").click()
+  assert.deepEqual(parse(copied[1]), {
+    ...expected,
+    DB_CONNECTION_STRING: replicaSetUri,
+  })
+  get("atlas-mode").click()
+  edit("atlas-template", "broken")
+  get("copy-settings").click()
+  assert.equal(copied.length, 2)
+  assert.equal(document.activeElement, get("atlas-template"))
+  get("complete-mode").click()
+  get("copy-settings").click()
+  assert.equal(copied[2], copied[1])
+})
+
 test("offline URI validation accepts replica sets and Atlas strings recognized by the installed driver", () => {
   const accepted = [
     replicaSetUri,
@@ -293,6 +445,7 @@ test("offline URI validation accepts replica sets and Atlas strings recognized b
       "https://cluster.example.test",
       "mongodb://",
       "mongodb+srv://owner:<db_password>@cluster.example.test/",
+      "mongodb+srv://owner:@cluster0.example.mongodb.net/",
     ],
   })
 })

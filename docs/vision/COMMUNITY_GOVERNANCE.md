@@ -16,14 +16,14 @@ Read means permission to see the conversation; write means permission to contrib
 
 Illustrative arrangements, not defaults:
 
-| Discussion | Read | Write |
-| --- | --- | --- |
-| Community announcements | Everyone | Authorized editorial staff |
-| General discussion | Everyone | Guests and registered users |
-| Neighborhood association | Everyone | Association members and selected individuals |
-| Board discussion | Board members, former board members, invited auditor | Board members |
-| Private family discussion | Family | Family |
-| Suggestion box | Authorized recipients | Invited or public submitters |
+| Discussion                | Read                                                 | Write                                        |
+| ------------------------- | ---------------------------------------------------- | -------------------------------------------- |
+| Community announcements   | Everyone                                             | Authorized editorial staff                   |
+| General discussion        | Everyone                                             | Guests and registered users                  |
+| Neighborhood association  | Everyone                                             | Association members and selected individuals |
+| Board discussion          | Board members, former board members, invited auditor | Board members                                |
+| Private family discussion | Family                                               | Family                                       |
+| Suggestion box            | Authorized recipients                                | Invited or public submitters                 |
 
 All could coexist on one installation, with one account system and widget, including on the same client website.
 
@@ -43,16 +43,16 @@ Candidate built-in groups: everyone (including signed-out readers), authenticate
 
 Explore composable attributes rather than hardcoding social relationship types. The following are possibilities, not mandatory fields or approved features.
 
-| Dimension | Candidate arrangements |
-| --- | --- |
-| Collection visibility | Private, restricted, public |
-| Membership visibility | Private, visible to members, public |
-| Admission | Manager-assigned, invited, by request, open |
-| Consent | Unilateral classification or voluntary affiliation |
-| Departure | Voluntary withdrawal or manager-controlled removal |
-| Profile presentation | Hidden or voluntarily displayed affiliation |
-| Management | Creator, delegated managers, shared stewardship |
-| Notifications | Silent inclusion, invitation, membership notification |
+| Dimension             | Candidate arrangements                                |
+| --------------------- | ----------------------------------------------------- |
+| Collection visibility | Private, restricted, public                           |
+| Membership visibility | Private, visible to members, public                   |
+| Admission             | Manager-assigned, invited, by request, open           |
+| Consent               | Unilateral classification or voluntary affiliation    |
+| Departure             | Voluntary withdrawal or manager-controlled removal    |
+| Profile presentation  | Hidden or voluntarily displayed affiliation           |
+| Management            | Creator, delegated managers, shared stewardship       |
+| Notifications         | Silent inclusion, invitation, membership notification |
 
 A private personal collection may resemble an address book or friends list: its creator organizes accounts without asking each person to consent to private classification. A public list may resemble Twitter-style lists, including unilateral classifications. A shared affiliation group may instead represent a voluntary association with invitations, membership rights, managers and continuity beyond its founder. These could be configurations of the same underlying primitive rather than separate object types.
 

@@ -15,7 +15,7 @@ The report is JSON. It lists each measured file and the raw and gzip byte totals
 - **Initial** starts at `js/simple-comment.js` and `css/simple-comment-style.css`, follows local static imports and re-exports, and includes any widget preloads you supply.
 - **Deferred** follows the regular embed's literal dynamic imports and the dependencies in their Vite preload tables. The current regular embed uses this path for Markdown. Files already counted in the initial group contribute zero additional deferred bytes.
 
-The reporter measures JavaScript and CSS. It counts each file once and gzips each file separately at level 6 with Node's bundled zlib. Demo page assets, source maps, fonts, API responses, and HTTP overhead are outside this measurement. The totals describe the build under the reported compression settings. [Public embed contract](INSTALLATION.md#embed-the-widget)
+The reporter measures JavaScript and CSS. It counts each file once and gzips each file separately at level 6 with Node's bundled zlib. Demo page assets, source maps, fonts, API responses, and HTTP overhead are outside this measurement. The totals describe the build under the reported compression settings. [Public embed contract](INSTALLATION.md#add-comments-to-your-website)
 
 If the host page explicitly preloads a widget asset, include its path relative to the build directory. Repeat `--preload` for additional files.
 
@@ -430,3 +430,24 @@ This guide is the index for reference baselines, targets, approved budgets and a
 - **Exception.** Link the affected budget, the scoped departure, supporting evidence, rationale, approval and any review date or conditions.
 
 In reviews for changes that affect a budget, link the entry and show the measured effect against the limit, or link the approved exception. Product-level trade-offs and limits are decisions for the product owner, with maintainer approval for budget changes and exceptions under the [performance policy](PERFORMANCE_POLICY.md).
+
+### Production JavaScript minification on #533
+
+On 23 December 2026 the maintainer and PM [approved Terser 5.51.4 and restored the original budgets](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599). The [reviewed results](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915) show savings of 5,204 initial and 6,102 combined gzip bytes on the relative API build. The median local frontend build took about six seconds longer. CSS still uses esbuild. The [same gate](#required-production-asset-budgets) enforces the [original limits](../scripts/embed-asset-budgets.json) for the widget.
+
+The [post-1.0 research record](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) covers stylesheet timing, font transfer, layout shifts, initialization timing and potential Lighthouse budgets. Keep the [simulated](https://github.com/rendall/simple-comment/issues/530#issuecomment-7972903726) and [directly throttled](https://github.com/rendall/simple-comment/issues/530#issuecomment-7984626184) measurements separate. Lighthouse remains diagnostic.
+
+### Temporary exception for Service Home refinements on #533
+
+**Expired on 23 December 2026.** On 22 December the maintainer authorized a [temporary exception and joint review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7962580819) for the shared controls, publication status and draft safeguards. The [matched build results](archive/unified-discussion.md#engineering-evidence) explain the increase.
+
+| Widget bytes | Prior limit | Temporary ceiling |
+| --- | ---: | ---: |
+| Initial raw | 228,000 | 230,250 |
+| Initial gzip | 74,000 | 75,250 |
+| Combined raw | 332,000 | 332,000 |
+| Combined gzip | 117,000 | 117,500 |
+
+The [widget investigation](performance-service-home-widget.md) traces the growth through the accepted revision and compares local options for the joint review.
+
+The temporary ceilings applied only to #533 during refinement. The [joint decision](#production-javascript-minification-on-533) ended the exception.
