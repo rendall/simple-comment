@@ -75,7 +75,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory src/deployment-pages/in
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The page runs with a static server and a browser. You can skip dependency installation, the application build, Netlify, and MongoDB.
 
-Use fictitious values. Keep the suggested owner username and database name, enter a test password, and use `owner@example.test` for the contact email. The production site address starts blank on localhost. Enter `https://my-comments.example.test` there and try `mongodb+srv://review:fake-password@cluster.example.test/?retryWrites=true` as the connection string.
+Use fictitious values. Keep the suggested owner username and database name, enter a test password, and use `owner@example.test` for the contact email. The production site address starts blank on localhost. Enter `https://my-comments.example.test` there. For guided Atlas entry, use the suggested database username, a fictitious password containing punctuation and `mongodb+srv://<db_username>:<db_password>@cluster0.example.mongodb.net/?retryWrites=true`. Leave the placeholders intact. This is a format check only. Never deploy the example.
+
+Switch to **I have a complete connection string** and try `mongodb+srv://review:fake-password@cluster.example.test/?retryWrites=true`. Check that the inactive fields never block the current selection or appear as separate settings. In both paths, expect nine settings with the completed database address masked in the preview.
 
 Try each step at desktop and mobile widths. Check that values survive moving between steps and that the copied settings match the revealed preview. Paste the result into a local text editor to inspect it.
 

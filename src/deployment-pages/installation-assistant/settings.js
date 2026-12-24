@@ -64,6 +64,12 @@ const checkMongoUri = value => {
   if (at >= 0) {
     const credentials = authority.slice(0, at)
     if (
+      credentials.endsWith(":") &&
+      /\.mongodb\.net$/i.test(authority) &&
+      !/[?&]authMechanism=/i.test(value)
+    )
+      return "The Atlas password is empty. Choose guided entry to fill it in."
+    if (
       !/^[^:@/?#[\]]+(?::[^:@/?#[\]]*)?$/.test(credentials) ||
       /%(?![a-f\d]{2})/i.test(credentials)
     )
@@ -83,7 +89,71 @@ const checkMongoUri = value => {
     : "Include a MongoDB hostname and check each host and port in the address."
 }
 
+// Only the guided path fills in credentials. Keep the driver's host, path
+// and query verbatim, including percent escapes and the order of options.
+const atlasTarget = template => {
+  const match =
+    /^mongodb\+srv:\/\/(?:([^@/?#\s]+)@)?([^/?#\s]+)(\/[^\s#<>\\]*)?$/.exec(
+      template
+    )
+  if (!match || /[\s\0]|%(?![\da-f]{2})/i.test(template)) return ""
+  const [, credentials, host, rest = ""] = match
+  if (
+    host.length > 253 ||
+    !/^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+mongodb\.net$/i.test(host)
+  )
+    return ""
+  // A copied code sample can include a closing quote or another statement.
+  if (/["'\x60]|^\/[^?]*\//.test(rest)) return ""
+  if (
+    credentials &&
+    !/^(?:<(?:db_)?username>|[^:<>\\]+)(?::(?:<(?:db_)?password>|[^:<>\\]*))?$/.test(
+      credentials
+    )
+  )
+    return ""
+  return host + rest
+}
+
+const encodeCredential = value => {
+  if (
+    !value.trim() ||
+    /[\r\n\0]|^<(?:db_)?(?:username|password)>$/i.test(value)
+  )
+    return ""
+  try {
+    return encodeURIComponent(value).replace(
+      /[!'()*]/g,
+      character => "%" + character.charCodeAt(0).toString(16).toUpperCase()
+    )
+  } catch {
+    // A partial Unicode character cannot be represented in a URI.
+    return ""
+  }
+}
+
+export const atlasConnectionString = (template, username, password) => {
+  const target = atlasTarget(template)
+  const user = encodeCredential(username)
+  const secret = encodeCredential(password)
+  return target && user && secret
+    ? "mongodb+srv://" + user + ":" + secret + "@" + target
+    : ""
+}
+
 const validators = {
+  "atlas-username": value =>
+    encodeCredential(value)
+      ? ""
+      : "Enter the username you created in Database Users.",
+  "atlas-password": value =>
+    encodeCredential(value)
+      ? ""
+      : "Enter the original database password you saved in Atlas.",
+  "atlas-template": value =>
+    atlasTarget(value)
+      ? ""
+      : "Copy just the mongodb+srv:// address from Atlas → Connect → Drivers. For another format, select the complete connection string option.",
   DATABASE_NAME: value =>
     value &&
     !/[\s./\\$"\0]/.test(value) &&

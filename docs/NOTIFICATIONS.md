@@ -4,7 +4,7 @@ Simple Comment can email your moderators when someone posts or edits a comment o
 
 The notification email includes the full comment as plain text, along with the author's name and email address. Edit notices identify the comment as edited and include the updated text. When a saved comment is held for review, the email also includes its hold reason, comment ID, and parent ID. Creation and changed text are the notification events.
 
-Notifications are optional. First get your [installation working](INSTALLATION.md#5-check-your-installation), then return here if you want email alerts. Leave the provider-specific variables unset until you are ready; keep the required owner contact email configured. We recommend Resend for new installations, and you can also use SendGrid.
+Notifications are optional. First get your [installation working](INSTALLATION.md#try-your-comment-service), then return here if you want email alerts. Leave the provider-specific variables unset until you are ready; keep the required owner contact email configured. We recommend Resend for new installations, and you can also use SendGrid.
 
 Because emails contain comment text, author details and potentially unpublished content, enable notifications only if you are comfortable with your chosen provider processing that information. Limit recipients to authorized people and protect the mailboxes that receive these notices.
 
@@ -70,7 +70,7 @@ Fix any reported errors, then restart the backend to load the new settings. This
 
 Your local `.env` file does not configure your deployed Netlify Functions.
 
-Use the exact Node.js 24 release in `.nvmrc` for deployment builds. Check any existing Netlify `NODE_VERSION` or `AWS_LAMBDA_JS_RUNTIME` overrides before redeploying. The Functions override, when needed, is `nodejs24.x`. [Netlify Node settings and verification](INSTALLATION.md#check-node-settings-before-deploying)
+Use the exact Node.js 24 release in `.nvmrc` for deployment builds. Check any existing Netlify `NODE_VERSION` or `AWS_LAMBDA_JS_RUNTIME` overrides before redeploying. The Functions override, when needed, is `nodejs24.x`. [Netlify Node settings and verification](TROUBLESHOOTING.md#check-node-settings-before-deploying)
 
 In your Netlify project's environment-variable settings, add the variable names and values. If your plan offers scope selection, make all notification settings, including the moderator recipient addresses, available to both **Builds** and **Functions** for the intended deploy context, with the same values in both scopes. Otherwise use the default scope. Use separate credentials and test recipients for any preview deployment rather than sharing production secrets. See [configuration scopes](CONFIGURATION.md#on-netlify).
 
