@@ -45,7 +45,7 @@ const buildPostedReply = () => ({
 })
 
 describe("Authenticated reply", () => {
-  it("posts a reply as an authenticated user to the parent comment id", () => {
+  beforeEach(() => {
     cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
       expect(req.method).to.equal("GET")
       req.reply({
@@ -68,7 +68,50 @@ describe("Authenticated reply", () => {
         isAdmin: false,
       },
     }).as("getSelf")
+  })
 
+  it("keeps a reply in place when only the comment list can scroll", () => {
+    cy.viewport(375, 960)
+    const discussion = buildDiscussion()
+    const [parent] = discussion.replies
+    discussion.replies = Array.from({ length: 20 }, (_, i) => ({
+      ...parent,
+      id: `row-${i}`,
+      dateCreated: new Date(
+        Date.parse(parent.dateCreated) + i * 1000
+      ).toISOString(),
+    }))
+    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, {
+      body: discussion,
+    })
+    cy.visit("/")
+    cy.wait("@getSelf")
+    const row = "#row-10 > article"
+    cy.document().then(doc => doc.fonts.ready)
+    cy.get("ul.comment-replies.is-root").then($list => {
+      $list.css({
+        height: "480px",
+        overflowY: "auto",
+        scrollBehavior: "smooth",
+      })
+    })
+    cy.get(row).then($row => {
+      $row[0].scrollIntoView({ block: "center", behavior: "instant" })
+      const top = $row[0].getBoundingClientRect().top
+      const checkPosition = () =>
+        cy.get(row).then($body => {
+          expect($body[0].getBoundingClientRect().top).to.be.closeTo(top, 1)
+        })
+      cy.get(row + " .comment-reply-button").click({ scrollBehavior: false })
+      cy.get(row + " .comment-field").should("be.focused")
+      checkPosition()
+      cy.get(row + " .comment-cancel-button").click({ scrollBehavior: false })
+      cy.get(row + " .comment-reply-button").should("be.focused")
+      checkPosition()
+    })
+  })
+
+  it("posts a reply as an authenticated user to the parent comment id", () => {
     cy.intercept(
       "POST",
       `/.netlify/functions/comment/${parentCommentId}`,

@@ -10,3 +10,9 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
 })
+
+// jsdom has dialog elements but no modal top layer. Exercise native
+// keyboard containment and Escape in the built browser checks.
+HTMLDialogElement.prototype.showModal ??= function () {
+  this.open = true
+}

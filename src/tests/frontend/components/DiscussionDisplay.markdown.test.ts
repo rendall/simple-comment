@@ -156,11 +156,11 @@ test("renders authorized held text on refresh while leaving moderation metadata 
   expect(rendered.tagName).toBe("STRONG")
   const article = within(rendered.closest("article")!)
   expect(article.getByRole("status")).toHaveTextContent("**Reason**")
-  expect(screen.getByText("Hidden pending moderation.")).toBeInTheDocument()
+  expect(screen.getByText("Unpublished")).toBeInTheDocument()
   expect(screen.getByText("**Deletion reason**").tagName).toBe("P")
   expect(screen.queryByText(/Deleted body/)).not.toBeInTheDocument()
 
-  await fireEvent.click(article.getByRole("button", { name: /more options/ }))
+  await fireEvent.click(article.getByRole("button", { name: "Moderate" }))
   await fireEvent.click(article.getByRole("button", { name: "Approve" }))
   expect(await screen.findByText("Refreshed")).toHaveProperty("tagName", "EM")
   expect(approveComment).toHaveBeenCalledWith(held.id, held.text)
@@ -182,7 +182,7 @@ test("edits the original source and renders the updated comment", async () => {
   const field = article.getByPlaceholderText("Your edit")
   expect(field).toHaveValue(original.text)
   await fireEvent.input(field, { target: { value: updated.text } })
-  await fireEvent.click(article.getByRole("button", { name: "Update comment" }))
+  await fireEvent.click(article.getByRole("button", { name: "Save changes" }))
   await screen.findByText(updated.text)
   loader.resolve(markdown.renderCommentMarkdown)
   expect(await screen.findByText("Revised")).toHaveProperty("tagName", "EM")
@@ -206,7 +206,7 @@ test("waits for a visible body and renders only text still visible after a viewe
     .mockResolvedValue(discussion(plain, redacted))
   const widget = showDiscussion(reviewer)
 
-  await screen.findByText("Hidden pending moderation.")
+  await screen.findByText("Unpublished")
   expect(loadCommentMarkdown).not.toHaveBeenCalled()
 
   await widget.rerender({ viewerRevision: 1 })
@@ -215,7 +215,7 @@ test("waits for a visible body and renders only text still visible after a viewe
   expect(loadCommentMarkdown).toHaveBeenCalled()
 
   await widget.rerender({ viewerRevision: 2, currentUser: undefined })
-  await screen.findByText("Hidden pending moderation.")
+  await screen.findByText("Unpublished")
   loader.resolve(renderMarkdown)
   await waitFor(() => expect(renderMarkdown).toHaveBeenCalledWith(plain.text))
   expect(renderMarkdown).not.toHaveBeenCalledWith(held.text)
@@ -245,7 +245,7 @@ test("keeps a deleting body and destroyed component out of a pending render", as
     isDeleting: false,
     comment: { ...submitted, dateDeleted: new Date() },
   })
-  await screen.findByText(/This comment was deleted/)
+  await screen.findByText(/Comment unavailable since/)
   await widget.rerender({ comment: comment("replacement", "**Replacement**") })
   await screen.findByText("**Replacement**")
   widget.unmount()
@@ -320,7 +320,7 @@ test("falls back to escaped source when rendering fails for a visible comment", 
     )
   const { container, rerender } = showDiscussion()
 
-  await screen.findByText("Hidden pending moderation.")
+  await screen.findByText("Unpublished")
   await waitFor(() => expect(display).toHaveBeenCalledExactlyOnceWith(source))
   const fallback = container.querySelector("#fallback .comment-markdown")!
   expectEscapedParagraphs(fallback, lines)

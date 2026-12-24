@@ -31,17 +31,32 @@
     "/topic": {
       "get": {
         "summary": "Discussion discovery",
-        "description": "Lists topics. Authentication is required when public discussion reads are disabled.",
+        "description": "Without parameters, lists topics. With view=summary, returns a bounded page of live discussions. Authentication is required when public discussion reads are disabled.",
         "responses": {
           "200": {
             "description": "List available discussions",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Topic"
-                  }
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Topic"
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/TopicPage"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "private, no-store"
                 }
               }
             }
@@ -65,6 +80,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid summary query.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -77,6 +102,63 @@
           },
           {
             "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "description": "Use summary for search, ordering and paging. Omit all parameters for the original list.",
+            "schema": {
+              "type": "string",
+              "enum": ["summary"]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Literal case-insensitive substring in the discussion title or identifier. Maximum 100 UTF-16 code units before trimming. NUL is unsupported.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Creation date descending, creation date ascending, or title A–Z.",
+            "schema": {
+              "type": "string",
+              "enum": ["newest", "oldest", "title"],
+              "default": "newest"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "One-based page number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Number of items per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
           }
         ]
       },
@@ -104,7 +186,7 @@
             }
           },
           "401": {
-            "description": "An administrator must create topics when first visits are disabled.",
+            "description": "An active administrator is required for manual creation or when first visits are disabled.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -168,7 +250,7 @@
             }
           }
         },
-        "description": "Administrators can create topics directly. Other callers require canFirstVisitCreateTopic and a trusted source, including for anonymous and Bearer-only creation. TOPIC_CREATION_ALLOWED_PAGES can further restrict eligible pages. Explicit topic IDs do not bypass these checks.",
+        "description": "Administrators can create topics directly. Other callers require canFirstVisitCreateTopic and a trusted source, including for anonymous and Bearer-only creation. TOPIC_CREATION_ALLOWED_PAGES can further restrict eligible pages. Explicit topic IDs do not bypass these checks. With manual=true, create an unlocked discussion. First-visit permission does not authorize manual creation.",
         "parameters": [
           {
             "name": "Referer",
@@ -176,6 +258,16 @@
             "description": "Required for non-administrator creation when page restrictions are set. An origin alone cannot satisfy a path rule. Otherwise optional with trusted origin evidence. Conflicting, malformed or repeated referrers fail automatic creation.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "manual",
+            "in": "query",
+            "required": false,
+            "description": "Set to true to prepare a discussion with an explicit identifier and nonblank title. Requires an active administrator or owner, even when first visits are allowed.",
+            "schema": {
+              "type": "string",
+              "enum": ["true"]
             }
           }
         ]
@@ -1744,6 +1836,128 @@
           }
         ]
       }
+    },
+    "/comment": {
+      "get": {
+        "summary": "Review held comments across discussions",
+        "description": "Requires an active moderator, administrator or owner. Returns live comments in posting-date and ID order. A comment without resolvable discussion context is still reviewable.",
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "held",
+            "in": "query",
+            "required": true,
+            "description": "Select automatic holds, manually hidden comments, or both.",
+            "schema": {
+              "type": "string",
+              "enum": ["automatic", "manual", "all"]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Sort by posting date, using the comment ID to break ties.",
+            "schema": {
+              "type": "string",
+              "enum": ["oldest", "newest"],
+              "default": "oldest"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Number of items per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive continuation cursor from the previous page. URL-encode it as a single parameter.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of held comments.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "private, no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeldPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter, ordering, page size or cursor.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Active account required.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Moderation access required.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1909,6 +2123,119 @@
           "dateCreated": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "HeldComment": {
+        "type": "object",
+        "required": [
+          "id",
+          "parentId",
+          "dateCreated",
+          "text",
+          "heldReason",
+          "isManuallyHeld",
+          "author",
+          "topic"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "dateCreated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string",
+            "description": "Full unmodified text for review and approval."
+          },
+          "heldReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "isManuallyHeld": {
+            "type": "boolean"
+          },
+          "author": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          },
+          "topic": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "nullable": true,
+            "description": "Root discussion, or null if its ancestry cannot be resolved."
+          }
+        }
+      },
+      "HeldPage": {
+        "type": "object",
+        "required": ["items", "nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldComment"
+            },
+            "maxItems": 50
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass unchanged as after for the same filter and order. Null at the end."
+          }
+        }
+      },
+      "TopicPage": {
+        "type": "object",
+        "required": ["items", "hasMore"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "title", "isLocked", "dateCreated"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "isLocked": {
+                  "type": "boolean"
+                },
+                "dateCreated": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "maxItems": 50
+          },
+          "hasMore": {
+            "type": "boolean"
           }
         }
       }

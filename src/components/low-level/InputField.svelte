@@ -7,12 +7,12 @@
   export let onInput = undefined
   export let onBlur = undefined
   export let onIconClick = undefined
+  export let iconLabel: string | undefined = undefined
 
   let inputProps
   $: {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { labelText, helperText, value, onInput, onBlur, status, ...rest } =
-      $$props
+    const { labelText, helperText, value, onInput, onBlur, status, onIconClick, iconLabel, ...rest } = $$props
     inputProps = rest
     const { name, id } = rest
     labelFor = labelFor !== "" ? labelFor : id ?? name
@@ -41,9 +41,14 @@
     />
     {#if $$slots.icon}
       {#if onIconClick}
-        <button on:click={onIconClick} class="icon" type="button">
-          <slot name="icon" /></button
+        <button
+          on:click={onIconClick}
+          class="icon"
+          type="button"
+          aria-label={iconLabel}
         >
+          <slot name="icon" />
+        </button>
       {:else}
         <div class="icon"><slot name="icon" /></div>
       {/if}

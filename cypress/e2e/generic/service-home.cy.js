@@ -13,6 +13,16 @@ const owner = {
 }
 
 describe("Configured service home", () => {
+  beforeEach(() => {
+    cy.intercept(
+      "GET",
+      "https://raw.githubusercontent.com/rendall/simple-comment/master/releases/latest.json",
+      {
+        headers: { "access-control-allow-origin": "*" },
+        body: { version: null },
+      }
+    )
+  })
   it("uses the real entrance and limits the test view to authorized accounts", () => {
     cy.viewport(375, 812)
     cy.intercept("GET", api + "/verify", {
@@ -50,7 +60,7 @@ describe("Configured service home", () => {
       },
     })
     cy.reload()
-    cy.contains("You need an administrator or owner account").should(
+    cy.contains("You need a moderator, administrator or owner account").should(
       "be.visible"
     )
     cy.intercept("DELETE", api + "/auth", {

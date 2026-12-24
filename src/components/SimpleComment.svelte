@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte"
-  import { createAuthService, type AuthService } from "../lib/auth-service"
+  import { createAuthService } from "../lib/auth-service"
   import type { User } from "../lib/simple-comment-types"
   import DiscussionDisplay from "./DiscussionDisplay.svelte"
   import SelfDisplay from "./SelfDisplay.svelte"
@@ -8,7 +8,7 @@
   export let title
   export let currentUser: User | undefined = undefined
 
-  const authService: AuthService = createAuthService({
+  const authService = createAuthService({
     initialUser: currentUser,
   })
   let viewerRevision = 0
@@ -36,5 +36,7 @@
 
 <section class="simple-comment">
   <SelfDisplay {authService} {currentUser} />
-  <DiscussionDisplay {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} />
+  {#key discussionId}
+    <DiscussionDisplay {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} />
+  {/key}
 </section>

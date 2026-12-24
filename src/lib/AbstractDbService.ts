@@ -1,3 +1,5 @@
+import type { HeldPage } from "./held-comments"
+import type { HeldSelection } from "./held-query"
 import type {
   AuthToken,
   Comment,
@@ -17,6 +19,7 @@ import type {
   GuestSession,
   TokenClaim,
 } from "./simple-comment-types"
+import type { TopicPage, TopicQuery } from "./topic-query"
 
 export abstract class AbstractDbService {
   /**
@@ -130,6 +133,11 @@ export abstract class AbstractDbService {
     deletedReason?: string
   ) => Promise<Success | Error>
 
+  abstract commentListGET: (
+    query: HeldSelection,
+    authUserId?: UserId
+  ) => Promise<Success<HeldPage> | Error>
+
   abstract commentAPPROVE: (
     commentId: CommentId,
     reviewedText: string,
@@ -178,6 +186,11 @@ export abstract class AbstractDbService {
   abstract topicListGET: (
     authUser?: UserId
   ) => Promise<Success<Discussion[]> | Error>
+
+  abstract topicPageGET: (
+    query: TopicQuery,
+    authUserId?: UserId
+  ) => Promise<Success<TopicPage> | Error>
 
   abstract topicPUT: (
     topicId: TopicId,
