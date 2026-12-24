@@ -1,5 +1,9 @@
 # Release notices in Service Home
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+This archive covers the integrated version presentation and the controlled checks below. [#527](https://github.com/rendall/simple-comment/issues/527) and [#400](https://github.com/rendall/simple-comment/issues/400) retain F12 and verification from an independent installation at the first stable publication. The stable marker remains unpublished. No live update claim follows from the fixtures.
+
 [Issue #527](https://github.com/rendall/simple-comment/issues/527) belongs to [#530](https://github.com/rendall/simple-comment/issues/530). The delegated feature-branch reviewer approved this plan, then separately approved its checklist on December 17, 2026. Maintainer acceptance and release publication remain separate.
 
 ## Goal and scope
@@ -39,4 +43,4 @@ The integrated branch checks and browser assessment are recorded under [#502](se
 
 ### Mechanical slice R1
 
-- [ ] **R1** `[governance]` Archive the plan and checklist together after maintainer acceptance. Preserve approvals, evidence, exceptions and deferrals, repair links and mark complete in the archived copy.
+- [x] **R1** `[governance]` Archive the plan and checklist together after maintainer acceptance. Preserve approvals, evidence, exceptions and deferrals, repair links and mark complete in the archived copy.

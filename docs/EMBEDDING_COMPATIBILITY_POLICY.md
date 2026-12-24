@@ -16,15 +16,15 @@ Keep the explicit **stylesheet link, placeholder element and module script** as 
 
 Use these seven areas to identify what a change could affect. Each area includes configurations that may still need verification.
 
-| Area | What to check |
-| --- | --- |
-| Initialization and configuration | DOM readiness, script order, late loading, configuration before automatic mounting, cancellation and documented manual startup. |
-| Mounting and placement | Explicit targets, default placement, repeated initialization and supported combinations of instances. |
-| CSS and host isolation | Effects in both directions between page and widget, ordinary overrides, stylesheet replacement and cascade order. |
-| Content Security Policy (CSP) | Required permissions for scripts, stylesheets, fonts, images and connections, including restrictions on inline code. |
-| Public assets and deferred loading | Documented entry points, resolution on external and nested pages, lazy dependencies and consistent versions across a release. |
-| API and sessions | Service destination, trusted origins, discussion creation, authentication and session behavior on same-origin, same-site and cross-site installations. |
-| Network and startup behavior | Initial requests, deferred work, responsiveness and the cost to the host page. |
+| Area                               | What to check                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Initialization and configuration   | DOM readiness, script order, late loading, configuration before automatic mounting, cancellation and documented manual startup.                        |
+| Mounting and placement             | Explicit targets, default placement, repeated initialization and supported combinations of instances.                                                  |
+| CSS and host isolation             | Effects in both directions between page and widget, ordinary overrides, stylesheet replacement and cascade order.                                      |
+| Content Security Policy (CSP)      | Required permissions for scripts, stylesheets, fonts, images and connections, including restrictions on inline code.                                   |
+| Public assets and deferred loading | Documented entry points, resolution on external and nested pages, lazy dependencies and consistent versions across a release.                          |
+| API and sessions                   | Service destination, trusted origins, discussion creation, authentication and session behavior on same-origin, same-site and cross-site installations. |
+| Network and startup behavior       | Initial requests, deferred work, responsiveness and the cost to the host page.                                                                         |
 
 ## Verification and regression protection
 

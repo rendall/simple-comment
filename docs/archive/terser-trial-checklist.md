@@ -1,5 +1,9 @@
 # Terser trial · executable checklist
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The [staging record](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669) identifies `f97d03dae008374923f43a7509604964280187fe`, tree `716e032ace501f4a708112bf584330d9787bfc4f` and [immutable deployment](https://6b2b9af45d8a83c6f1dfe85b--simple-comment.netlify.app/). The maintainer and PM [accepted all seven hosted checks](https://github.com/rendall/simple-comment/issues/530#issuecomment-7988919628), including the widget, Home, F31 and F32. The [adoption decision](https://github.com/rendall/simple-comment/issues/530#issuecomment-7987737599) restored all four original budgets. The [research notes](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) remain separate.
+
 [Approved plan](terser-trial.md) · [Approval, reference hashes and post-1.0 findings](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985413687) · [Decision and handoff](terser-trial.md#decision-and-handoff)
 
 **Approved for implementation · 23 December 2026.** [Checklist review](https://github.com/rendall/simple-comment/issues/530#issuecomment-7985484809). Target `530-umbrella-complete-service-home-for-10` (#533). Record the candidate SHA, evidence and exceptions against each ID. Keep the temporary gate enforced until the adoption decision. Do not change production, shared settings or master.
@@ -32,11 +36,11 @@ Behavior · C02, T04–T10. Use the clean installs to verify both graphs and the
 
 The documented extension, independent replacement, explicit opt-outs, invalid config, dev, preview and two-graph watch update passed. An extension can disable both minifiers by setting both `minify` and `cssMinify` to `false`. Relative frontend builds under overlapping load took 13.78, 19.73 and 16.58 seconds, automatic 24.43 seconds. Use the matched series above for comparative cost.
 
-| Production mode | Initial raw / gzip | Combined raw / gzip | Home JS raw / gzip |
-| --- | ---: | ---: | ---: |
-| esbuild relative | 229,733 / 75,055 | 331,431 / 117,218 | 282,276 / 93,130 |
-| Terser relative | 223,571 / 69,851 | 324,547 / 111,116 | 274,895 / 85,969 |
-| Terser automatic | 223,572 / 69,852 | 324,548 / 111,117 | 274,897 / 85,972 |
+| Production mode  | Initial raw / gzip | Combined raw / gzip | Home JS raw / gzip |
+| ---------------- | -----------------: | ------------------: | -----------------: |
+| esbuild relative |   229,733 / 75,055 |   331,431 / 117,218 |   282,276 / 93,130 |
+| Terser relative  |   223,571 / 69,851 |   324,547 / 111,116 |   274,895 / 85,969 |
+| Terser automatic |   223,572 / 69,852 |   324,548 / 111,117 |   274,897 / 85,972 |
 
 Both candidates passed the enforced temporary gate and fit the original budgets.
 
@@ -63,9 +67,9 @@ Mechanical · T16, T17a–T17b, T18a–T18b, T19–T21. Follow the plan’s deci
 - [x] T17b `[review]` Obtain independent review and resolve findings. Record checks on the final revision. Identify unavailable runs, including any excluded by branch targeting. **AC1–AC7**
 - [x] T18a `[report]` Present measured savings, build cost, limitations, links to raw evidence and any gaps on #530. Escalate unresolved material regressions or inconclusive required checks. On failure retain esbuild. **AC1–AC7**
 - [x] T18b `[decision]` Recommend restoring all four original limits only after successful review and verification. Record explicit maintainer decisions before adoption or a budget edit. **AC1–AC7, Decision and handoff**
-- [ ] T19 `[staging]` Coordinate one reviewed candidate with the [staging assignment](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669). Preserve `9bb18d8` until slot release and authorized handoff. Record the candidate revision, tree, Netlify deploy ID and immutable URL. **Decision and handoff**
-- [ ] T20 `[acceptance]` Record maintainer and PM confirmation of the built widget and Home together with [F31 and F32](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384). Preserve #537 and #530 evidence. Track outstanding checks on #530 and leave #533 unmerged pending release approval. **AC4, Decision and handoff**
-- [ ] T21 `[governance]` After acceptance or explicit disposition, archive both documents together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. **Decision and handoff**
+- [x] T19 `[staging]` Coordinate one reviewed candidate with the [staging assignment](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669). Preserve `9bb18d8` until slot release and authorized handoff. Record the candidate revision, tree, Netlify deploy ID and immutable URL. **Decision and handoff**
+- [x] T20 `[acceptance]` Record maintainer and PM confirmation of the built widget and Home together with [F31 and F32](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384). Preserve #537 and #530 evidence. Track outstanding checks on #530 and leave #533 unmerged pending release approval. **AC4, Decision and handoff**
+- [x] T21 `[governance]` After acceptance or explicit disposition, archive both documents together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark this item complete in the archived copy. **Decision and handoff**
 
 **Local verification.** `yarn run ci:local` passed on the implementation with 55 tooling, 10 environment, 1,235 backend, 369 frontend unit and 256 component tests. The existing MongoDB dynamic dependency warning remains. Independent review of the diff and evidence found no blockers. [PR #560](https://github.com/rendall/simple-comment/pull/560) targets #533. The [review report](https://github.com/rendall/simple-comment/issues/530#issuecomment-7986365915) records the reviewed revision, preview checks and GitHub Actions branch restriction.
 
