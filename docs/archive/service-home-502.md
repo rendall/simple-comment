@@ -43,7 +43,6 @@ The widget still starts with one script. Compared with the feature base, the ini
 
 The Cypress binary download returned HTTP 403. The browser evidence above and the focused UI checks used Playwright. No live database, release publication or deployment was used. Maintainer acceptance, the publication check for the first stable release, and subsequent archival remain open under #530 and #400.
 
-
 ### Local CI
 
 The complete integration passed `yarn run ci:local` on a clean copy with Node 24.23.0, Yarn 1.22.22 and two CPUs. The locked install, lint, formatting, types, builds and asset checks passed. The run covered 53 build tests, 10 environment tests, 1,235 backend tests, 314 frontend unit tests and 171 component tests. The resulting widget and Home scripts matched the browser-tested files byte for byte. The optional Cypress binary download was disabled.
