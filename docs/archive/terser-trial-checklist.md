@@ -36,11 +36,11 @@ Behavior · C02, T04–T10. Use the clean installs to verify both graphs and the
 
 The documented extension, independent replacement, explicit opt-outs, invalid config, dev, preview and two-graph watch update passed. An extension can disable both minifiers by setting both `minify` and `cssMinify` to `false`. Relative frontend builds under overlapping load took 13.78, 19.73 and 16.58 seconds, automatic 24.43 seconds. Use the matched series above for comparative cost.
 
-| Production mode | Initial raw / gzip | Combined raw / gzip | Home JS raw / gzip |
-| --- | ---: | ---: | ---: |
-| esbuild relative | 229,733 / 75,055 | 331,431 / 117,218 | 282,276 / 93,130 |
-| Terser relative | 223,571 / 69,851 | 324,547 / 111,116 | 274,895 / 85,969 |
-| Terser automatic | 223,572 / 69,852 | 324,548 / 111,117 | 274,897 / 85,972 |
+| Production mode  | Initial raw / gzip | Combined raw / gzip | Home JS raw / gzip |
+| ---------------- | -----------------: | ------------------: | -----------------: |
+| esbuild relative |   229,733 / 75,055 |   331,431 / 117,218 |   282,276 / 93,130 |
+| Terser relative  |   223,571 / 69,851 |   324,547 / 111,116 |   274,895 / 85,969 |
+| Terser automatic |   223,572 / 69,852 |   324,548 / 111,117 |   274,897 / 85,972 |
 
 Both candidates passed the enforced temporary gate and fit the original budgets.
 

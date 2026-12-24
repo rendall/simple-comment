@@ -34,13 +34,19 @@ To run a particular suite on its own:
 - `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
 - `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
 
-Before submitting a pull request, run the following command unless the [documentation-only exception](norms/ci-parity.md#local-validation-before-a-pr) applies.
+Before submitting a pull request, commit your changes and refresh the actual base for [local validation](norms/ci-parity.md#local-validation-before-a-pr). Set `remote` to the repository receiving the PR (often `upstream` for forks) and `target` to its destination branch. Fetch the full branch ref to avoid selecting a same-named tag.
 
 ```sh
-yarn run ci:local
+remote=origin
+target=master
+git fetch "$remote" "refs/heads/$target" && yarn run ci:local --base FETCH_HEAD
 ```
 
-This runs the required local CI parity checks, including dependency installation, linting, formatting, type checking, production build and asset checks, and the test suites. It mirrors the required PR gates in [GitHub Actions](../.github/workflows/netlify-api-test.yml). CodeQL runs separately.
+After a target change, [close and reopen the PR and verify the new run](norms/ci-parity.md#after-changing-the-target-branch).
+
+On a clean branch based on the current target, a repository guide correction runs just the locked Markdown checks on added or modified files. Deletion-only changes report zero surviving files. Review removed references and changed links yourself. Use `yarn run ci:local --base <ref>` for another verified base or `yarn run ci:local --full` to force application validation. The command never fetches Git history.
+
+Changes to website copy, any file in `src/`, mixed changes, dirty trees, missing or outdated comparison evidence and unknown paths select the full install, lint, format, typecheck, production build, asset and test gates. Keep both versions of moved paths in mind. The [PR workflow](../.github/workflows/netlify-api-test.yml) validates the same paths on PRs to all branches. Its final engineering result is independent of Netlify. Review [release readiness](norms/implementation.md#release-readiness-before-merging-into-master) separately before merging into `master`. CodeQL remains independent. Avoid skip directives in commit messages, PR titles and squash messages.
 
 For additional browser testing, run:
 
@@ -75,7 +81,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory src/deployment-pages/in
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The page runs with a static server and a browser. You can skip dependency installation, the application build, Netlify, and MongoDB.
 
-Use fictitious values. Keep the suggested owner username and database name, enter a test password, and use `owner@example.test` for the contact email. The production site address starts blank on localhost. Enter `https://my-comments.example.test` there and try `mongodb+srv://review:fake-password@cluster.example.test/?retryWrites=true` as the connection string.
+Use fictitious values. Keep the suggested owner username and database name, enter a test password, and use `owner@example.test` for the contact email. The production site address starts blank on localhost. Enter `https://my-comments.example.test` there. For guided Atlas entry, use the suggested database username, a fictitious password containing punctuation and `mongodb+srv://<db_username>:<db_password>@cluster0.example.mongodb.net/?retryWrites=true`. Leave the placeholders intact. This is a format check only. Never deploy the example.
+
+Switch to **I have a complete connection string** and try `mongodb+srv://review:fake-password@cluster.example.test/?retryWrites=true`. Check that the inactive fields never block the current selection or appear as separate settings. In both paths, expect nine settings with the completed database address masked in the preview.
 
 Try each step at desktop and mobile widths. Check that values survive moving between steps and that the copied settings match the revealed preview. Paste the result into a local text editor to inspect it.
 

@@ -41,11 +41,11 @@ All three changed database setup cases passed. Two wider runs each had a failure
 
 A disposable database held 100 topics and 10,000 comments. Every hundredth comment was held, with every fifth hold manual. The oldest-first query used a 25-item page plus one lookahead. MongoDB’s `aggregate(heldPipeline(...)).explain("executionStats")` reported these document counts at the initial cursor stage.
 
-| Comments indexes | Automatic | Manual | All | Separate sort |
-| --- | ---: | ---: | ---: | --- |
-| Existing ID and parent ID | 10,000 | 10,000 | 10,000 | Yes |
-| Add `isApproved` | 100 | 100 | 100 | Yes |
-| Also test `isApproved, dateCreated, id` | 33 | 100 | 26 | No |
+| Comments indexes                        | Automatic | Manual |    All | Separate sort |
+| --------------------------------------- | --------: | -----: | -----: | ------------- |
+| Existing ID and parent ID               |    10,000 | 10,000 | 10,000 | Yes           |
+| Add `isApproved`                        |       100 |    100 |    100 | Yes           |
+| Also test `isApproved, dateCreated, id` |        33 |    100 |     26 | No            |
 
 Automatic and combined queries returned 26 rows each, and manual returned 20. The limit precedes both lookups. The author lookup used the existing user ID index.
 

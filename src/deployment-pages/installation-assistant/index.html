@@ -19,7 +19,7 @@
       }
 
       label {
-        color: var(--sc-brand-blue);
+        color: var(--action);
       }
     </style>
   </head>
@@ -47,10 +47,10 @@
       <p id="manual-fallback">
         To prepare your settings by hand, follow the
         <a
-          href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md"
+          href="https://github.com/rendall/simple-comment/blob/master/docs/CONFIGURATION.md#prepare-a-new-configuration"
           target="_blank"
           rel="noopener noreferrer"
-          >installation guide</a
+          >manual configuration guide</a
         >.
       </p>
       <div id="assistant" hidden>
@@ -508,25 +508,22 @@
         <section id="store" aria-labelledby="store-title" hidden>
           <h1 id="store-title" tabindex="-1">Give your comments a home</h1>
           <p>
-            Your comments and user accounts need somewhere to live. With Simple
-            Comment, that database belongs to you.
+            MongoDB Atlas stores your comments and user accounts. You can start
+            with one Free cluster, without a payment card.
           </p>
-          <p>
-            We recommend MongoDB Atlas, which offers a free database suitable
-            for getting started with Simple Comment. Choose the Free tier when
-            setting up your database. No payment card is required.
-          </p>
-          <p>
-            Need a database? Use the
+          <div class="atlas-intro">
             <a
               href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md"
               target="_blank"
               rel="noopener noreferrer"
-              >MongoDB Atlas setup guide</a
+              ><strong>Open the MongoDB Atlas setup guide</strong> (new tab)</a
             >
-            to create a cluster, give Simple Comment its own database user and
-            allow network access. Return here with your connection string.
-          </p>
+            <p>
+              Look for an existing <strong>FREE</strong> cluster before creating
+              one. If Atlas asks for payment, stop and check
+              <strong>Project Overview</strong>.
+            </p>
+          </div>
           <div class="fields">
             <div class="field">
               <label for="database-name">Database name</label>
@@ -540,18 +537,10 @@
                   />
                 </summary>
                 <p>
-                  This is the name of the database where Simple Comment will
-                  store your comments and user accounts. We suggest
-                  <code>simple-comment-db</code>, but you can choose another
-                  name. Make sure it matches the database name you grant access
-                  to in Atlas. See the
-                  <a
-                    href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >MongoDB Atlas setup guide</a
-                  >
-                  for more details.
+                  The cluster hosts your database. You can keep
+                  <code>simple-comment-db</code> even if your cluster is called
+                  <code>Cluster0</code>. Simple Comment creates the database
+                  when you deploy.
                 </p>
               </details>
               <input
@@ -564,53 +553,164 @@
                 autocomplete="off"
                 spellcheck="false"
                 autocapitalize="none"
-              /><small class="hint" id="database-name-help"
-                >Make sure this matches the database name you specified when
-                granting your database user access in MongoDB. Simple Comment
-                will create the database for you when you deploy.</small
-              ><small
+              />
+              <small class="hint" id="database-name-help"
+                >Use this exact name for <strong>Database</strong> under
+                <strong>Specific Privileges</strong> in Atlas.</small
+              >
+              <small
                 class="field-error"
                 id="database-name-error"
                 hidden
               ></small>
             </div>
-            <div class="field">
-              <label for="database-uri">Connection string</label>
-              <details class="field-help">
-                <summary aria-label="Help with connection string">
-                  <img
-                    src="./assets/circle-question-mark.svg"
-                    width="16"
-                    height="16"
-                    alt=""
+            <fieldset class="site-group">
+              <legend>Connection details</legend>
+              <div class="session-option">
+                <input
+                  type="radio"
+                  name="database-mode"
+                  id="atlas-mode"
+                  value="atlas"
+                  aria-controls="atlas-fields"
+                  checked
+                />
+                <label for="atlas-mode"
+                  >Help me complete my Atlas connection string</label
+                >
+              </div>
+              <div class="session-option">
+                <input
+                  type="radio"
+                  name="database-mode"
+                  id="complete-mode"
+                  value="complete"
+                  aria-controls="complete-fields"
+                />
+                <label for="complete-mode"
+                  >I have a complete connection string</label
+                >
+              </div>
+            </fieldset>
+            <div class="fields" id="atlas-fields" data-connection-fields>
+              <div class="field">
+                <label for="atlas-username">Database username</label>
+                <input
+                  type="text"
+                  id="atlas-username"
+                  name="atlas-username"
+                  required
+                  aria-describedby="atlas-username-help atlas-username-error"
+                  value="simple-comment-user"
+                  autocomplete="off"
+                  spellcheck="false"
+                  autocapitalize="none"
+                />
+                <small class="hint" id="atlas-username-help"
+                  >Use the dedicated user you created under
+                  <strong>Database Users</strong> in Atlas.</small
+                >
+                <small
+                  class="field-error"
+                  id="atlas-username-error"
+                  hidden
+                ></small>
+              </div>
+              <div class="field">
+                <label for="atlas-password">Database password</label>
+                <div class="secret-input">
+                  <input
+                    type="password"
+                    id="atlas-password"
+                    name="atlas-password"
+                    required
+                    aria-describedby="atlas-password-help atlas-password-error"
+                    autocomplete="new-password"
+                    spellcheck="false"
+                    autocapitalize="none"
                   />
-                </summary>
-                <p>
-                  This private address tells Simple Comment where to find
-                  MongoDB and how to sign in. Copy it from your MongoDB Atlas
-                  cluster and fill in the credentials for your database user.
-                  Refer to the
-                  <strong>Get your connection string</strong> section in the
+                  <button
+                    type="button"
+                    class="visibility"
+                    data-toggle="atlas-password"
+                    aria-controls="atlas-password"
+                    aria-label="Show database password"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <small class="hint" id="atlas-password-help"
+                  >Enter that database user’s password exactly as saved. We’ll
+                  handle special characters.</small
+                >
+                <small
+                  class="field-error"
+                  id="atlas-password-error"
+                  hidden
+                ></small>
+              </div>
+              <div class="field">
+                <label for="atlas-template">Connection string from Atlas</label>
+                <div class="secret-input">
+                  <input
+                    type="password"
+                    id="atlas-template"
+                    name="atlas-template"
+                    required
+                    aria-describedby="atlas-template-help atlas-template-error"
+                    autocomplete="off"
+                    spellcheck="false"
+                    autocapitalize="none"
+                  />
+                  <button
+                    type="button"
+                    class="visibility"
+                    data-toggle="atlas-template"
+                    aria-controls="atlas-template"
+                    aria-label="Show connection string from Atlas"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <small class="hint" id="atlas-template-help"
+                  >Paste the <code>mongodb+srv://</code> address from
                   <a
                     href="https://github.com/rendall/simple-comment/blob/master/docs/MONGODB_ATLAS.md#get-your-connection-string"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >MongoDB Atlas setup guide</a
-                  >
-                  for more details.
-                </p>
-              </details>
+                    >Connect → Drivers</a
+                  >. Leave placeholders as they are. We’ll use the username and
+                  password above in place of any credentials in the
+                  address.</small
+                >
+                <small
+                  class="field-error"
+                  id="atlas-template-error"
+                  hidden
+                ></small>
+              </div>
+            </div>
+            <div
+              class="field"
+              id="complete-fields"
+              data-connection-fields
+              hidden
+            >
+              <label for="database-uri">Connection string</label>
               <div class="secret-input">
                 <input
                   type="password"
-                  name="DB_CONNECTION_STRING"
                   id="database-uri"
+                  name="DB_CONNECTION_STRING"
                   required
                   aria-describedby="database-uri-help database-uri-error"
                   autocomplete="off"
                   spellcheck="false"
                   autocapitalize="none"
-                /><button
+                />
+                <button
                   type="button"
                   class="visibility"
                   data-toggle="database-uri"
@@ -622,18 +722,16 @@
                 </button>
               </div>
               <small class="hint" id="database-uri-help"
-                >Paste the address beginning with <code>mongodb+srv://</code> or
-                <code>mongodb://</code>.</small
-              ><small
-                class="field-error"
-                id="database-uri-error"
-                hidden
-              ></small>
+                >Paste the complete <code>mongodb+srv://</code> or
+                <code>mongodb://</code> address, including any required
+                credentials. We’ll use it unchanged.</small
+              >
+              <small class="field-error" id="database-uri-error" hidden></small>
             </div>
           </div>
           <p class="hint">
-            This page checks the format. Netlify will check the connection and
-            permissions when you deploy.
+            Your browser prepares the private connection string and checks its
+            format. The production deployment checks access to the database.
           </p>
           <div class="actions">
             <button type="button" class="button" id="continue-to-connect">
@@ -644,13 +742,10 @@
         <section id="connect" aria-labelledby="connect-title" hidden>
           <h1 id="connect-title" tabindex="-1">Bring everything together</h1>
           <p>
-            It's time to bring your owner account and database settings together
-            and get Simple Comment working.
-          </p>
-          <p>
-            Copy your settings below, save them in Netlify and deploy your
-            comment service. Once it's running, you'll be able to try it out and
-            connect it to your website.
+            Use <strong>Show secrets</strong> in a private place to save your
+            owner password, sign-in key and completed database connection string
+            in a password manager. Select <strong>Hide secrets</strong> when
+            you’re done.
           </p>
           <p>
             Keep this tab open while you save your settings. We also recommend
@@ -738,34 +833,36 @@
                   <strong>Contents of .env file</strong>.
                 </p>
                 <p>
-                  Netlify will recommend marking some of your variables as
-                  secret.
-                </p>
-                <p>
                   <strong>Important:</strong> Leave
                   <strong>Contains secret values</strong> unchecked here.
                   Selecting it during import marks all your settings as secret,
                   which can cause your deployment to fail. We will protect the
                   private settings individually in the next step.
                 </p>
-                <p>Select:</p>
+                <p>
+                  For a new project with only trusted production builds, choose
+                  the following settings. If you also run previews,
+                  <a
+                    href="https://github.com/rendall/simple-comment/blob/master/docs/CONFIGURATION.md#scopes-and-deploy-contexts"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >isolate production credentials</a
+                  >
+                  before importing.
+                </p>
                 <ul>
                   <li><strong>All scopes</strong></li>
                   <li><strong>All deploy contexts</strong></li>
                 </ul>
-                <p>Click <strong>Import variables</strong>.</p>
+                <p>
+                  Click <strong>Import variables</strong>. If a setting was
+                  excluded from the copy, add it separately using its original
+                  value. Check that you have all nine settings.
+                </p>
               </li>
               <li>
                 <h4>Protect your secrets</h4>
-                <p>
-                  Save your owner password, sign-in key and database connection
-                  string in a password manager before proceeding.
-                </p>
-                <p>
-                  Netlify identifies variables that should be protected with an
-                  unlocked padlock icon.
-                </p>
-                <p>For each of these three variables:</p>
+                <p>Protect each of these three variables individually.</p>
                 <ul>
                   <li><code>DB_CONNECTION_STRING</code></li>
                   <li><code>JWT_SECRET</code></li>
@@ -802,10 +899,9 @@
                   and select <strong>Trigger deploy → Deploy project</strong>.
                 </p>
                 <p>
-                  Netlify will display the progress of your deployment. When all
-                  five stages of the Deploy log are marked Complete in green,
-                  the deployment has completed successfully. Check that your
-                  production deployment is marked Published.
+                  Netlify will display the progress of your deployment. Wait
+                  until the production deployment is marked
+                  <strong>Published</strong>.
                 </p>
                 <p>
                   If the deployment fails, open the failed deployment and
@@ -823,12 +919,13 @@
           </section>
           <p>
             Once your deployment is published, open your Simple Comment site.
-            Select <strong>Sign in</strong> and enter the owner username and
-            password you chose during setup. Your owner account is already
-            configured — you do not need to sign up. Open
-            <strong>Test your installation</strong>, post a simple comment like
-            “Hello, world!” and reload the page to see it again. Then select
-            <strong>Connect your website</strong> from the service home.
+            Enter your owner username and password and select
+            <strong>Sign in</strong>. Your owner account is already configured.
+            Open <strong>Test your installation</strong>, post a simple comment
+            like “Hello, world!” and reload the page to see it again. The test
+            discussion can be public. Keep personal information out of your
+            comment. Then select <strong>Connect your website</strong> from the
+            service home.
           </p>
           <section
             aria-labelledby="embed-title"
@@ -838,9 +935,20 @@
           >
             <h3 id="embed-title">Add comments to your website</h3>
             <p>
-              Once your comment service is published, paste this snippet into
-              the HTML of the page or template on your client site where you
-              want the discussion to appear.
+              After publishing, put the stylesheet link in your page’s
+              <code>&lt;head&gt;</code>, the <code>&lt;div&gt;</code> where
+              comments should appear, and the script after it. Use only this
+              public snippet on your website. Keep the settings above private.
+            </p>
+            <p>
+              For a public discussion,
+              <a
+                href="https://github.com/rendall/simple-comment/blob/master/docs/INSTALLATION.md#check-what-visitors-see"
+                target="_blank"
+                rel="noopener noreferrer"
+                >check visitor access</a
+              >
+              in a browser signed out of Netlify.
             </p>
             <pre id="embed-code" tabindex="0" aria-label="Embed HTML"></pre>
             <div class="actions">

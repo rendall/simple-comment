@@ -56,7 +56,7 @@ Your newly deployed site includes an Installation Assistant that guides you thro
 
 1. **Deploy** — Fork Simple Comment and publish your own copy on Netlify.
 2. **Configure** — Choose your owner credentials and the websites you want to connect.
-3. **Database** — Set up your database and obtain its connection string.
+3. **Database** — Find or create a free Atlas cluster and let the Assistant complete your connection string.
 4. **Connect** — Apply your settings, deploy your configured service and add comments to your website.
 
 Once your service is working, add three HTML elements to the website where you want discussions:

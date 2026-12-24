@@ -28,7 +28,7 @@ For a fresh installation, prepare the settings described below as text, with one
 1. Choose **Add a variable → Import from a .env file**.
 2. Paste the settings into **Contents of .env file**.
 3. Leave **Contains secret values** unchecked during bulk import. Marking every setting as secret can cause the deployment to fail when Netlify finds ordinary configuration values in the build output.
-4. For the standard first installation, choose **All scopes** and **All deploy contexts**, then select **Import variables**.
+4. For a new project running only trusted production code, use **All scopes** and **All deploy contexts** where offered. If you also run previews or branch builds, [separate the production credentials](#scopes-and-deploy-contexts) before importing. Select **Import variables**.
 5. Individually mark the private settings as secret: `DB_CONNECTION_STRING`, `JWT_SECRET` and `SIMPLE_COMMENT_MODERATOR_PASSWORD`. Expand each variable, choose **Options → Edit**, select **Contains secret values** and save. Leave the remaining settings unmarked unless they contain other private credentials, such as an optional email API key.
 
 Keep private copies of secrets: Netlify will not allow you to retrieve their full saved production values after marking them secret. If updating an existing secret, preserve its required scopes and contexts.
@@ -102,7 +102,7 @@ The names containing `MODERATOR` are historical names for the configured install
 
 For a fresh installation, choose one contact email address. The owner profile uses this setting when it is first created. If you later enable notifications, the configuration also supports a comma-separated recipient list; see [Notifications](NOTIFICATIONS.md). Do not assume changing this setting updates an already stored owner profile.
 
-The database name selects the application data inside the cluster. It is not necessarily the authentication database in the connection URI. Leave the options supplied by Atlas in the URI. See [the Atlas connection-string instructions](MONGODB_ATLAS.md#get-your-connection-string).
+The database name selects the application data inside the cluster. It is not necessarily the authentication database in the connection URI. Leave the options supplied by Atlas in the URI. The [guided Assistant](MONGODB_ATLAS.md#return-to-simple-comment) fills in the database credentials locally. For manual entry, [complete the connection string](MONGODB_ATLAS.md#complete-the-string-by-hand) before saving it.
 
 #### Generate a signing key
 
