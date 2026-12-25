@@ -135,7 +135,7 @@ The **server site** runs your comment service. A **client site** displays its di
 
 #### Choose an API address
 
-The Installation Assistant supplies `SIMPLE_COMMENT_API_URL=*/.netlify/functions` for new Netlify installations. The build requires this setting. If you use a proxy or a separate API host, change that line before importing your settings.
+The Installation Assistant supplies `SIMPLE_COMMENT_API_URL=*/.netlify/functions` for new Netlify installations. Set the address before building. Without it, Service Home and the widget cannot contact the API. If you use a proxy or a separate API host, change that line before importing your settings.
 
 | Value | Where requests go |
 | --- | --- |
