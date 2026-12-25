@@ -129,84 +129,140 @@ The same private terms apply when someone signs up, joins as a new guest or chan
 
 ## Configure the private terms list
 
-Choose words and phrases you’d like to review in your community. Simple Comment doesn’t supply a default list. You can start with one harmless phrase, check that it works and add your own terms later.
+If a phrase often signals trouble in your discussions, you can have Simple Comment hold those comments for review. There’s no default list. You choose [which terms to include](#sources-for-moderation-terms).
 
-**Keep your list private.** Anyone can read a file in a public GitHub repository. Deleting it later can leave a copy in the history. Keep the real list out of Git, the public `dist/` folder, screenshots and logs.
+Here’s how to set up a list for a service hosted on Netlify.
 
-You can moderate entirely in your browser. To set up a private list on Netlify, you’ll also need a computer with a text editor and a terminal. You’ll create the file on your computer, upload it directly to Netlify and publish a new build of your comment service. You won’t need to run a database on your computer.
+1. **Create** a plain text file on your computer.
+2. **Validate** the file to check that Simple Comment can read it.
+3. **Upload** it to Netlify Blobs, a place for files in your comment service project.
+4. **Rebuild** the service so it uses the new list.
 
-### Create the file on your computer
+Netlify combines the software from GitHub with your private file when it builds your service. The server checks comments against the list without sending it to visitors’ browsers.
 
-1. Follow [Get the software](INSTALLATION_LOCAL.md#1-get-the-software) through the command that installs the project dependencies, then come back here. This gives you Git, the project’s version of Node.js, Yarn Classic and a copy of Simple Comment with the Netlify command-line tools. The commands below assume macOS, Linux or Windows Subsystem for Linux.
-2. Open the Simple Comment folder containing `package.json`. In that folder, create a plain text file named `moderation-terms.txt`. Save it as UTF-8. The project already tells Git to ignore this file in this location.
-3. Put one word or phrase on each line. Include an unusual, harmless phrase you’re happy for anyone to see if the test goes wrong. For example, try the [sample file](../moderation-terms.example.txt) or start with just these lines.
+```mermaid
+flowchart TD
+    G["Public software on GitHub"] --> B["Netlify builds your service"]
+    F["Private file on your computer"] -->|Upload| S["Netlify Blobs"]
+    S --> B
+    B --> C["Your comment service checks new text"]
+```
+
+**Keep your list private.** Anyone can read a public GitHub repository. Deleting a file later can leave a copy in its history. Never commit your list to Git or put it in the public `dist/` folder. Keep it out of screenshots, logs and support requests too.
+
+### Before you start
+
+You can moderate in your browser. To set up the private list, you’ll also need a computer with a plain text editor for the file and a terminal for the commands. These instructions use macOS, Linux or Windows Subsystem for Linux.
+
+Follow [Get the software](INSTALLATION_LOCAL.md#1-get-the-software). Git copies Simple Comment from GitHub to your computer. Node.js runs the tools and Yarn Classic installs them, including Netlify’s command-line tool. Use the [project’s Node.js version](../.nvmrc) and Yarn Classic 1.22.22.
+
+**Stop after `yarn install --frozen-lockfile --production=false`.** Leave the terminal open in the Simple Comment folder containing `package.json` and `yarn.lock`. Run all the commands below there. You don’t need a local database for a service hosted on Netlify.
+
+### 1. Create the file on your computer
+
+In your text editor, put one word or phrase on each line. Include an unusual, harmless test phrase you wouldn’t mind seeing published. Start with the [sample file](../moderation-terms.example.txt) or just these two lines.
 
 ```text
 # A harmless phrase for testing
 violet teacup
 ```
 
-Blank lines and lines beginning with `#` are ignored. Spaces at the beginning and end of each line are trimmed. Matching ignores case and looks for the literal text anywhere in a word or sentence. For example, `ant` also matches “plant” and “Anthony”. A short term can affect both comments and people’s names. There are no wildcard or regular expression rules.
+Save it beside `package.json` as `moderation-terms.txt`. Choose plain text and UTF-8 encoding. Check that your editor hasn’t added a second `.txt`. The project tells Git to ignore the file with this exact name in this folder.
 
-### Check the file on your computer
+Simple Comment trims spaces at the ends of each line and skips blank lines and lines beginning with `#`. It treats upper and lower case alike and looks for the exact sequence of characters anywhere in the text. A short entry like `ant` can hold a comment about a plant and prevent someone from choosing the display name Anthony. If that’s too broad, choose a longer phrase. There are no whole-word, wildcard or regular expression options.
 
-Run this command in a terminal in the same folder as `package.json`.
+### 2. Check the file in your terminal
 
 ```sh
 yarn run validate:moderation-terms
 ```
 
-| Message                                                      | What to do                                                                          |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| ✔ Moderation terms validated successfully.                   | The file is readable and contains at least one active term. Continue to the upload. |
-| No active terms found in moderation-terms.txt.               | Add a phrase unless you intend to turn off term screening.                          |
-| Optional moderation-terms.txt file not found.                | Check the folder and filename, including the extension.                             |
-| The moderation terms file must be readable UTF-8 plain text. | Check file permissions and save it again as plain UTF-8 text.                       |
+Read the message above Yarn’s final line. This file is optional, so Yarn can finish successfully even if there is nothing to check.
 
-**This checks only the file on your computer.** Yarn can finish successfully even if the optional file is missing or empty. Look for the message above the final “Done”.
+| Message                                                      | What to do                                                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| ✔ Moderation terms validated successfully.                   | The file is readable and contains at least one active term. Continue to the upload.              |
+| No active terms found in moderation-terms.txt.               | Add a phrase unless you intend to turn off term screening. Blank lines and comments don’t count. |
+| Optional moderation-terms.txt file not found.                | Check that the file is beside `package.json` and has the exact name above.                       |
+| The moderation terms file must be readable UTF-8 plain text. | Check that you can open the file and save it again as UTF-8 plain text.                          |
 
-If you run Simple Comment **only on your computer**, leave the file here and [restart the local service](INSTALLATION_LOCAL.md#5-run-simple-comment) with `yarn start`. Skip to [testing your terms](#test-your-terms-on-your-website).
+After a correction, run the check again. Success here tells you about the file on your computer. The service on Netlify hasn’t changed.
 
-### Upload the file to Netlify
+**Running Simple Comment only on your computer?** Stop here. Leave the file beside `package.json`, [restart the local service](INSTALLATION_LOCAL.md#5-run-simple-comment) with `yarn run start` and [test the phrase](#test-your-terms-on-your-website) in your local discussion. Skip the Netlify steps.
 
-Use the Netlify project that runs your **comment service**. If your website is a separate project, uploading the file there won’t affect your comments.
+### 3. Upload the file to Netlify
 
-In the same terminal, [sign in to Netlify](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/), link the folder to your existing project and check the project name. If the folder is already linked, skip the link command and check the name with `yarn netlify status`.
+In your browser, open the Netlify project that runs your **comment service**. Note the project name and address. Uploading the file to a separate project for your website won’t affect your comments.
+
+In your terminal, [sign in to Netlify](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/). Authorize the command-line tool in your browser if prompted.
 
 ```sh
 yarn netlify login
+```
+
+Link this folder to your existing project. Choose **Search by full or partial project name** and select the comment service. Skip the link command if the folder is already linked.
+
+```sh
 yarn netlify link
+```
+
+Check the destination before every upload.
+
+```sh
 yarn netlify status
 ```
 
-**Check the destination before you upload.** The next command replaces any existing list in the project’s `moderation` store. This [Netlify Blobs store](https://docs.netlify.com/build/data-and-storage/netlify-blobs/#getstore) is shared across the project’s deploy contexts. That includes previews. Use a separate project and database for a rehearsal.
+Compare **Current project** and **Project URL** with the details in your browser. If they’re wrong, stop. Run `yarn netlify unlink`, link the right project and check again.
+
+**This upload replaces the entire list.** Keep a private backup. The [Netlify Blobs store](https://docs.netlify.com/build/data-and-storage/netlify-blobs/#getstore) is shared across the project, including previews. A preview of the same project won’t isolate your list. Use a separate project and database for a rehearsal.
+
+Run the [upload command](https://cli.netlify.com/commands/blobs/). Confirm a replacement only if you expect one.
 
 ```sh
 yarn netlify blobs:set moderation moderation-terms.txt --input ./moderation-terms.txt
 ```
 
-The [upload command](https://cli.netlify.com/commands/blobs/) stores the file on Netlify. Your running service still uses the list from its last build.
+Look for `Success: Blob moderation-terms.txt set in store moderation`. Netlify now has your file under the key `moderation-terms.txt` in the `moderation` store. Your running service still uses the list from its last build.
 
-### Let the build read your list
+### 4. Rebuild the service in Netlify
 
-These steps take place in your browser. You only need to set up access once, unless you change projects or replace the access token.
+#### Give the build access to the file
 
-1. In Netlify, open [Applications → Personal access tokens](https://app.netlify.com/user/applications) and create a token with access to the project. Keep it private. The build needs its own access even though you signed in from your terminal.
-2. Open your comment service project and go to **Project configuration → Environment variables**. Add the two settings below. You can also replace `YOUR-PROJECT` in `https://app.netlify.com/projects/YOUR-PROJECT/configuration/env#SIMPLE_COMMENT_FETCH_MODERATION_TERMS` with your Netlify project name to jump to the setting once it exists.
-3. Make both values available to **Builds** in the trusted deploy context where you want them, usually **Production**. If your plan doesn’t offer scope selection, use the default scope. Only run trusted code in builds that can access your credentials. See [Netlify configuration and scopes](CONFIGURATION.md#on-netlify).
+Your terminal login let you upload the file. Netlify needs its own permission to read it each time it builds. Set this up in your browser the first time you use a list.
 
-| Setting                                 | Value                                                                |
-| --------------------------------------- | -------------------------------------------------------------------- |
-| `SIMPLE_COMMENT_FETCH_MODERATION_TERMS` | `true`                                                               |
-| `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` | Your Netlify personal access token. Mark **Contains secret values**. |
+1. Open [Applications → Personal access tokens](https://app.netlify.com/user/applications) in the Netlify account that has access to the project. Choose **New access token**, give it a recognizable name and set an expiry date. Select **Generate token** and save the token in a password manager before leaving the page. A token lets software act on your behalf. Keep it private.
+2. In your comment service project, open **Project configuration → Environment variables**. Use **Add a variable** for each setting below. To change one that’s already there, choose **Options → Edit**.
+3. Choose where these settings apply. Set both to the same [deploy context](CONFIGURATION.md#scopes-and-deploy-contexts), usually **Production** for the live service. Select **Builds** if you can choose a scope. Otherwise leave the default. Keep production credentials out of previews. Only run trusted code in a project that can access your list.
 
-### Publish the change
+| Setting                                 | Value                                                          |
+| --------------------------------------- | -------------------------------------------------------------- |
+| `SIMPLE_COMMENT_FETCH_MODERATION_TERMS` | `true`                                                         |
+| `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` | Your personal access token. Select **Contains secret values**. |
 
-In the Netlify project, select **Deploys → Trigger deploy → Deploy project**. Wait for the new deployment to show **Published**. Check the deployment’s address before testing. A successful upload or a previous published build can’t tell you whether the new list is active.
+To go straight to these settings next time, replace `YOUR-PROJECT` in `https://app.netlify.com/projects/YOUR-PROJECT/configuration/env` with the project name from **Current project**.
 
-To **change your list**, edit and validate the file, check the linked project, upload the replacement under the same name and deploy again. Keep a private copy of the complete list. Each upload replaces the previous file.
+Replace the [token](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/#obtain-a-token-in-the-netlify-ui) before it expires and update the secret in Netlify.
 
-To **stop checking terms**, upload an empty file under the same name and deploy again. Link checks continue. Comments that are already held stay in **Review comments** until you or the author take action.
+#### Publish the change
+
+<details>
+<summary>If you enabled optional Git build filtering</summary>
+
+Changes to your list or settings happen outside Git. If you set `SIMPLE_COMMENT_SKIP_MARKDOWN_BUILDS=1` (off by default), the filter can miss them. Follow the [private build hook procedure](DEPLOYMENT.md#optional-git-build-filtering) for your production branch instead of triggering a normal deploy. Keep the hook address secret. If you’re unsure the hook bypasses the filter, unset the option before rebuilding.
+
+</details>
+
+In the usual setup, open the comment service project and choose **Deploys → Trigger deploy → Deploy project**. Open the new production deploy. Check that it started after your upload and settings changes, then wait for **Published**. Confirm that this is the deploy serving your usual service address.
+
+A build can succeed without a list. [Test the phrase on your website](#test-your-terms-on-your-website) to see whether the new list is working.
+
+### Change or turn off the list
+
+To change your list, edit your private copy, validate it, check the project and upload the whole file again. When replacing a file, allow [a minute for the change to reach Netlify’s servers](https://docs.netlify.com/build/data-and-storage/netlify-blobs/#consistency) before rebuilding. Publish and test with a new comment.
+
+To stop checking terms, keep a private backup. Validate an empty `moderation-terms.txt` and expect **No active terms found**. Upload and rebuild as above, then check that the harmless test phrase now publishes. Links still need review. Existing holds stay in place until you or the author take action.
+
+Before returning to local development, run `yarn netlify unlink` to disconnect this folder from the hosted project. You can link it again for the next upload. If the command fails, see [local access problems](#local-development-reports-unauthorized-after-uploading).
 
 ## Test your terms on your website
 
