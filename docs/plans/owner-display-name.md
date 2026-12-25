@@ -19,8 +19,8 @@ Let operators see who is signed in, which name readers see and what role the ser
 ### Behavior · Identity and name editing
 
 - [x] **C1** `[Home]` Group identity and Sign out in `src/entry/ServiceHome.svelte`. Keep role boundaries, denied sign-out and all destinations. Verify A1 in `ServiceHome.test.ts`.
-- [ ] **C2a** `[Home]` Prefill an owner-only editor from the verified name. Handle cancel, accessible validation and correctable rejection. Verify A2 in component tests.
-- [ ] **C2b** `[Home]` Use `updateUser` with the signed-in ID and name only. Refresh the verified profile on success. Exercise delayed results and session changes in component tests. A2–A3.
+- [x] **C2a** `[Home]` Prefill an owner-only editor from the verified name. Handle cancel, accessible validation and correctable rejection. Verify A2 in component tests.
+- [x] **C2b** `[Home]` Use `updateUser` with the signed-in ID and name only. Refresh the verified profile on success. Exercise delayed results and session changes in component tests. A2–A3.
 - [ ] **T1** `[integration]` Check keyboard use, narrow layout, a moderated rejection and corrected save on an isolated account. Check the payload, reload, fresh sign-in and unchanged account fields. A1–A3.
 
 ### Mechanical · Review and acceptance

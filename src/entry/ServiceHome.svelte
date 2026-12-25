@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from "svelte"
-  import { apiRouteHint } from "../lib/public-error"
+  import { updateUser } from "../apiClient"
+  import { apiRouteHint, getPublicErrorMessage, readServerError } from "../lib/public-error"
+  import { validateDisplayName } from "../lib/shared-utilities"
   import { createAuthService } from "../lib/auth-service"
   import { Privilege } from "../lib/simple-comment-types"
   import DiscussionDisplay from "../components/DiscussionDisplay.svelte"
@@ -134,6 +136,8 @@
     $currentUser.isModerator === true &&
     expiresAt > Date.now()
   )
+  $: owner = administrator && $currentUser?.privilege === Privilege.Owner &&
+    $currentUser.isOwner === true
   $: role = $currentUser?.privilege === Privilege.Owner
     ? "Owner" : administrator ? "Administrator" : "Moderator"
   $: destinations = administrator ? [...moderation, ...administration] : moderation
@@ -153,6 +157,55 @@
   $: if (pendingCheck && !["loggingIn", "verifying"].includes($sessionState))
     void recheck()
 
+  let editButton: HTMLButtonElement
+  let nameInput: HTMLInputElement
+  let nameEdit: { value: string; error: string; saving: boolean } | undefined
+  $: if (!established || !owner) nameEdit = undefined
+
+  const editName = async () => {
+    if (!$currentUser || !owner) return
+    nameEdit = { value: $currentUser.name, error: "", saving: false }
+    await tick()
+    nameInput?.focus()
+  }
+
+  const closeNameEditor = async () => {
+    nameEdit = undefined
+    await tick()
+    editButton?.focus()
+  }
+
+  const saveName = async () => {
+    if (!nameEdit || nameEdit.saving || !owner || !$currentUser || $sessionState !== "loggedIn") return
+    const name = nameEdit.value.trim()
+    const validation = validateDisplayName(name)
+    if (!validation.isValid) {
+      nameEdit.error = validation.reason
+      nameInput.focus()
+      return
+    }
+    const attempt = nameEdit
+    nameEdit.error = ""
+    nameEdit.saving = true
+    try {
+      const response = await updateUser({ id: $currentUser.id, name })
+      if (nameEdit !== attempt) return
+      if (response.status !== 204) throw response
+      // The update has no profile body. Only display the verified name.
+      await recheck()
+      if (nameEdit === attempt) await closeNameEditor()
+    } catch (failure) {
+      if (nameEdit !== attempt) return
+      const { status } = readServerError(failure)
+      if (status === 401 || status === 403) await recheck()
+      if (nameEdit !== attempt) return
+      nameEdit.error = getPublicErrorMessage(failure, "auth")
+      nameEdit.saving = false
+      await tick()
+      nameInput?.focus()
+    }
+  }
+
   onMount(() => {
     let identity = ""
     let timer: ReturnType<typeof setTimeout>
@@ -171,6 +224,7 @@
       const next = user ? [user.id, user.privilege, user.isAdmin, user.isModerator].join(":") : ""
       if (identity !== next) {
         viewerRevision++
+        nameEdit = undefined
         copyStatus = ""
         identity = next
         password = ""
@@ -202,6 +256,7 @@
       window.removeEventListener("pagehide", hide)
       window.removeEventListener("pageshow", restore)
       unsubscribe()
+      nameEdit = undefined
       auth.destroy()
     }
   })
@@ -226,7 +281,34 @@
       <button class="sign-out" disabled={$sessionState === "verifying"} on:click={signOut}>Sign out</button>
       {#if authorized && $currentUser}
         <div class="public-name">
-          <span>Public display name <strong dir="auto">{$currentUser.name}</strong></span>
+          {#if owner && nameEdit}
+            <form on:submit|preventDefault={saveName}>
+              <label for="owner-display-name">Public display name</label>
+              <input
+                id="owner-display-name"
+                class="input-element"
+                dir="auto"
+                bind:this={nameInput}
+                bind:value={nameEdit.value}
+                disabled={nameEdit.saving}
+                aria-invalid={!!nameEdit.error}
+                aria-describedby={nameEdit.error ? "display-name-error" : undefined}
+                on:input={() => nameEdit.error = ""}
+              />
+              {#if nameEdit.error}
+                <p id="display-name-error" role="alert">{nameEdit.error}</p>
+              {/if}
+              <button class="action" disabled={nameEdit.saving || $sessionState === "verifying"} type="submit">
+                {nameEdit.saving ? "Saving…" : "Save"}
+              </button>
+              <button type="button" disabled={nameEdit.saving} on:click={closeNameEditor}>Cancel</button>
+            </form>
+          {:else}
+            <span>Public display name <strong dir="auto">{$currentUser.name}</strong></span>
+            {#if owner}
+              <button bind:this={editButton} disabled={$sessionState === "verifying"} on:click={editName}>Edit display name</button>
+            {/if}
+          {/if}
         </div>
       {/if}
     </section>
@@ -517,7 +599,7 @@
     background: transparent;
     cursor: pointer;
   }
-  form .action {
+  form.simple-comment .action {
     height: auto;
     min-height: 3rem;
     width: 100%;
@@ -631,8 +713,19 @@
   .account strong {
     color: #233d56;
   }
-  .public-name {
+  .public-name,
+  .public-name form {
     width: 100%;
+  }
+  .public-name input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0.3rem 0 0.6rem;
+    color: #233d56;
+  }
+  .public-name .action {
+    margin-right: 1rem;
   }
   .workspace {
     width: min(100% - 2rem, 62rem);
@@ -684,8 +777,11 @@
       padding: 0.75rem;
     }
   }
-  .sign-out {
+  .sign-out,
+  .public-name > button {
     margin-left: auto;
+  }
+  .account button:not(.action) {
     color: #125fae;
     background: none;
     border: 0;
