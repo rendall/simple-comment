@@ -247,6 +247,57 @@ test.each([
   }
 )
 
+test.each([
+  [yesterday, true],
+  [dateCreated, false],
+] as const)(
+  "rechecks an open held edit after a refresh publishes the comment from %s",
+  async (created, expired) => {
+    const own = { ...held, user: moderator, dateCreated: created }
+    const other = { ...held, id: "another-hold", text: "Other held text" }
+    vi.mocked(getOneDiscussion)
+      .mockResolvedValueOnce(discussion(own, other))
+      .mockResolvedValue(
+        discussion(
+          { ...own, isApproved: true, heldReason: undefined },
+          { ...other, isApproved: true, heldReason: undefined }
+        )
+      )
+    vi.mocked(approveComment).mockResolvedValue(success("Comment approved"))
+    showDiscussion(moderator)
+    await screen.findByText(own.text!)
+    await openMenu(own.text!)
+    await fireEvent.click(
+      rowFor(own.text!).getByRole("button", { name: "Edit" })
+    )
+    const field = screen.getByPlaceholderText("Your edit")
+    await fireEvent.input(field, { target: { value: "Keep my draft" } })
+
+    // Reviewing another row refreshes this discussion without switching users.
+    await openMenu(other.text)
+    const review = rowFor(other.text)
+    await fireEvent.click(review.getByRole("button", { name: "Approve" }))
+    await review.findByRole("button", { name: "Reply" })
+    expect(field).toHaveValue("Keep my draft")
+    const save = screen.getByRole("button", { name: "Save changes" })
+    if (expired) {
+      expect(save).toBeDisabled()
+      expect(field).toHaveAttribute("readonly")
+      expect(screen.getByRole("status")).toHaveTextContent(/copy your draft/i)
+      await fireEvent.submit(field.closest("form")!)
+      expect(putComment).not.toHaveBeenCalled()
+      await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+      await openMenu(own.text!)
+      expect(
+        rowFor(own.text!).queryByRole("button", { name: "Edit" })
+      ).toBeNull()
+    } else {
+      expect(save).toBeEnabled()
+      expect(field).not.toHaveAttribute("readonly")
+    }
+  }
+)
+
 test("lets a level-one moderator re-review changed text after a stale approval", async () => {
   const refresh = Promise.withResolvers<ReturnType<typeof discussion>>()
   const revised = { ...held, text: "New held text after moderator review" }

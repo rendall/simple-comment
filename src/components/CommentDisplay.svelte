@@ -462,6 +462,7 @@
           autofocus={isRoot ? true : false}
           commentId={comment.id}
           commentText={comment.text}
+          expired={!canEdit(comment)}
           onCancel={onCancelEditClick}
           {onCommentUpdated}
         />

@@ -10,6 +10,7 @@
   import { useViewerRevision, useWriteFailure } from "../lib/discussion-viewer"
   export let commentId: CommentId
   export let onCancel = null
+  export let expired = false
   export let autofocus = false
   export let placeholder = "Your comment"
   export let commentText = ""
@@ -30,6 +31,7 @@
 
   const onSubmit = e => {
     e.preventDefault()
+    if (expired) return
     errorText = ""
     send({ type: "SUBMIT", commentId })
   }
@@ -103,11 +105,14 @@
     class="comment-field"
     bind:this={textareaRef}
     bind:value={draft}
+    readonly={expired}
     {autofocus}
     {placeholder}
     dir="auto"
   ></textarea>
-  {#if errorText}
+  {#if expired}
+    <p role="status">This comment is public and the two-hour editing window has closed. You can copy your draft before selecting Cancel.</p>
+  {:else if errorText}
     <p class="is-error" role="alert">{errorText} Your draft is still here.</p>
   {/if}
   <div class="button-row">
@@ -116,6 +121,6 @@
         Cancel
       </button>
     {/if}
-    <button class="comment-update-button" type="submit">Save changes</button>
+    <button class="comment-update-button" type="submit" disabled={expired}>Save changes</button>
   </div>
 </form>
