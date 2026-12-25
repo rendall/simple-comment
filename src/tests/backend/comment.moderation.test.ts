@@ -204,7 +204,7 @@ describe("Comment moderation", () => {
       }
     )
 
-    test("preserves moderator bypass and leaves an unchanged edit untouched", async () => {
+    test("leaves an unchanged edit untouched without parsing it", async () => {
       const existing = held("unchanged-markdown", { text: "A pa**per** crane" })
       await comments.insertOne(existing)
       const parse = jest.spyOn(markdown, "parseCommentMarkdown")
@@ -217,12 +217,6 @@ describe("Comment moderation", () => {
       expect(await comments.findOne({ id: existing.id })).toMatchObject(
         existing
       )
-      expect(
-        await service.commentPOST(discussion.id, existing.text!, moderator.id)
-      ).toMatchObject({
-        statusCode: 201,
-        body: { isApproved: true },
-      })
       expect(parse).not.toHaveBeenCalled()
     })
 
@@ -330,39 +324,52 @@ describe("Comment moderation", () => {
     expect(stored).not.toHaveProperty("heldReason")
   })
 
-  test.each([moderator, admin, owner])(
-    "limits $id's bypass to automatic moderation",
-    async reviewer => {
-      const submitted = held("held-for-reviewer", {
-        text: "A paper crane at example.org",
+  test.each([author, moderator, admin, owner])(
+    "applies automatic moderation to $id's posts, replies and edits",
+    async user => {
+      const parent = comment("published-parent")
+      const own = comment("published-own", {
+        userId: user.id,
+        isApproved: true,
       })
-      const ownComment = held("reviewers-held-comment", { userId: reviewer.id })
-      await comments.insertMany([submitted, ownComment])
-      const text = "A paper crane from example.org"
-      expect(
-        await service.commentPOST(discussion.id, text, reviewer.id)
-      ).toMatchObject({
-        statusCode: 201,
-        body: { text, isApproved: true },
-      })
-      const edited = await service.commentPUT(
-        ownComment.id,
-        `Edited: ${text}`,
-        reviewer.id
-      )
-      expect(edited).toMatchObject({
-        statusCode: 200,
-        body: { isApproved: true },
-      })
-      expect(edited.body).not.toHaveProperty("heldReason")
+      await comments.insertMany([parent, own])
 
+      for (const [text, heldReason] of [
+        ["See example.org", linkReason],
+        ["A pa**per** crane", termReason],
+        ["A paper boat", undefined],
+      ] as const) {
+        const body = heldReason
+          ? { text, isApproved: false, heldReason }
+          : { text, isApproved: true }
+        for (const parentId of [discussion.id, parent.id]) {
+          expect(
+            await service.commentPOST(parentId, text, user.id)
+          ).toMatchObject({
+            statusCode: 201,
+            body: { ...body, parentId },
+          })
+        }
+        const edited = await service.commentPUT(own.id, text, user.id)
+        expect(edited).toMatchObject({ statusCode: 200, body })
+        if (!heldReason) expect(edited.body).not.toHaveProperty("heldReason")
+      }
+    }
+  )
+
+  test.each([moderator, admin, owner])(
+    "enforces length, reply and authorship restrictions for $id",
+    async reviewer => {
+      const submitted = held("held-for-reviewer")
+      await comments.insertOne(submitted)
       const overlength = "a".repeat(policy.maxCommentLengthChars + 1)
       expect(
         (await service.commentPOST(discussion.id, overlength, reviewer.id))
           .statusCode
       ).toBe(413)
       expect(
-        (await service.commentPOST(submitted.id, text, reviewer.id)).statusCode
+        (await service.commentPOST(submitted.id, "Reply", reviewer.id))
+          .statusCode
       ).toBe(404)
       expect(
         (await service.commentPUT(submitted.id, overlength, reviewer.id))
