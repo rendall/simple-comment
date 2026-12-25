@@ -493,6 +493,21 @@ test("moderator browsing has no create entry and cleanup discards a late respons
   expect(screen.queryByText("Previous title")).toBeNull()
 })
 
+test("a manual update result stays in the section where it was requested", async () => {
+  respond(claim())
+  respond(profile())
+  render(ServiceHome)
+  const check = await screen.findByRole("button", { name: "Check for updates" })
+  await waitFor(() => expect(check).toBeEnabled())
+  await fireEvent.click(check)
+  expect(await screen.findByText(/No stable release/)).toBeVisible()
+  location.hash = "#help"
+  await screen.findByRole("heading", { name: "Help and documentation" })
+  expect(screen.queryByText(/No stable release/)).toBeNull()
+  expect(check).toBeEnabled()
+  expect(releaseRequest).toHaveBeenCalledTimes(2)
+})
+
 test("owner Help links point to task guidance and keep one session", async () => {
   respond(claim())
   respond(profile())
