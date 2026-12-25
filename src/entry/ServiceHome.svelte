@@ -134,6 +134,8 @@
     $currentUser.isModerator === true &&
     expiresAt > Date.now()
   )
+  $: role = $currentUser?.privilege === Privilege.Owner
+    ? "Owner" : administrator ? "Administrator" : "Moderator"
   $: destinations = administrator ? [...moderation, ...administration] : moderation
   $: requested = destination(hash)
   $: page = destinations.find(item => item === requested)
@@ -215,6 +217,20 @@
 </header>
 
 <main class:wide={authorized && !!page} class:workspace={authorized && workspace}>
+  {#if established && !logoutFailed && !loginError && !signingIn}
+    <section class="account" aria-label="Your account">
+      {#if authorized && $currentUser}
+        <span>Username <strong>@{$currentUser.id}</strong></span>
+        <span>Role <strong>{role}</strong></span>
+      {/if}
+      <button class="sign-out" disabled={$sessionState === "verifying"} on:click={signOut}>Sign out</button>
+      {#if authorized && $currentUser}
+        <div class="public-name">
+          <span>Public display name <strong dir="auto">{$currentUser.name}</strong></span>
+        </div>
+      {/if}
+    </section>
+  {/if}
   <section class="panel" bind:this={panel}>
     {#if !(established && authorized && workspace)}
       {#if authorized && page}<Breadcrumbs />{/if}
@@ -256,7 +272,6 @@
       <div>
         {#if authorized}
           {#if !page}
-            <p class="identity">Signed in as <strong>@{$currentUser?.id}</strong></p>
             {#if requested}
               <p role="alert">You need an administrator or owner account to access this page.</p>
             {/if}
@@ -387,7 +402,6 @@
             You need a moderator, administrator or owner account to use Service Home.
           </p>
         {/if}
-        <button class="sign-out" disabled={$sessionState === "verifying"} on:click={signOut}>Sign out</button>
       </div>
     {:else}
       <p role="status">Checking your session…</p>
@@ -601,9 +615,24 @@
     font-size: 0.925rem;
     line-height: 1.4;
   }
-  .identity {
+  .account,
+  .public-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+  }
+  .account {
+    margin-bottom: 1rem;
     color: #486580;
+    font-size: 0.9375rem;
     overflow-wrap: anywhere;
+  }
+  .account strong {
+    color: #233d56;
+  }
+  .public-name {
+    width: 100%;
   }
   .workspace {
     width: min(100% - 2rem, 62rem);
@@ -656,6 +685,7 @@
     }
   }
   .sign-out {
+    margin-left: auto;
     color: #125fae;
     background: none;
     border: 0;

@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { releaseUrl } from "../../../entry/release-updates"
 import * as apiBase from "../../../lib/api-base"
@@ -79,6 +85,29 @@ test("verifies before opening the home, with no discussion requests", async () =
 })
 
 test.each([
+  [3, "Owner", 5],
+  [2, "Administrator", 5],
+  [1, "Moderator", 2],
+] as const)(
+  "groups the verified identity and Sign out for role %i",
+  async (level, role, count) => {
+    respond(claim("operator"))
+    respond({ ...profile(level, "operator"), name: "Alex Morgan" })
+    render(ServiceHome)
+    const account = await screen.findByRole("region", { name: "Your account" })
+    expect(account).toHaveTextContent("Username @operator")
+    expect(account).toHaveTextContent("Public display name Alex Morgan")
+    expect(account).toHaveTextContent("Role " + role)
+    expect(account).not.toHaveTextContent("alex@example.test")
+    expect(
+      within(account).getByRole("button", { name: "Sign out" })
+    ).toBeVisible()
+    const nav = screen.getByRole("navigation", { name: "Service home" })
+    expect(within(nav).getAllByRole("link")).toHaveLength(count)
+  }
+)
+
+test.each([
   ["guest-ab123-abc12", 0],
   ["ordinary", 0],
 ] as const)("allows %s to sign out of a denied session", async (id, level) => {
@@ -89,6 +118,7 @@ test.each([
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "administrator or owner"
   )
+  expect(screen.queryByText("Alex")).toBeNull()
   await fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
   expect(await screen.findByLabelText("Username")).toBeVisible()
   expect(urls()).toEqual(["verify", "user/" + id, "auth"])
@@ -242,7 +272,7 @@ test("opens one ordinary topic with the approved notice and reuses the session",
   })
   await fireEvent.input(composer, { target: { value: "sample draft" } })
   location.hash = "#home"
-  await screen.findByText("@owner")
+  await screen.findByRole("navigation", { name: "Service home" })
   expect(container.querySelector("textarea")).toBeNull()
   respond({ id: topic, replies: [] })
   location.hash = "#test"
@@ -695,6 +725,9 @@ test.each([
       respond({ id: "simple-comment-installation-test", title, replies: [] })
     render(ServiceHome)
     await screen.findByRole("navigation", { name: "Breadcrumb" })
+    expect(
+      screen.getByRole("region", { name: "Your account" })
+    ).toHaveTextContent("@owner")
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title)
     expect(screen.getByRole("link", { name: "Service home" })).toHaveAttribute(
       "href",
