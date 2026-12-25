@@ -266,57 +266,135 @@ Before returning to local development, run `yarn netlify unlink` to disconnect t
 
 ## Test your terms on your website
 
-Use two new comments in the same discussion. **Leave links out of both.** A link would trigger its own hold even if the service never received your file.
+Choose a harmless test phrase you’re willing to publish. **Leave links out of this test.** A link would cause a hold even if the service never received your file.
 
-| Post this as the owner     | Expected result with the sample list                               |
-| -------------------------- | ------------------------------------------------------------------ |
-| I brought a blue mug.      | The comment appears immediately.                                   |
-| I brought a violet teacup. | **Awaiting moderation** with a reason mentioning a word or phrase. |
+Sign in as the owner. Post these as two separate comments in the same discussion. If you chose a different test phrase, substitute it for `violet teacup`.
 
-If you chose your own test phrase, substitute it in the second comment. Check the discussion in a signed-out window. Only the first comment’s text should be visible. In your owner session, approve the second comment and reload the signed-out window. You should now see both. Delete your test posts when you’re finished.
+| Enter this text              | What to expect with the sample list                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `I brought a blue mug.`      | The comment appears immediately.                                                                       |
+| `I brought a violet teacup.` | **Awaiting moderation** with the reason “This comment contains a word or phrase that requires review.” |
+
+In a signed-out window, reload the page. Only the blue mug comment should be visible. As owner, find the teacup comment in **Service Home → Review comments** and select **Approve**. Reload the signed-out window. Both should now appear. Delete your test posts when you’re done.
+
+If the phrase went straight through, [check which service and list are active](#my-test-comment-went-straight-through).
 
 ### Verify a deployment
 
-To check the whole experience, use an isolated installation, harmless test data and three separate browser sessions. Keep one signed in as the owner, one as an ordinary author and one signed out as a reader. A guest works as the author if your site allows guests. Keep that session open so the guest can return to the same comment.
+This longer check is for a new installation or upgrade. **You can skip it for everyday moderation.**
 
-1. **As the author**, post the two samples above and a third comment containing only `https://example.com`. Check that the last two are held for different reasons. **As the reader**, reload. Only the plain comment should be visible.
-2. **As the owner**, find both holds in **Review comments**. Approve the link. **As the author**, edit the other held comment to remove the test phrase and save it. **As the reader**, reload and check that all three are now public.
-3. **As the owner**, unpublish the plain comment and ask the author to change “blue” to “green”. **As the reader**, check for **Unpublished** without the text or reason, even though there are no replies.
-4. **As the author**, read the reason, make the change and save it. **As the reader**, check that the revision is still private. **As the owner**, read the new text and select **Publish**. Reload as the reader and check for the revised wording.
-5. **As the owner**, post a plain reply to the approved link. Then remove the author’s link comment and give a harmless reason. **As the author**, check that you can see the reason. **As the reader**, check that the reply remains, with a neutral placeholder above it and no private reason.
-6. Sign out of the owner session and reload. Check that the removal reason and **Moderate** controls are gone. Clean up the remaining test comments from their respective accounts.
+Use an isolated installation, a separate database and a test page that signed-out visitors can read. Use only harmless data and test email recipients. Start with `violet teacup` as your only term.
+
+Open the same discussion in three separate browsers or browser profiles. Ordinary tabs can share a sign-in.
+
+- **Owner** — Sign in on the website and in Service Home.
+- **Author** — Use an ordinary account or, if allowed, choose **Guest** and keep that session open.
+- **Reader** — Stay signed out.
+
+To check the editing window too, pause for more than two hours after the first three posts. Otherwise finish in one sitting.
+
+#### Check two reasons for a hold
+
+1. **Author** — Post the two [sample sentences](#test-your-terms-on-your-website) above and a third comment containing only `https://example.com`. Check that the teacup comment is held for a word or phrase and the address for a link.
+2. **Reader** — Reload. Of the three comments, only the blue mug should appear.
+3. **Owner** — In **Review comments**, check both reasons. Select **Approve** on the link alone.
+4. **Author** — Reload. On the teacup comment, choose **… → Edit**. Replace the whole sentence with `I brought a white cup.` and select **Save changes**. The hold should disappear.
+5. **Reader** — Reload. You should see the blue mug, the link and the white cup.
+
+#### Check a revision that still needs your decision
+
+1. **Owner** — Reload the website. On the link, choose **Moderate → Unpublish**, enter `Please replace the link with the festival opening time.` and select **Unpublish comment**. Open **Review comments**, set **Show** to **Unpublished** and leave this version open.
+2. **Reader** — Reload. Check for **Unpublished** without the link or the reason, even though there are no replies yet.
+3. **Author** — Reload. Read the owner’s reason, then use **… → Edit** to replace the link with `The festival opens at noon.` Select **Save changes**. Reload and check that **Unpublished** and the reason remain.
+4. **Reader** — Reload. The revised text and the reason should still be private.
+5. **Owner** — If the list still shows the old link, select **Publish** on that test entry. Simple Comment should ask you to review the changed text. Read the new sentence and select **Publish** on the revision.
+6. **Reader** — Reload. You should now see the opening time in place of **Unpublished**.
+
+If you paused, reload as the author. Check that **Edit** was available on both kinds of hold after two hours and disappeared when the comments became public.
+
+#### Check removal and replies
+
+1. **Owner** — Reload the website. Choose **Reply** beneath the opening time, enter `Thanks for checking the time.` and select **Reply**. On the author’s comment above your reply, select **Moderate → Remove**, enter `End of the festival test.` and select **Remove comment**.
+2. **Author** — Reload. You should see the removal reason and the reply. The original text should be gone.
+3. **Reader** — Reload. You should see the reply beneath **Comment unavailable since** and a date. Neither the opening time nor the reason should appear.
+4. **Owner** — Reload and check that you can see the removal reason. Choose **Log out** on the website and reload. Check that the reason and **Moderate** controls are gone. Sign in again and delete your reply with **Moderate → Delete → Delete comment**.
+5. **Author** — Delete both remaining test comments with **… → Delete → Delete comment**.
+6. **Reader** — Reload. The test comments and the placeholder should be gone.
+
+Finally, [check the public files](#how-the-private-file-reaches-the-service) for accidental copies of your list.
 
 ## Troubleshooting
 
 ### I can’t find the moderation controls
 
-Check that you signed in with the owner username for this installation. Your display name doesn’t grant access. If a reply box is open, close it to see the comment’s controls again. If Service Home works but the website doesn’t recognize you, [sign in on the website](#on-your-website) and check [sign-in sessions](TROUBLESHOOTING.md#signing-in-does-not-work-or-does-not-persist). In the review list, use **Open in context** to reach **Moderate**.
+1. Look for **Moderate** beside **Reply** on a published comment. If a form is open, copy your draft before selecting **Cancel**. From the review list, choose **Open in context**.
+2. Check the username after `@` against the [owner username](INSTALLATION.md#your-owner-account) for this service. A matching display name gives no special access. If you’re using a different account, [sign in as owner](#on-your-website) in another browser.
+3. Open the same discussion in **Service Home → Discussions**. If **Moderate** works only there, check [website sign-in](TROUBLESHOOTING.md#signing-in-does-not-work-or-does-not-persist) and the [service connection](#is-my-website-using-the-right-service).
 
 ### I can’t find a comment in Review comments
 
-Choose **Both states**, select **Refresh** and check the other pages. A recently edited comment can be far down the list because the original posting date determines its position. A comment that’s now public is in **Discussions**. If you see **Discussion unavailable**, you can still read the held text in the list.
+1. Set **Show** to **Both states** and select **Refresh**. Use **Next page** if available. A recent edit can be far down the list because the original posting date determines its position.
+2. Look in **Discussions**. Published, removed and deleted comments leave the review list. An author’s edit may have cleared an automatic hold.
+3. If the list says **Discussion unavailable**, you can still read the held text there. **Open in context** needs an available discussion.
+
+### Approve or Publish didn’t work
+
+1. If the comment changed, your earlier decision didn’t publish the revision. Read the updated text and decide again.
+2. If you’re unsure what happened, select **Refresh** in **Review comments** and reload the discussion. If the comment is public, you’re done. If it’s still held, read it again before retrying.
+3. If you’ve lost access, [check your sign-in](TROUBLESHOOTING.md#signing-in-does-not-work-or-does-not-persist). If other actions fail too, [check whether the website can post](TROUBLESHOOTING.md#the-widget-cannot-load-a-discussion-or-cannot-post).
 
 ### My test comment went straight through
 
-- Check in a signed-out window. Seeing your own text alongside **Awaiting moderation** means the hold worked.
-- Try the [link test](#try-it-yourself) separately. If the link is held but your phrase is published, check the exact phrase, the validation message, the linked project, the uploaded filename, both build settings and the latest published deploy. Confirm that your website uses the service you just updated.
-- If only the owner bypasses the check, compare with an ordinary account. Earlier versions exempted moderators. Check which version is running before changing your terms.
-- Check the [deploy log](TROUBLESHOOTING.md#netlify-deployment-fails) for a failed build or a missing file. A missing file is optional, so a build can succeed without it. After correcting the problem, deploy again and use a **new** comment.
+1. **Check as a reader.** Your own text remains visible to you. If you see **Awaiting moderation** and the signed-out reader can’t see the text after reloading, the hold worked.
+2. **Try the [link test](#try-it-yourself) separately.** If the link is held and the phrase is public, check the exact spelling and spaces in your test phrase, then [check the published build](#check-the-deploy-log). If both appear immediately, [check the service](#is-my-website-using-the-right-service).
+3. **Compare accounts.** If the same link is held for an ordinary author but appears immediately for you, check the running version. Earlier versions could exempt moderators. [Review the upgrade guidance](#upgrading-an-existing-installation) before changing your list.
+
+### Is my website using the right service?
+
+1. Open the permanent address of the service you updated. Try the same harmless comment under **Test your installation** and on your website, signed in as owner in both places. If the same test phrase gets through in both places, [check the deploy log](#check-the-deploy-log). If only the service holds it, check the website connection.
+2. For the standard installation, compare the [embed code](INSTALLATION.md#add-comments-to-your-website) on your page with **Connect your website** in Service Home. Look for a previous project or preview address.
+3. To confirm the destination, [check the website’s requests](TROUBLESHOOTING.md#the-widget-cannot-load-a-discussion-or-cannot-post) against your [configured API address](CONFIGURATION.md#choose-an-api-address). Correct any mismatch, update the page or service as needed and try a fresh comment. Delete the test comments in both places.
+
+### Check the deploy log
+
+1. In Netlify, open your comment service project and choose **Deploys**. Match the project name and production address to the service you’re testing.
+2. Check when the deploy marked **Published** started. If it predates your upload or settings change, the old build is still live. Look for a later [failed](TROUBLESHOOTING.md#netlify-deployment-fails) or [skipped](#publish-the-change) attempt. If there’s none, [rebuild the service](#publish-the-change).
+3. Open the relevant deploy’s **Deploy log**. Search for `moderation-terms` to find the validator command and read the lines below it. Also search for `Moderation terms` with a space to find the success message.
+
+| Log message                                                  | What it tells you and what to do next                                                                                                    |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| ✔ Moderation terms validated successfully.                   | The build read at least one term. If a [fresh test](#test-your-terms-on-your-website) fails, check for an older or different list below. |
+| No active terms found in moderation-terms.txt.               | The file contained no terms. If you expected a list, add a term, validate and upload the complete file again.                            |
+| Optional moderation-terms.txt file not found.                | Netlify can publish without this file. Check the project, upload and settings below.                                                     |
+| The moderation terms file must be readable UTF-8 plain text. | The previous build stayed live. Save the file as UTF-8 plain text, validate and upload it again.                                         |
+
+If there’s no validation message, check the first build error. A missing token or failed download can stop the build before validation. Check the settings below if the log mentions fetching or updating the private file.
+
+### Check the uploaded file and settings
+
+1. In the Simple Comment folder, run `yarn netlify status`. If **Current project** differs from the service project or your folder is unlinked, [connect to the right project](#3-upload-the-file-to-netlify) first.
+2. Run `yarn netlify blobs:list moderation` to see filenames without printing the terms. If `moderation-terms.txt` is missing, [validate](#2-check-the-file-in-your-terminal) and upload your file. If it’s present, check for a later replacement. Previews and production share this store.
+3. In **Project configuration → Environment variables**, check that `SIMPLE_COMMENT_FETCH_MODERATION_TERMS` is exactly `true`. Otherwise the build skips the download. Check that `SIMPLE_COMMENT_MODERATION_BLOBS_TOKEN` is set and still valid. [Check both settings](#give-the-build-access-to-the-file) in the context that built this deploy. Values set only for previews won’t reach production.
+4. After correcting the problem, [publish a new build](#publish-the-change) and test with a **new comment**. Existing comments keep their previous status.
 
 ### An innocent comment or name was flagged
 
-Check for a web address, a term inside a longer word or a match in the formatted text. Try a more specific phrase. After updating the list, review existing holds individually. For a rejected display name, the person can try again after the new list is live.
+1. Read the **Reason**. For a link, look for a web address even without `https://`. **Approve** the comment if the link is welcome.
+2. For a word or phrase, look inside longer words and check the [formatted text](#formatting-and-automatic-holds). Check rejected display names for the same short terms.
+3. If a term catches too much, [replace it with a more specific phrase](#change-or-turn-off-the-list). Review existing holds individually. A person whose name was rejected can try again once the new list is live.
 
 ### Local development reports Unauthorized after uploading
 
-In the terminal you use for local development, clear any project override and unlink the folder. This leaves your CLI login in place.
+To return to local development, clear any project override in your terminal and disconnect the folder from Netlify.
 
 ```sh
 unset NETLIFY_SITE_ID
 yarn netlify unlink
 ```
 
-If unlinking also reports `Unauthorized`, remove the `siteId` entry from the local `.netlify/state.json` file. If it’s the only entry, replace the contents with `{}`. To sign out of the Netlify CLI as well, run `unset NETLIFY_AUTH_TOKEN` followed by `yarn netlify logout`. Run `yarn start` again. You’ll need to link the project again before the next upload.
+If unlinking also reports `Unauthorized`, open the local `.netlify/state.json` in your text editor. Remove just the `siteId` entry. If it’s the only entry, replace the contents with `{}`. This leaves your Netlify login in place.
+
+Run `yarn run start` again. If your Netlify login has expired or you signed in to the wrong account, run `unset NETLIFY_AUTH_TOKEN`, then `yarn netlify logout`. Repeat the [login and linking steps](#3-upload-the-file-to-netlify) before your next upload.
 
 ## Technical reference
 
@@ -326,7 +404,7 @@ With `SIMPLE_COMMENT_FETCH_MODERATION_TERMS=true`, the [Netlify build](../script
 
 An unreadable or invalid file fails build validation. The [function configuration](../netlify.toml) bundles the file privately with `comment`, `user` and `gauth`. If a function can’t read a packaged file at runtime, it logs a generic error and uses an empty list. Link checks still apply.
 
-On a test deployment, check that neither the file nor your unique test phrase appears in the public build or client bundles. Requesting `/moderation-terms.txt` at the service address must never return the file. Don’t use a private term for this check.
+On an isolated test deployment, open `/moderation-terms.txt` at the service address as a signed-out visitor. The response must never contain the file. Check the public build (`dist/`) and the JavaScript files served to browsers for both the file and your harmless test phrase. Use only a synthetic list for these checks.
 
 ### Roles and authorization
 
