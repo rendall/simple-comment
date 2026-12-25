@@ -1,125 +1,127 @@
 # Moderating your community
 
-As the owner of your Simple Comment installation, you’re also its moderator. You decide what’s appropriate for your community and what appears on your website.
+Moderating means deciding which comments to publish and which to take down. As the owner of your Simple Comment installation, you can do both.
 
-**Authors own their words.** You can take a comment out of public view, explain why and suggest a change that would let you publish it again. Only the author can make that change.
+- **Manual moderation** lets you take a published comment out of public view. You can give the author a chance to revise it or remove it permanently.
+- **Automatic moderation** gives you a chance to read a comment before other people see it. Simple Comment saves comments containing links and holds them for review. You can also ask it to hold comments containing particular words or phrases.
 
-There are two ways to moderate comments.
-
-- **Manual moderation.** You read a published comment and decide to unpublish it or remove it permanently.
-- **Automatic moderation.** Simple Comment holds comments containing links for your review. You can also choose words and phrases that warrant a closer look. Simple Comment saves the comment while keeping its text out of public view.
-
-You can start moderating as soon as you install Simple Comment. You don’t need to make a list first.
-
-> Already know how to moderate? Go straight to [creating your moderation terms list](#configure-the-private-terms-list) or [testing it on your website](#test-your-terms-on-your-website). If something went wrong, see [Troubleshooting](#troubleshooting).
-
-## How to moderate a comment
-
-### On your website
-
-Select **Moderate** beneath the comment. On a published comment, you’ll find it beside **Reply**.
-
-Signing in to Service Home doesn’t always sign you in on your website. If you’re signed out, select **Login** in the comment form. Leave the comment field empty, enter your [owner username and password](INSTALLATION.md#your-owner-account) and select **Log in**. You don’t need to register a separate account.
-
-The choices depend on whose comment you’re reading and whether it’s public.
-
-| To do this                                                    | Choose        |
-| ------------------------------------------------------------- | ------------- |
-| Accept a comment held by automatic moderation                 | **Approve**   |
-| Take a published comment out of public view and keep its text | **Unpublish** |
-| Restore a comment you unpublished                             | **Publish**   |
-| Permanently remove somebody else’s comment                    | **Remove**    |
-| Permanently delete your own comment                           | **Delete**    |
-
-### In Service Home
-
-Open the address of your **Simple Comment service** and [sign in as the owner](INSTALLATION.md#try-your-comment-service). Where you go next depends on what you’re looking for.
-
-- **Review comments** brings together the comments held across all your discussions. You can read the original text, including Markdown, see the reason and select **Approve** or **Publish** right there.
-- **Discussions** lets you find a particular conversation by title or identifier. Open it and select **Moderate** under a comment, just as you would on your website. This is where to look for a comment that’s already public.
-
-In **Review comments**, **Show** starts at **Both states**. Choose **Awaiting moderation** to see automatic holds or **Unpublished** to revisit comments you took down. Each page shows up to 25 comments. Change **Order** from **Oldest posted** to **Newest posted** to see recent posts first.
-
-Sometimes you need to know what someone was replying to. Select **Open in context** to see the comment highlighted in the discussion, together with the surrounding conversation and the full **Moderate** menu. **Next review item** takes you to the next comment in your chosen order, even in another discussion. **Back to Review comments** returns you to your page and filters.
+[Set up your private terms list](#configure-the-private-terms-list) · [Test your terms](#test-your-terms-on-your-website) · [Troubleshooting](#troubleshooting)
 
 ## Try it yourself
 
-Make your first moderation decision on a comment of your own. Choose a discussion on your website where a short test is welcome. If you haven’t connected a website yet, use **Service Home → Test your installation** and save the signed-out checks for later.
+Post a link and approve it yourself. Automatic checks apply to everyone, including you.
 
-These are real comments. They can trigger [email notifications](NOTIFICATIONS.md), and other people can read them once you approve them.
+- **On your website**, choose a discussion where a short test is welcome and [sign in as the owner](#on-your-website).
+- **If you haven’t connected your website yet**, [sign in to your comment service](INSTALLATION.md#try-your-comment-service) and choose **Test your installation** in Service Home. Skip steps 2 and 4 until you can check as a visitor on your website.
 
-1. Sign in on your website as the owner. Enter `https://example.com` and select **Add comment**.
-2. Look for **Awaiting moderation** and a **Reason** mentioning a link. Your comment is saved.
-3. Open the same page in a separate browser or private window where you’re signed out. Check that you can’t see the text. Leave that window open.
-4. Back in your owner session, open **Service Home → Review comments**. Find your comment, read it and select **Approve**.
-5. Reload the page in the signed-out window. You should now see the comment.
+**Even the installation test is a real discussion.** By default anyone can read published comments. Posting can trigger [email notifications](NOTIFICATIONS.md), even while a comment is held. Use only harmless text.
 
-Your own comments go through the same checks as everyone else’s, and you can approve them yourself. To clean up, return to your owner session and choose **Moderate → Delete → Delete comment** on your test post.
+1. Enter `https://example.com` on its own and select **Add comment**. Look for **Awaiting moderation** and the **Reason** “This comment contains a link and requires review.”
+2. On your website, open the same page in a separate browser or private window where you’re signed out. You should see the discussion without your link. Leave that window open.
+3. As the owner, select **Moderate → Approve** beneath your comment. **Awaiting moderation** disappears.
+4. Reload the signed-out page. You should now see the link.
+5. To delete your test post permanently, return to your owner account and select **Moderate → Delete → Delete comment**. Reload the page to check that the link is gone.
+
+## Find a comment
+
+### On your website
+
+If you’re already reading a comment, you can act on it right there. Select **Moderate** underneath it to open the menu. On a published comment it’s beside **Reply**.
+
+Your website may ask you to sign in separately, even if you’ve signed in to Service Home. In the comment form, leave the comment field empty, choose **Login**, enter your [owner username and password](INSTALLATION.md#your-owner-account) and select **Log in**. You don’t need to register again.
+
+### In Service Home
+
+To look across all your discussions, open the address of your [Simple Comment service](INSTALLATION.md#try-your-comment-service) and sign in as the owner.
+
+- **Find a published comment.** Open **Discussions**, search for part of the discussion’s title or identifier and open the result. Select **Moderate** under the comment, just as on your website.
+- **See what needs review.** Open **Review comments** and set **Show** to **Awaiting moderation**. Read the author’s text, including any Markdown, and the reason for the hold. If you’re ready to make it public, select **Approve** right there.
+- **Revisit a comment you took down.** In **Review comments**, set **Show** to **Unpublished**. Read the latest text alongside your reason. Select **Publish** if you’re ready to restore it.
+
+To see what the author was replying to, choose **Open in context**. The discussion opens with the comment highlighted and the full **Moderate** menu available. **Next review item** takes you to the next comment in your chosen order, even in another discussion. **Back to Review comments** returns you to your page and filters.
+
+The list starts at **Both states**, with up to 25 comments per page. To see the latest posts first, change **Order** from **Oldest posted** to **Newest posted**. Editing a comment doesn’t change its place in that order.
+
+## Choose an action
+
+The buttons under **Moderate** depend on whether the comment is public, why it’s held and who wrote it.
+
+| Button        | What it does                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| **Approve**   | Publishes a comment marked **Awaiting moderation** and clears the automatic reason.                       |
+| **Unpublish** | Takes a published comment out of public view. You give a reason and keep the text available for revision. |
+| **Publish**   | Restores an **Unpublished** comment to public view and clears your reason.                                |
+| **Remove**    | Permanently clears someone else’s comment text. You must give a reason.                                   |
+| **Delete**    | Permanently clears your own comment text. No reason is needed.                                            |
 
 ## Unpublishing and removing comments
 
+If you might want the comment back, choose **Unpublish**. It keeps the text in your database while you and the author decide what to do.
+
+Sometimes keeping the text is itself a problem. If someone posts a home address without permission and you need to erase it, **Remove** clears the text permanently.
+
 ### Give the author a chance to revise
 
-Suppose someone posts a helpful offer to drive neighbours to a festival, but includes another person’s private phone number. You’d like to keep the offer on the page.
+You decide what you’re willing to publish. The author decides what they’re willing to say. That’s why only the author has an **Edit** button for their comment. You can explain what would make it possible to publish their words again.
 
-1. Choose **Moderate → Unpublish**.
-2. In **Reason for unpublishing (required)**, tell the author what needs to change. Avoid repeating the private information.
+Suppose someone offers to drive neighbours to a festival but includes another person’s phone number. You’d like to keep the offer. If it’s safe to retain the text while the author corrects it, take the comment out of public view.
+
+1. Select **Moderate → Unpublish**.
+2. In **Reason for unpublishing (required)**, ask for a specific change. Leave the phone number out of your explanation.
 
    > Please take your neighbour’s phone number out of the comment. Once you’ve done that, I can put your offer of a lift back on the page.
 
-3. Select **Unpublish comment**.
+3. Select **Unpublish comment**. Look for **Unpublished** and your reason.
 
-The author can read your reason when they return to the discussion. They can open the **…** menu on their comment, select **Edit**, revise the text and choose **Save changes**. If you’re editing your own comment as the owner, you’ll find **Edit** under **Moderate**.
+When the author returns to the discussion, they can read your reason, choose **… → Edit**, revise the text and select **Save changes**. To revise one of your own comments as owner, use **Moderate → Edit**.
 
-The comment stays **Unpublished**, with your reason intact, until you decide to publish it.
+The comment stays **Unpublished** with your reason intact. In **Review comments**, set **Show** to **Unpublished** and select **Refresh** to read the latest version. You can **Publish** the revision, leave it unpublished or choose **Open in context → Moderate → Remove** to remove it permanently.
 
-To find it again, open **Review comments**, set **Show** to **Unpublished** and read the revised text. If you’re happy with it, select **Publish**. This clears the reason and returns the comment to its place in the discussion.
-
-If the author changes the text while you’re reviewing it, read the new version before trying again. If you don’t see a confirmation, select **Refresh** in the review list to check what happened.
+If the author changes the comment while you’re deciding, read the new text before trying to publish it again.
 
 ### Remove a comment permanently
 
-**Choose Unpublish if you might want the comment back.** Neither of the following actions can be undone.
+**You can’t undo either of these actions.** If you’re unsure, choose **Cancel** at the confirmation step.
 
-- For someone else’s comment, choose **Moderate → Remove**, explain your decision in **Reason for removal (required)** and select **Remove comment**.
-- For your own comment, choose **Moderate → Delete** and confirm with **Delete comment**. You don’t need to give a reason.
+- For someone else’s comment, select **Moderate → Remove**. Fill in **Reason for removal (required)** and select **Remove comment**.
+- For your own comment, select **Moderate → Delete**, then **Delete comment**.
 
-Simple Comment clears the text from the database, along with any earlier hold and its reason. It keeps a record of the comment’s place in the discussion and, if you removed someone else’s comment, your reason for removing it. Published replies stay where they were.
+Simple Comment clears the text along with any earlier hold and its reason. It keeps the comment’s place in the discussion and, if you removed someone else’s comment, your reason for removing it. Published replies stay in place. Check them separately if someone may have quoted the original text.
 
 ## What can other people see?
 
-| Comment             | You and the original author                                           | Other readers                                                                                 |
-| ------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Published           | The comment                                                           | The comment                                                                                   |
-| Awaiting moderation | The text and the automatic reason                                     | Nothing unless a visible reply needs a placeholder                                            |
-| Unpublished         | The text and your reason                                              | **Unpublished**, even when there are no replies                                               |
-| Removed or deleted  | No original text. You can both see a removal reason if one was given. | Nothing unless a visible reply needs a placeholder. It doesn’t say who took the comment down. |
+| Comment             | You and the author                                                    | Other readers                                                               |
+| ------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Published           | The text                                                              | The text                                                                    |
+| Awaiting moderation | The text and automatic reason                                         | Nothing unless a visible reply needs an **Awaiting moderation** placeholder |
+| Unpublished         | The text and your reason                                              | **Unpublished**, even without replies                                       |
+| Removed or deleted  | No original text. You can both see a removal reason if one was given. | Nothing unless a visible reply needs a placeholder                          |
 
-A placeholder keeps a reply connected to the rest of the conversation without showing the original text. For a removed or deleted comment, it reads **Comment unavailable since** followed by the date.
+A placeholder shows where a reply belongs. For a removed or deleted comment, it says **Comment unavailable since** followed by the date. It doesn’t say who took the comment down. Readers can reply to a published reply, even several replies down the thread. They can’t reply directly to a held, removed or deleted comment. Anyone with the page open may need to reload it to see a change.
 
-In the discussion, only the author and people with moderation access can see private reasons. The author needs to be signed in to the same account. For a guest, using the same display name alone won’t restore access.
+**Treat reasons as sensitive.** Explaining why you took a comment down could reveal the very information you want to protect. In the discussion, only the author and people with moderation access can see the reason. The author needs the same account. A guest who starts a new session with the same display name doesn’t regain access that way.
 
-People can still reply to a published reply beneath a missing comment. They can’t reply directly to a held or deleted comment. Someone who already has the page open may need to reload it to see a change.
-
-**Email is separate.** If you enable [notifications](NOTIFICATIONS.md), the recipients you configure can receive the full text and hold reason when someone posts or changes a comment. Moderation actions don’t send an email to the author. Removing a comment can’t recall email already sent.
+**Email is separate.** If you enable [notifications](NOTIFICATIONS.md), the recipients you choose can receive the full text, author details and any hold reason when someone posts or edits a comment. Moderating a comment doesn’t send the author an email. Removing the comment can’t recall email already sent.
 
 ## How automatic moderation works
 
-Simple Comment checks new comments, replies and changes to their text. It saves a matching comment as **Awaiting moderation**. A match asks for your judgment. You can approve a useful link or a harmless use of a flagged word.
+Simple Comment checks each new comment, reply and change to the text. A link or a match on your private list is enough to hold it for review. For example, someone might reply to the offer of a lift with a link to the festival timetable. You can read the reply and **Approve** it if it’s useful.
 
 ### What happens when the author edits?
 
-- **Awaiting moderation.** If the author removes everything that triggered the hold, the revised comment can appear immediately. If it still matches, the reason reflects the revised text.
-- **Unpublished.** An edit never lifts your decision to unpublish. You must select **Publish**.
-- **Published.** An edit can put the comment back into review, for example if the author adds a link.
+An edit can clear an automatic hold or cause a new one. It can’t reverse your decision to unpublish.
 
-The author can use **Edit** for as long as a comment is awaiting moderation or unpublished, even days later. On a published comment, **Edit** is available for two hours from the original posting time. Approving or publishing doesn’t restart that clock.
+- **Awaiting moderation.** If the author replaces the timetable link with “The first bus leaves at nine” and nothing else triggers a hold, the reply becomes public immediately. If it still matches, the reason reflects the revised text.
+- **Unpublished.** Even if the author removes the phone number from the offer of a lift, the comment stays private until you select **Publish**.
+- **Published.** Adding a link to a public comment can put it into **Awaiting moderation**. Other readers can no longer see its text.
+
+Authors can edit a comment as long as it’s awaiting moderation or unpublished, even days later. On a published comment, **Edit** is available for two hours from the original posting time. Approving or publishing never restarts that clock. If an older comment becomes public while the author is editing, they can copy their draft before selecting **Cancel**.
 
 ### Formatting and automatic holds
 
-Simple Comment checks both the text the author typed and the words readers would see after [formatting](FORMATTING.md). For example, if your list includes `teacup`, typing `tea**cup**` can still trigger a hold. Simple Comment recognizes clickable links and many ordinary web addresses even without `https://`.
+Simple Comment checks both the text the author typed and the words readers would see after [formatting](FORMATTING.md). If your list includes `teacup`, typing `tea**cup**` can still trigger a hold. Simple Comment recognizes clickable links and many ordinary web addresses even without `https://`.
 
-A comment can have both a link reason and a word or phrase reason. The reason doesn’t quote the matching term. Changing your list doesn’t change existing comments. The next time an author changes the text, Simple Comment checks it again.
+A comment can have both a link reason and a word or phrase reason. The reason doesn’t quote the matching term. Changing your list leaves existing comments alone. Simple Comment checks them again when the author changes the text.
 
 ### Display names
 
