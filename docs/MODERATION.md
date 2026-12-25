@@ -17,6 +17,11 @@ Post a link and approve it yourself. Automatic checks apply to everyone, includi
 **Even the installation test is a real discussion.** By default anyone can read published comments. Posting can trigger [email notifications](NOTIFICATIONS.md), even while a comment is held. Use only harmless text.
 
 1. Enter `https://example.com` on its own and select **Add comment**. Look for **Awaiting moderation** and the **Reason** “This comment contains a link and requires review.”
+
+   <img src="images/moderation/awaiting.png" width="352" alt="Your link appears under Awaiting moderation. The reason says the link requires review.">
+
+   _Your link is saved. You can read it while it waits for approval._
+
 2. On your website, open the same page in a separate browser or private window where you’re signed out. You should see the discussion without your link. Leave that window open.
 3. As the owner, select **Moderate → Approve** beneath your comment. **Awaiting moderation** disappears.
 4. Reload the signed-out page. You should now see the link.
@@ -28,6 +33,10 @@ Post a link and approve it yourself. Automatic checks apply to everyone, includi
 
 If you’re already reading a comment, you can act on it right there. Select **Moderate** underneath it to open the menu. On a published comment it’s beside **Reply**.
 
+<img src="images/moderation/moderate.png" width="352" alt="The Moderate menu beside Reply is open under Sam’s offer of a lift. It shows Remove and Unpublish.">
+
+_Use **Unpublish** to give Sam a chance to revise the offer. **Remove** would erase it permanently._
+
 Your website may ask you to sign in separately, even if you’ve signed in to Service Home. In the comment form, leave the comment field empty, choose **Login**, enter your [owner username and password](INSTALLATION.md#your-owner-account) and select **Log in**. You don’t need to register again.
 
 ### In Service Home
@@ -37,6 +46,10 @@ To look across all your discussions, open the address of your [Simple Comment se
 - **Find a published comment.** Open **Discussions**, search for part of the discussion’s title or identifier and open the result. Select **Moderate** under the comment, just as on your website.
 - **See what needs review.** Open **Review comments** and set **Show** to **Awaiting moderation**. Read the author’s text, including any Markdown, and the reason for the hold. If you’re ready to make it public, select **Approve** right there.
 - **Revisit a comment you took down.** In **Review comments**, set **Show** to **Unpublished**. Read the latest text alongside your reason. Select **Publish** if you’re ready to restore it.
+
+<img src="images/moderation/review.png" width="390" alt="Review comments with Show set to Both states and Order set to Oldest posted. Each comment has Open in context and either Publish or Approve.">
+
+_Wait for Sam to take out the number before choosing **Publish**. Check the festival timetable link before choosing **Approve**._
 
 To see what the author was replying to, choose **Open in context**. The discussion opens with the comment highlighted and the full **Moderate** menu available. **Next review item** takes you to the next comment in your chosen order, even in another discussion. **Back to Review comments** returns you to your page and filters.
 
@@ -71,6 +84,10 @@ Suppose someone offers to drive neighbours to a festival but includes another pe
 
    > Please take your neighbour’s phone number out of the comment. Once you’ve done that, I can put your offer of a lift back on the page.
 
+   <img src="images/moderation/unpublish.png" width="352" alt="The reason asks Sam to take out the phone number. Unpublish comment and Cancel appear below the completed field.">
+
+   _Sam will see this explanation. It says what to change without repeating the number._
+
 3. Select **Unpublish comment**. Look for **Unpublished** and your reason.
 
 When the author returns to the discussion, they can read your reason, choose **… → Edit**, revise the text and select **Save changes**. To revise one of your own comments as owner, use **Moderate → Edit**.
@@ -96,6 +113,14 @@ Simple Comment clears the text along with any earlier hold and its reason. It ke
 | Awaiting moderation | The text and automatic reason                                         | Nothing unless a visible reply needs an **Awaiting moderation** placeholder |
 | Unpublished         | The text and your reason                                              | **Unpublished**, even without replies                                       |
 | Removed or deleted  | No original text. You can both see a removal reason if one was given. | Nothing unless a visible reply needs a placeholder                          |
+
+**What Sam sees.** The offer is still there, along with your reason. Sam can select **…** to edit it.
+
+<img src="images/moderation/author.png" width="352" alt="Sam’s view shows Unpublished, the request to remove the phone number, the original offer and Lee’s reply about meeting at the library.">
+
+**What a signed-out reader sees.** Only **Unpublished** remains in place of Sam’s offer. Lee’s reply is still public.
+
+<img src="images/moderation/reader.png" width="352" alt="A reader sees an Unpublished placeholder above Lee’s reply. Neither Sam’s words nor your reason appear.">
 
 A placeholder shows where a reply belongs. For a removed or deleted comment, it says **Comment unavailable since** followed by the date. It doesn’t say who took the comment down. Readers can reply to a published reply, even several replies down the thread. They can’t reply directly to a held, removed or deleted comment. Anyone with the page open may need to reload it to see a change.
 
