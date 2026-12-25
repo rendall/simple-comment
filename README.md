@@ -207,8 +207,8 @@ For a closer look at what Simple Comment offers, here is the complete feature ca
 |     ![](docs/images/icons/lock-open.svg)      | Data portability                    | Export and restore your data independently of Simple Comment; adapt the open-source software as needed. |
 | ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                          |
 |    ![](docs/images/icons/shield-check.svg)    | Human moderation                    | Manually review, hide, approve and remove comments directly in discussions.                             |
-|        ![](docs/images/icons/link.svg)        | Link moderation                     | Automatically hold ordinary authors' comments containing links for human review.                        |
-|       ![](docs/images/icons/funnel.svg)       | Custom moderation filters           | Hold ordinary authors' comments matching your private list of words or phrases.                         |
+|        ![](docs/images/icons/link.svg)        | Link moderation                     | Hold comments containing links for review, including your own.                                          |
+|       ![](docs/images/icons/funnel.svg)       | Custom moderation filters           | Check everyone’s comments against your private list of words or phrases and hold matches.               |
 |     ![](docs/images/icons/user-round.svg)     | Guest participation                 | Optionally let readers comment without registering.                                                     |
 |       ![](docs/images/icons/users.svg)        | Registered accounts                 | Give regular contributors a persistent identity and control over their own comments.                    |
 |      ![](docs/images/icons/contact.svg)       | User account management             | Let users manage their profiles and, subject to policy, delete their own accounts.                      |

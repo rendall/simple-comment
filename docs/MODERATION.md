@@ -86,7 +86,9 @@ The private list applies to registered and guest signup and intentional display-
 
 ## Automatic publication policy
 
-New comments and changed text from ordinary authors are held when a link or private term matches. Text that passes both checks publishes unless a manual hold is active. Editing a published comment can trigger a hold. Editing an automatically held comment can publish it and clear the reason if the new text passes both checks. Moderator-authored text bypasses automatic checks. Normal submission and edit validation, author-only editing, reply eligibility, and active manual holds still apply.
+Simple Comment checks new comments, replies and edits from everyone, including owners, administrators and moderators. A link or a match on your private list puts the comment in **Awaiting moderation** unless a moderator has already unpublished it. Moderators, administrators and owners can select **Approve** on their own comments awaiting moderation.
+
+Only the author can edit a comment. If the author edits an automatically held comment to remove all links and matching terms, it publishes and the reason clears. A manual hold and its reason stay in place until a moderator selects **Publish**. The usual validation and reply rules still apply.
 
 Changing the terms list or the detection rules does not reclassify saved comments. Existing comments are evaluated again when their text changes.
 
