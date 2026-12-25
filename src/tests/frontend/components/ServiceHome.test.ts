@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { releaseUrl } from "../../../entry/release-updates"
 import * as apiBase from "../../../lib/api-base"
@@ -50,7 +56,8 @@ beforeEach(() => {
     cancel() {},
     finished: Promise.resolve(),
   })) as never
-  location.hash = ""
+  // Reset the route without queuing a hashchange that can move focus in the next test.
+  history.replaceState(null, "", "/")
   localStorage.removeItem("simple-comment.latest-release")
   releaseRequest
     .mockReset()
@@ -79,6 +86,32 @@ test("verifies before opening the home, with no discussion requests", async () =
 })
 
 test.each([
+  [3, "Owner", 5],
+  [2, "Administrator", 5],
+  [1, "Moderator", 2],
+] as const)(
+  "groups the verified identity and Sign out for role %i",
+  async (level, role, count) => {
+    respond(claim("operator"))
+    respond({ ...profile(level, "operator"), name: "Alex Morgan" })
+    render(ServiceHome)
+    const account = await screen.findByRole("region", { name: "Your account" })
+    expect(account).toHaveTextContent("Username @operator")
+    expect(account).toHaveTextContent("Public display name Alex Morgan")
+    expect(account).toHaveTextContent("Role " + role)
+    expect(account).not.toHaveTextContent("alex@example.test")
+    expect(
+      within(account).getByRole("button", { name: "Sign out" })
+    ).toBeVisible()
+    expect(
+      within(account).queryAllByRole("button", { name: "Edit display name" })
+    ).toHaveLength(level === 3 ? 1 : 0)
+    const nav = screen.getByRole("navigation", { name: "Service home" })
+    expect(within(nav).getAllByRole("link")).toHaveLength(count)
+  }
+)
+
+test.each([
   ["guest-ab123-abc12", 0],
   ["ordinary", 0],
 ] as const)("allows %s to sign out of a denied session", async (id, level) => {
@@ -89,9 +122,163 @@ test.each([
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "administrator or owner"
   )
+  expect(screen.queryByText("Alex")).toBeNull()
+  expect(screen.queryByText("Edit display name")).toBeNull()
   await fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
   expect(await screen.findByLabelText("Username")).toBeVisible()
   expect(urls()).toEqual(["verify", "user/" + id, "auth"])
+})
+
+const editName = async () => {
+  await fireEvent.click(
+    await screen.findByRole("button", { name: "Edit display name" })
+  )
+  return screen.getByRole("textbox", { name: "Public display name" })
+}
+
+test.each(["Simple Comment Moderator", "Alex Morgan"])(
+  "prefills and preserves the owner's public display name %s on cancel",
+  async name => {
+    respond(claim())
+    respond({ ...profile(), name })
+    render(ServiceHome)
+    const input = await editName()
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue(name)
+    await fireEvent.input(input, { target: { value: "Discard this" } })
+    await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(screen.getByText(name)).toBeVisible()
+    expect(screen.getByText("Edit display name")).toHaveFocus()
+    expect(await editName()).toHaveValue(name)
+    expect(urls()).toEqual(["verify", "user/owner"])
+  }
+)
+
+test("validates and retries a moderated name, sends only name and refreshes the profile", async () => {
+  respond(claim("operator"))
+  respond(profile(3, "operator"))
+  respond("Please choose another display name.", 400)
+  request.mockResolvedValueOnce(new Response(null, { status: 204 }))
+  respond(claim("operator"))
+  respond({ ...profile(3, "operator"), name: "Alex & Jo" })
+  render(ServiceHome)
+  const input = await editName()
+  const save = screen.getByRole("button", { name: "Save" })
+  await fireEvent.input(input, { target: { value: " x " } })
+  await fireEvent.click(save)
+  expect(input).toHaveAccessibleDescription(/too short/i)
+  expect(input).toHaveAttribute("aria-invalid", "true")
+  expect(request).toHaveBeenCalledTimes(2)
+  await fireEvent.input(input, { target: { value: "Rejected" } })
+  await fireEvent.click(save)
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Please choose another display name."
+  )
+  expect(input).toHaveValue("Rejected")
+  expect(input).toHaveFocus()
+  await fireEvent.input(input, { target: { value: " Alex & Jo " } })
+  expect(screen.queryByRole("alert")).toBeNull()
+  await fireEvent.click(save)
+  expect(await screen.findByText("Alex & Jo")).toBeVisible()
+  expect(input).not.toBeInTheDocument()
+  expect(screen.getByText("Edit display name")).toHaveFocus()
+  expect(screen.getByText("@operator")).toBeVisible()
+  expect(screen.getByText("Owner")).toBeVisible()
+  expect(request.mock.calls[3][1]).toMatchObject({
+    method: "PUT",
+    body: "name=Alex%20%26%20Jo",
+  })
+  expect(urls()).toEqual([
+    "verify",
+    "user/operator",
+    "user/operator",
+    "user/operator",
+    "verify",
+    "user/operator",
+  ])
+})
+
+test.each([204, 400])(
+  "keeps focus in Help when a delayed display name save returns %i",
+  async status => {
+    const late = Promise.withResolvers<Response>()
+    respond(claim())
+    respond(profile())
+    request.mockReturnValueOnce(late.promise)
+    if (status === 204) {
+      respond(claim())
+      respond({ ...profile(), name: "Jordan" })
+    }
+    render(ServiceHome)
+    const input = await editName()
+    await fireEvent.input(input, { target: { value: "Jordan" } })
+    // Submit from the focused field as Enter does in the browser.
+    expect(input).toHaveFocus()
+    await fireEvent.submit(input.closest("form")!)
+    expect(input).toBeDisabled()
+    location.hash = "#help"
+    const link = await screen.findByRole("link", {
+      name: "Review and moderate comments",
+    })
+    link.focus()
+    if (status === 204) {
+      late.resolve(new Response(null, { status }))
+      await screen.findByText("Jordan")
+    } else {
+      const reason = "Please choose another display name."
+      late.resolve(Response.json(reason, { status }))
+      await screen.findByText(reason)
+      expect(input).toBeEnabled()
+    }
+    expect(link).toHaveFocus()
+  }
+)
+
+test("drops a pending name edit when the verified owner changes", async () => {
+  const late = Promise.withResolvers<Response>()
+  respond(claim())
+  respond(profile())
+  request.mockReturnValueOnce(late.promise)
+  respond(claim("other"))
+  respond({ ...profile(3, "other"), name: "Jordan" })
+  render(ServiceHome)
+  const input = await editName()
+  await fireEvent.input(input, { target: { value: "Private draft" } })
+  await fireEvent.click(screen.getByRole("button", { name: "Save" }))
+  expect(input).toBeDisabled()
+  window.dispatchEvent(new Event("pagehide"))
+  window.dispatchEvent(new Event("pageshow"))
+  await screen.findByText("@other")
+  expect(input).not.toBeInTheDocument()
+  const otherInput = await editName()
+  late.resolve(new Response(null, { status: 204 }))
+  await late.promise
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(otherInput).toHaveValue("Jordan")
+  expect(otherInput).toHaveFocus()
+  expect(urls()).toEqual([
+    "verify",
+    "user/owner",
+    "user/owner",
+    "verify",
+    "user/other",
+  ])
+})
+
+test("rechecks a refused update and closes the editor after loss of ownership", async () => {
+  respond(claim())
+  respond(profile())
+  respond("Forbidden", 403)
+  respond(claim())
+  respond(profile(2))
+  render(ServiceHome)
+  const input = await editName()
+  await fireEvent.input(input, { target: { value: "Private draft" } })
+  await fireEvent.click(screen.getByRole("button", { name: "Save" }))
+  await screen.findByText("Administrator")
+  expect(input).not.toBeInTheDocument()
+  expect(screen.queryByText("Edit display name")).toBeNull()
+  expect(screen.queryByRole("alert")).toBeNull()
 })
 
 test("names the password action and keeps the value when toggled", async () => {
@@ -242,7 +429,7 @@ test("opens one ordinary topic with the approved notice and reuses the session",
   })
   await fireEvent.input(composer, { target: { value: "sample draft" } })
   location.hash = "#home"
-  await screen.findByText("@owner")
+  await screen.findByRole("navigation", { name: "Service home" })
   expect(container.querySelector("textarea")).toBeNull()
   respond({ id: topic, replies: [] })
   location.hash = "#test"
@@ -695,6 +882,9 @@ test.each([
       respond({ id: "simple-comment-installation-test", title, replies: [] })
     render(ServiceHome)
     await screen.findByRole("navigation", { name: "Breadcrumb" })
+    expect(
+      screen.getByRole("region", { name: "Your account" })
+    ).toHaveTextContent("@owner")
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title)
     expect(screen.getByRole("link", { name: "Service home" })).toHaveAttribute(
       "href",
