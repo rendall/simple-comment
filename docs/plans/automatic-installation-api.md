@@ -19,7 +19,7 @@ Give new Netlify installations the API address already supported by Service Home
 ### Behavior · Supply the value and document it
 
 - [x] **C1** `[installer]` Change `deploymentSettings` in the Assistant’s `settings.js` for valid setups. Verify A1 with the exported configuration in `scripts/installation-assistant.test.mjs`, including incomplete setup, client origins and cookie modes.
-- [ ] **C2** `[docs]` Align the hosted instructions in `docs/INSTALLATION.md` and `docs/CONFIGURATION.md`. Check the masked screenshot, override and rollback steps and keep the intentional local proxy example. A2.
+- [x] **C2** `[docs]` Align the hosted instructions in `docs/INSTALLATION.md` and `docs/CONFIGURATION.md`. Check the masked screenshot, override and rollback steps and keep the intentional local proxy example. A2.
 - [ ] **T1** `[integration]` Exercise the generated setting with a production build of Home and an external embed. Check API destinations, sign-in and posting, reusing the accepted #534 evidence. Run the existing API tests for missing, explicit and custom routes. A1–A3.
 
 ### Mechanical · Review and acceptance
@@ -31,3 +31,5 @@ Give new Netlify installations the API address already supported by Service Home
 ## Verification
 
 **C1** On Node 24.23.0, three updated Assistant tests failed on `56e413a` with the old absolute address. All 20 passed after the change, including the masked preview, copied settings and absolute embed asset URLs.
+
+**C2** Chromium 158 showed the automatic address in the preview and clipboard with nine settings and three secrets masked in the screenshot. All three hosted examples matched the Assistant’s API address, origins and cookie mode. Checked the override and rollback links and confirmed the local proxy examples remain unchanged.
