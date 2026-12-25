@@ -169,10 +169,14 @@
     nameInput?.focus()
   }
 
+  // Disabling or removing the focused control can leave focus on the body.
+  const mayRestoreNameFocus = () =>
+    document.activeElement === document.body || nameInput?.form?.contains(document.activeElement)
+
   const closeNameEditor = async () => {
     nameEdit = undefined
     await tick()
-    editButton?.focus()
+    if (mayRestoreNameFocus()) editButton?.focus()
   }
 
   const saveName = async () => {
@@ -202,7 +206,7 @@
       nameEdit.error = getPublicErrorMessage(failure, "auth")
       nameEdit.saving = false
       await tick()
-      nameInput?.focus()
+      if (nameEdit === attempt && mayRestoreNameFocus()) nameInput?.focus()
     }
   }
 

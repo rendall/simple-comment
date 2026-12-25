@@ -56,7 +56,8 @@ beforeEach(() => {
     cancel() {},
     finished: Promise.resolve(),
   })) as never
-  location.hash = ""
+  // Reset the route without queuing a hashchange that can move focus in the next test.
+  history.replaceState(null, "", "/")
   localStorage.removeItem("simple-comment.latest-release")
   releaseRequest
     .mockReset()
@@ -180,6 +181,7 @@ test("validates and retries a moderated name, sends only name and refreshes the 
   await fireEvent.click(save)
   expect(await screen.findByText("Alex & Jo")).toBeVisible()
   expect(input).not.toBeInTheDocument()
+  expect(screen.getByText("Edit display name")).toHaveFocus()
   expect(screen.getByText("@operator")).toBeVisible()
   expect(screen.getByText("Owner")).toBeVisible()
   expect(request.mock.calls[3][1]).toMatchObject({
@@ -195,6 +197,42 @@ test("validates and retries a moderated name, sends only name and refreshes the 
     "user/operator",
   ])
 })
+
+test.each([204, 400])(
+  "keeps focus in Help when a delayed display name save returns %i",
+  async status => {
+    const late = Promise.withResolvers<Response>()
+    respond(claim())
+    respond(profile())
+    request.mockReturnValueOnce(late.promise)
+    if (status === 204) {
+      respond(claim())
+      respond({ ...profile(), name: "Jordan" })
+    }
+    render(ServiceHome)
+    const input = await editName()
+    await fireEvent.input(input, { target: { value: "Jordan" } })
+    // Submit from the focused field as Enter does in the browser.
+    expect(input).toHaveFocus()
+    await fireEvent.submit(input.closest("form")!)
+    expect(input).toBeDisabled()
+    location.hash = "#help"
+    const link = await screen.findByRole("link", {
+      name: "Review and moderate comments",
+    })
+    link.focus()
+    if (status === 204) {
+      late.resolve(new Response(null, { status }))
+      await screen.findByText("Jordan")
+    } else {
+      const reason = "Please choose another display name."
+      late.resolve(Response.json(reason, { status }))
+      await screen.findByText(reason)
+      expect(input).toBeEnabled()
+    }
+    expect(link).toHaveFocus()
+  }
+)
 
 test("drops a pending name edit when the verified owner changes", async () => {
   const late = Promise.withResolvers<Response>()

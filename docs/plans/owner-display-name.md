@@ -31,6 +31,6 @@ Let operators see who is signed in, which name readers see and what role the ser
 
 ## Verification
 
-**C1–C2b** The role and edit cases failed before their respective changes. All 52 Home component tests passed after implementation, including a delayed save after a viewer change, loss of privilege and denied-session sign-out.
+**C1–C2b** The role and edit cases failed before their respective changes. Independent review found that a delayed save could pull keyboard focus away from Help. Two regression tests reproduced this on success and moderated rejection. All 54 Home component tests passed after correction, including a delayed save after a viewer change, loss of privilege and denied-session sign-out.
 
 **T1** Chromium 158, a local HTTPS production build, compiled Functions and isolated MongoDB 8.2.1 verified the initial owner name, cancellation with no write, keyboard use and recovery from both local validation and a moderated rejection. The accepted update sent only the encoded name and returned 204. The verified name survived reload and fresh sign-in and prefilled the next edit. All other stored account properties were unchanged. Checked 320, 390 and 1280 CSS pixels, including a 100-character unbroken name at 320. See the implementation PR for V1 results. V2 and R1 await acceptance.
