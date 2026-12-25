@@ -279,6 +279,14 @@ Changes to your list or settings happen outside Git. If you set `SIMPLE_COMMENT_
 
 In the usual setup, open the comment service project and choose **Deploys → Trigger deploy → Deploy project**. Open the new production deploy. Check that it started after your upload and settings changes, then wait for **Published**. Confirm that this is the deploy serving your usual service address.
 
+<img src="images/moderation/netlify-project.jpg" width="444" alt="Deploys for simple-comment-install-rehearsal shows the service address, simple-comment-install-rehearsal.netlify.app, below the project name.">
+
+_In **Deploys**, match the address below the project name to your comment service._
+
+<img src="images/moderation/netlify-published.jpg" width="522" alt="The production deploy for the same project is marked Published and shows a start time of 6:54 PM.">
+
+_This deploy started at 6:54 PM. **Published** tells you it went live. The [deploy log](#check-the-deploy-log) tells you whether it found the file._
+
 A build can succeed without a list. [Test the phrase on your website](#test-your-terms-on-your-website) to see whether the new list is working.
 
 ### Change or turn off the list
@@ -392,6 +400,10 @@ Finally, [check the public files](#how-the-private-file-reaches-the-service) for
 | No active terms found in moderation-terms.txt.               | The file contained no terms. If you expected a list, add a term, validate and upload the complete file again.                            |
 | Optional moderation-terms.txt file not found.                | Netlify can publish without this file. Check the project, upload and settings below.                                                     |
 | The moderation terms file must be readable UTF-8 plain text. | The previous build stayed live. Save the file as UTF-8 plain text, validate and upload it again.                                         |
+
+<img src="images/moderation/netlify-no-list.jpg" width="450" alt="The validator reports “Optional moderation-terms.txt file not found.”">
+
+_This build went live without a list because the file is optional. Links still need review._
 
 If there’s no validation message, check the first build error. A missing token or failed download can stop the build before validation. Check the settings below if the log mentions fetching or updating the private file.
 
