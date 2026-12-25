@@ -15,8 +15,8 @@ Rendall approved this [combined plan and executable checklist](https://github.co
 ## Behavior · Edit and verify held comments
 
 - [x] **C1** `[discussion]` Update `canEdit` in `CommentDisplay.svelte`. Use controlled creation times in `DiscussionDisplay.moderation.test.ts` to verify A1 and A3, including the two-hour boundary, a next-day unpublish, changes of viewer and a return to publication.
-- [ ] **T1** `[integration]` Reuse backend authorship, publication and stale-review tests. Verify both hold types past two hours, a still-triggering and a clean edit, public visibility, reason preservation, explicit publication and reload in the widget and Home discussions. Include a privileged author on the combined #567 candidate. Verify A1–A3.
-- [ ] **C2** `[guidance]` Give #538 and #555 the verified labels, original clock and editing outcomes. Verify A1–A3 against the rendered controls.
+- [x] **T1** `[integration]` Reuse backend authorship, publication and stale-review tests. Verify both hold types past two hours, a still-triggering and a clean edit, public visibility, reason preservation, explicit publication and reload in the widget and Home discussions. Include a privileged author on the combined #567 candidate. Verify A1–A3.
+- [x] **C2** `[guidance]` Give #538 and #555 the verified labels, original clock and editing outcomes. Verify A1–A3 against the rendered controls.
 
 ## Mechanical · Review and acceptance
 
@@ -29,3 +29,9 @@ Rendall approved this [combined plan and executable checklist](https://github.co
 **C1** All 30 original moderation component tests passed on `56e413a`. With the expanded tests, the original component failed three cases because Edit was absent on day-old holds. All 33 passed after the change, including the author and reviewer transitions, next-day unpublishing, explicit approval and publication, and the two-hour boundary plus one millisecond for published and legacy comments. Targeted lint, test formatting and frontend type checks passed.
 
 Independent review reproduced an open editor remaining writable when a refresh published an old held row. The regression test failed before correction. The editor now preserves the draft for copying, explains the expired window and prevents submission. All 35 component tests passed. Six Chromium checks covered refreshed automatic and manual holds, cancellation, a forced form submission with no PUT and comments still eligible for editing. This is a UI check after the client receives an updated row. The server continues to enforce authorship without an age limit.
+
+**T1** With Chromium 158, HTTPS, a separate publisher, compiled Functions and isolated MongoDB 8.2.1, a returning guest could edit a 26-hour-old held comment. On master, Edit was missing. A link changed to a matching phrase stayed held with the new reason, then a clean edit published. A comment unpublished the following day retained the manual reason through both kinds of edit until explicit Publish. Stale Approve and Publish returned 409. Verified reader privacy, a denied owner edit of another author, denied guest approval, persistence through reload and the original clock. The 53 backend moderation tests passed unchanged.
+
+In the combined local build with #567, the same checks passed for the external guest. A real owner in Home Discussions also changed a 26-hour-old automatic hold from a term to a link and then to clean text. A manual hold survived both matching and clean edits. Returning to public view removed Edit immediately and after reload.
+
+**C2** [Verified actions and guidance for #538 and #555](https://github.com/rendall/simple-comment/issues/538#issuecomment-8067196623). V1 results belong in the PR. V2 and R1 await acceptance.
