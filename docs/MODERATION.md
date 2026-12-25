@@ -405,6 +405,10 @@ Finally, [check the public files](#how-the-private-file-reaches-the-service) for
 
 _This build went live without a list because the file is optional. Links still need review._
 
+<img src="images/moderation/netlify-validated.jpg" width="450" alt="The validator now reports “✔ Moderation terms validated successfully.”">
+
+_After the upload, the next build found at least one active term. [Post a fresh comment](#test-your-terms-on-your-website) to check that your phrase works._
+
 If there’s no validation message, check the first build error. A missing token or failed download can stop the build before validation. Check the settings below if the log mentions fetching or updating the private file.
 
 ### Check the uploaded file and settings
