@@ -1,9 +1,15 @@
 # Moderating your community
 
-Moderating means deciding which comments to publish and which to take down. As the owner of your Simple Comment installation, you can do both.
+Moderation is how you establish and maintain the standards of your community.
+
+As the owner of your Simple Comment installation, you’re also its moderator. You decide what’s appropriate for your community and how you want people to treat one another.
+
+Simple Comment provides two ways to moderate comments.
 
 - **Manual moderation** lets you take a published comment out of public view. You can give the author a chance to revise it or remove it permanently.
-- **Automatic moderation** gives you a chance to read a comment before other people see it. Simple Comment saves comments containing links and holds them for review. You can also ask it to hold comments containing particular words or phrases.
+- **Automatic moderation** gives you a chance to review certain comments before other people see them. Simple Comment automatically holds comments containing links. You can also specify words and phrases that warrant a closer look.
+
+You can start moderating as soon as you install Simple Comment. You don’t need to configure anything first.
 
 [Set up your private terms list](#configure-the-private-terms-list) · [Test your terms](#test-your-terms-on-your-website) · [Troubleshooting](#troubleshooting)
 
