@@ -15,3 +15,7 @@ Rendall approved the [plan](https://github.com/rendall/simple-comment/issues/567
 - **A3** Verify guidance and send the observed labels and steps to #538 and #555. Test the interaction with #568 on the combined candidate, keeping separate PRs and acceptance records.
 
 **Delivery** — Independent review, full local and GitHub checks, widget isolation and budgets. Hold for maintainer and PM acceptance on an authorized staging candidate, including the hosted private-term and privacy checks under #400. No shared configuration changes or promotion without coordination. Keep the plan and subsequent checklist active until acceptance, then archive together with decisions, evidence and deferrals and repair links.
+
+## Acceptance and closeout
+
+On 26 December 2026, Rendall confirmed product acceptance. Nora reviewed the evidence and recorded the [release decision](https://github.com/rendall/simple-comment/pull/575#issuecomment-8081009930). [PR #575](https://github.com/rendall/simple-comment/pull/575) records the engineering results and independent review. The [hosted rehearsal](https://github.com/rendall/simple-comment/issues/581#issuecomment-8076212857) verified private-list activation and public asset privacy.

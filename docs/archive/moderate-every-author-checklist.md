@@ -15,9 +15,9 @@ Rendall approved the [#567 plan](https://github.com/rendall/simple-comment/issue
 
 ## Mechanical · Verify and hold for acceptance
 
-- [ ] **V1** `[engineering]` Verify A1–A3 through full local CI, widget isolation and budgets, independent review and GitHub checks. Record evidence and limits in a separate, unmerged #567 PR.
-- [ ] **V2** `[acceptance]` Rendall and Nora confirm A1–A3 on a coordinated staging candidate. Complete the outstanding hosted private-term and privacy checks under #400, reusing verified evidence. Check that the private fixture is absent from public assets and bundles. Record #567 and #568 acceptance separately.
-- [ ] **R1** `[governance]` After acceptance, archive the approved plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark complete in the archived copy.
+- [x] **V1** `[engineering]` Verify A1–A3 through full local CI, widget isolation and budgets, independent review and GitHub checks. Record evidence and limits in a separate, unmerged #567 PR.
+- [x] **V2** `[acceptance]` Rendall and Nora confirm A1–A3 on a coordinated staging candidate. Complete the outstanding hosted private-term and privacy checks under #400, reusing verified evidence. Check that the private fixture is absent from public assets and bundles. Record #567 and #568 acceptance separately.
+- [x] **R1** `[governance]` After acceptance, archive the approved plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark complete in the archived copy.
 
 ## Verification
 
@@ -27,4 +27,8 @@ Rendall approved the [#567 plan](https://github.com/rendall/simple-comment/issue
 
 **T2** With #568 applied locally, an owner could edit a 26-hour-old hold. A matching edit changed the automatic reason, a clean edit published and a manual hold retained its reason through both kinds of edit. Only explicit Publish restored a manually held comment. Returning to public view removed Edit. The external guest, privacy, denied writes and stale-review cases passed as well. [#567 evidence](https://github.com/rendall/simple-comment/issues/567#issuecomment-8067211689) · [#568 evidence](https://github.com/rendall/simple-comment/issues/568#issuecomment-8067212185).
 
-**C2** Checked the rendered Home links and instructions against both journeys. [Verified labels and steps for #538 and #555](https://github.com/rendall/simple-comment/issues/538#issuecomment-8067196623). V1 results belong in the PR. V2 and R1 await acceptance.
+**C2** Checked the rendered Home links and instructions against both journeys. [Verified labels and steps for #538 and #555](https://github.com/rendall/simple-comment/issues/538#issuecomment-8067196623). V1 results belong in the PR.
+
+## Acceptance and closeout
+
+On 26 December 2026, Rendall confirmed product acceptance. Nora reviewed the evidence and recorded the [release decision](https://github.com/rendall/simple-comment/pull/575#issuecomment-8081009930). [PR #575](https://github.com/rendall/simple-comment/pull/575) records the engineering results and independent review. The [hosted rehearsal](https://github.com/rendall/simple-comment/issues/581#issuecomment-8076212857) verified private-list activation and public asset privacy.

@@ -332,11 +332,11 @@
   })
 
   $: {
-    // Can edit for two hours
+    // Publication never restarts the two-hour window.
     canEdit = (comment: Comment): boolean =>
       currentUser &&
       currentUser?.id === comment.user?.id &&
-      new Date().valueOf() - new Date(comment.dateCreated).valueOf() <= 7200000
+      (comment.isApproved === false || Date.now() - new Date(comment.dateCreated).valueOf() <= 7200000)
     canDelete = (comment: Comment): boolean =>
       Boolean(currentUser && (currentUser.isModerator || currentUser.id === comment.user?.id))
   }
@@ -462,6 +462,7 @@
           autofocus={isRoot ? true : false}
           commentId={comment.id}
           commentText={comment.text}
+          expired={!canEdit(comment)}
           onCancel={onCancelEditClick}
           {onCommentUpdated}
         />
