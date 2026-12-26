@@ -24,9 +24,9 @@ Give new Netlify installations the API address already supported by Service Home
 
 ### Mechanical · Review and acceptance
 
-- [ ] **V1** `[engineering]` Verify local CI, independent review, widget isolation, budgets and PR checks. Record evidence and remaining limits for A1–A3 in the PR.
-- [ ] **V2** `[acceptance]` Maintainer and PM verify the new setup on an authorized candidate under #535 before release. Reuse unchanged #534 results. A1–A3.
-- [ ] **R1** `[governance]` After acceptance, archive this combined plan and checklist in `docs/archive/`, preserve decisions, evidence and deferrals, repair links and mark complete there.
+- [x] **V1** `[engineering]` Verify local CI, independent review, widget isolation, budgets and PR checks. Record evidence and remaining limits for A1–A3 in the PR.
+- [x] **V2** `[acceptance]` Maintainer and PM verify the new setup on an authorized candidate under #535 before release. Reuse unchanged #534 results. A1–A3.
+- [x] **R1** `[governance]` After acceptance, archive this combined plan and checklist in `docs/archive/`, preserve decisions, evidence and deferrals, repair links and mark complete there.
 
 ## Verification
 
@@ -34,4 +34,8 @@ Give new Netlify installations the API address already supported by Service Home
 
 **C2** Chromium 158 showed the automatic address in the preview and clipboard with nine settings and three secrets masked in the screenshot. All three hosted examples matched the Assistant’s API address, origins and cookie mode. Checked the override and rollback links and confirmed the local proxy examples remain unchanged.
 
-**T1** The isolated HTTPS session fixture built once with the API value parsed from a nine-setting Assistant export. It also used the exported origins and cookie mode. Chromium 158, local Functions and MongoDB 8.2.1 verified Home posting, reload and approval, same-site sign-in and logout, and unrelated-site guest and member posts across reloads. All API traffic reached the selected service. Both denied writes returned 403 and saved nothing. The 49 routing tests passed, including missing and explicit settings and custom paths. [Hosted routing evidence](https://github.com/rendall/simple-comment/issues/534#issuecomment-7813031491) still applies to the unchanged resolver. See the implementation PR for V1 results. V2 and R1 await acceptance.
+**T1** The isolated HTTPS session fixture built once with the API value parsed from a nine-setting Assistant export. It also used the exported origins and cookie mode. Chromium 158, local Functions and MongoDB 8.2.1 verified Home posting, reload and approval, same-site sign-in and logout, and unrelated-site guest and member posts across reloads. All API traffic reached the selected service. Both denied writes returned 403 and saved nothing. The 49 routing tests passed, including missing and explicit settings and custom paths. [Hosted routing evidence](https://github.com/rendall/simple-comment/issues/534#issuecomment-7813031491) still applies to the unchanged resolver. See the implementation PR for V1 results.
+
+## Acceptance and closeout
+
+On 26 December 2026, Rendall confirmed product acceptance. Nora reviewed the evidence and recorded the [release decision](https://github.com/rendall/simple-comment/pull/570#issuecomment-8081010188). [PR #570](https://github.com/rendall/simple-comment/pull/570) records the engineering results and independent review.
