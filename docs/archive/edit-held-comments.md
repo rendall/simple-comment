@@ -20,9 +20,9 @@ Rendall approved this [combined plan and executable checklist](https://github.co
 
 ## Mechanical · Review and acceptance
 
-- [ ] **V1** `[engineering]` Verify local CI, widget budgets and isolation, independent review and PR checks for A1–A3. Record evidence and limits in the PR.
-- [ ] **V2** `[acceptance]` Maintainer and PM confirm the held-to-published transitions and author boundaries on an authorized staging candidate. Reuse #567 acceptance where applicable.
-- [ ] **R1** `[governance]` After acceptance, archive this combined document in `docs/archive/`, preserve decisions, evidence and deferrals, repair links and mark complete there.
+- [x] **V1** `[engineering]` Verify local CI, widget budgets and isolation, independent review and PR checks for A1–A3. Record evidence and limits in the PR.
+- [x] **V2** `[acceptance]` Maintainer and PM confirm the held-to-published transitions and author boundaries on an authorized staging candidate. Reuse #567 acceptance where applicable.
+- [x] **R1** `[governance]` After acceptance, archive this combined document in `docs/archive/`, preserve decisions, evidence and deferrals, repair links and mark complete there.
 
 ## Verification
 
@@ -34,4 +34,8 @@ Independent review reproduced an open editor remaining writable when a refresh p
 
 In the combined local build with #567, the same checks passed for the external guest. A real owner in Home Discussions also changed a 26-hour-old automatic hold from a term to a link and then to clean text. A manual hold survived both matching and clean edits. Returning to public view removed Edit immediately and after reload.
 
-**C2** [Verified actions and guidance for #538 and #555](https://github.com/rendall/simple-comment/issues/538#issuecomment-8067196623). V1 results belong in the PR. V2 and R1 await acceptance.
+**C2** [Verified actions and guidance for #538 and #555](https://github.com/rendall/simple-comment/issues/538#issuecomment-8067196623). V1 results belong in the PR.
+
+## Acceptance and closeout
+
+On 26 December 2026, Rendall confirmed product acceptance. Nora reviewed the evidence and recorded the [release decision](https://github.com/rendall/simple-comment/pull/574#issuecomment-8081009691). [PR #574](https://github.com/rendall/simple-comment/pull/574) records the engineering results and independent review. The age boundary is covered by the [controlled-time and 26-hour tests](https://github.com/rendall/simple-comment/issues/568#issuecomment-8067212185).
