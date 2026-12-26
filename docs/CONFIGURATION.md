@@ -79,7 +79,7 @@ SIMPLE_COMMENT_MODERATOR_ID=site-owner
 SIMPLE_COMMENT_MODERATOR_PASSWORD=YOUR_NEW_OWNER_PASSWORD
 SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL=owner@example.com
 ALLOW_ORIGIN=https://comments.example.com
-SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+SIMPLE_COMMENT_API_URL=*/.netlify/functions
 PARTITIONED_COOKIES=false
 ```
 
@@ -135,13 +135,15 @@ The **server site** runs your comment service. A **client site** displays its di
 
 #### Choose an API address
 
-Set `SIMPLE_COMMENT_API_URL` at build time. Keep your existing value on upgrade if it routes requests correctly.
+The Installation Assistant supplies `SIMPLE_COMMENT_API_URL=*/.netlify/functions` for new Netlify installations. Set the address before building. Without it, Service Home and the widget cannot contact the API. If you use a proxy or a separate API host, change that line before importing your settings.
 
 | Value | Where requests go |
 | --- | --- |
 | `*/.netlify/functions` | Each deployment serves its own API. The widget uses the final origin of its entry module. Service Home independently uses its page origin. |
 | `/.netlify/functions` | The site displaying the page serves or proxies the API. A script loaded from another site still calls the page’s site. |
 | `https://comments.example.com/.netlify/functions` | Both applications call this exact API base, even if a CDN or mirror serves the script. |
+
+**Existing installations** keep their API address on upgrade. To switch to automatic routing, save the current value of `SIMPLE_COMMENT_API_URL`, [change only that setting](#add-or-change-individual-settings) to `*/.netlify/functions` and [redeploy](#apply-your-changes). To roll back, restore the previous value and any asset links you changed, then redeploy and check the destination again.
 
 **To switch between deployments**, build both with the same automatic setting. Quote the star in a shell so it cannot expand to filenames.
 
@@ -153,13 +155,13 @@ Open **Connect your website** at the permanent HTTPS service address. Use the ex
 
 The star selects one origin. It grants no permissions. Authorize the publisher separately in [allowed origins](#allowed-origins-and-new-discussions) and check any page restrictions. Automatic mode requires HTTPS except for local HTTP development on localhost or loopback. Supply a nonempty path with single separators and no trailing slash, whitespace, query, fragment, backslash, dot segments or encoded routing delimiters. Bare `*`, `*/`, `auto` and `auto:/path` are invalid.
 
-**Custom routes** must already work. For example, `*/api/v1` requires the host to serve `/api/v1/verify` and nested actions such as `/api/v1/comment/{id}/approve`. An internal rewrite can map the public prefix to the path depth the Functions expect. An HTTP redirect, even to add a slash on the same host, fails in automatic mode. Explicit addresses retain their existing redirect behavior. To roll back, restore the previous build value and asset links, rebuild and verify the destination again.
+**Custom routes** must already work. For example, `*/api/v1` requires the host to serve `/api/v1/verify` and nested actions such as `/api/v1/comment/{id}/approve`. An internal rewrite can map the public prefix to the path depth the Functions expect. An HTTP redirect, even to add a slash on the same host, fails in automatic mode. Explicit addresses retain their existing redirect behavior.
 
 For example, to serve a client website at a sibling subdomain:
 
 ```dotenv
 ALLOW_ORIGIN=https://comments.example.com,https://blog.example.com
-SIMPLE_COMMENT_API_URL=https://comments.example.com/.netlify/functions
+SIMPLE_COMMENT_API_URL=*/.netlify/functions
 PARTITIONED_COOKIES=false
 ```
 
@@ -167,7 +169,7 @@ For two independent Netlify projects:
 
 ```dotenv
 ALLOW_ORIGIN=https://my-comments.netlify.app,https://my-blog.netlify.app
-SIMPLE_COMMENT_API_URL=https://my-comments.netlify.app/.netlify/functions
+SIMPLE_COMMENT_API_URL=*/.netlify/functions
 PARTITIONED_COOKIES=true
 ```
 
@@ -185,7 +187,7 @@ ALLOW_ORIGIN=https://blog.example.org
 
 The installer lists exact origins. Separate entries with commas. Surrounding spaces are ignored. Use the browser’s lowercase HTTP or HTTPS origin, including any nondefault port (1–65535). Omit default ports, trailing slashes, credentials, paths, queries and fragments. Use ASCII domain spelling, including punycode for international names. Invalid entries grant no access. IP literals, localhost, single-label and trailing-dot names are exact-only.
 
-The API recognizes its own origin independently. For a deployment serving only its own pages, define `ALLOW_ORIGIN=` and use `SIMPLE_COMMENT_API_URL=/.netlify/functions`. An empty origin list authorizes no external clients. The key must still be present in Functions. Check that the host preserves the empty value.
+The API recognizes its own origin independently. For a deployment serving only its own pages, you can define `ALLOW_ORIGIN=` without changing the automatic API address. An empty origin list authorizes no external clients. The key must still be present in Functions. Check that the host preserves the empty value.
 
 **Authorize a family of sites only if you control every matching host and its code.** To trust the blog and a group of review sites, set the following manually.
 

@@ -102,6 +102,8 @@ Select **Continue to Connect**. The Assistant checks the format. The production 
 
 You’ll move two different things out of the Assistant. **Copy settings** contains secrets for Netlify. **Copy embed snippet** contains public HTML for your website. Keep them separate.
 
+Keep `SIMPLE_COMMENT_API_URL=*/.netlify/functions` for a standard installation. The `*` lets the widget find the API on the service that supplies its script. If you host the API separately, [choose a different address](CONFIGURATION.md#choose-an-api-address).
+
 ![Settings preview with the owner password, signing key and completed database address masked](images/installation/assistant-preview.jpg)
 
 #### Save a private copy
