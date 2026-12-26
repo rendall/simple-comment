@@ -1,5 +1,9 @@
 # Held comment query for Service Home
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The [accepted evidence](https://github.com/rendall/simple-comment/pull/533#issuecomment-7966730384) includes the engineering checks for moderator-only permissions, automatic holds and pagination. The owner walkthrough did not independently exercise those cases.
+
 [Issue #526](https://github.com/rendall/simple-comment/issues/526) · [Service Home #530](https://github.com/rendall/simple-comment/issues/530)
 
 The integration lead reviewed and approved the plan first, then the separate checklist, under delegated management of the feature branch. Final maintainer acceptance remains open.
@@ -25,7 +29,7 @@ Acceptance follows #526 AC1–AC7. Exercise filters, permissions, privacy, neste
 
 ### Mechanical — after acceptance
 
-- [ ] H4 [governance] After maintainer acceptance, archive this plan and checklist in docs/archive, retain evidence, exceptions and deferrals, repair links, and mark this item complete in the archived copy.
+- [x] H4 [governance] After maintainer acceptance, archive this plan and checklist in docs/archive, retain evidence, exceptions and deferrals, repair links, and mark this item complete in the archived copy.
 
 ## Verification evidence
 
@@ -37,11 +41,11 @@ All three changed database setup cases passed. Two wider runs each had a failure
 
 A disposable database held 100 topics and 10,000 comments. Every hundredth comment was held, with every fifth hold manual. The oldest-first query used a 25-item page plus one lookahead. MongoDB’s `aggregate(heldPipeline(...)).explain("executionStats")` reported these document counts at the initial cursor stage.
 
-| Comments indexes | Automatic | Manual | All | Separate sort |
-| --- | ---: | ---: | ---: | --- |
-| Existing ID and parent ID | 10,000 | 10,000 | 10,000 | Yes |
-| Add `isApproved` | 100 | 100 | 100 | Yes |
-| Also test `isApproved, dateCreated, id` | 33 | 100 | 26 | No |
+| Comments indexes                        | Automatic | Manual |    All | Separate sort |
+| --------------------------------------- | --------: | -----: | -----: | ------------- |
+| Existing ID and parent ID               |    10,000 | 10,000 | 10,000 | Yes           |
+| Add `isApproved`                        |       100 |    100 |    100 | Yes           |
+| Also test `isApproved, dateCreated, id` |        33 |    100 |     26 | No            |
 
 Automatic and combined queries returned 26 rows each, and manual returned 20. The limit precedes both lookups. The author lookup used the existing user ID index.
 

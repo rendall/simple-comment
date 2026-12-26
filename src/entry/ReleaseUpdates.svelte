@@ -12,6 +12,7 @@
   } from "./release-updates"
 
   export let canCheck = false
+  export let section = ""
 
   const installed = installedRelease(version, marker)
   const guide =
@@ -21,6 +22,7 @@
   const hiddenHere = new Set<string>()
   let mounted = false
   let active: AbortController | undefined
+  let feedbackSection: string | undefined
   let notice: Release | undefined
   let message = ""
   let button: HTMLButtonElement
@@ -28,6 +30,7 @@
   const clear = () => {
     active?.abort()
     active = undefined
+    feedbackSection = undefined
     notice = undefined
     message = ""
   }
@@ -36,7 +39,10 @@
     clear()
     const request = new AbortController()
     active = request
-    if (manual) message = "Checking for updates…"
+    if (manual) {
+      feedbackSection = section
+      message = "Checking for updates…"
+    }
     const timeout = setTimeout(() => request.abort(), 5000)
     try {
       const latest = await latestRelease(manual, request.signal)
@@ -48,10 +54,14 @@
           notice = latest
         message = ""
       } else if (manual) {
-        if (!latest) message = "No stable release is listed yet."
-        else if (!installed)
-          message = `The latest stable version is ${latest.version}. This development build cannot be compared.`
-        else if (installed.version === latest.version)
+        if (!latest || !installed) {
+          const status = latest
+            ? `The latest stable release is ${latest.version}.`
+            : "No stable release has been published yet."
+          message = installed
+            ? status
+            : `${status} This check can’t compare development builds.`
+        } else if (installed.version === latest.version)
           message = "Your version matches the latest stable release."
         else
           message = `Your version is ahead of the published version ${latest.version}.`
@@ -67,6 +77,7 @@
   const hide = () => {
     if (!notice) return
     hiddenHere.add(notice.series)
+    feedbackSection = section
     message = dismiss(notice)
       ? "We’ll notify you again when a new minor or major version is available."
       : "Notice hidden for this visit. Your browser couldn’t save the preference."
@@ -78,6 +89,9 @@
     mounted = true
     return clear
   })
+
+  // Only a manual check or dismissal belongs to a particular section.
+  $: if (feedbackSection !== undefined && feedbackSection !== section) clear()
 
   $: if (mounted) {
     if (canCheck) void check(false)

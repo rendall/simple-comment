@@ -401,7 +401,10 @@
   <a href="https://simplecomment.org/"
     >Simple Comment website <Launch size={16} /></a
   >
-  <ReleaseUpdates canCheck={administrator && established && !logoutFailed} />
+  <ReleaseUpdates
+    canCheck={administrator && established && !logoutFailed}
+    section={page?.hash ?? ""}
+  />
 </footer>
 
 <style>

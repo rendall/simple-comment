@@ -1,5 +1,9 @@
 # F31 · Create a discussion from its title
 
+**Archived · 23 December 2026.** [Service Home release and verification](https://github.com/rendall/simple-comment/issues/530#issuecomment-7989069579) · [#533 merged at `5bf8a70`](https://github.com/rendall/simple-comment/commit/5bf8a70a750301d5e2bf013cfed03fbc0d58a91a)
+
+The maintainer and PM [accepted F31](https://github.com/rendall/simple-comment/issues/530#issuecomment-7988919628) at `f97d03d`. The [hosted walkthrough](https://github.com/rendall/simple-comment/issues/530#issuecomment-7988442678) verified two distinct records from one title, the original unchanged, and the second identifier in setup and on the clipboard. [#556](https://github.com/rendall/simple-comment/issues/556) retains the engineering evidence. Page association remains separate.
+
 [#556](https://github.com/rendall/simple-comment/issues/556) · [#533 at `9bb18d8`](https://github.com/rendall/simple-comment/commit/9bb18d8b827391b99032c53c31ad2c6262ff9cc7) · [#530 findings](https://github.com/rendall/simple-comment/issues/530#issuecomment-7957948751)
 
 **[Combined plan and checklist approved by the maintainer on 22 December 2026.](https://github.com/rendall/simple-comment/issues/556#issuecomment-7966092068)**
@@ -12,13 +16,13 @@ Limit changes to the Home form, affected tests and [creation guide](../create-di
 
 ## Acceptance criteria and decisions
 
-| ID | Observable outcome |
-|---|---|
-| AC1 | **Discussion title** is the only creation field. Focus it on opening. Reject blank input locally. Trim outer whitespace as today and preserve the title, including case, punctuation and Unicode, across attempts. Keep existing role guards. |
+| ID  | Observable outcome                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC1 | **Discussion title** is the only creation field. Focus it on opening. Reject blank input locally. Trim outer whitespace as today and preserve the title, including case, punctuation and Unicode, across attempts. Keep existing role guards.                                                                                                                                                                                                   |
 | AC2 | Call `toSlug(title)` from `src/apiClient.ts` with the title. Never use the Home URL. **Spring Festival 2027** gives `spring-festival-2027`. For an empty result or more than 95 characters, use a suffixed fallback such as `discussion-k7m2`. Reserving five characters for a hyphen and four lowercase letters or digits keeps generated IDs within [search’s 100-character limit](../topic-browser.md). This sets no new API or title limit. |
-| AC3 | Send an unlocked `POST /topic?manual=true` without a lookup. Only that endpoint’s HTTP 409 confirms a duplicate. Automatically try the same base with a fresh suffix, e.g. `spring-festival-2027-k7m2`. Stop after three POSTs total and explain exhaustion. Never open or change a conflicting discussion. |
-| AC4 | Prevent duplicate submission throughout. Stop on every other failure. Retain the title and safe feedback while authorized. A lost response can mask a successful write, so advise checking Discussions before resubmitting. Recheck access on 401/403. Ignore late results and stop retries on departure, account change or access loss. |
-| AC5 | Only a confirmed 201 opens the submitted ID for that attempt. Immediate setup, listing controls, **Copy identifier** and **Use on website** all use that ID. A configured widget reads the prepared topic without creating another. |
+| AC3 | Send an unlocked `POST /topic?manual=true` without a lookup. Only that endpoint’s HTTP 409 confirms a duplicate. Automatically try the same base with a fresh suffix, e.g. `spring-festival-2027-k7m2`. Stop after three POSTs total and explain exhaustion. Never open or change a conflicting discussion.                                                                                                                                     |
+| AC4 | Prevent duplicate submission throughout. Stop on every other failure. Retain the title and safe feedback while authorized. A lost response can mask a successful write, so advise checking Discussions before resubmitting. Recheck access on 401/403. Ignore late results and stop retries on departure, account change or access loss.                                                                                                        |
+| AC5 | Only a confirmed 201 opens the submitted ID for that attempt. Immediate setup, listing controls, **Copy identifier** and **Use on website** all use that ID. A configured widget reads the prepared topic without creating another.                                                                                                                                                                                                             |
 
 ## Executable checklist
 
@@ -41,9 +45,9 @@ Limit changes to the Home form, affected tests and [creation guide](../create-di
 
 ### Verify and hand off · mechanical · V1, V2, G1
 
-- [x] V1 [engineering] Reuse [#529 evidence](service-home-529.md#verification-on-17-december-2026) and [Part B evidence](../archive/service-home-navigation.md#engineering-evidence). Run `yarn run ci:local` before PR. Compare matched Home and widget builds, confirm bundle separation and enforce [unchanged temporary budgets](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533). Record independent review and results on #556. AC1–AC5.
-- [ ] V2 [acceptance] Keep work based on #533. Hold build-triggering pushes and PR activity for the coordinated batch. Preserve [staging at `9bb18d8`](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669). At the next promotion, record focused maintainer/PM acceptance on #556. Keep #533 open for performance and release decisions. AC1–AC5.
-- [ ] G1 [governance] After acceptance, archive this combined document in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark complete only in the archived copy.
+- [x] V1 [engineering] Reuse [#529 evidence](service-home-529.md#verification-on-17-december-2026) and [Part B evidence](service-home-navigation.md#engineering-evidence). Run `yarn run ci:local` before PR. Compare matched Home and widget builds, confirm bundle separation and enforce [unchanged temporary budgets](../PERFORMANCE.md#temporary-exception-for-service-home-refinements-on-533). Record independent review and results on #556. AC1–AC5.
+- [x] V2 [acceptance] Keep work based on #533. Hold build-triggering pushes and PR activity for the coordinated batch. Preserve [staging at `9bb18d8`](https://github.com/rendall/simple-comment/pull/533#issuecomment-7951227669). At the next promotion, record focused maintainer/PM acceptance on #556. Keep #533 open for performance and release decisions. AC1–AC5.
+- [x] G1 [governance] After acceptance, archive this combined document in `docs/archive/`. Preserve decisions, evidence and deferrals, repair links and mark complete only in the archived copy.
 
 ## Focused evidence · 22 December 2026
 

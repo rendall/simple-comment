@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import {
   copyFileSync,
   cpSync,
@@ -69,8 +69,12 @@ const createFixture = t => {
   return root
 }
 
-const run = (root, settings) => {
-  const result = spawnSync(process.execPath, ["scripts/build-netlify.mjs"], {
+const run = (
+  root,
+  settings,
+  [program, ...args] = [process.execPath, "scripts/build-netlify.mjs"]
+) => {
+  const result = spawnSync(program, args, {
     cwd: root,
     encoding: "utf8",
     env: {
@@ -280,3 +284,69 @@ for (const [index, step] of ["test:environment", "setup:database"].entries()) {
     )
   })
 }
+
+test("the Netlify command adds the marker only after either build path succeeds", t => {
+  const root = createFixture(t)
+  for (const name of [
+    "classify-markdown-changes",
+    "netlify-release",
+    "write-netlify-release-marker",
+  ]) {
+    copyFileSync(
+      new URL(`./${name}.mjs`, import.meta.url),
+      join(root, "scripts", name + ".mjs")
+    )
+  }
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim()
+  git("init", "-q", "-b", "master")
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=fixture@example.test",
+    "commit",
+    "-qm",
+    "fixture",
+    "--allow-empty"
+  )
+  const sha = git("rev-parse", "HEAD")
+  const marker = join(root, "dist/.well-known/simple-comment-release.json")
+  const command =
+    "node scripts/build-netlify.mjs && node scripts/write-netlify-release-marker.mjs"
+  assert.ok(
+    readFileSync(new URL("../netlify.toml", import.meta.url), "utf8").includes(
+      `command = "${command}"`
+    )
+  )
+  const build = settings =>
+    run(
+      root,
+      {
+        ...production,
+        SITE_NAME: "fixture",
+        BRANCH: "master",
+        COMMIT_REF: sha,
+        SIMPLE_COMMENT_SKIP_MARKDOWN_BUILDS: "observe",
+        ...settings,
+      },
+      ["sh", "-c", command]
+    )
+  assert.equal(
+    build({ ...databaseSettings, SC425_FAIL_STEP: "build" }).status,
+    23
+  )
+  assert.equal(existsSync(marker), false)
+  for (const settings of [databaseSettings, {}]) {
+    const result = build(settings)
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(JSON.parse(readFileSync(marker)), {
+      site: "fixture",
+      context: "production",
+      branch: "master",
+      sha,
+    })
+    rmSync(marker)
+  }
+  assert.equal(existsSync(join(root, "dist/index.html")), true)
+})
