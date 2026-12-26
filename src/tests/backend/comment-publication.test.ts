@@ -25,7 +25,7 @@ afterEach(() => {
 test("holds for a link emitted by the parser even if the raw detector is negative", () => {
   const tokens = markdown.parseCommentMarkdown("https://example.test")
   jest.spyOn(markdown, "parseCommentMarkdown").mockReturnValueOnce(tokens)
-  expect(getCommentPublication("Ordinary words.", false)).toEqual(heldForLink)
+  expect(getCommentPublication("Ordinary words.")).toEqual(heldForLink)
 })
 
 test.each([
@@ -33,15 +33,14 @@ test.each([
   ["This has https://example.org", heldForLink],
   ["This has regular words", approved],
 ])("applies both independent link checks to %s", (source, expected) => {
-  expect(getCommentPublication(source, false)).toEqual(expected)
+  expect(getCommentPublication(source)).toEqual(expected)
 })
 
-test("preserves moderator bypass", () => {
-  const parse = jest.spyOn(markdown, "parseCommentMarkdown")
-  expect(getCommentPublication("idiot https://example.org", true)).toEqual(
-    approved
-  )
-  expect(parse).not.toHaveBeenCalled()
+test("reports both a link and a term in the visible Markdown text", () => {
+  expect(getCommentPublication("id**io**t https://example.org")).toEqual({
+    isApproved: false,
+    heldReason: `${heldForLink.heldReason} ${heldForTerm.heldReason}`,
+  })
 })
 
 test.each([
@@ -56,7 +55,7 @@ test.each([
       throw new Error(source)
     })
 
-    expect(getCommentPublication(source, false)).toEqual(expected)
+    expect(getCommentPublication(source)).toEqual(expected)
     expect(log.mock.calls).toEqual([[markdownFailure]])
   }
 )
@@ -69,7 +68,7 @@ test("preserves the raw link hold when token inspection throws", () => {
       throw new Error("Private token data")
     })
 
-  expect(getCommentPublication("example.org", false)).toEqual(heldForLink)
+  expect(getCommentPublication("example.org")).toEqual(heldForLink)
   expect(log.mock.calls).toEqual([[markdownFailure]])
 })
 
@@ -88,7 +87,7 @@ test.each([
   ["id\\*iot", approved],
   ["**Ordinary words**", approved],
 ])("moderates visible text for %s", (source, expected) => {
-  expect(getCommentPublication(source, false)).toEqual(expected)
+  expect(getCommentPublication(source)).toEqual(expected)
 })
 
 test("preserves a token-only link hold when text extraction throws", () => {
@@ -101,7 +100,7 @@ test("preserves a token-only link hold when text extraction throws", () => {
       throw new Error("Private extracted text")
     })
 
-  expect(getCommentPublication("Ordinary words.", false)).toEqual(heldForLink)
+  expect(getCommentPublication("Ordinary words.")).toEqual(heldForLink)
   expect(log.mock.calls).toEqual([[markdownFailure]])
 })
 
@@ -113,6 +112,6 @@ test("still checks visible text when link inspection throws", () => {
       throw new Error("Private token data")
     })
 
-  expect(getCommentPublication("id**io**t", false)).toEqual(heldForTerm)
+  expect(getCommentPublication("id**io**t")).toEqual(heldForTerm)
   expect(log.mock.calls).toEqual([[markdownFailure]])
 })

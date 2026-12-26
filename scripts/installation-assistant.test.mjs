@@ -28,7 +28,7 @@ const freshSettings = {
   SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL: "owner+review@example.test",
   JWT_SECRET: mixedCaseKey,
   ALLOW_ORIGIN: "https://my-comments.example.test",
-  SIMPLE_COMMENT_API_URL: "https://my-comments.example.test/.netlify/functions",
+  SIMPLE_COMMENT_API_URL: "*/.netlify/functions",
   PARTITIONED_COOKIES: "false",
   DATABASE_NAME: "simple-comment-db",
   DB_CONNECTION_STRING: replicaSetUri,
@@ -164,11 +164,11 @@ test("HTTPS origins normalize without introducing a path or origin pattern", () 
     assert.equal(normalizeOrigin(address), "", address)
 })
 
-test("an installer without client sites still gets the canonical absolute API URL", () => {
+test("the automatic API path still requires a valid server site", () => {
   const server = "https://comments.example.org"
   assert.deepEqual(deploymentSettings(server, [], "same-site"), {
     ALLOW_ORIGIN: server,
-    SIMPLE_COMMENT_API_URL: server + "/.netlify/functions",
+    SIMPLE_COMMENT_API_URL: "*/.netlify/functions",
     PARTITIONED_COOKIES: "false",
   })
   const incomplete = deploymentSettings(
@@ -210,7 +210,7 @@ test("the nine-setting export preserves exact origins and the selected mode", ()
         "https://blog.example.org",
         "https://independent.example.net",
       ].join(","),
-      SIMPLE_COMMENT_API_URL: server + "/.netlify/functions",
+      SIMPLE_COMMENT_API_URL: "*/.netlify/functions",
       PARTITIONED_COOKIES: partitioned,
     })
   }
@@ -387,6 +387,17 @@ test("the Assistant validates only the selected entry method and protects the ni
   edit("database-name", "my-community")
   get("continue-to-connect").click()
   assert.equal(get("connect").hidden, false)
+  assert.equal(
+    parse(get("preview-values").textContent).SIMPLE_COMMENT_API_URL,
+    "*/.netlify/functions"
+  )
+  const embed = get("embed-code").textContent
+  assert.ok(
+    embed.includes(freshSettings.ALLOW_ORIGIN + "/js/simple-comment.js")
+  )
+  assert.ok(
+    embed.includes(freshSettings.ALLOW_ORIGIN + "/css/simple-comment-style.css")
+  )
   assert.doesNotMatch(
     get("preview-values").textContent,
     /fixture|mongodb|db_password/
