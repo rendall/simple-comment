@@ -399,7 +399,7 @@
                 <li>Write <code>**bold text**</code> or start a line with <code>&gt; </code> to quote someone. Use <code>- </code> for a list.</li>
                 <li>Post, reply, then edit your comment. Reload to check the saved text. Delete your own test comments when you’re done.</li>
               </ol>
-              <p>To <a href={docs + "/MODERATION.md#verify-a-deployment"}>check automatic holds</a>, post a link such as <code>https://example.org</code>. The checks apply to everyone, including you. When your comment shows <strong>Awaiting moderation</strong>, choose <strong>Moderate</strong>, then <strong>Approve</strong> to publish it.</p>
+              <p>To <a href={docs + "/MODERATION.md#try-it-yourself"}>check automatic holds</a>, post a link such as <code>https://example.org</code>. The checks apply to everyone, including you. When your comment shows <strong>Awaiting moderation</strong>, choose <strong>Moderate</strong>, then <strong>Approve</strong> to publish it.</p>
               <p>To check a visitor’s experience, <a href={installation + "#add-comments-to-your-website"}>try a guest session on your website</a>.</p>
             </details>
             <div class="simple-comment">
