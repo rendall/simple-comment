@@ -765,7 +765,7 @@ export class MongodbService extends AbstractDbService {
       dateCreated: new Date(),
       parentId,
       userId: authUser.id,
-      ...getCommentPublication(text, getUserRole(authUser).isModerator),
+      ...getCommentPublication(text),
     } as Comment
 
     try {
@@ -1061,7 +1061,7 @@ export class MongodbService extends AbstractDbService {
     }
 
     const { isAdmin, isModerator } = getUserRole(authUser)
-    const publication = getCommentPublication(text, isModerator)
+    const publication = getCommentPublication(text)
     const keepManualHold = {
       $and: [
         { $eq: ["$isApproved", false] },

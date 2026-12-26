@@ -24,7 +24,7 @@ export const deploymentSettings = (serverAddress, clientAddresses, mode) => {
     : []
   return {
     ALLOW_ORIGIN: Array.from(origins).join(","),
-    SIMPLE_COMMENT_API_URL: server ? `${server}/.netlify/functions` : "",
+    SIMPLE_COMMENT_API_URL: server ? "*/.netlify/functions" : "",
     PARTITIONED_COOKIES: String(mode === "cross-site"),
   }
 }

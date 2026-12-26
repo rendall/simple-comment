@@ -107,10 +107,10 @@ describe("Private moderation terms", () => {
             "../../lib/comment-publication"
           )
         expect(containsModerationTerm("Paper Crane Guest")).toBe(false)
-        expect(getCommentPublication("Plain comment", false)).toEqual({
+        expect(getCommentPublication("Plain comment")).toEqual({
           isApproved: true,
         })
-        expect(getCommentPublication("Link example.org", false)).toEqual({
+        expect(getCommentPublication("Link example.org")).toEqual({
           isApproved: false,
           heldReason: "This comment contains a link and requires review.",
         })

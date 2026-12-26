@@ -54,12 +54,7 @@ const checkMarkdown = <T>(check: () => T): T | undefined => {
   }
 }
 
-export const getCommentPublication = (
-  text: string,
-  isModerator: boolean
-): PublicationDecision => {
-  if (isModerator) return { isApproved: true }
-
+export const getCommentPublication = (text: string): PublicationDecision => {
   const hasRawLink = containsLink(text)
   const hasRawTerm = containsModerationTerm(text)
   const tokens = checkMarkdown(() => parseCommentMarkdown(text))

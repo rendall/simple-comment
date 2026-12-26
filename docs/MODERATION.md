@@ -18,7 +18,7 @@ You can start moderating as soon as you install Simple Comment. You don’t need
 Post a link and approve it yourself. Automatic checks apply to everyone, including you.
 
 - **On your website**, choose a discussion where a short test is welcome and [sign in as the owner](#on-your-website).
-- **If you haven’t connected your website yet**, [sign in to your comment service](INSTALLATION.md#try-your-comment-service) and choose **Test your installation** in Service Home. Skip steps 2 and 4 until you can check as a visitor on your website.
+- **If you haven’t connected your website yet**, [sign in to your comment service](INSTALLATION.md#try-your-comment-service) and choose **Test your installation** in Service Home. Follow steps 1, 3 and 5 here. Once your website is connected, repeat the whole exercise in a discussion there to see what your visitors see.
 
 **Even the installation test is a real discussion.** By default anyone can read published comments. Posting can trigger [email notifications](NOTIFICATIONS.md), even while a comment is held. Use only harmless text.
 
@@ -83,7 +83,7 @@ Sometimes keeping the text is itself a problem. If someone posts a home address 
 
 You decide what you’re willing to publish. The author decides what they’re willing to say. That’s why only the author has an **Edit** button for their comment. You can explain what would make it possible to publish their words again.
 
-Suppose someone offers to drive neighbours to a festival but includes another person’s phone number. You’d like to keep the offer. If it’s safe to retain the text while the author corrects it, take the comment out of public view.
+Sam has offered to give two people a lift to the festival but has included a neighbour’s phone number in the comment. You’d like to keep the offer. If it’s safe to retain the text while the author corrects it, take the comment out of public view.
 
 1. Select **Moderate → Unpublish**.
 2. In **Reason for unpublishing (required)**, ask for a specific change. Leave the phone number out of your explanation.
@@ -426,9 +426,11 @@ If there’s no validation message, check the first build error. A missing token
 
 ### An innocent comment or name was flagged
 
-1. Read the **Reason**. For a link, look for a web address even without `https://`. **Approve** the comment if the link is welcome.
-2. For a word or phrase, look inside longer words and check the [formatted text](#formatting-and-automatic-holds). Check rejected display names for the same short terms.
-3. If a term catches too much, [replace it with a more specific phrase](#change-or-turn-off-the-list). Review existing holds individually. A person whose name was rejected can try again once the new list is live.
+**Held comment.** Read the full comment and all the reasons for the hold. A web address can trigger a hold even without `https://`. For a word or phrase, look inside longer words and check the [formatted text](#formatting-and-automatic-holds). Choose **Approve** if you’re comfortable publishing the whole comment.
+
+**Rejected display name.** The person sees “Please choose another display name.” There’s no entry in **Review comments** and no **Reason** to inspect. Check whether a short term appears within the name.
+
+If a term catches too much, [replace it with a more specific phrase](#change-or-turn-off-the-list). Review existing holds individually. A person whose name was rejected can try again once the new list is live.
 
 ### Local development reports Unauthorized after uploading
 
