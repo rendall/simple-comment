@@ -1,6 +1,6 @@
 # Pathname discussion selection · #582 checklist
 
-**Plan and checklist approved 27 December 2026. Implementation in progress.**
+**Plan and checklist approved 27 December 2026. Implementation complete. Hosted verification and release pending.**
 
 Mara, Technical Lead · The [approved plan at e2154b3](https://github.com/rendall/simple-comment/blob/e2154b3b0d3bf44f48a91a76c45ae263a38e596f/docs/plans/discussion-pathnames.md) and [#582](https://github.com/rendall/simple-comment/issues/582) govern this work. The [working copy](discussion-pathnames.md) contains the requirement IDs below. Implementation is authorized on the feature branch. Shared configuration changes, live maintenance, deployment and merge remain separate.
 
@@ -155,3 +155,5 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 **Two-path walkthrough** · At [729bc97](https://github.com/rendall/simple-comment/commit/729bc9799e6c0f8df98ec26b9607070b33d59b8b), Chrome 151 used the same standard embed on both festival pages with local Netlify Functions and disposable MongoDB 7.0.26. Each requested its own pathname and retained only its own comment and nested reply after reload. Service Home opened both matching trees. After the owner unpublished the second page’s comment, a signed-out reload retained its reply and left the first page unchanged. Both the public views and stored threads were checked.
 
 **Independent review** · Review against `a20f426` covered #583, #584 and #586–589. #585 remains a placeholder. This revision corrects the summary examples and root fixture, preserves existing API base prefixes and adds literal route tests. The follow-up review found no blockers. All 327 related backend tests and the browser selection and two-path walkthroughs passed again. Before any hosted writes in R03, verify that the isolated database has both required unique indexes. Preview builds skip setup.
+
+**R01 local evidence** · With the application at [7bf2daf](https://github.com/rendall/simple-comment/commit/7bf2dafa84177eb052cf1b202fd6d6ad24a126b8) and a fresh `master` at `a20f426`, full local validation passed 8 routing checks, 66 build tests, 10 environment tests, 1,287 backend tests, 401 frontend unit tests and 287 component tests. The production widget matched P02 byte for byte. Running a separate browser build in parallel had caused database timeouts. Running the suites separately passed without changing the test limits. Chrome sessions passed with both `/.netlify/functions` and `/api/v1`. The browser policy checks reported only known gaps with inline styles and avatar data URLs. Independent review confirmed the clarified API references. Record the final local and hosted results against the same commit in the linked PR before completing R01.
