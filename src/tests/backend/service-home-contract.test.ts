@@ -54,6 +54,12 @@ test("summary pages coexist with the original topic list and explicit manual cre
     expect.objectContaining({ type: "array" }),
     { $ref: "#/components/schemas/TopicPage" },
   ])
+  const summary = components.schemas.TopicPage.properties.items.items
+  expect(summary.required).toContain("commentCount")
+  expect(summary.properties.commentCount).toMatchObject({
+    type: "integer",
+    minimum: 0,
+  })
   expect(topics.get.parameters).toEqual(
     expect.arrayContaining([
       expect.objectContaining({

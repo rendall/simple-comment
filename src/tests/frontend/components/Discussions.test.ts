@@ -33,12 +33,25 @@ const summary = {
   title: "Book reviews",
   dateCreated,
   isLocked: false,
+  commentCount: 2,
 }
 const page: TopicPage = { items: [summary], hasMore: false }
 const first: TopicPage = {
   items: [
-    { ...summary, id: "Ae_1", discussionId: "similar", isLocked: true },
-    { ...summary, id: "Ae_2", discussionId: "untitled", title: "" },
+    {
+      ...summary,
+      id: "Ae_1",
+      discussionId: "similar",
+      isLocked: true,
+      commentCount: 1,
+    },
+    {
+      ...summary,
+      id: "Ae_2",
+      discussionId: "untitled",
+      title: "",
+      commentCount: 0,
+    },
   ],
   hasMore: true,
 }
@@ -92,6 +105,8 @@ test("shows summary metadata and keeps search, sort, page, scroll and focus afte
   await screen.findByText("Book reviews")
   expect(screen.getByText("similar")).toBeVisible()
   expect(screen.getByText("Locked")).toBeVisible()
+  expect(screen.getByText("1 comment")).toBeVisible()
+  expect(screen.getByText("0 comments")).toBeVisible()
   expect(screen.getByText("Untitled discussion")).toBeVisible()
   expect(screen.queryByText("Create discussion")).toBeNull()
   expect(screen.queryByRole("button", { name: /Manage / })).toBeNull()
@@ -121,6 +136,7 @@ test("shows summary metadata and keeps search, sort, page, scroll and focus afte
   await fireEvent.click(screen.getByRole("button", { name: "Next" }))
   const row = await screen.findByRole("link", { name: /books/ })
   expect(row).toHaveAttribute("href", "#discussions/books")
+  expect(row).toHaveTextContent("2 comments")
   expect(list).toHaveBeenLastCalledWith({
     q: "book",
     page: 2,
@@ -172,6 +188,23 @@ test("distinguishes no matches from no discussions and clears a search", async (
   expect(await screen.findByText("There are no discussions yet.")).toBeVisible()
   expect(screen.getByRole("searchbox")).toHaveValue("")
 })
+test("updates counts on another fetch and never invents zero on failure", async () => {
+  list
+    .mockResolvedValueOnce(page)
+    .mockRejectedValueOnce(new Error("Invalid topic summary page"))
+    .mockResolvedValueOnce({
+      ...page,
+      items: [{ ...summary, commentCount: 3 }],
+    })
+  open()
+  expect(await screen.findByText("2 comments")).toBeVisible()
+  await fireEvent.click(screen.getByRole("button", { name: "Search" }))
+  await screen.findByRole("alert")
+  expect(screen.queryByText("0 comments")).toBeNull()
+  await fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+  expect(await screen.findByText("3 comments")).toBeVisible()
+})
+
 test("a loaded detail uses its ID without fetching the list or creating missing topics", async () => {
   get.mockRejectedValueOnce({ status: 404, body: "Topic 'books' not found" })
   const { rerender } = open("#discussions/books")

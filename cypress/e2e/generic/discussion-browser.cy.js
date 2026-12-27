@@ -35,7 +35,8 @@ describe("Browse discussions", () => {
     })
   })
 
-  it("uses the keyboard and restores the list on browser Back and explicit return", () => {
+  const checkReturn = width => {
+    cy.viewport(width, 812)
     cy.intercept({ method: "GET", pathname: api + "/topic" }, req => {
       expect(req.query.view).to.equal("summary")
       expect(req.query.limit).to.equal("25")
@@ -46,9 +47,10 @@ describe("Browse discussions", () => {
       }
       req.reply({
         body: {
-          items: Array.from({ length: 25 }, (_, i) =>
-            topic((second ? 25 : 0) + i)
-          ),
+          items: Array.from({ length: 25 }, (_, i) => ({
+            ...topic((second ? 25 : 0) + i),
+            commentCount: (i + 1) % 3,
+          })),
           hasMore: !second,
         },
       })
@@ -58,6 +60,9 @@ describe("Browse discussions", () => {
     }).as("detail")
     cy.visit("/#discussions")
     cy.wait("@list")
+    cy.contains("0 comments").should("be.visible")
+    cy.contains("1 comment").should("be.visible")
+    cy.contains("2 comments").should("be.visible")
     cy.get("#discussion-search").type("book{enter}")
     cy.wait("@list")
     cy.contains("label", "Sort by").find("select").select("Title A–Z")
@@ -73,7 +78,8 @@ describe("Browse discussions", () => {
     cy.contains("No comments yet.").should("be.visible")
     cy.contains("Copy identifier").should("not.exist")
     cy.go("back")
-    cy.get(row).should("be.focused")
+    cy.get(row).should("be.focused").and("contain.text", "0 comments")
+    cy.get("@list.all").should("have.length", 4)
     cy.get("@position").then(top =>
       cy.window().its("scrollY").should("be.closeTo", top, 2)
     )
@@ -83,11 +89,17 @@ describe("Browse discussions", () => {
     cy.get(row).click()
     cy.wait("@detail")
     cy.contains("nav[aria-label=Breadcrumb] a", "Discussions").click()
-    cy.get(row).should("be.focused")
+    cy.get(row).should("be.focused").and("contain.text", "0 comments")
+    cy.get("@list.all").should("have.length", 4)
     cy.document().then(doc =>
-      expect(doc.documentElement.scrollWidth).to.be.at.most(375)
+      expect(doc.documentElement.scrollWidth).to.be.at.most(width)
     )
-  })
+  }
+
+  for (const width of [375, 1280]) {
+    it(`restores the list and counts on Back and explicit return at ${width}px`, () =>
+      checkReturn(width))
+  }
 
   it("reads a deep link without re-creating a missing topic", () => {
     cy.intercept("GET", api + "/topic/book-9", {

@@ -10,6 +10,8 @@ const validSummary = (item: TopicSummary) =>
   isDiscussionId(item.discussionId) &&
   typeof item.title === "string" &&
   typeof item.isLocked === "boolean" &&
+  Number.isSafeInteger(item.commentCount) &&
+  item.commentCount >= 0 &&
   typeof item.dateCreated === "string" &&
   Number.isFinite(Date.parse(item.dateCreated))
 

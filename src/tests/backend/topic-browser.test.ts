@@ -1,11 +1,12 @@
-import { MongoClient } from "mongodb"
+import { Collection, type Document, MongoClient } from "mongodb"
 import type { NetlifyRequest } from "../../lib/backend-utilities"
 import { getAuthToken } from "../../lib/crypt"
 import { MongodbService } from "../../lib/MongodbService"
+import { Privilege } from "../../lib/simple-comment-types"
 import policy from "../../policy.json"
 
 declare const global: { __MONGO_URI__: string; __MONGO_DB_NAME__: string }
-const client = new MongoClient(global.__MONGO_URI__)
+const client = new MongoClient(global.__MONGO_URI__, { monitorCommands: true })
 const db = client.db(global.__MONGO_DB_NAME__ + "-topic-browser")
 const comments = db.collection("comments")
 const service = new MongodbService("unused", "unused")
@@ -13,23 +14,33 @@ const originalPolicy = policy.canPublicReadDiscussion
 const created = new Date("2026-03-19T13:40:00Z")
 const summary = { view: "summary" }
 
+const aggregations: Document[] = []
 let handler: typeof import("../../functions/topic").handler
 beforeAll(async () => {
   await client.connect()
+  client.on("commandStarted", ({ commandName, command }) => {
+    if (commandName === "aggregate") aggregations.push(command)
+  })
   jest.doMock("../../lib/MongodbService", () => ({
     MongodbService: jest.fn(() => service),
   }))
   handler = (await import("../../functions/topic")).handler
   await db
     .collection("users")
-    .insertMany([{ id: "reader" }, { id: "removed", dateDeleted: created }])
+    .insertMany([
+      { id: "reader" },
+      { id: "removed", dateDeleted: created },
+      { id: "moderator", privilege: Privilege.Moderator },
+    ])
 })
 
 beforeEach(() => {
   jest.spyOn(service, "getDb").mockResolvedValue(db)
+  aggregations.length = 0
   policy.canPublicReadDiscussion = true
 })
 afterEach(async () => {
+  jest.restoreAllMocks()
   policy.canPublicReadDiscussion = originalPolicy
   await comments.deleteMany({})
 })
@@ -91,6 +102,7 @@ test("summary pages exclude replies, deleted topics and non-public fields", asyn
         ...identity,
         title: "A topic",
         isLocked: true,
+        commentCount: 1,
         dateCreated: created.toISOString(),
       },
       {
@@ -98,14 +110,18 @@ test("summary pages exclude replies, deleted topics and non-public fields", asyn
         discussionId: "empty",
         title: "",
         isLocked: false,
+        commentCount: 0,
         dateCreated: created.toISOString(),
       },
     ],
     hasMore: false,
   })
-  expect(JSON.parse((await get({})).body as string)).toContainEqual(
-    expect.objectContaining(identity)
-  )
+  const legacy = JSON.parse((await get({})).body as string)
+  expect(legacy).toContainEqual(expect.objectContaining(identity))
+  expect(legacy[0]).not.toHaveProperty("commentCount")
+  const detail = await service.topicGET(identity.discussionId)
+  expect(detail.statusCode).toBe(200)
+  expect(detail.body).not.toHaveProperty("commentCount")
 })
 
 test("literal search matches titles and public identifiers, never permanent IDs", async () => {
@@ -191,6 +207,10 @@ test("defaults to 25 topics and includes the extra result only on the next page"
   expect(first.items).toHaveLength(25)
   expect(first.items[0].id).toBe("topic-25")
   expect(first.hasMore).toBe(true)
+  expect(aggregations).toHaveLength(1)
+  expect(aggregations[0].pipeline[0].$match.id.$in).toEqual(
+    first.items.map((row: { id: string }) => row.id)
+  )
   expect(await page({ page: "2" })).toMatchObject({
     items: [{ id: "topic-0" }],
     hasMore: false,
@@ -198,10 +218,18 @@ test("defaults to 25 topics and includes the extra result only on the next page"
 })
 
 test("summary access follows the active-account and public-read policy", async () => {
+  await comments.insertOne({
+    id: "one",
+    discussionId: "one",
+    dateCreated: created,
+  })
   policy.canPublicReadDiscussion = false
   for (const query of [summary, {}]) {
     expect((await get(query)).statusCode).toBe(401)
     expect((await get(query, "removed")).statusCode).toBe(401)
+  }
+  expect(aggregations).toHaveLength(0)
+  for (const query of [summary, {}]) {
     expect((await get(query, "reader")).statusCode).toBe(200)
   }
 })
@@ -212,6 +240,7 @@ test("rejects invalid queries before accessing storage", async () => {
     { q: "a".repeat(101) },
     { q: "bad\0value" },
     { sort: "activity" },
+    { sort: "popularity" },
     { page: "0" },
     { page: "-1" },
     { page: "10001" },
@@ -230,4 +259,72 @@ test("rejects invalid queries before accessing storage", async () => {
     ).statusCode
   ).toBe(400)
   expect(service.getDb).not.toHaveBeenCalled()
+})
+
+test("updates public counts on the next fetch without losing replies beneath a hidden or deleted parent", async () => {
+  await comments.insertOne({
+    id: "root",
+    discussionId: "/event/",
+    dateCreated: created,
+  })
+  const count = async () => (await page()).items[0].commentCount
+  const post = async (parent: string, text: string) => {
+    const result = await service.commentPOST(parent, text, "reader")
+    expect(result.statusCode).toBe(201)
+    if (typeof result.body === "string") throw new Error(result.body)
+    return result.body.id
+  }
+  const parent = await post("root", "Hello")
+  expect(await count()).toBe(1)
+  await post(parent, "First")
+  await post(parent, "Second")
+  expect(await count()).toBe(3)
+  await post("root", "See https://example.org")
+  expect(await count()).toBe(3)
+  expect(
+    (await service.commentHOLD(parent, "Private reason", "moderator"))
+      .statusCode
+  ).toBe(200)
+  expect(await count()).toBe(2)
+  const publicPage = await page()
+  for (const viewer of ["reader", "moderator"]) {
+    const response = await get(summary, viewer)
+    expect(JSON.parse(response.body as string)).toEqual(publicPage)
+  }
+  expect(
+    (await service.commentAPPROVE(parent, "Hello", "moderator")).statusCode
+  ).toBe(200)
+  expect(await count()).toBe(3)
+  expect((await service.commentDELETE(parent, "reader")).statusCode).toBe(202)
+  expect(await count()).toBe(2)
+})
+
+test("title collation never merges exact parent IDs and hidden ancestors do not cut off traversal", async () => {
+  await comments.insertMany([
+    { id: "Root", discussionId: "one", title: "a", dateCreated: created },
+    { id: "root", discussionId: "two", title: "B", dateCreated: created },
+    { id: "held", parentId: "root", isApproved: false },
+    ...Array.from({ length: 70 }, (_, n) => ({
+      id: "reply" + n,
+      parentId: n ? "reply" + (n - 1) : "held",
+    })),
+  ])
+  expect((await page({ sort: "title" })).items).toMatchObject([
+    { id: "Root", commentCount: 0 },
+    { id: "root", commentCount: 70 },
+  ])
+})
+
+test("skips empty pages and fails the read when counting fails", async () => {
+  await page()
+  expect(aggregations).toHaveLength(0)
+  await comments.insertOne({
+    id: "one",
+    discussionId: "one",
+    dateCreated: created,
+  })
+  jest.spyOn(Collection.prototype, "aggregate").mockImplementationOnce(() => {
+    throw new Error("count unavailable")
+  })
+  expect((await get(summary)).statusCode).toBe(500)
 })

@@ -32,7 +32,7 @@ Choose a name made of lowercase ASCII letters, digits and hyphens, or a path sta
 | `/blog/Spring Festival`   | `GET /topic/%2Fblog%2FSpring%20Festival`   |
 | `/blog/Spring%20Festival` | `GET /topic/%2Fblog%2FSpring%2520Festival` |
 
-An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary` for sorting, pagination and search by title or public `discussionId`. Both lists include both IDs.
+An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary` for sorting, pagination and search by title or public `discussionId`. Both lists include both IDs. Only the summary view includes `commentCount`, the total number of published comments and replies at every depth.
 
 Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. Sending either identifier in the body returns 400.
 

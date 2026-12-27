@@ -2249,7 +2249,8 @@
                 "discussionId",
                 "title",
                 "isLocked",
-                "dateCreated"
+                "dateCreated",
+                "commentCount"
               ],
               "properties": {
                 "id": {
@@ -2265,6 +2266,11 @@
                 },
                 "isLocked": {
                   "type": "boolean"
+                },
+                "commentCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Published comments and replies at every depth, including published replies to held or deleted parents. The count excludes the root, held comments and deleted comments."
                 },
                 "dateCreated": {
                   "type": "string",
