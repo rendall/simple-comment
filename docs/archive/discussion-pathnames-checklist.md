@@ -1,8 +1,8 @@
 # Pathname discussion selection · #582 checklist
 
-**Plan and checklist approved 27 December 2026. Implementation complete. Hosted verification and release pending.**
+**Plan and checklist approved 27 December 2026. Accepted, deployed and verified on 27 December 2026. Archived after production verification.**
 
-Mara, Technical Lead · The [approved plan at e2154b3](https://github.com/rendall/simple-comment/blob/e2154b3b0d3bf44f48a91a76c45ae263a38e596f/docs/plans/discussion-pathnames.md) and [#582](https://github.com/rendall/simple-comment/issues/582) govern this work. The [working copy](discussion-pathnames.md) contains the requirement IDs below. Implementation is authorized on the feature branch. Shared configuration changes, live maintenance, deployment and merge remain separate.
+Mara, Technical Lead · The [approved plan at e2154b3](https://github.com/rendall/simple-comment/blob/e2154b3b0d3bf44f48a91a76c45ae263a38e596f/docs/plans/discussion-pathnames.md) and [#582](https://github.com/rendall/simple-comment/issues/582) govern this work. The [archived plan](discussion-pathnames.md) contains the requirement IDs below. The original authorization covered the feature branch. See the release record below for the separate production decisions.
 
 Work in the order shown. Within a slice, use the verification references to pair changes with focused tests. Reuse existing checks. Mark each item only after its result is verified, recording the revision and evidence in the same commit or linked review. Leave blocked items open.
 
@@ -122,13 +122,21 @@ Goal · Prove the two previously colliding pages remain independent. Items G01�
 
 Goal · Give the maintainer a verifiable decision and keep live work separate. Items R01–R07. Final acceptance depends on G04. Follow the plan’s **Scope and approval** section.
 
-- [ ] R01 `[ci]` **Scope and approval** · Run `yarn run ci:local` for [full local validation](../norms/ci-parity.md#local-validation-before-a-pr) against the fresh target. Verify the matching hosted CI result and link the exact revision and P01/P02 evidence.
+- [x] R01 `[ci]` **Scope and approval** · Run `yarn run ci:local` for [full local validation](../norms/ci-parity.md#local-validation-before-a-pr) against the fresh target. Verify the matching hosted CI result and link the exact revision and P01/P02 evidence.
 - [x] R02 `[review]` **Scope and approval** · Obtain independent engineering review of the integration diff against its actual target. Resolve findings or record outstanding decisions. Verify the six active issue outcomes, with no work assigned to #585.
-- [ ] R03 `[acceptance]` **Scope and approval** · Coordinate relevant hosted checks and maintainer staging acceptance on the reviewed candidate. Record the tree, deploy and result under [release readiness](../norms/implementation.md#release-readiness-before-merging-into-master). The earlier 16 hosted GET samples establish transport only.
-- [ ] R04 `[operations]` **Separate maintenance** · Before the switch reaches simplecomment.org, require separate authorization, a verified backup, rollback path and identification of the original conversation. Stop if another root owns `/`. Confirm any authorized preparation preserves permanent IDs and parent links and assigns `/` only to the intended homepage root.
-- [ ] R05 `[release]` **Scope and approval** · Hold the merge until the reviewed tree matches the release candidate, required evidence is complete and the maintainer explicitly authorizes release. Keep unresolved checks open.
-- [ ] R06 `[operations]` **Separate maintenance** · After authorized deployment, verify the known homepage comments and replies with the standard embed. Record the observed result against the approved release.
-- [ ] R07 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+- [x] R03 `[acceptance]` **Scope and approval** · Coordinate relevant hosted checks and maintainer staging acceptance on the reviewed candidate. Record the tree, deploy and result under [release readiness](../norms/implementation.md#release-readiness-before-merging-into-master). The earlier 16 hosted GET samples establish transport only.
+- [x] R04 `[operations]` **Separate maintenance** · Before the switch reaches simplecomment.org, require separate authorization, a verified backup (waived by the maintainer for this installation), a rollback path and identification of the original conversation. Stop if another root owns `/`. Confirm any authorized preparation preserves permanent IDs and parent links and assigns `/` only to the intended homepage root.
+- [x] R05 `[release]` **Scope and approval** · Hold the merge until the reviewed tree matches the release candidate, required evidence is complete and the maintainer explicitly authorizes release. Keep unresolved checks open.
+- [x] R06 `[operations]` **Separate maintenance** · After authorized deployment, verify the known homepage comments and replies with the standard embed. Record the observed result against the approved release.
+- [x] R07 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+
+## Release record · 27 December 2026
+
+**R01–R03** · [PR #590](https://github.com/rendall/simple-comment/pull/590) records the final local checks, engineering review, [CI](https://github.com/rendall/simple-comment/actions/runs/52096995377), [CodeQL](https://github.com/rendall/simple-comment/actions/runs/52096995300) and [maintainer acceptance](https://github.com/rendall/simple-comment/pull/590#issuecomment-8122805066). The [staged build](https://6b30f03df46e09c0e44a7c3c--simple-comment.netlify.app/) used the tree of candidate `b9ae90a`. One staging comparison could not establish the prior order of replies. The maintainer accepted the recorded limitation. [#591](https://github.com/rendall/simple-comment/issues/591) is separate work. [#585](https://github.com/rendall/simple-comment/issues/585) remains a placeholder.
+
+**R04** · The maintainer authorized production maintenance, waived the backup and restore rehearsal, and directed that automatic publication stay enabled. Full restoration was unavailable. A synthetic rehearsal tested reversing the field additions and restoring the original index. With application writes paused, Atlas matched 413 unnamed roots by both permanent and BSON IDs. Only the homepage received `/`. The other 412 received their exact permanent IDs as public names. All 1,011 permanent IDs were distinct and all 598 descendants still resolved to one root each. Atlas reported both unique indexes ready. The production build verified all five requirements.
+
+**R05–R07** · The maintainer authorized the merge. The candidate, proposed merge and [actual merge](https://github.com/rendall/simple-comment/commit/ef800b31b180ac9813672c57251af1281df9149a) shared tree `7554a3a27516c19108ee432b5ddf42fb33029e08`. [Production](https://app.netlify.com/projects/simple-comment/deploys/6b31307ae95f317d72a7e708) published automatically. The live widget assets matched the [immutable deploy](https://6b31307ae95f317d72a7e708--simple-comment.netlify.app/). The API returned the original homepage root and four unchanged public records, including three previously deleted entries. The [standard embed](https://simplecomment.org/) rendered the surviving comment. The original access was restored. The plan, review PDF, checklist and maintenance record are archived together. Stable 1.0 publication remains separate.
 
 ## Acceptance review · PR #590
 
@@ -138,7 +146,7 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 
 - [x] V03 · Cypress rejected a literal Unicode request before the browser loaded. The visit now uses the browser-serialized URL and independently checks `location.pathname` alongside the existing exact request and rendering assertions. All 35 initialization cases passed on the production build, including `/春/🌷`.
 
-- [x] V04 · The [maintenance procedure and rollback](discussion-pathnames-maintenance.md) passed on a disposable installation initialized by master. The [staging walkthrough](#isolated-staging-walkthrough) requires verification of both unique indexes before any hosted test write. R03 and R04 remain open.
+- [x] V04 · The [maintenance procedure and rollback](discussion-pathnames-maintenance.md) passed on a disposable installation initialized by master. The [staging walkthrough](#isolated-staging-walkthrough) requires verification of both unique indexes before any hosted test write. See the release record for R03 and R04.
 
 - [x] V05 · The narrow reply test measured while the page could still scroll and sometimes clipped Cancel. Wait for the signed-in layout and rendered rows, assert that the document cannot scroll and position the row with room for its editor. Three consecutive focused runs passed with both one-pixel checks, focus assertions and ordinary clicks intact. The linked PR records the suite results and the final size comparison.
 

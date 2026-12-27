@@ -1,6 +1,6 @@
 # Simple Comment · Plan for #582
 
-**Proposed for maintainer review** · 27 December 2026 · Mara, Technical Lead
+**Archived plan** · [Acceptance and release record](discussion-pathnames-checklist.md#release-record--27-december-2026) · 27 December 2026 · Mara, Technical Lead
 
 ## Widget size and scope
 
