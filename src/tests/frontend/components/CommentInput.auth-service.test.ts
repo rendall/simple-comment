@@ -114,15 +114,17 @@ const createAuthServiceStub = (): AuthServiceStub => {
 const renderCommentInput = ({
   authService = createAuthServiceStub(),
   currentUser,
+  commentId = "topic-1",
 }: {
   authService?: AuthServiceStub
   currentUser?: User
+  commentId?: string
 } = {}) => {
   const { rerender } = render(
     CommentInput as never,
     {
       authService,
-      commentId: "topic-1",
+      commentId,
       currentUser,
     } as never
   )
@@ -162,6 +164,7 @@ describe("CommentInput auth-service delegation", () => {
       }
       const topic = {
         id: "topic-1",
+        discussionId: "/test/",
         title: "Test",
         isLocked: false,
         dateCreated: new Date(),
@@ -179,7 +182,10 @@ describe("CommentInput auth-service delegation", () => {
         body: { id: guest.id },
       })
       mockPostComment.mockClear()
-      render(SimpleComment, { discussionId: topic.id, title: topic.title })
+      render(SimpleComment, {
+        discussionId: topic.discussionId,
+        title: topic.title,
+      })
       await screen.findByText("A question")
       if (kind === "inline")
         await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
@@ -206,6 +212,36 @@ describe("CommentInput auth-service delegation", () => {
       localStorage.removeItem("simple_comment_user")
     }
   )
+
+  test("allows sign-in while the root is loading and waits for its ID to post", async () => {
+    const { authService, rerender } = renderCommentInput({ commentId: "" })
+    await fireEvent.click(await screen.findByRole("button", { name: "Login" }))
+    await fireEvent.click(screen.getByRole("button", { name: "Log in" }))
+    expect(authService.requestAuth).toHaveBeenCalledOnce()
+    authService.authOutcomeStore.set({
+      status: "success",
+      requestId: "request-1",
+      user: defaultUser,
+    })
+    await rerender({ currentUser: defaultUser })
+
+    const draft = screen.getByPlaceholderText("Your comment")
+    await fireEvent.input(draft, { target: { value: postedComment.text } })
+    const submit = screen.getByRole("button", { name: "Add comment" })
+    expect(submit).toBeDisabled()
+    await fireEvent.submit(draft.closest("form")!)
+    expect(mockPostComment).not.toHaveBeenCalled()
+
+    await rerender({ commentId: postedComment.parentId })
+    expect(submit).toBeEnabled()
+    expect(draft).toHaveValue(postedComment.text)
+    await fireEvent.click(submit)
+    expect(mockPostComment).toHaveBeenCalledExactlyOnceWith(
+      postedComment.parentId,
+      postedComment.text
+    )
+    expect(authService.requestAuth).toHaveBeenCalledOnce()
+  })
 
   test("requests auth through authService for unauthenticated comment submit", async () => {
     const { authService } = renderCommentInput()

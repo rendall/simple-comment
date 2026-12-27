@@ -3,7 +3,6 @@ import type {
   CommentId,
   Discussion,
   Email,
-  Topic,
   TopicId,
   User,
 } from "../../src/lib/simple-comment-types"
@@ -98,20 +97,47 @@ export const mockUsersArray = (
 
 export const mockTopicsArray = (
   num: number = randomNumber(2, 20),
-  topics: Topic[] = []
-): Topic[] =>
+  topics: Discussion[] = []
+): Discussion[] =>
   num <= 0 ? topics : mockTopicsArray(num - 1, [...topics, mockTopic()])
+
+// The API returns a flat list. Only the immediate parent's permanent ID links it.
+export const pathnameDiscussion = {
+  id: "VWvscAzMyN19HcHO",
+  discussionId: "/blog/spring-festival/",
+  title: "Spring festival",
+  isLocked: false,
+  dateCreated: new Date("2026-03-01"),
+  replies: [
+    {
+      id: "Km7pQ2nRx8Ld4sZa",
+      parentId: "VWvscAzMyN19HcHO",
+      text: "When does the festival start?",
+      dateCreated: new Date("2026-03-02"),
+    },
+    {
+      id: "Wt3bN8kYj1Fc6vPe",
+      parentId: "Km7pQ2nRx8Ld4sZa",
+      text: "The gates open at noon.",
+      dateCreated: new Date("2026-03-03"),
+    },
+  ],
+} satisfies Discussion
 
 let topicCount = 0
 const getTopicId = (prepend: string = "") =>
   `${prepend}topic-id-${topicCount++}`
 
-export const mockTopic = (prepend = ""): Topic => ({
-  id: getTopicId(prepend),
-  isLocked: false,
-  title: randomString(alphaUserInput, randomNumber(25, 100)),
-  dateCreated: randomDate(),
-})
+export const mockTopic = (prepend = ""): Discussion => {
+  const id = getTopicId(prepend)
+  return {
+    id,
+    discussionId: id,
+    isLocked: false,
+    title: randomString(alphaUserInput, randomNumber(25, 100)),
+    dateCreated: randomDate(),
+  }
+}
 
 let userCount = 0
 const createUserId = (prepend = "") => `${prepend}user-id-${userCount++}`

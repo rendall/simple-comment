@@ -1,3 +1,4 @@
+import { isDiscussionId } from "./lib/discussion-id"
 import { getApiBase } from "./lib/api-base"
 import { ApiNetworkError } from "./lib/public-error"
 import { isResponseOk } from "./frontend-utilities"
@@ -14,7 +15,6 @@ import type {
   ServerResponseError,
   TokenClaim,
   Topic,
-  TopicId,
   User,
   UserId,
 } from "./lib/simple-comment-types"
@@ -253,14 +253,14 @@ export const deleteComment = (commentId: CommentId, reason?: string) =>
 // TOPIC & DISCUSSION
 // A discussion is a topic with all comments attached
 
-/** Fetch a discussion
- * @async
- * @function
- * @param {string} topicId
- * @returns {Discussion}
- */
-export const getOneDiscussion = (topicId: TopicId) =>
-  apiRequest(`/topic/${topicId}`).then(res => resolveBody<Discussion>(res))
+export const getOneDiscussion = async (discussionId: string) => {
+  if (!isDiscussionId(discussionId))
+    throw new Error("Invalid discussion identifier")
+  const response = await apiRequest(
+    `/topic/${encodeURIComponent(discussionId)}`
+  )
+  return resolveBody<Discussion>(response)
+}
 
 /** Fetch all topics
  * @async
@@ -278,26 +278,15 @@ export const getAllTopics = () =>
 export const getDefaultDiscussionId = (title: string = window.location.href) =>
   toSlug(title)
 
-/** Create a new Topic
- * @async
- * @function
- * @param {string} id - a slug to identify the new Topic using only characters: `a-z`, `0-9` and `-`
- * @param {string} title - The title of the Topic
- * @param {boolean} isLocked - set to 'true' if the Topic should be 'locked'. default value is 'false'
- */
 export const createNewTopic = (
-  id: TopicId,
+  discussionId: string,
   title: string,
   isLocked = false
-) => {
-  const body = `id=${id}&title=${title}&isLocked=${isLocked}`
-  const authReqInfo = {
+) =>
+  apiRequest("/topic", {
     method: "POST",
-    body,
-  }
-
-  return apiRequest("/topic", authReqInfo).then(res => resolveBody(res))
-}
+    body: objToQuery({ discussionId, title, isLocked }),
+  }).then(res => resolveBody(res))
 
 // UTILITY
 //TODO: Move these utilities to frontend-utilties.ts

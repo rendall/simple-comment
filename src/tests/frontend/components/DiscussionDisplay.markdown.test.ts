@@ -65,6 +65,7 @@ const ok = <T>(body: T): ServerResponse<T> => ({
 const discussion = (...replies: Comment[]) =>
   ok<Discussion>({
     id: discussionId,
+    discussionId,
     title: "Markdown",
     dateCreated,
     isLocked: false,

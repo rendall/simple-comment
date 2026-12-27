@@ -49,7 +49,7 @@
 
   const onSubmit = e => {
     e.preventDefault()
-    if (checkingSession || isProcessing || blankReply) return
+    if (submitDisabled) return
     authStatus = ""
     send({ type: "SUBMIT" })
   }
@@ -83,7 +83,7 @@
   }
 
   const validatedStateHandler = () => {
-    if (hasText) send("POST")
+    if (hasText && commentId) send("POST")
     else send("RESET")
   }
 
@@ -224,7 +224,8 @@
 
   $: hasText = onCancel ? commentText.trim().length > 0 : commentText.length > 0
   $: accountOnly = !currentUser && !authOutcomeUser && !hasText && loginTabSelect !== LoginTab.guest
-  $: blankReply = onCancel && !hasText && !accountOnly
+  $: submitDisabled = checkingSession || isProcessing ||
+    (!accountOnly && (!commentId || (!!onCancel && !hasText)))
   $: buttonCopy = accountOnly
     ? loginTabSelect === LoginTab.signup ? "Sign up" : "Log in"
     : onCancel ? "Reply" : "Add comment"
@@ -275,7 +276,7 @@
       <button
         class="comment-submit-button"
         type="submit"
-        disabled={checkingSession || isProcessing || !!blankReply}>{buttonCopy}</button
+        disabled={submitDisabled}>{buttonCopy}</button
       >
     </div>
   {/if}

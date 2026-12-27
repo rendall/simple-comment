@@ -41,11 +41,12 @@
   let repliesFlatArray: (Comment & { isNew?: true })[] = []
   let discussion: Discussion = {
     id: "",
+    discussionId,
     title,
     isLocked: false,
     dateCreated: undefined,
   }
-  let showReply = discussionId
+  let showReply = ""
   let draft = ""
   let posting = false
   let submissionViewer: number | undefined
@@ -57,10 +58,7 @@
   const onDiscussionReadError = (error: unknown) => {
     const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }
     if (status === 401 || status === 403 || (status === 404 && discussion.id)) draft = ""
-    if (
-      status === 404 &&
-      (body === `Topic '${discussionId}' not found` || body === "Topic not found")
-    ) {
+    if (status === 404 && body === `Topic '${discussionId}' not found`) {
       send("CREATE")
     } else {
       send({ type: "ERROR", error })
@@ -140,12 +138,12 @@
 
   const onReply = event => {
     const { commentId } = event.detail
-    showReply = commentId === "" ? discussionId : commentId
+    showReply = commentId
   }
 
   const onReplyClick = event => {
     event.preventDefault()
-    showReply = discussionId
+    showReply = ""
   }
 
   const refreshDiscussion = () => {
@@ -247,10 +245,10 @@
       ]}
     </p>
   {/if}
-  {#if showReply === discussionId || posting}
+  {#if !showReply || posting}
     <CommentInput
       {authService}
-      commentId={discussionId}
+      commentId={discussion.id}
       bind:commentText={draft} bind:posting
       on:authenticated={() => submissionViewer = getViewerRevision()}
       {currentUser}
