@@ -52,8 +52,8 @@ Rendall approved the [plan at 7c11cd1](https://github.com/rendall/simple-comment
 
 **V01–V07, G01.** Verify the final candidate after slices 3 and 4. Follow [release readiness](../norms/implementation.md#release-readiness-before-merging-into-master).
 
-- [ ] V01 `[performance]` **A2, A4** · Repeat the matched counts comparison on the final implementation using S03 and M04–M06. Record results and resolve any new pause condition before acceptance.
-- [ ] V02 `[widget]` **A4** · Compare matched [production builds](../PERFORMANCE.md#production-asset-report). Verify unchanged widget assets, all four budgets and a single initial JavaScript request.
+- [x] V01 `[performance]` **A2, A4** · Repeat the matched counts comparison on the final implementation using S03 and M04–M06. Record results and resolve any new pause condition before acceptance.
+- [x] V02 `[widget]` **A4** · Compare matched [production builds](../PERFORMANCE.md#production-asset-report). Verify unchanged widget assets, all four budgets and a single initial JavaScript request.
 - [ ] V03 `[ci]` **A4** · Run [full local validation](../norms/ci-parity.md#local-validation-before-a-pr) against refreshed `master`. Link successful hosted CI for the actual target and candidate in the PR.
 - [ ] V04 `[review]` **A4** · Obtain independent engineering review of the integration diff. Check scope, resolve findings and record Linnea’s technical acceptance with the measurements. Confirm no widget or write changes, stored counters, migrations, new indexes, dependencies, background work or polling.
 - [ ] V05 `[staging]` **A3, A4** · On [authorized isolated staging](../DEPLOYMENT.md#promote-a-staging-candidate), compare known totals with the API and rendered rows. Record revision, tree, deployment, relevant configuration differences, observations and Rendall’s product decision.

@@ -34,13 +34,13 @@ All three variants read roots through parentId_1. The root cursor examined 251 k
 
 | Case   | Search, order, page, limit | Matching roots | Page descendants | Ranking descendants | Index accesses |
 | ------ | -------------------------- | -------------: | ---------------: | ------------------: | -------------: |
-| n25    | All, newest, 1, 25         |            250 |              322 |               10000 |     122 / 1327 |
-| in50   | Local, newest, 1, 50       |             50 |              672 |                 700 |      247 / 247 |
-| out50  | Region, newest, 1, 50      |            150 |              672 |                2560 |      247 / 747 |
+| n25    | All, newest, 1, 25         |            250 |              350 |               10000 |     122 / 1327 |
+| in50   | Local, newest, 1, 50       |             50 |              700 |                 700 |      247 / 247 |
+| out50  | Region, newest, 1, 50      |            150 |              700 |                2560 |      247 / 747 |
 | big25  | All, newest, 3, 25         |            250 |             6840 |               10000 |     306 / 1327 |
 | big50  | All, newest, 2, 50         |            250 |             7340 |               10000 |     431 / 1327 |
 | sparse | All, newest, 5, 25         |            250 |               50 |               10000 |      76 / 1327 |
-| title  | Local, title, 1, 25        |             50 |              322 |                 700 |      122 / 247 |
+| title  | Local, title, 1, 25        |             50 |              350 |                 700 |      122 / 247 |
 | older  | Remote, oldest, 2, 50      |            100 |              950 |                1860 |      251 / 501 |
 
 The in50 and out50 searches display the same 50 IDs and counts. Expanding the search from 50 to 150 matches left count traversal at 700 descendants while ranking rose to 2,560. No collection scan, reported spill or timeout occurred. Execution statistics were collected separately. Per-traversal peak memory and internal key counts were unavailable.
@@ -52,6 +52,23 @@ The in50 and out50 searches display the same 50 IDs and counts. Expanding the se
 - Seed SC596-v1 is deterministic. For roots 000–249 use public names `/post/NNN`, titles ending in the number, and one creation date per ten roots in descending order. Prefix titles with Region Local for 000–049, World for 050–149 and Region Remote for the rest. Permanent IDs for 000 and 001 differ only in case. Thread sizes in order are 0, 28, 48 × 14, 2,300, 2,100, 2,000, 47 × 20, 50 × 2, 60 × 19 and 40 × 18.
 - Number children from zero. Every fourth starts at the root and others reply to their predecessor, except each large thread starts with a 64-deep chain. Delete positions with remainder 1 modulo 23, otherwise hold remainder 2 modulo 17, alternating manual and automatic holds. Omit approval at every remaining fifth position. Use 180-character live text. Compare each response with seed-derived rows, totals and continuation. Verify the page-three winner (2,070 published), a search excluding it, ties at positions 25 and 26, zero counts, an empty page and exact case handling.
 - Correctness checks rejected an initial scratch substitution that lost a dollar sign in MongoDB variable names. No timings were used from it. After correction, check each response, including the IDs passed to counting. Warm each variant three times, rotate the starting variant each round and collect 30 samples per case. Use the mean of the middle two for the median and the nearest rank for p95. Load testing was local only.
+
+## Final counts verification
+
+Repeated all eight comparisons against the original baseline with the delivered [query](../../src/lib/topic-query.ts) (Git blob `7163943480174f23501419729796a216334c66a3`). Every response matched the seed. No case triggered a review point, collection scan, reported spill or timeout. The largest observed p95 increase was 144.7 ms on the 50-row page containing three large discussions. The default 25-row page added 6.25 ms. A second reviewer found that deriving the page work from numeric ID suffixes missed 28 descendants for four cases. The work table now uses exact IDs. Request verification and timings always used exact IDs.
+
+Matching production builds with the same API setting produced identical widget JavaScript, CSS and deferred Markdown assets by SHA-256. Initial JavaScript and CSS totaled 224,328 bytes (70,016 gzip) and the combined budget measurement was 325,304 (111,281 gzip). All four budgets passed. Cypress passed 38 checks on built assets with intercepted API responses, including one initial widget script, deferred Markdown and list navigation at 375 and 1,280 px.
+
+| Series | Case   |  Baseline |        Counts | Counts minus base p95 |
+| ------ | ------ | --------: | ------------: | --------------------: |
+| final  | n25    | 1.2 / 3.8 |    8.6 / 10.1 |                   6.2 |
+| final  | in50   | 1.4 / 2.0 |   16.3 / 18.0 |                  16.0 |
+| final  | out50  | 1.5 / 2.3 |   15.8 / 25.1 |                  22.8 |
+| final  | big25  | 1.6 / 2.3 | 101.9 / 116.7 |                 114.4 |
+| final  | big50  | 1.7 / 3.8 | 122.6 / 148.5 |                 144.7 |
+| final  | sparse | 1.2 / 6.6 |    5.0 / 37.7 |                  31.0 |
+| final  | title  | 1.2 / 2.5 |     8.1 / 9.5 |                   7.0 |
+| final  | older  | 1.4 / 2.1 |   16.7 / 21.7 |                  19.6 |
 
 ## Individual timings
 
@@ -91,4 +108,20 @@ repeat big50 pop 267.889,249.869,250.936,287.075,311.349,276.364,280.895,268.447
 confirmation big50 base 2.236,1.978,2.051,2.038,2.017,9.827,2.194,2.894,2.515,1.892,2.159,1.737,2.057,3.282,2.183,2.198,1.719,2.758,2.198,1.789,3.222,1.969,6.546,1.807,2.537,2.031,2.337,3.136,2.106,1.927
 confirmation big50 counts 140.233,146.509,157.396,144.448,126.991,126.622,129.76,141.127,152.049,157.286,140.923,143.857,140.904,153.312,150.599,134.94,135.4,141.89,124.67,130.186,135.656,145.818,146.361,154.034,138.237,134.74,132.999,136.765,135.062,124.781
 confirmation big50 pop 293.9,322.06,319.957,264.382,283.902,290.723,260.999,259.002,266.156,290.382,314.151,304.272,282.955,276.211,271.777,275.165,270.765,255.731,277.872,267.088,273.257,285.158,408.494,284.328,277.34,282.632,278.998,370.758,299.371,252.331
+final n25 base 1.053,1.663,1.062,1.394,1.212,1.21,1.204,1.369,1.434,1.188,1.098,1.208,3.833,1.447,1.378,1.476,1.341,1.061,4.596,1.366,1.266,1.236,1.058,1.091,1.127,1.066,1.023,1.26,1.117,1.135
+final n25 counts 7.58,9.64,8.399,8.803,7.332,9.052,8.736,7.878,7.87,8.463,8.347,9.353,9.098,9.86,9.154,9.196,8.259,8.11,12.974,10.083,9.902,8.239,8.837,8.362,9.599,8.025,8.431,8.329,9.159,8.39
+final in50 base 1.25,1.976,1.674,1.764,1.215,1.437,1.178,2.035,1.374,1.601,1.053,1.448,1.092,1.653,1.347,1.742,1.184,1.717,1.294,1.364,1.413,1.748,1.179,1.423,1.173,1.439,1.085,1.731,1.219,1.863
+final in50 counts 16.743,17.729,17.293,17.699,17.886,17.259,17.146,17.475,21.56,16.48,16.564,16.16,15.54,15.438,16.353,17.971,14.6,15.862,16.303,14.425,14.835,15.589,14.613,14.67,15.184,14.878,15.327,16.637,14.628,17.89
+final out50 base 1.498,1.663,1.411,1.496,1.445,1.932,1.09,1.737,1.624,3.918,1.339,1.393,1.457,2.309,1.647,1.643,1.293,1.551,1.15,1.478,1.201,1.422,1.763,1.663,1.303,1.36,1.368,1.703,1.206,1.45
+final out50 counts 15.296,15.382,15.582,16.735,16.803,16.695,17.044,19.359,16.812,25.111,17.678,16.725,209.275,25.032,14.836,15.569,14.781,14.761,14.492,14.918,14.525,14.428,15.239,18.31,14.742,14.84,14.212,20.046,16.134,16.048
+final big25 base 1.31,1.844,1.154,1.581,1.057,1.74,1.117,1.59,1.356,1.547,1.066,1.687,1.283,10.399,1.536,2.339,2.061,1.757,1.104,1.593,1.371,1.697,1.165,1.876,1.179,1.576,1.18,1.609,1.251,1.553
+final big25 counts 100.288,103.28,101.104,106.914,101.634,99.422,112.604,93.898,97.676,97.249,96.923,98.09,115.112,273.466,102.586,98.663,96.982,99.233,102.069,108.751,99.788,95.535,95.972,108.209,112.022,107.938,107.319,116.715,111.517,108.642
+final big50 base 2.407,1.853,1.184,1.93,1.412,2.676,1.536,2.02,1.425,1.97,1.149,1.659,1.076,1.766,1.159,3.568,3.123,2.039,1.358,5.776,1.454,1.729,1.279,2.039,1.282,1.621,3.822,1.398,1.194,1.652
+final big50 counts 127.231,114.774,113.337,117.771,132.491,122.428,118.207,121.179,131.963,136.764,136.539,125.2,124.277,122.736,304.441,143.389,148.548,131.78,113.23,112.529,113.199,112.764,132.517,116.597,119.845,117.146,144.922,129.178,113.873,114.857
+final sparse base 0.958,1.213,0.897,1.141,1.311,1.593,1.256,4.741,3.629,75.197,6.643,1.505,1.433,1.22,1.372,1.05,0.944,2.367,1.338,1.677,0.905,1.199,0.983,1.161,1.307,1.236,1.006,1.198,1.068,1.29
+final sparse counts 4.653,4.345,4.702,4.506,4.446,4.32,4.56,10.168,37.675,59.951,15.051,7.466,5.219,4.59,4.354,4.628,6.225,13.443,6.108,5.21,4.972,4.904,5.018,4.787,5.426,5.75,4.907,5.349,4.536,5.711
+final title base 0.981,1.252,1.149,1.196,0.948,1.919,1.138,3.683,1.093,1.345,1.083,1.165,1.082,2.488,2.248,1.679,1.264,1.22,0.976,1.205,1.219,1.124,1.286,1.411,1.144,1.116,1.063,1.522,1.327,1.044
+final title counts 7.452,7.94,7.865,8.099,8.639,9.055,7.834,8.253,7.685,7.823,7.996,9.464,8.194,8.483,7.951,9.673,8.308,8.158,8.032,7.624,7.58,7.623,7.585,7.875,8.075,8.267,9.019,9.087,8.006,8.65
+final older base 1.621,1.607,1.226,1.505,1.174,2.556,1.745,1.702,1.649,1.588,1.452,1.572,1.44,1.43,1.1,1.35,1.261,1.409,1.058,1.869,1.138,2.078,1.219,1.625,1.103,1.723,1.263,1.433,1.237,1.722
+final older counts 16.739,17.524,16.233,18.936,16.96,16.965,18.478,19.338,27.69,19.268,19.53,15.573,15.555,15.242,15.584,15.786,17.108,17.217,16.856,16.466,16.689,16.629,15.785,15.218,16.602,16.175,15.741,16.486,17.335,21.655
 ```
