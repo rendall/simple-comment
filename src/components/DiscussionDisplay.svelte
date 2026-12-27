@@ -22,6 +22,7 @@
   export let currentUser: User | undefined
   export let authService: ReturnType<typeof createAuthService>
   export let viewerRevision = 0
+  export let restoring = false
   export let getViewerRevision = () => viewerRevision
   let denied = false
   let invalidations = 0
@@ -198,8 +199,8 @@
   const changeViewer = (revision: number) => {
     if (revision === visibleViewer) return
     visibleViewer = revision
-    // Only the input that requested this sign-in may carry its submission across it.
-    if (revision !== submissionViewer) draft = ""
+    // Keep text during the initial session check or this composer's own sign-in.
+    if (!restoring && revision !== submissionViewer) draft = ""
     submissionViewer = undefined
     denied = false
     updateDiscussionDisplay(discussion, repliesFlatArray.map(publicComment))
