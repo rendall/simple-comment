@@ -3,6 +3,7 @@ import {
   generateGuestId,
   getAllowOriginHeaders,
   getCookieToken,
+  getDiscussionRoute,
   matchesTrustedOrigin,
   generateCommentId,
   hasTokenCookie,
@@ -362,6 +363,25 @@ describe("Session claim shape", () => {
     expect(isTokenClaim(claim)).toBe(false)
   })
 })
+
+test.each(["", "/api", "/api/v1", "/.netlify/functions"])(
+  "matches literal item and action segments under %s",
+  prefix => {
+    expect(getDiscussionRoute(prefix + "/topic/%2Fhold", "topic")).toEqual({
+      id: "/hold",
+    })
+    expect(
+      getDiscussionRoute(prefix + "/comment/comment/hold", "comment")
+    ).toEqual({
+      id: "comment",
+      action: "hold",
+    })
+    for (const suffix of ["/", "//topic", "/item/topic", "/item/approve"])
+      expect(() =>
+        getDiscussionRoute(prefix + "/topic" + suffix, "topic")
+      ).toThrow()
+  }
+)
 
 // Tests to do:
 // decodeAuthHeader

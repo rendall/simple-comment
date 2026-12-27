@@ -18,7 +18,8 @@ For example, `GET /topic?view=summary&q=reading&sort=oldest` could return
 {
   "items": [
     {
-      "id": "reading-group",
+      "id": "VWvscAzMyN19HcHO",
+      "discussionId": "reading-group",
       "title": "Reading group",
       "dateCreated": "2026-03-19T13:40:00.000Z",
       "isLocked": false

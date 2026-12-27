@@ -28,7 +28,11 @@ A successful read returns HTTP 200 with JSON such as
       "author": { "id": "reader", "name": "Reader" },
       "heldReason": "This comment contains a link and requires review.",
       "isManuallyHeld": false,
-      "topic": { "id": "garden", "title": "The garden" }
+      "topic": {
+        "id": "VWvscAzMyN19HcHO",
+        "discussionId": "garden",
+        "title": "The garden"
+      }
     }
   ],
   "nextCursor": null

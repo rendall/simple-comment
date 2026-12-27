@@ -695,17 +695,30 @@ export const getDiscussionRoute = (
   path: string,
   endpoint: "topic" | "comment"
 ) => {
-  const match =
-    /^\/(?:\.netlify\/functions\/)?(topic|comment)(?:\/([^/]+)(?:\/(hold|approve))?)?$/.exec(
-      path
-    )
-  if (!match || match[1] !== endpoint || (match[3] && endpoint !== "comment"))
+  // Keep the existing prefix depth for deployments using a custom API base.
+  const parts = path.split("/")
+  const start = parts.findIndex(part => part === "topic" || part === "comment")
+  if (
+    parts[0] !== "" ||
+    start < 1 ||
+    start > 3 ||
+    parts[start] !== endpoint ||
+    parts.slice(1).includes("")
+  )
     throw error404NotFound
-  if (!match[2]) return { id: "", action: undefined }
-  const id = decodeTopicField(match[2])
+
+  const [segment, action, ...extra] = parts.slice(start + 1)
+  if (
+    extra.length ||
+    (action &&
+      (endpoint !== "comment" || (action !== "hold" && action !== "approve")))
+  )
+    throw error404NotFound
+  if (!segment) return { id: "", action: undefined }
+  const id = decodeTopicField(segment)
   if (endpoint === "topic" ? !isDiscussionId(id) : /[/?#\\\p{Cc}]/u.test(id))
     throw error400BadRequest
-  return { id, action: match[3] }
+  return { id, action }
 }
 
 const decodeTopicField = (field: string) => {

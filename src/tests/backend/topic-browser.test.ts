@@ -74,7 +74,6 @@ test("summary pages exclude replies, deleted topics and non-public fields", asyn
     {
       id: "empty",
       discussionId: "empty",
-      parentId: null,
       isLocked: "false",
       dateCreated: created,
     },
