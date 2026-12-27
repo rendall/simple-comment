@@ -2,7 +2,7 @@
 
 [PR #590](https://github.com/rendall/simple-comment/pull/590) · [Plan](discussion-pathnames.md#identity-storage-and-api) · [Checklist R04 and R06](discussion-pathnames-checklist.md)
 
-**Rehearsal only.** Production maintenance, deployment and release each require explicit authorization. This sequence applies only to the demonstration database. Keep credentials, backups and record identifiers private.
+**Archived procedure.** See the [release record](discussion-pathnames-checklist.md#release-record--27-december-2026) for the approved exceptions and actual outcome. Production maintenance, deployment and release each require explicit authorization. This sequence applies only to the demonstration database. Keep credentials, backups and record identifiers private.
 
 ## Before changing data
 
@@ -29,4 +29,4 @@ On 27 December 2026, [master a20f426](https://github.com/rendall/simple-comment/
 
 - An occupied `/`, a conflicting proposed name and a duplicate historical ID each stopped preparation without changes. [Candidate 95dd071](https://github.com/rendall/simple-comment/commit/95dd0710ff69c841c99c5cf8740976b6bed83c0a) refused setup on the original state without changing data or indexes.
 - The homepage received `/`, one root copied its ID and the named root retained its name and lock. All other fields matched. The candidate read all three threads. Exact duplicate IDs and names failed and case variants succeeded. Repeated setup passed without changes.
-- A second restore recovered all nine discussion records, two users and the original indexes. Master’s setup check and all three original reads passed. This local backup exercise leaves the live backup and recovery check outstanding.
+- A second restore recovered all nine discussion records, two users and the original indexes. Master’s setup check and all three original reads passed. The maintainer subsequently waived the live backup and recovery check for this installation.
