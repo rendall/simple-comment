@@ -6,23 +6,51 @@ This is an overview of the _Simple Comment API_ endpoints
 
 ## `/comment`
 
-A `comment` is text that a user posts in reply to either another `comment` or a `topic`, and presenting these replies is the sole reason this project exists!
+Use `POST /comment/{commentId}` with the immediate parent’s permanent `id` and a plain-text body for both comments and replies. The saved comment records that value as `parentId` and receives its own `id`.
 
-The comment endpoint is for the creation, reading, updating and deleting (CRUD) of individual comments. All comments must have a parent, that is, something it replies to, whether a `topic` or `comment`
+| To post                 | Use                                              | Example                          |
+| ----------------------- | ------------------------------------------------ | -------------------------------- |
+| A top-level comment     | The root’s `id` from `GET /topic/{discussionId}` | `POST /comment/VWvscAzMyN19HcHO` |
+| A reply to that comment | The saved comment’s `id`                         | `POST /comment/Km7pQ2nRx8Ld4sZa` |
 
-For a cross-discussion review queue, active moderators, administrators and the owner can request `GET /comment?held=automatic`. Choose `manual` or `all` for the other filters. Follow the [held comments contract](held-comments.md) for ordering, continuation and unavailable context. This private read never approves or changes a comment.
+Use the comment’s own permanent `id` to read, edit, delete, hold or approve it. The moderation actions are literal route segments, as in `POST /comment/Km7pQ2nRx8Ld4sZa/hold`.
+
+For a cross-discussion review queue, active moderators, administrators and the owner can request `GET /comment?held=automatic`. Choose `manual` or `all` for the other filters. A resolved `topic` includes `id`, `discussionId` and `title`. Unavailable context returns `topic: null`. Follow the [held comments contract](held-comments.md) for ordering and continuation. This private read never approves or changes a comment.
 
 ## `/topic`
 
-A topic is a root comment that groups a discussion and has no parent. For `POST /topic`, authenticated administrators may create directly. When `canFirstVisitCreateTopic` is disabled, anonymous callers receive 401 and authenticated non-administrators receive 403.
+A topic is the root of a discussion. It has a public `discussionId` and a permanent `id`. A public identifier can equal another record’s permanent ID. Each operation looks up only its designated field.
 
-With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit topic ID nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [policy](POLICY.md) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
+Choose a name made of lowercase ASCII letters, digits and hyphens, or a path starting with `/`. Paths exclude `?`, `#`, backslashes and control characters. Case, trailing slashes, spaces and percent escapes are significant. To match a page, use its exact `window.location.pathname`.
 
-The `/topic` endpoint handles CRUD for these root comments. `GET /topic` lists topics. `GET /topic/{topicId}` returns the discussion and replies visible to the requesting viewer.
+`GET /topic/{discussionId}` returns both IDs and the replies visible to the viewer. Percent-encode the entire public identifier as one path segment. The server decodes it once.
 
-Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary`. This bounded form supports title and ID search, sorting and pagination under the same access policy as the original list.
+| Exact discussionId        | Request                                    |
+| ------------------------- | ------------------------------------------ |
+| `/`                       | `GET /topic/%2F`                           |
+| `winter-festival`         | `GET /topic/winter-festival`               |
+| `/blog/Spring Festival`   | `GET /topic/%2Fblog%2FSpring%20Festival`   |
+| `/blog/Spring%20Festival` | `GET /topic/%2Fblog%2FSpring%2520Festival` |
 
-Use `POST /topic?manual=true` to prepare an unlocked discussion with an explicit ID and a nonblank title. Only active administrators and the owner can use this form, even when ordinary first visits are allowed. A duplicate ID returns HTTP 409 and leaves the existing discussion unchanged. See [discussion creation](create-discussion.md).
+An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary` for sorting, pagination and search by title or public `discussionId`. Both lists include both IDs.
+
+Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. Sending either identifier in the body returns 400.
+
+### Create a discussion
+
+Send `POST /topic` with a `text/plain` body. Encode each field separately, including any literal `+`, `&`, `=` or `%` in a value. For example, this creates the last discussion in the table.
+
+```text
+discussionId=%2Fblog%2FSpring%2520Festival&title=Spring%20%26%20Summer&isLocked=false
+```
+
+The server assigns `id`. Repeated fields or a supplied `id` return 400. Success returns 201 with a text message. Read the discussion by `discussionId` to obtain the permanent ID. An occupied identifier returns 409 and leaves the existing discussion unchanged.
+
+Use `POST /topic?manual=true` with a nonblank title to prepare an unlocked discussion. Only active administrators and the owner can use this form, even when ordinary first visits are allowed. See [discussion creation](create-discussion.md).
+
+Administrators and the owner may also create directly through `POST /topic`. The first-visit form defaults to an empty title and an unlocked discussion. When `canFirstVisitCreateTopic` is disabled, anonymous callers receive 401 and authenticated non-administrators receive 403.
+
+With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit discussion identifier nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [policy](POLICY.md) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 ## `/user`
 
