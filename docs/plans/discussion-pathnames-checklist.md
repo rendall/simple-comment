@@ -130,6 +130,10 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 - [ ] R06 `[operations]` **Separate maintenance** · After authorized deployment, verify the known homepage comments and replies with the standard embed. Record the observed result against the approved release.
 - [ ] R07 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
 
+## Acceptance review · PR #590
+
+- [x] V01 · Two first visitors to the same escaped pathname each retained a draft and submitted once to the same permanent root in the component regression. Only HTTP 409 with `Discussion already exists` follows the successful creation path. A second miss or denial ends the attempt without another creation. Unrelated failures stop immediately. Manual creation is unchanged.
+
 ## Verification record
 
 **Baseline** · The diff from `a20f426` to `6568338` contained only the plan (Markdown and PDF) and checklist. The existing implementation branch stayed separate. A clean master export with Node 24.23.0, Yarn 1.22.22, frozen Vite 6.4.6 and zlib `1.3.2.1-motley-9f9f52c` reproduced all four totals in the table. The budget check exited 0. JS was 207,062 raw and 67,144 gzip, CSS 16,843 and 2,867, deferred Markdown 100,976 and 41,265.

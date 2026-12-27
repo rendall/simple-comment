@@ -57,8 +57,9 @@
 
   const onDiscussionReadError = (error: unknown) => {
     const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }
-    if (status === 401 || status === 403 || (status === 404 && discussion.id)) draft = ""
-    if (status === 404 && body === `Topic '${discussionId}' not found`) {
+    if (discussion.id && (status === 401 || status === 403 || status === 404)) draft = ""
+    // The single read after creation must never start another creation.
+    if (status === 404 && body === `Topic '${discussionId}' not found` && !$state.history?.matches("creating")) {
       send("CREATE")
     } else {
       send({ type: "ERROR", error })
@@ -108,12 +109,15 @@
   }
 
   const creatingStateHandler = async () => {
-    await createNewTopic(discussionId, title)
-      .then(response => {
-        if (isResponseOk(response)) send("SUCCESS")
-        else send({ type: "ERROR", error: response })
-      })
-      .catch(error => send({ type: "ERROR", error }))
+    try {
+      const response = await createNewTopic(discussionId, title)
+      if (!isResponseOk(response)) throw response
+    } catch (error) {
+      const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }
+      if (status !== 409 || body !== "Discussion already exists")
+        return send({ type: "ERROR", error })
+    }
+    send("SUCCESS")
   }
 
   const onCommentPosted = commentPostedEvent => {

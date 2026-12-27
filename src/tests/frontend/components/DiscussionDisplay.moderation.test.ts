@@ -827,6 +827,76 @@ test("loads a missing discussion after one successful creation", async () => {
   ])
 })
 
+const duplicateTopic = { status: 409, body: "Discussion already exists" }
+
+test("two first visitors keep their drafts and post to the same permanent root", async () => {
+  const reads = [0, 1].map(() =>
+    Promise.withResolvers<ServerResponse<Discussion>>()
+  )
+  for (const read of reads)
+    vi.mocked(getOneDiscussion).mockReturnValueOnce(read.promise)
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion())
+  vi.mocked(createNewTopic)
+    .mockResolvedValueOnce(success("Topic created", 201))
+    .mockRejectedValueOnce(duplicateTopic)
+  const readers = reads.map(() => within(showDiscussion(author).container))
+  const drafts = ["First draft", "Second draft"]
+  for (const [i, reader] of readers.entries()) {
+    await fireEvent.input(reader.getByPlaceholderText("Your comment"), {
+      target: { value: drafts[i] },
+    })
+  }
+  for (const read of reads) read.reject(missingTopic)
+  await waitFor(() => expect(getOneDiscussion).toHaveBeenCalledTimes(4))
+  expect(createNewTopic).toHaveBeenCalledTimes(2)
+  expect(vi.mocked(getOneDiscussion).mock.calls).toEqual(
+    Array(4).fill([discussionId])
+  )
+  expect(postComment).not.toHaveBeenCalled()
+  for (const [i, reader] of readers.entries()) {
+    const input = reader.getByPlaceholderText("Your comment")
+    expect(input).toHaveValue(drafts[i])
+    const button = reader.getByRole("button", { name: "Add comment" })
+    expect(button).toBeEnabled()
+    vi.mocked(postComment).mockResolvedValueOnce(
+      success({ ...comment, id: "post-" + i, text: drafts[i] }, 201)
+    )
+    await fireEvent.click(button)
+    await reader.findByText(drafts[i])
+  }
+  expect(vi.mocked(postComment).mock.calls).toEqual(
+    drafts.map(text => [rootId, text])
+  )
+})
+
+test.each([
+  [duplicateTopic, 2, 404],
+  [duplicateTopic, 2, 401],
+  [{ status: 409, body: "Another conflict" }, 1, 409],
+  [{ status: 503, body: duplicateTopic.body }, 1, 503],
+] as const)(
+  "creation failure %j stops after %i reads with status %i",
+  async (failure, reads, status) => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const initial = Promise.withResolvers<ServerResponse<Discussion>>()
+    vi.mocked(getOneDiscussion)
+      .mockReturnValueOnce(initial.promise)
+      .mockRejectedValue(status === 401 ? { status } : missingTopic)
+    vi.mocked(createNewTopic)
+      .mockRejectedValueOnce(failure)
+      .mockRejectedValue(missingTopic)
+    showDiscussion(author)
+    const draft = screen.getByPlaceholderText("Your comment")
+    await fireEvent.input(draft, { target: { value: "No parent yet" } })
+    initial.reject(missingTopic)
+    expect(await screen.findByRole("alert")).toHaveTextContent(`(${status})`)
+    expect(draft).toHaveValue("No parent yet")
+    expect(getOneDiscussion).toHaveBeenCalledTimes(reads)
+    expect(createNewTopic).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("button", { name: "Add comment" })).toBeDisabled()
+  }
+)
+
 test("shows the error from a failed creation without creating again", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {})
   try {
