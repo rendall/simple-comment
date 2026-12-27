@@ -1,9 +1,11 @@
+import type { CreateIndexesOptions } from "mongodb"
+
 export type DatabaseIndexRequirement = {
   collection: string
   field: string
   name: string
   unique: boolean
-}
+} & Pick<CreateIndexesOptions, "collation" | "partialFilterExpression">
 
 export const requiredDatabaseIndexes: readonly DatabaseIndexRequirement[] = [
   {
@@ -16,7 +18,16 @@ export const requiredDatabaseIndexes: readonly DatabaseIndexRequirement[] = [
     collection: "comments",
     field: "id",
     name: "id_1",
-    unique: false,
+    unique: true,
+    collation: { locale: "simple" },
+  },
+  {
+    collection: "comments",
+    field: "discussionId",
+    name: "discussionId_1",
+    unique: true,
+    collation: { locale: "simple" },
+    partialFilterExpression: { discussionId: { $exists: true } },
   },
   {
     collection: "comments",

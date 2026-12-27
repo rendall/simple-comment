@@ -13,6 +13,7 @@ import type {
   Db,
   IndexDescription,
 } from "mongodb"
+import { isDiscussionId } from "../src/lib/discussion-id.ts"
 import { requiredDatabaseIndexes } from "./database-indexes.ts"
 import type { DatabaseIndexRequirement } from "./database-indexes.ts"
 import { probeDatabase } from "./probe-database.ts"
@@ -79,7 +80,10 @@ const inspectIndexReadiness = async (
   } as const
   try {
     const explanation = await collection
-      .find({ [requirement.field]: { $exists: true } })
+      .find(
+        { [requirement.field]: { $exists: true } },
+        { collation: requirement.collation }
+      )
       .hint(name)
       .limit(1)
       .explain("queryPlanner")
@@ -93,26 +97,56 @@ const inspectIndexReadiness = async (
   }
 }
 
-const checkCommentIds = async (comments: Collection) => {
-  // The aggregation expression checks the whole value, including arrays.
-  const malformed = await comments.countDocuments(
-    { $expr: { $ne: [{ $type: "$id" }, "string"] } },
-    { limit: 1 }
-  )
-  if (malformed) {
-    return "A comment or topic has a missing or non-string ID. Review the stored IDs before applying."
+// Check the whole BSON value so arrays of strings do not pass.
+const invalidId = (field: string) => ({
+  $expr: { $or: [{ $ne: [{ $type: field }, "string"] }, { $eq: [field, ""] }] },
+})
+
+const checkCommentIdShape = async (
+  comments: Collection,
+  { field, collation }: DatabaseIndexRequirement
+) => {
+  if (field === "id") {
+    if (
+      await comments.countDocuments(invalidId("$id"), { limit: 1, collation })
+    ) {
+      return "A comment or topic has a missing, empty or non-string ID. Review the stored IDs before applying."
+    }
+    return
   }
 
+  // Only roots should reach the validator. A child must have a valid parentId and no discussionId.
+  const roots = comments.find(
+    { $or: [{ discussionId: { $exists: true } }, invalidId("$parentId")] },
+    { projection: { _id: 0, parentId: 1, discussionId: 1 }, collation }
+  )
+  for await (const root of roots) {
+    if ("parentId" in root || !isDiscussionId(root.discussionId)) {
+      return "Each topic needs a valid discussionId. Children need a nonempty string parentId and no discussionId."
+    }
+  }
+}
+
+const checkDuplicateCommentIds = async (
+  comments: Collection,
+  { field, partialFilterExpression, collation }: DatabaseIndexRequirement
+) => {
   const duplicate = await comments
-    .aggregate([
-      { $group: { _id: "$id", count: { $sum: 1 } } },
-      { $match: { count: { $gt: 1 } } },
-      { $limit: 1 },
-      { $project: { _id: 0, count: 1 } },
-    ])
+    .aggregate(
+      [
+        ...(partialFilterExpression
+          ? [{ $match: partialFilterExpression }]
+          : []),
+        { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+        { $match: { count: { $gt: 1 } } },
+        { $limit: 1 },
+        { $project: { _id: 0, count: 1 } },
+      ],
+      { collation }
+    )
     .hasNext()
   if (duplicate) {
-    return "Duplicate comment or topic IDs match under the collection's default collation. Review the stored IDs before applying."
+    return `Duplicate ${field} values. Review the stored IDs before applying.`
   }
 }
 
@@ -169,8 +203,12 @@ const inspectRequiredIndex = async (
 
     const collection = db.collection(requirement.collection)
     const uniqueUserId = isUniqueUserIdRequirement(requirement)
+    const uniqueCommentId =
+      requirement.collection === "comments" && requirement.unique
     const indexes = (await collection.listIndexes().toArray()) as ListedIndex[]
-    const collectionCollation = effectiveCollation(info.options?.collation)
+    const expectedCollation = effectiveCollation(
+      requirement.collation ?? info.options?.collation
+    )
     const candidates = indexes.map(index => ({
       index,
       key:
@@ -186,11 +224,14 @@ const inspectRequiredIndex = async (
           !index.prepareUnique &&
           !index.hidden &&
           !index.sparse &&
-          index.partialFilterExpression === undefined &&
+          isDeepStrictEqual(
+            index.partialFilterExpression,
+            requirement.partialFilterExpression
+          ) &&
           index.expireAfterSeconds === undefined &&
           isDeepStrictEqual(
             effectiveCollation(index.collation),
-            collectionCollation
+            expectedCollation
           )
       )
     const compatible = findMatchingIndex(requirement.unique)
@@ -202,8 +243,10 @@ const inspectRequiredIndex = async (
         name
       )
       if (unverified) return unverified
-      if (uniqueUserId) {
-        const detail = await checkUserIdShape(collection)
+      if (uniqueUserId || uniqueCommentId) {
+        const detail = uniqueUserId
+          ? await checkUserIdShape(collection)
+          : await checkCommentIdShape(collection, requirement)
         if (detail) return { requirement, name, status: "conflict", detail }
       }
       return {
@@ -246,8 +289,10 @@ const inspectRequiredIndex = async (
       )
       if (unverified) return unverified
     }
-    if (requirement.collection === "comments" && requirement.field === "id") {
-      const detail = await checkCommentIds(collection)
+    if (uniqueCommentId) {
+      const detail =
+        (await checkCommentIdShape(collection, requirement)) ??
+        (await checkDuplicateCommentIds(collection, requirement))
       if (detail) return { requirement, status: "conflict", detail }
     }
     if (uniqueUserId) {
@@ -289,12 +334,10 @@ export const applyRequiredIndexes = async (
   for (const [position, { requirement, status }] of results.entries()) {
     if (status !== "missing") continue
 
-    const { collection, field, name, unique } = requirement
+    const { collection, field, ...options } = requirement
     let buildFailure: string | undefined
     try {
-      await db
-        .collection(collection)
-        .createIndex({ [field]: 1 }, { name, unique })
+      await db.collection(collection).createIndex({ [field]: 1 }, options)
     } catch (error) {
       buildFailure =
         isUniqueUserIdRequirement(requirement) &&
