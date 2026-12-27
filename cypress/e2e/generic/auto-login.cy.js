@@ -4,7 +4,7 @@ import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
 
-const discussionId = "http-localhost-5000"
+const rootId = "VWvscAzMyN19HcHO"
 const userId = "testuser"
 const storedUser = {
   id: userId,
@@ -13,9 +13,9 @@ const storedUser = {
 }
 
 const buildDiscussion = () => ({
-  _id: discussionId,
-  id: discussionId,
-  parentId: null,
+  _id: rootId,
+  id: rootId,
+  discussionId: "/",
   text: null,
   title: "Simple Comment",
   user: {},
@@ -26,7 +26,7 @@ const buildDiscussion = () => ({
 
 describe("Returning-user auto login", () => {
   it("restores the authenticated session on load for a stored user", () => {
-    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
+    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
       expect(req.method).to.equal("GET")
       req.reply({
         statusCode: 200,

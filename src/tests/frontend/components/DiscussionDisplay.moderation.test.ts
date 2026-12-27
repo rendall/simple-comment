@@ -54,7 +54,8 @@ vi.mock("../../../frontend-utilities", async importOriginal => ({
 
 const dateCreated = new Date()
 const yesterday = new Date(dateCreated.valueOf() - 24 * 60 * 60 * 1000)
-const discussionId = "moderation-topic"
+const rootId = "moderation-topic"
+const discussionId = "/moderation/a%2Fb/"
 const author: User = {
   id: "author",
   name: "Comment author",
@@ -70,7 +71,7 @@ const moderator: User = {
 }
 const comment: Comment = {
   id: "first-comment",
-  parentId: discussionId,
+  parentId: rootId,
   dateCreated,
   text: "Original published text",
   isApproved: true,
@@ -96,7 +97,8 @@ const success = <T>(body: T, status = 200): ServerResponse<T> => ({
 })
 const discussion = (...replies: Comment[]): ServerResponse<Discussion> =>
   success({
-    id: discussionId,
+    id: rootId,
+    discussionId,
     title: "Moderation",
     isLocked: false,
     dateCreated,
@@ -107,6 +109,7 @@ const showDiscussion = (currentUser?: User) => {
   const authService = auth.createAuthService({ initialUser: currentUser })
   return render(DiscussionDisplay, {
     discussionId,
+    title: "Moderation",
     authService,
     currentUser,
   })
@@ -151,7 +154,7 @@ test("shows the saved publication state of a create and a nested edit", async ()
   })
   await fireEvent.click(screen.getByRole("button", { name: "Add comment" }))
   await screen.findByText(held.text!)
-  expect(postComment).toHaveBeenCalledWith(discussionId, "Submitted draft")
+  expect(postComment).toHaveBeenCalledWith(rootId, "Submitted draft")
   expect(rowFor(held.text!).getByRole("status")).toHaveTextContent(
     held.heldReason!
   )
@@ -380,7 +383,7 @@ test("requires a moderator removal reason and refreshes the remaining thread", a
   const reason = "Reason shown only to authorized readers"
   const tombstone: Comment = {
     id: comment.id,
-    parentId: discussionId,
+    parentId: rootId,
     dateCreated,
     dateDeleted: dateCreated,
     text: null,
@@ -416,7 +419,7 @@ test("requires a moderator removal reason and refreshes the remaining thread", a
 test("keeps visible replies beneath a redacted held ancestor", async () => {
   const placeholder: Comment = {
     id: held.id,
-    parentId: discussionId,
+    parentId: rootId,
     dateCreated,
     isApproved: false,
     text: null,
@@ -642,7 +645,7 @@ test("clears a moderator's edit and Unpublish form when switching directly to an
   }
   const placeholder: Comment = {
     id: ownHold.id,
-    parentId: discussionId,
+    parentId: rootId,
     dateCreated: yesterday,
     text: null,
     isApproved: false,
@@ -772,7 +775,7 @@ test("discards private content on logout and ignores requests from older identit
     target: { value: "Old session draft" },
   })
   await fireEvent.click(screen.getByRole("button", { name: "Add comment" }))
-  expect(postComment).toHaveBeenCalledWith(discussionId, "Old session draft")
+  expect(postComment).toHaveBeenCalledWith(rootId, "Old session draft")
 
   currentUser.set(undefined)
   await waitFor(() => expect(getOneDiscussion).toHaveBeenCalledTimes(2))
@@ -814,9 +817,85 @@ test("loads a missing discussion after one successful creation", async () => {
   initial.reject(missingTopic)
   expect(await screen.findByText(comment.text!)).toBeInTheDocument()
   expect(draft).toHaveValue("First visit")
-  expect(createNewTopic).toHaveBeenCalledTimes(1)
-  expect(getOneDiscussion).toHaveBeenCalledTimes(2)
+  expect(createNewTopic).toHaveBeenCalledExactlyOnceWith(
+    discussionId,
+    "Moderation"
+  )
+  expect(vi.mocked(getOneDiscussion).mock.calls).toEqual([
+    [discussionId],
+    [discussionId],
+  ])
 })
+
+const duplicateTopic = { status: 409, body: "Discussion already exists" }
+
+test("two first visitors keep their drafts and post to the same permanent root", async () => {
+  const reads = [0, 1].map(() =>
+    Promise.withResolvers<ServerResponse<Discussion>>()
+  )
+  for (const read of reads)
+    vi.mocked(getOneDiscussion).mockReturnValueOnce(read.promise)
+  vi.mocked(getOneDiscussion).mockResolvedValue(discussion())
+  vi.mocked(createNewTopic)
+    .mockResolvedValueOnce(success("Topic created", 201))
+    .mockRejectedValueOnce(duplicateTopic)
+  const readers = reads.map(() => within(showDiscussion(author).container))
+  const drafts = ["First draft", "Second draft"]
+  for (const [i, reader] of readers.entries()) {
+    await fireEvent.input(reader.getByPlaceholderText("Your comment"), {
+      target: { value: drafts[i] },
+    })
+  }
+  for (const read of reads) read.reject(missingTopic)
+  await waitFor(() => expect(getOneDiscussion).toHaveBeenCalledTimes(4))
+  expect(createNewTopic).toHaveBeenCalledTimes(2)
+  expect(vi.mocked(getOneDiscussion).mock.calls).toEqual(
+    Array(4).fill([discussionId])
+  )
+  expect(postComment).not.toHaveBeenCalled()
+  for (const [i, reader] of readers.entries()) {
+    const input = reader.getByPlaceholderText("Your comment")
+    expect(input).toHaveValue(drafts[i])
+    const button = reader.getByRole("button", { name: "Add comment" })
+    expect(button).toBeEnabled()
+    vi.mocked(postComment).mockResolvedValueOnce(
+      success({ ...comment, id: "post-" + i, text: drafts[i] }, 201)
+    )
+    await fireEvent.click(button)
+    await reader.findByText(drafts[i])
+  }
+  expect(vi.mocked(postComment).mock.calls).toEqual(
+    drafts.map(text => [rootId, text])
+  )
+})
+
+test.each([
+  [duplicateTopic, 2, 404],
+  [duplicateTopic, 2, 401],
+  [{ status: 409, body: "Another conflict" }, 1, 409],
+  [{ status: 503, body: duplicateTopic.body }, 1, 503],
+] as const)(
+  "creation failure %j stops after %i reads with status %i",
+  async (failure, reads, status) => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const initial = Promise.withResolvers<ServerResponse<Discussion>>()
+    vi.mocked(getOneDiscussion)
+      .mockReturnValueOnce(initial.promise)
+      .mockRejectedValue(status === 401 ? { status } : missingTopic)
+    vi.mocked(createNewTopic)
+      .mockRejectedValueOnce(failure)
+      .mockRejectedValue(missingTopic)
+    showDiscussion(author)
+    const draft = screen.getByPlaceholderText("Your comment")
+    await fireEvent.input(draft, { target: { value: "No parent yet" } })
+    initial.reject(missingTopic)
+    expect(await screen.findByRole("alert")).toHaveTextContent(`(${status})`)
+    expect(draft).toHaveValue("No parent yet")
+    expect(getOneDiscussion).toHaveBeenCalledTimes(reads)
+    expect(createNewTopic).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("button", { name: "Add comment" })).toBeDisabled()
+  }
+)
 
 test("shows the error from a failed creation without creating again", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {})
@@ -867,6 +946,11 @@ test.each([
         expect(log).toHaveBeenCalledWith(expect.stringContaining(guidance))
       )
       expect(screen.getByRole("alert")).toHaveTextContent(guidance)
+      expect(getOneDiscussion).toHaveBeenCalledExactlyOnceWith(discussionId)
+      expect(createNewTopic).toHaveBeenCalledExactlyOnceWith(
+        discussionId,
+        "Moderation"
+      )
       if (guidance !== "ALLOW_ORIGIN")
         expect(log).not.toHaveBeenCalledWith(
           expect.stringContaining("ALLOW_ORIGIN")
@@ -874,6 +958,27 @@ test.each([
     } finally {
       log.mockRestore()
     }
+  }
+)
+
+test.each([
+  [404, "Topic not found"],
+  [404, "Topic 'another-discussion' not found"],
+  [403, "User not authorized"],
+  [503, "Service unavailable"],
+] as const)(
+  "a failed read (%s, %s) never starts another topic",
+  async (status, body) => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.mocked(getOneDiscussion).mockRejectedValueOnce({ status, body })
+    showDiscussion(author)
+    await screen.findByRole("alert")
+    expect(getOneDiscussion).toHaveBeenCalledExactlyOnceWith(discussionId)
+    expect(createNewTopic).not.toHaveBeenCalled()
+    await fireEvent.input(screen.getByPlaceholderText("Your comment"), {
+      target: { value: "No parent" },
+    })
+    expect(screen.getByRole("button", { name: "Add comment" })).toBeDisabled()
   }
 )
 

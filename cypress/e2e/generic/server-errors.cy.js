@@ -3,7 +3,7 @@ import { sessionClaim, waitForSignedInDiscussion } from "../../fixtures/session"
 import { serveWidget } from "../../fixtures/widget-host"
 
 const api = "/.netlify/functions"
-const topic = "http-localhost-5000"
+const topic = "VWvscAzMyN19HcHO"
 const user = { id: "author", name: "Test Author", email: "author@example.test" }
 const original = {
   id: "original",
@@ -20,7 +20,7 @@ describe("Readable server errors", () => {
 
   it("shows a safe discussion error instead of inviting the first comment", () => {
     cy.intercept("GET", `${api}/verify`, { statusCode: 401 })
-    cy.intercept("GET", `${api}/topic/${topic}`, {
+    cy.intercept("GET", `${api}/topic/%2F`, {
       statusCode: 503,
       body: { message: "Private details", stack: "Private stack" },
     })
@@ -35,8 +35,8 @@ describe("Readable server errors", () => {
 
   it("keeps login guidance readable after an empty response and a known text error", () => {
     cy.intercept("GET", `${api}/verify`, { statusCode: 401 })
-    cy.intercept("GET", `${api}/topic/${topic}`, {
-      body: { id: topic, replies: [] },
+    cy.intercept("GET", `${api}/topic/%2F`, {
+      body: { id: topic, discussionId: "/", replies: [] },
     })
     cy.intercept("POST", `${api}/auth`, {
       statusCode: 401,
@@ -69,8 +69,8 @@ describe("Readable server errors", () => {
       cy.intercept("GET", `${api}/user/${user.id}`, { body: user }).as(
         "getSelf"
       )
-      cy.intercept("GET", `${api}/topic/${topic}`, {
-        body: { id: topic, replies: [original] },
+      cy.intercept("GET", `${api}/topic/%2F`, {
+        body: { id: topic, discussionId: "/", replies: [original] },
       }).as("getTopic")
       let attempts = 0
       cy.intercept(

@@ -6,8 +6,10 @@ import { get, readable, writable } from "svelte/store"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import {
   createGuestSession,
+  createUser,
   getOneDiscussion,
   getOneUser,
+  postAuth,
   postComment,
   verifySelf,
 } from "../../../apiClient"
@@ -114,15 +116,17 @@ const createAuthServiceStub = (): AuthServiceStub => {
 const renderCommentInput = ({
   authService = createAuthServiceStub(),
   currentUser,
+  commentId = "topic-1",
 }: {
   authService?: AuthServiceStub
   currentUser?: User
+  commentId?: string
 } = {}) => {
   const { rerender } = render(
     CommentInput as never,
     {
       authService,
-      commentId: "topic-1",
+      commentId,
       currentUser,
     } as never
   )
@@ -139,6 +143,7 @@ const submitComment = async (text = "Hello from the tests") => {
 
 describe("CommentInput auth-service delegation", () => {
   beforeEach(() => {
+    vi.resetAllMocks()
     globalThis.ResizeObserver = class ResizeObserver {
       observe = vi.fn()
       unobserve = vi.fn()
@@ -162,6 +167,7 @@ describe("CommentInput auth-service delegation", () => {
       }
       const topic = {
         id: "topic-1",
+        discussionId: "/test/",
         title: "Test",
         isLocked: false,
         dateCreated: new Date(),
@@ -179,7 +185,10 @@ describe("CommentInput auth-service delegation", () => {
         body: { id: guest.id },
       })
       mockPostComment.mockClear()
-      render(SimpleComment, { discussionId: topic.id, title: topic.title })
+      render(SimpleComment, {
+        discussionId: topic.discussionId,
+        title: topic.title,
+      })
       await screen.findByText("A question")
       if (kind === "inline")
         await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
@@ -206,6 +215,136 @@ describe("CommentInput auth-service delegation", () => {
       localStorage.removeItem("simple_comment_user")
     }
   )
+
+  test.each([
+    ["Login", "Log in"],
+    ["Signup", "Sign up"],
+    ["Guest", "Continue as guest"],
+  ])(
+    "%s after a denied read authenticates without posting an existing draft",
+    async (tab, action) => {
+      vi.spyOn(console, "error").mockImplementation(() => {})
+      const user =
+        tab === "Guest"
+          ? { ...defaultUser, id: "guest-ab123-abc12", challenge: "test-only" }
+          : defaultUser
+      const root = {
+        id: postedComment.parentId!,
+        discussionId: "/private/",
+        title: "Private",
+        isLocked: false,
+        dateCreated: new Date(),
+      }
+      const read = Promise.withResolvers<ServerResponse<typeof root>>()
+      vi.mocked(getOneDiscussion)
+        .mockRejectedValueOnce({ status: 401 })
+        .mockReturnValueOnce(read.promise)
+      vi.mocked(verifySelf)
+        .mockRejectedValueOnce({ status: 401 })
+        .mockResolvedValueOnce(user)
+      vi.mocked(createGuestSession).mockResolvedValueOnce({
+        ...validPostCommentResponse,
+        body: { id: user.id },
+      })
+      vi.mocked(postAuth).mockResolvedValueOnce({ ok: true } as never)
+      vi.mocked(createUser).mockResolvedValueOnce({ ok: true } as never)
+      mockGetOneUser.mockRejectedValueOnce({ status: 404 })
+
+      render(SimpleComment, {
+        discussionId: root.discussionId,
+        title: root.title,
+      })
+      await screen.findByRole("alert")
+      const draft = screen.getByPlaceholderText("Your comment")
+      await fireEvent.input(draft, { target: { value: postedComment.text } })
+      await fireEvent.click(await screen.findByRole("button", { name: tab }))
+      const fill = (label: string, value: string) =>
+        fireEvent.input(screen.getByLabelText(label), { target: { value } })
+      if (tab !== "Login") {
+        await fill(
+          tab === "Guest" ? "Display Name" : "Display name",
+          user.name!
+        )
+        await fill("Email", user.email!)
+      }
+      if (tab !== "Guest") {
+        await fill("User handle", user.id)
+        await fill("Password", "secret")
+        if (tab === "Signup") await fill("Confirm password", "secret")
+      }
+      const authenticate = screen.getByRole("button", { name: action })
+      expect(authenticate).toBeEnabled()
+      await fireEvent.click(authenticate)
+      await waitFor(() => expect(getOneDiscussion).toHaveBeenCalledTimes(2))
+      expect(getOneDiscussion).toHaveBeenLastCalledWith(root.discussionId)
+      expect(createUser).toHaveBeenCalledTimes(tab === "Signup" ? 1 : 0)
+      expect(createGuestSession).toHaveBeenCalledTimes(tab === "Guest" ? 1 : 0)
+      expect(postAuth).toHaveBeenCalledTimes(tab === "Guest" ? 0 : 1)
+      const post = screen.getByRole("button", { name: "Add comment" })
+      expect(post).toBeDisabled()
+      await fireEvent.submit(draft.closest("form")!)
+      expect(mockPostComment).not.toHaveBeenCalled()
+      read.resolve({ ...validPostCommentResponse, status: 200, body: root })
+      await waitFor(() => expect(post).toBeEnabled())
+      expect(draft).toHaveValue(postedComment.text)
+      expect(mockPostComment).not.toHaveBeenCalled()
+      await fireEvent.click(post)
+      expect(mockPostComment).toHaveBeenCalledExactlyOnceWith(
+        root.id,
+        postedComment.text
+      )
+      await waitFor(() => expect(draft).toHaveValue(""))
+    }
+  )
+
+  test("a root arriving during sign-in cannot turn login into a post", async () => {
+    const { authService, rerender } = renderCommentInput({ commentId: "" })
+    const draft = screen.getByPlaceholderText("Your comment")
+    await fireEvent.input(draft, { target: { value: postedComment.text } })
+    await fireEvent.click(await screen.findByRole("button", { name: "Login" }))
+    await fireEvent.click(screen.getByRole("button", { name: "Log in" }))
+    expect(authService.requestAuth).toHaveBeenCalledOnce()
+    await rerender({ commentId: postedComment.parentId })
+    authService.authOutcomeStore.set({
+      status: "success",
+      requestId: "request-1",
+      user: defaultUser,
+    })
+    await rerender({ currentUser: defaultUser })
+    expect(draft).toHaveValue(postedComment.text)
+    expect(mockPostComment).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: "Add comment" })).toBeEnabled()
+  })
+
+  test("allows sign-in while the root is loading and waits for its ID to post", async () => {
+    const { authService, rerender } = renderCommentInput({ commentId: "" })
+    await fireEvent.click(await screen.findByRole("button", { name: "Login" }))
+    await fireEvent.click(screen.getByRole("button", { name: "Log in" }))
+    expect(authService.requestAuth).toHaveBeenCalledOnce()
+    authService.authOutcomeStore.set({
+      status: "success",
+      requestId: "request-1",
+      user: defaultUser,
+    })
+    await rerender({ currentUser: defaultUser })
+
+    const draft = screen.getByPlaceholderText("Your comment")
+    await fireEvent.input(draft, { target: { value: postedComment.text } })
+    const submit = screen.getByRole("button", { name: "Add comment" })
+    expect(submit).toBeDisabled()
+    await fireEvent.submit(draft.closest("form")!)
+    expect(mockPostComment).not.toHaveBeenCalled()
+
+    await rerender({ commentId: postedComment.parentId })
+    expect(submit).toBeEnabled()
+    expect(draft).toHaveValue(postedComment.text)
+    await fireEvent.click(submit)
+    expect(mockPostComment).toHaveBeenCalledExactlyOnceWith(
+      postedComment.parentId,
+      postedComment.text
+    )
+    expect(authService.requestAuth).toHaveBeenCalledOnce()
+  })
 
   test("requests auth through authService for unauthenticated comment submit", async () => {
     const { authService } = renderCommentInput()

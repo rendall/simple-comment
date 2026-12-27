@@ -1,6 +1,5 @@
 import { mount } from "svelte"
 import { prepareApi } from "./lib/api-base"
-import { getDefaultDiscussionId } from "./apiClient"
 import SimpleComment from "./components/SimpleComment.svelte"
 
 declare global {
@@ -24,7 +23,7 @@ type Options = {
 
 let options: Options = {
   cancel: false,
-  discussionId: getDefaultDiscussionId(),
+  discussionId: window.location.pathname,
   title: document.title,
 }
 
@@ -55,7 +54,7 @@ window.setSimpleCommentOptions = setupOptions =>
  *
  * <!-- Set the discussionId -->
  * <script type="module">
- *   window.setSimpleCommentDiscussion("http-localhost-7070");
+ *   window.setSimpleCommentDiscussion("/blog/spring-festival/");
  * </script>
  * ```
  */

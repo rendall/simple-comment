@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto"
+import { isDiscussionId } from "./discussion-id"
 import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
@@ -10,6 +10,7 @@ import type {
   Success,
   User,
   UserId,
+  NewTopic,
   Topic,
   AdminSafeUser,
   DeletedComment,
@@ -26,7 +27,7 @@ import { isUserAllowedTo } from "./policyEnforcement"
 import type { HeldPage } from "./held-comments"
 import { readHeldPage, type HeldSelection } from "./held-query"
 import type { Collection, Db, WithId } from "mongodb"
-import { MongoClient, MongoServerError, ObjectId } from "mongodb"
+import { MongoClient, MongoServerError } from "mongodb"
 import { readTopicPage, type TopicPage, type TopicQuery } from "./topic-query"
 import { AbstractDbService } from "./AbstractDbService"
 import {
@@ -49,7 +50,6 @@ import {
   toErrorBody,
   toPublicSafeUser,
   toSafeUser,
-  toTopic,
   toUpdatedUser,
   validateGuestUser,
   validateUser,
@@ -125,6 +125,42 @@ const isDuplicateUserIdError = (error: unknown) =>
   error instanceof MongoServerError &&
   error.code === 11000 &&
   isDeepStrictEqual(error.keyPattern, { id: 1 })
+
+const collation = { locale: "simple" }
+
+const findRoot = (
+  comments: Collection<Comment | Discussion>,
+  discussionId: string
+) =>
+  comments.findOne<WithId<Discussion>>(
+    { discussionId, parentId: { $exists: false } },
+    { collation }
+  )
+
+const duplicateKey = (
+  error: unknown,
+  field: "id" | "discussionId",
+  value: string
+) =>
+  error instanceof MongoServerError &&
+  error.code === 11000 &&
+  isDeepStrictEqual(error.keyPattern, { [field]: 1 }) &&
+  error.keyValue?.[field] === value
+
+// Retry only a known rejection of our generated ID. The driver may already
+// have assigned _id, so keep the same record and change only the permanent ID.
+const insertRecord = async (
+  comments: Collection<Comment | Discussion>,
+  record: Comment | Discussion
+) => {
+  try {
+    return await comments.insertOne(record)
+  } catch (error) {
+    if (!duplicateKey(error, "id", record.id)) throw error
+    record.id = generateCommentId()
+    return comments.insertOne(record)
+  }
+}
 
 const firstActiveCommentAuthor = (users: string) => ({
   $arrayElemAt: [
@@ -730,7 +766,7 @@ export class MongodbService extends AbstractDbService {
     const comments: Collection<Comment | DeletedComment | Discussion> = (
       await this.getDb()
     ).collection("comments")
-    const parent = await comments.findOne({ id: parentId })
+    const parent = await comments.findOne({ id: parentId }, { collation })
 
     if (
       !parent ||
@@ -758,9 +794,8 @@ export class MongodbService extends AbstractDbService {
 
     const adminSafeUser = toAdminSafeUser(authUser)
 
-    const id = generateCommentId(parentId)
     const insertComment: Comment = {
-      id,
+      id: generateCommentId(),
       text,
       dateCreated: new Date(),
       parentId,
@@ -769,7 +804,7 @@ export class MongodbService extends AbstractDbService {
     } as Comment
 
     try {
-      const result = await comments.insertOne(insertComment)
+      const result = await insertRecord(comments, insertComment)
       if (!result.acknowledged) {
         return {
           statusCode: 500,
@@ -791,13 +826,15 @@ export class MongodbService extends AbstractDbService {
         )
         if (notification && isError(notification)) {
           console.error("Comment notification failed", {
-            commentId: id,
+            commentId: insertComment.id,
             statusCode: notification.statusCode,
           })
         }
       } catch {
         // Raw provider errors can contain credentials, headers, and message bodies.
-        console.error("Comment notification failed", { commentId: id })
+        console.error("Comment notification failed", {
+          commentId: insertComment.id,
+        })
       }
     }
 
@@ -994,7 +1031,7 @@ export class MongodbService extends AbstractDbService {
     ]
 
     const comment = await comments
-      .aggregate<Comment>(fullCommentPipeline(targetId, isAdmin))
+      .aggregate<Comment>(fullCommentPipeline(targetId, isAdmin), { collation })
       .next()
     const notFound = {
       ...error404CommentNotFound,
@@ -1033,7 +1070,7 @@ export class MongodbService extends AbstractDbService {
       await this.getDb()
     ).collection("comments")
     const foundComment = (await comments
-      .find({ id: targetId })
+      .find({ id: targetId }, { collation })
       .limit(1)
       .next()) as Comment
 
@@ -1075,7 +1112,6 @@ export class MongodbService extends AbstractDbService {
       _id: foundComment._id,
       dateDeleted: { $exists: false },
     }
-    const collation = { locale: "simple" }
 
     const modifyResult = await comments.findOneAndUpdate(
       { ...liveComment, text: { $ne: text } },
@@ -1190,7 +1226,7 @@ export class MongodbService extends AbstractDbService {
           },
         },
       ],
-      { collation: { locale: "simple" }, returnDocument: "before" }
+      { collation, returnDocument: "before" }
     )
 
     if (!result.ok) return error500UpdateError
@@ -1225,12 +1261,14 @@ export class MongodbService extends AbstractDbService {
     }
     const result = await comments.updateOne(
       { ...liveComment, isApproved: { $ne: false } },
-      { $set: { isApproved: false, heldBy: moderator.id, heldReason } }
+      { $set: { isApproved: false, heldBy: moderator.id, heldReason } },
+      { collation }
     )
     if (!result.acknowledged) return error500UpdateError
     if (result.matchedCount) return { ...success200OK, body: "Comment hidden" }
 
     const existing = await comments.findOne(liveComment, {
+      collation,
       projection: { _id: 1 },
     })
     return existing
@@ -1256,7 +1294,10 @@ export class MongodbService extends AbstractDbService {
     const comments: Collection<Comment | Discussion> = (
       await this.getDb()
     ).collection("comments")
-    const foundComment = await comments.find({ id: targetId }).limit(1).next()
+    const foundComment = await comments
+      .find({ id: targetId }, { collation })
+      .limit(1)
+      .next()
     const { isAdmin, isModerator } = getUserRole(authUser)
 
     const notFound = {
@@ -1381,10 +1422,10 @@ export class MongodbService extends AbstractDbService {
    * returns Success 201
    **/
   topicPOST = async (
-    newTopic: Topic,
+    newTopic: NewTopic,
     authUserId?: UserId,
     source?: ReturnType<typeof getTopicCreationSource> | "manual"
-  ): Promise<Success<Topic> | Error> => {
+  ): Promise<Success | Error> => {
     const authUser = await this.findActiveUser(authUserId)
 
     if (!getUserRole(authUser).isAdmin) {
@@ -1394,52 +1435,35 @@ export class MongodbService extends AbstractDbService {
       if (source !== "allowed") return error403TopicOrigin
     }
 
-    if (!newTopic.id || (source === "manual" && !newTopic.title?.trim()))
+    const { discussionId, title, isLocked } = newTopic
+    if (
+      !isDiscussionId(discussionId) ||
+      (source === "manual" && !title?.trim())
+    )
       return error400BadRequest
 
-    const hasInvalidCharacters = newTopic.id.match(/[^a-z0-9-]/)
-    if (hasInvalidCharacters) {
-      const invalidChar = hasInvalidCharacters ? hasInvalidCharacters[0] : ""
-      return {
-        ...error400BadRequest,
-        body: `Invalid character '${invalidChar}' in topicId`,
-      }
+    const topic: Topic = {
+      id: generateCommentId(),
+      discussionId,
+      title,
+      isLocked: source === "manual" ? false : isLocked,
+      dateCreated: new Date(),
     }
-
-    const topic: Topic = { ...toTopic(newTopic), dateCreated: new Date() }
-    if (source === "manual") topic.isLocked = false
-
-    const discussions: Collection<Discussion> = (await this.getDb()).collection(
+    const comments = (await this.getDb()).collection<Discussion | Comment>(
       "comments"
     )
-    const oldDiscussion = await discussions.findOne({ id: topic.id })
-
-    if (oldDiscussion) {
-      return error409DuplicateTopic
-    }
-
-    // Legacy topics use generated ObjectIds. For new topics, let MongoDB's
-    // unique _id index arbitrate competing first visits and manual requests.
-    const digest = createHash("sha256")
-      .update("topic:" + topic.id)
-      .digest()
-    const _id = new ObjectId(digest.subarray(0, 12))
     try {
-      const result = await discussions.insertOne({ ...topic, _id })
+      const result = await insertRecord(comments, topic)
       if (!result.acknowledged)
         return { statusCode: 500, body: "Database insertion error" }
     } catch (error) {
-      if (
-        error instanceof MongoServerError &&
-        error.code === 11000 &&
-        (await discussions.findOne({ id: topic.id }))
-      )
+      if (duplicateKey(error, "discussionId", discussionId))
         return error409DuplicateTopic
       throw error
     }
     return {
       statusCode: 201,
-      body: `Topic ${topic.id}:'${topic.title}' created`,
+      body: `Topic ${discussionId}:'${title}' created`,
     }
   }
 
@@ -1449,7 +1473,7 @@ export class MongodbService extends AbstractDbService {
    * discussionId byte[]
    **/
   topicGET = async (
-    targetId: TopicId,
+    discussionId: string,
     authUserId?: UserId
   ): Promise<Success<Discussion> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
@@ -1464,12 +1488,12 @@ export class MongodbService extends AbstractDbService {
       await this.getDb()
     ).collection("comments")
 
-    const discussion = await comments.findOne({ id: targetId })
+    const discussion = await findRoot(comments, discussionId)
 
-    if (!discussion || isComment(discussion)) {
+    if (!discussion) {
       return {
-        ...error404CommentNotFound,
-        body: `Topic '${targetId}' not found`,
+        ...error404TopicNotFound,
+        body: `Topic '${discussionId}' not found`,
       }
     }
 
@@ -1513,6 +1537,8 @@ export class MongodbService extends AbstractDbService {
         $project: {
           "parentId": 1,
           "id": 1,
+          "discussionId": 1,
+          "isLocked": 1,
           "title": 1,
           "text": 1,
           "dateCreated": 1,
@@ -1582,6 +1608,8 @@ export class MongodbService extends AbstractDbService {
           text: {
             $first: "$text",
           },
+          discussionId: { $first: "$discussionId" },
+          isLocked: { $first: "$isLocked" },
           title: {
             $first: "$title",
           },
@@ -1604,6 +1632,8 @@ export class MongodbService extends AbstractDbService {
           id: 1,
           parentId: 1,
           text: 1,
+          discussionId: 1,
+          isLocked: 1,
           title: 1,
           user: 1,
           dateCreated: 1,
@@ -1620,17 +1650,15 @@ export class MongodbService extends AbstractDbService {
     ]
 
     const comment = (await comments
-      .aggregate(fullTopicPipeline(targetId, isAdmin))
+      .aggregate(fullTopicPipeline(discussion.id, isAdmin), { collation })
       .next()) as Discussion & { user?: Comment["user"] }
-    if (comment) {
-      addCommentAuthorRole(comment)
-      comment.replies = comment.replies
-        ? toVisibleReplies(comment.replies, viewer)
-        : undefined
-    }
-    const body = comment
+    if (!comment) return error404TopicNotFound
+    addCommentAuthorRole(comment)
+    comment.replies = comment.replies
+      ? toVisibleReplies(comment.replies, viewer)
+      : undefined
 
-    return { ...success200OK, body }
+    return { ...success200OK, body: comment }
   }
 
   private canListTopics = async (authUserId?: UserId) =>
@@ -1668,23 +1696,22 @@ export class MongodbService extends AbstractDbService {
    * returns Success
    **/
   topicPUT = async (
-    topicId: TopicId,
-    topic: Pick<Topic, "title" | "isLocked">,
+    discussionId: string,
+    topic: Partial<Pick<Topic, "title" | "isLocked">>,
     authUserId?: UserId
   ): Promise<Success<Topic> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
     if (!authUser) return error401UserNotAuthenticated
 
-    const targetId = topicId
     const comments: Collection<Comment | Topic> = (
       await this.getDb()
     ).collection("comments")
-    const foundTopic = await comments.findOne({ id: targetId })
+    const foundTopic = await findRoot(comments, discussionId)
 
-    if (!foundTopic || isComment(foundTopic)) {
+    if (!foundTopic) {
       return {
-        ...error404CommentNotFound,
-        body: `Topic '${targetId}' not found`,
+        ...error404TopicNotFound,
+        body: `Topic '${discussionId}' not found`,
       }
     }
 
@@ -1694,27 +1721,23 @@ export class MongodbService extends AbstractDbService {
     }
 
     const { title, isLocked } = topic
-    const updateTopic = { ...foundTopic, title, isLocked }
-
-    return comments
-      .findOneAndUpdate({ id: foundTopic.id }, { $set: updateTopic })
-      .then(modifyResult => {
-        if (modifyResult.ok)
-          return { ...success204CommentUpdated, body: updateTopic }
-        else
-          return {
-            statusCode: 500,
-            body: isAdmin
-              ? modifyResult.lastErrorObject
-              : error500UpdateError.body,
-          } as Error
-      })
-      .catch(e => {
-        if (isAdmin) {
-          const errorMessage = e ? JSON.stringify(e) : "Unknown error"
-          return { ...error500UpdateError, body: errorMessage } as Error
-        } else return error500UpdateError
-      })
+    try {
+      const result = await comments.findOneAndUpdate(
+        { id: foundTopic.id },
+        {
+          $set: {
+            ...(title !== undefined && { title }),
+            ...(isLocked !== undefined && { isLocked }),
+          },
+        },
+        { collation, returnDocument: "after" }
+      )
+      if (!result.ok) return error500UpdateError
+      if (!result.value || isComment(result.value)) return error404TopicNotFound
+      return { ...success204CommentUpdated, body: result.value }
+    } catch (error) {
+      return { ...error500UpdateError, body: toErrorBody(error) }
+    }
   }
 
   /**
@@ -1723,7 +1746,7 @@ export class MongodbService extends AbstractDbService {
    * discussionId byte[]
    **/
   topicDELETE = async (
-    topicId: TopicId,
+    discussionId: string,
     authUserId?: UserId
   ): Promise<Success | Error> => {
     const authUser = await this.findActiveUser(authUserId)
@@ -1732,12 +1755,12 @@ export class MongodbService extends AbstractDbService {
     const discussions: Collection<Comment | Topic> = (
       await this.getDb()
     ).collection("comments")
-    const foundTopic = await discussions.findOne({ id: topicId })
+    const foundTopic = await findRoot(discussions, discussionId)
 
-    if (!foundTopic || isComment(foundTopic)) {
+    if (!foundTopic) {
       return {
         ...error404TopicNotFound,
-        body: `Topic '${topicId}' not found`,
+        body: `Topic '${discussionId}' not found`,
       }
     }
 
@@ -1766,7 +1789,7 @@ export class MongodbService extends AbstractDbService {
 
     try {
       const rawReplies = await discussions
-        .aggregate<TopicDescendants>(getReplies(topicId))
+        .aggregate<TopicDescendants>(getReplies(foundTopic.id), { collation })
         .toArray()
       const commentIds = Array.from(
         new Set(
@@ -1777,7 +1800,7 @@ export class MongodbService extends AbstractDbService {
         )
       )
 
-      await discussions.deleteMany({ id: { $in: commentIds } })
+      await discussions.deleteMany({ id: { $in: commentIds } }, { collation })
       return success202TopicDeleted
     } catch (e) {
       return isAdmin

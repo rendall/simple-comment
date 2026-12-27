@@ -23,7 +23,8 @@ import {
   type Fixture,
 } from "./widget-csp/fixture.ts"
 
-const topic = "simple-comment-installation-test"
+const discussionId = "simple-comment-installation-test"
+const topic = "session-root"
 const form = ".simple-comment-discussion > form.comment-form"
 const login =
   form + " .simple-comment-login:not(.is-loading) .selection-tab-login"
@@ -108,6 +109,7 @@ const exercise = async (
 
   await comments.insertOne({
     id: topic,
+    discussionId,
     title: "Test",
     dateCreated: new Date(),
     isLocked: false,
@@ -185,7 +187,7 @@ const exercise = async (
   )
   assert.equal(
     await comments.countDocuments({
-      $or: [{ text: "Denied post" }, { id: "restricted" }],
+      $or: [{ text: "Denied post" }, { discussionId: "restricted" }],
     }),
     0
   )
@@ -242,7 +244,7 @@ const run = async (path: string) => {
       <script type="module" src="${origins.service}/js/simple-comment.js"></script>
       <script type="module">window.setSimpleCommentDiscussion("${id}")</script>`
     for (const host of [hosts.service, hosts.publisher, hosts.external])
-      pages.set(host + "/nested/widget", { html: widget(topic) })
+      pages.set(host + "/nested/widget", { html: widget(discussionId) })
     pages.set(hosts.external + "/restricted", { html: widget("restricted") })
     pages.set(hosts.denied + "/", { html: "<!doctype html>" })
     mongo = await MongoMemoryServer.create({ binary: { version: "8.2.1" } })

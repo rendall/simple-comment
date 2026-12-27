@@ -11,6 +11,7 @@
   const authService = createAuthService({
     initialUser: currentUser,
   })
+  let restoring = !currentUser
   let viewerRevision = 0
   const getViewerRevision = () => viewerRevision
   const unsubscribeAuthCurrentUser = authService.currentUser.subscribe(
@@ -25,7 +26,7 @@
   )
 
   onMount(() => {
-    authService.init()
+    authService.init().finally(() => restoring = false)
   })
 
   onDestroy(() => {
@@ -37,6 +38,6 @@
 <section class="simple-comment">
   <SelfDisplay {authService} {currentUser} />
   {#key discussionId}
-    <DiscussionDisplay {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} />
+    <DiscussionDisplay {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} {restoring} />
   {/key}
 </section>

@@ -57,7 +57,7 @@ const setup = (origins = "", pages?: string, enabled = true) => {
     status: number,
     multiValueHeaders = {}
   ) => {
-    const id = "explicit-topic-" + nextId++
+    const discussionId = "/explicit-topic-" + nextId++
     const response = await handler({
       path,
       rawUrl: api + path,
@@ -65,14 +65,14 @@ const setup = (origins = "", pages?: string, enabled = true) => {
       headers,
       multiValueHeaders,
       body:
-        "id=" +
-        id +
+        "discussionId=" +
+        encodeURIComponent(discussionId) +
         "&title=Article&referer=https://blog.example.org/blog/post&trusted=true",
     } as NetlifyRequest)
     expect(response.statusCode).toBe(status)
-    const saved = await topics.findOne({ id })
+    const saved = await topics.findOne({ discussionId })
     if (status === 201) {
-      expect(saved).toMatchObject({ id, title: "Article" })
+      expect(saved).toMatchObject({ discussionId, title: "Article" })
       expect(saved).not.toHaveProperty("referer")
       expect(saved).not.toHaveProperty("trusted")
     } else expect(saved).toBeNull()

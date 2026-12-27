@@ -102,7 +102,13 @@ describe("Database setup command", () => {
     expect(established).toMatchObject([
       { name: "_id_", key: { _id: 1 } },
       { name: "parentId_1", key: { parentId: 1 } },
-      { name: "id_1", key: { id: 1 } },
+      { name: "id_1", key: { id: 1 }, unique: true },
+      {
+        name: "discussionId_1",
+        key: { discussionId: 1 },
+        unique: true,
+        partialFilterExpression: { discussionId: { $exists: true } },
+      },
       { name: "isApproved_1", key: { isApproved: 1 } },
     ])
     expect(userIndexes).toMatchObject([
@@ -115,15 +121,16 @@ describe("Database setup command", () => {
         .sort()
     ).toEqual(["comments", "users"])
 
-    const repeated = runSetup(db.databaseName, ["--only=comments.parentId"])
-    const verified = runSetup(db.databaseName, [
-      "--check",
-      "--only=comments.parentId",
-    ])
+    const repeated = runSetup(db.databaseName)
+    const verified = runSetup(db.databaseName, ["--check"])
 
     for (const result of [repeated, verified]) {
       expect(result.status).toBe(0)
       expect(result.stdout).toMatch(/parentId_1.*Compatible index is present/)
+      expect(result.stdout).toMatch(/id_1.*Compatible index is present/)
+      expect(result.stdout).toMatch(
+        /discussionId_1.*Compatible index is present/
+      )
     }
     expect(await comments.indexes()).toEqual(established)
   })
@@ -439,7 +446,8 @@ describe("Database setup connectivity probe", () => {
       expect(await db.collection("comments").indexes()).toMatchObject([
         { key: { _id: 1 } },
         { key: { parentId: 1 } },
-        { key: { id: 1 } },
+        { key: { id: 1 }, unique: true },
+        { key: { discussionId: 1 }, unique: true },
         { key: { isApproved: 1 } },
       ])
     } finally {
@@ -483,37 +491,124 @@ describe("Comment ID index setup", () => {
     }
     expect(await db.collection("comments").indexes()).toMatchObject([
       { name: "_id_", key: { _id: 1 } },
-      { name: "id_1", key: { id: 1 } },
+      { name: "id_1", key: { id: 1 }, unique: true },
     ])
   })
 
-  test("reuses a compatible custom name with the collection's default collation", async () => {
+  test("enforces exact uniqueness independently of the collection default and the other field", async () => {
     const comments = await db.createCollection("comments", {
       collation: { locale: "en", strength: 2 },
     })
-    await comments.insertMany([
-      { id: "topic" },
-      { id: "reply", parentId: "topic" },
-    ])
-    await comments.createIndex({ id: 1 }, { name: "custom_comment_id" })
-    const indexes = await comments.indexes()
+    const records = [
+      { id: "topic", discussionId: "/Path" },
+      { id: "Topic", discussionId: "/path" },
+      { id: "other", discussionId: "topic" },
+      { id: "comment", parentId: "topic" },
+      { id: "reply", parentId: "comment" },
+    ]
+    await comments.insertMany(records)
+    await comments.createIndex(
+      { id: 1 },
+      {
+        name: "custom_comment_id",
+        unique: true,
+        collation: { locale: "simple" },
+      }
+    )
 
-    const result = runSetup(db.databaseName, [selection])
-
+    const result = await runSetupOverTcp(db.databaseName, global.__MONGO_URI__)
     expect(result.status).toBe(0)
     expect(result.stdout).toMatch(
       /custom_comment_id.*Compatible index is present/
     )
+    expect(runSetup(db.databaseName, ["--check"]).status).toBe(0)
+    await expect(
+      comments.insertOne({ id: "reply", discussionId: "different" })
+    ).rejects.toMatchObject({ code: 11000, keyPattern: { id: 1 } })
+    await expect(
+      comments.insertOne({ id: "different", discussionId: "/Path" })
+    ).rejects.toMatchObject({ code: 11000, keyPattern: { discussionId: 1 } })
+    expect(await comments.find().toArray()).toEqual(records)
+  })
+
+  test.each<[string, string, CreateIndexesOptions]>([
+    ["the current non-unique ID index", "id", { name: "id_1" }],
+    [
+      "a case-insensitive ID index",
+      "id",
+      { unique: true, collation: { locale: "en", strength: 2 } },
+    ],
+    ["an unfiltered discussion index", "discussionId", { unique: true }],
+    [
+      "a different partial filter",
+      "discussionId",
+      {
+        unique: true,
+        partialFilterExpression: { discussionId: { $type: "string" } },
+      },
+    ],
+  ])(
+    "reports %s without modifying the collection",
+    async (_, field, options) => {
+      const comments = db.collection("comments")
+      await comments.insertOne({ id: "topic", discussionId: "topic" })
+      await comments.createIndex({ [field]: 1 }, options)
+      const documents = await comments.find().toArray()
+      const indexes = await comments.indexes()
+
+      const result = await runSetupOverTcp(
+        db.databaseName,
+        global.__MONGO_URI__
+      )
+      expect(result.status).toBe(1)
+      expect(result.stdout).toContain(
+        `comments.${field} ("${field}_1") — conflict`
+      )
+      expect(await comments.indexes()).toEqual(indexes)
+      expect(await comments.find().toArray()).toEqual(documents)
+    }
+  )
+
+  test.each([
+    ["missing public ID", {}],
+    ["invalid public ID", { discussionId: "/private-id?x" }],
+    ["array public ID", { discussionId: ["private-id"] }],
+    ["child with public ID", { parentId: "topic", discussionId: "private-id" }],
+    ["invalid parent ID", { parentId: null }],
+  ])("blocks %s even with a ready index", async (_, malformed) => {
+    const comments = db.collection("comments")
+    await comments.createIndex(
+      { discussionId: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { discussionId: { $exists: true } },
+      }
+    )
+    await comments.insertMany([
+      { id: "topic", discussionId: "topic" },
+      { id: "other", ...malformed },
+    ])
+    const documents = await comments.find().toArray()
+    const indexes = await comments.indexes()
+
+    const result = await runSetupOverTcp(db.databaseName, global.__MONGO_URI__)
+    expect(result.status).toBe(1)
+    expect(result.stdout).toMatch(
+      /comments\.discussionId.*conflict.*valid discussionId/
+    )
+    expect(result.stdout + result.stderr).not.toContain("private-id")
     expect(await comments.indexes()).toEqual(indexes)
+    expect(await comments.find().toArray()).toEqual(documents)
   })
 
   test.each([
     ["missing", {}],
+    ["empty", { id: "" }],
     ["numeric", { id: 42 }],
     ["null", { id: null }],
     ["array of strings", { id: ["private-array-id"] }],
     ["mixed array", { id: ["private-array-id", 42] }],
-  ])("blocks check and apply on a %s ID", async (_, malformed) => {
+  ])("blocks check and apply when the ID is %s", async (_, malformed) => {
     const comments = db.collection("comments")
     await comments.insertMany([
       { id: "valid-topic" },
@@ -529,7 +624,7 @@ describe("Comment ID index setup", () => {
     for (const result of [check, apply]) {
       expect(result.status).toBe(1)
       expect(result.stdout).toMatch(
-        /comments\.id.*conflict.*missing or non-string ID/
+        /comments\.id.*conflict.*missing, empty or non-string ID/
       )
       expect(result.stdout + result.stderr).not.toContain("private-array-id")
     }
@@ -537,47 +632,37 @@ describe("Comment ID index setup", () => {
     expect(await comments.find().toArray()).toEqual(documents)
   })
 
-  test.each(["default", "case-insensitive"])(
-    "blocks the entire selection on duplicate IDs under %s collation",
-    async collation => {
-      const caseInsensitive = collation === "case-insensitive"
-      const comments = await db.createCollection(
-        "comments",
-        caseInsensitive ? { collation: { locale: "en", strength: 2 } } : {}
-      )
+  test.each(["id", "discussionId"])(
+    "blocks the entire selection on duplicate %s values",
+    async field => {
+      const comments = db.collection("comments")
       const id = "private-duplicate-id"
       await comments.insertMany([
-        { id, title: "A topic" },
-        {
-          id: caseInsensitive ? id.toUpperCase() : id,
-          parentId: "other-topic",
-          text: "A reply",
-        },
-        {
-          id,
-          parentId: "other-topic",
-          text: null,
-          dateDeleted: new Date("2026-01-01"),
-        },
+        { id, discussionId: id },
+        field === "id"
+          ? {
+              id,
+              parentId: "other-topic",
+              text: null,
+              dateDeleted: new Date("2026-01-01"),
+            }
+          : { id: "different", discussionId: id },
       ])
-      if (caseInsensitive) {
-        // Leave only differently cased scalar IDs so the conflict requires the collection collation.
-        await comments.deleteOne({ dateDeleted: { $exists: true } })
-      }
       await comments.createIndex({ text: 1 }, { name: "existing_text_index" })
       const documents = await comments.find().toArray()
       const indexes = await comments.indexes()
 
-      const check = runSetup(db.databaseName, ["--check", selection])
+      const check = runSetup(db.databaseName, [
+        "--check",
+        `--only=comments.${field}`,
+      ])
       const applyAll = runSetup(db.databaseName)
-
       for (const result of [check, applyAll]) {
         expect(result.status).toBe(1)
-        expect(result.stdout).toMatch(
-          /comments\.id.*conflict.*Duplicate.*default collation/
+        expect(result.stdout).toContain(
+          `comments.${field} — conflict. Duplicate ${field} values`
         )
         expect(result.stdout + result.stderr).not.toContain(id)
-        expect(result.stdout + result.stderr).not.toContain(id.toUpperCase())
       }
       expect(applyAll.stdout).toMatch(/comments\.parentId.*missing/)
       expect(await comments.indexes()).toEqual(indexes)

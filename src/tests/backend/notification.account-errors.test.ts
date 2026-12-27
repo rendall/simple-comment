@@ -381,6 +381,7 @@ describe("notification provider account errors", () => {
     }
     const topic: Discussion = {
       id: "account-error-topic",
+      discussionId: "account-error-topic",
       title: "Provider account diagnostics",
       isLocked: false,
       dateCreated: new Date("2026-01-01T00:00:00Z"),

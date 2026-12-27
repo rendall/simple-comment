@@ -37,7 +37,7 @@
   let textAreaWidth = "100%"
   let textAreaHeight = "7rem"
   let loginTabSelect: LoginTab = LoginTab.guest
-  let pendingAuthRequestId: string | undefined = undefined
+  let pendingAuth: { requestId: string; accountOnly: boolean } | undefined
   let authOutcomeUser: User | undefined = undefined
 
   const { state, send } = useMachine(commentPostMachine)
@@ -49,7 +49,7 @@
 
   const onSubmit = e => {
     e.preventDefault()
-    if (checkingSession || isProcessing || blankReply) return
+    if (submitDisabled) return
     authStatus = ""
     send({ type: "SUBMIT" })
   }
@@ -83,12 +83,12 @@
   }
 
   const validatedStateHandler = () => {
-    if (hasText) send("POST")
+    if (hasText && commentId) send("POST")
     else send("RESET")
   }
 
   const loggingInStateHandler = () => {
-    if (pendingAuthRequestId) return
+    if (pendingAuth) return
 
     const { requestId, rejection } = authService.requestAuth("comment-submit")
     if (rejection) {
@@ -97,22 +97,23 @@
       return
     }
 
-    pendingAuthRequestId = requestId
+    // A parent arriving during authentication cannot turn sign-in into a post.
+    pendingAuth = { requestId, accountOnly }
     handleAuthOutcome(get(authService.authOutcome))
   }
 
   const handleAuthOutcome = (authOutcome: AuthOutcomeState) => {
-    if (!pendingAuthRequestId || authOutcome.status === "none") return
-    if (authOutcome.requestId !== pendingAuthRequestId) return
-
-    pendingAuthRequestId = undefined
+    if (!pendingAuth || authOutcome.status === "none") return
+    if (authOutcome.requestId !== pendingAuth.requestId) return
+    const { accountOnly } = pendingAuth
+    pendingAuth = undefined
 
     switch (authOutcome.status) {
       case "success":
         authOutcomeUser = authOutcome.user
         dispatch("authenticated")
         authService.clearAuthOutcome(authOutcome.requestId)
-        send("SUCCESS")
+        send(accountOnly ? "RESET" : "SUCCESS")
         break
 
       case "localValidationError":
@@ -184,8 +185,8 @@
     clearTimeout(sessionStatusTimer)
     unsubscribeAuthOutcome()
 
-    if (pendingAuthRequestId) {
-      authService.cancelAuthRequest(pendingAuthRequestId)
+    if (pendingAuth) {
+      authService.cancelAuthRequest(pendingAuth.requestId)
     }
   })
 
@@ -223,10 +224,12 @@
   $: updateSessionStatus(checkingSession && !isProcessing)
 
   $: hasText = onCancel ? commentText.trim().length > 0 : commentText.length > 0
-  $: accountOnly = !currentUser && !authOutcomeUser && !hasText && loginTabSelect !== LoginTab.guest
-  $: blankReply = onCancel && !hasText && !accountOnly
+  $: accountOnly = !currentUser && !authOutcomeUser &&
+    (hasText ? !commentId : loginTabSelect !== LoginTab.guest)
+  $: submitDisabled = checkingSession || isProcessing ||
+    (!accountOnly && (!commentId || (!!onCancel && !hasText)))
   $: buttonCopy = accountOnly
-    ? loginTabSelect === LoginTab.signup ? "Sign up" : "Log in"
+    ? loginTabSelect === LoginTab.guest ? "Continue as guest" : loginTabSelect === LoginTab.signup ? "Sign up" : "Log in"
     : onCancel ? "Reply" : "Add comment"
 </script>
 
@@ -275,7 +278,7 @@
       <button
         class="comment-submit-button"
         type="submit"
-        disabled={checkingSession || isProcessing || !!blankReply}>{buttonCopy}</button
+        disabled={submitDisabled}>{buttonCopy}</button
       >
     </div>
   {/if}

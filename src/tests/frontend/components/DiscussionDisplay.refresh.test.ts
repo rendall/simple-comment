@@ -10,8 +10,10 @@ import { writable, type Writable } from "svelte/store"
 import { beforeEach, expect, test, vi } from "vitest"
 import { getOneDiscussion, postComment, putComment } from "../../../apiClient"
 import SimpleComment from "../../../components/SimpleComment.svelte"
+import DiscussionDisplay from "../../../components/DiscussionDisplay.svelte"
 import * as frontendUtilities from "../../../frontend-utilities"
 import * as auth from "../../../lib/auth-service"
+import { pathnameDiscussion } from "../../mockData"
 import type {
   Comment,
   Discussion,
@@ -68,9 +70,10 @@ const unavailable = (body: string): ServerResponseError => ({
   statusText: "Service Unavailable",
   body,
 })
-const discussion = (...replies: Comment[]): ServerResponse<Discussion> =>
+const discussion = (...replies: Comment[]): ServerResponseSuccess<Discussion> =>
   success({
     id: discussionId,
+    discussionId,
     title: "Discussion refresh",
     isLocked: false,
     dateCreated,
@@ -172,6 +175,68 @@ beforeEach(() => {
   Element.prototype.animate ??= vi.fn(
     () => ({ cancel: vi.fn(), finished: Promise.resolve() }) as never
   )
+})
+
+const openDiscussion = (discussionId: string) =>
+  render(DiscussionDisplay, {
+    discussionId,
+    authService: auth.createAuthService({ initialUser: author }),
+    currentUser: author,
+  })
+
+test("waits for one discussion read, then posts to the root and replies to the saved comment", async () => {
+  const { replies, ...root } = pathnameDiscussion
+  const [comment, reply] = replies
+  expect(comment.parentId).toBe(root.id)
+  expect(reply.parentId).toBe(comment.id)
+  expect(comment).not.toHaveProperty("discussionId")
+  expect(reply).not.toHaveProperty("discussionId")
+
+  const read = holdDiscussionRead()
+  openDiscussion(root.discussionId)
+  const draft = screen.getByPlaceholderText("Your comment")
+  await fireEvent.input(draft, { target: { value: comment.text } })
+  const submit = screen.getByRole("button", { name: "Add comment" })
+  expect(submit).toBeDisabled()
+  await fireEvent.click(submit)
+  await fireEvent.submit(draft.closest("form")!)
+  expect(postComment).not.toHaveBeenCalled()
+
+  await respond(read, success(root))
+  expect(draft).toHaveValue(comment.text)
+  expect(submit).toBeEnabled()
+  expect(postComment).not.toHaveBeenCalled()
+  vi.mocked(postComment)
+    .mockResolvedValueOnce(success(comment, 201))
+    .mockResolvedValueOnce(success(reply, 201))
+  await fireEvent.click(submit)
+  await screen.findByText(comment.text)
+  expect(postComment).toHaveBeenCalledExactlyOnceWith(root.id, comment.text)
+
+  await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
+  const editor = screen.getByPlaceholderText("Your reply")
+  await fireEvent.input(editor, { target: { value: reply.text } })
+  await fireEvent.submit(editor.closest("form")!)
+  await screen.findByText(reply.text)
+  expect(postComment).toHaveBeenCalledTimes(2)
+  expect(postComment).toHaveBeenLastCalledWith(comment.id, reply.text)
+  expect(getOneDiscussion).toHaveBeenCalledExactlyOnceWith(root.discussionId)
+})
+
+test("a public name equal to a comment ID never opens that reply editor by itself", async () => {
+  const response = discussion(original)
+  response.body.discussionId = original.id
+  vi.mocked(getOneDiscussion).mockResolvedValueOnce(response)
+  openDiscussion(original.id)
+  await screen.findByText(original.text)
+  expect(screen.getByPlaceholderText("Your comment")).toBeVisible()
+  expect(screen.queryByPlaceholderText("Your reply")).toBeNull()
+  await fireEvent.click(screen.getByRole("button", { name: "Reply" }))
+  expect(screen.getByPlaceholderText("Your reply")).toBeVisible()
+  expect(screen.queryByPlaceholderText("Your comment")).toBeNull()
+  await fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+  expect(screen.queryByPlaceholderText("Your reply")).toBeNull()
+  expect(screen.getByPlaceholderText("Your comment")).toBeVisible()
 })
 
 test("keeps one row when a read already contains the acknowledged POST", async () => {

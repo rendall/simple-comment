@@ -38,10 +38,10 @@
     pending = true
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
-        const id = attempt === 0 && base ? base : nextId()
+        const discussionId = attempt === 0 && base ? base : nextId()
         const response = await apiRequest("/topic?manual=true", {
           method: "POST",
-          body: objToQuery({ id, title: name, isLocked: false }),
+          body: objToQuery({ discussionId, title: name, isLocked: false }),
         })
         if (!active || !isCurrent()) return
         if (response.redirected) {
@@ -52,7 +52,7 @@
         // Only a conflict from the manual endpoint proves this attempt did not create a topic.
         if (response.status === 409) continue
         if (!response.ok) await resolveBody(response)
-        if (response.status === 201) onOpen(id)
+        if (response.status === 201) onOpen(discussionId)
         else error = uncertain
         return
       }

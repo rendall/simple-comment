@@ -19,6 +19,14 @@ let handler: typeof import("../../functions/topic").handler
 
 beforeAll(async () => {
   const db = await service.getDb()
+  await db.collection("comments").createIndexes([
+    { key: { id: 1 }, unique: true },
+    {
+      key: { discussionId: 1 },
+      unique: true,
+      partialFilterExpression: { discussionId: { $exists: true } },
+    },
+  ])
   await db
     .collection("users")
     .insertMany([
@@ -51,7 +59,7 @@ afterAll(async () => {
 
 const post = (
   user?: string,
-  body = "id=prepared&title=Welcome",
+  body = "discussionId=prepared&title=Welcome",
   manual: string | null = "true",
   headers: NetlifyRequest["headers"] = {}
 ) => {
@@ -94,43 +102,56 @@ test.each(["admin", owner])(
   async user => {
     policy.canFirstVisitCreateTopic = false
     const title = "Fish & chips = 100% + café"
-    expect(
-      (
-        await post(
-          user,
-          "id=prepared&title=" + encodeURIComponent(title) + "&isLocked=false"
-        )
-      ).statusCode
-    ).toBe(201)
+    const body = `discussionId=prepared&title=${encodeURIComponent(title)}&isLocked=false`
+    expect((await post(user, body)).statusCode).toBe(201)
     expect((await post(user)).statusCode).toBe(409)
     const result = await service.topicGET("prepared", "member")
     expect(result).toMatchObject({
       statusCode: 200,
-      body: { title, id: "prepared" },
+      body: { title, discussionId: "prepared" },
     })
     const records = await (await service.getDb())
       .collection("comments")
-      .find({ id: "prepared" })
+      .find({ discussionId: "prepared" })
       .toArray()
     expect(records).toHaveLength(1)
     expect(records[0]).toMatchObject({ title, isLocked: false })
     expect(
-      (await service.commentPOST("prepared", "A reader's comment", "member"))
+      (await service.commentPOST(records[0].id, "A reader's comment", "member"))
         .statusCode
     ).toBe(201)
   }
 )
 
+test.each(["discussionId=prepared", "discussionId=prepared&title=%20"])(
+  "requires a nonblank title for manual creation (%s)",
+  async body => {
+    expect((await post("admin", body)).statusCode).toBe(400)
+  }
+)
+
 test.each([
   "title=Story",
-  "id=&title=Story",
-  "id=Bad_ID&title=Story",
-  "id=prepared",
-  "id=prepared&title=%20",
-  "id=prepared&title=%ZZ",
-])("rejects malformed manual input %s", async body => {
-  expect((await post("admin", body)).statusCode).toBe(400)
-})
+  "id=old&title=Story",
+  "discussionId=one&id=two&title=Story",
+  "discussionId=&title=Story",
+  "discussionId=Bad_ID&title=Story",
+  "discussionId=one&discussion%49d=two&title=Story",
+  "discussionId=one&title=Story&title=Other",
+  "discussionId=one&title=Story&isLocked=true&isLocked=false",
+  "discussionId=one&title=Lost=part",
+  "discussionId=one&title=%ZZ",
+  "discussionId=%2Fbad%&title=Story",
+])(
+  "rejects malformed input %s before either creation path writes",
+  async body => {
+    expect((await post("admin", body)).statusCode).toBe(400)
+    expect((await post("member", body, null)).statusCode).toBe(400)
+    expect(
+      await (await service.getDb()).collection("comments").countDocuments()
+    ).toBe(0)
+  }
+)
 
 test("invalid manual flag never falls through to automatic creation", async () => {
   expect((await post("member", undefined, "maybe")).statusCode).toBe(400)
@@ -156,7 +177,7 @@ test("manual and automatic creation compete for one unchanged topic", async () =
     Array.from({ length: 10 }, (_, index) =>
       post(
         index % 2 ? owner : "member",
-        "id=shared&title=Title-" + index,
+        "discussionId=shared&title=Title-" + index,
         index % 2 ? "true" : null
       )
     )
@@ -165,36 +186,106 @@ test("manual and automatic creation compete for one unchanged topic", async () =
   expect(statuses.filter(status => status === 201)).toHaveLength(1)
   expect(statuses.filter(status => status === 409)).toHaveLength(9)
   const comments = (await service.getDb()).collection("comments")
-  expect(await comments.countDocuments({ id: "shared" })).toBe(1)
+  expect(await comments.countDocuments({ discussionId: "shared" })).toBe(1)
   const result = await service.topicGET("shared", owner)
   expect(result).toMatchObject({
     statusCode: 200,
     body: {
-      id: "shared",
+      discussionId: "shared",
       title: "Title-" + statuses.indexOf(201),
       _id: expect.any(ObjectId),
     },
   })
 })
 
-test("legacy topics keep their original ObjectId and title", async () => {
-  const comments = (await service.getDb()).collection("comments")
-  const legacy = {
-    _id: new ObjectId(),
-    id: "prepared",
-    title: "Original",
-    dateCreated: new Date(),
+const read = (discussionId: string) =>
+  handler({
+    path: path + "/" + encodeURIComponent(discussionId),
+    httpMethod: "GET",
+    headers: {},
+  } as NetlifyRequest)
+
+test("first visits and manual requests select the same exact spelling", async () => {
+  const title = "Spring + Summer & isLocked=50%"
+  for (const discussionId of [
+    "/",
+    "/About",
+    "/about",
+    "/about/",
+    "/about//",
+    "/about/index.html",
+    "/blog/Spring Festival",
+    "/blog/Spring%20Festival",
+    "/a/b/",
+    "/a%2Fb/",
+    "/a%2fb/",
+    "/a%252Fb/",
+    "/é🌷",
+    "/e\u0301🌷",
+    "/%C3%A9",
+    "/a+b&title=50%",
+    "/article/hold",
+    "/article/approve",
+    "winter-festival",
+  ]) {
+    const body = `discussionId=${encodeURIComponent(discussionId)}&title=${encodeURIComponent(title)}&isLocked=false`
+    expect(await post("member", body, null)).toMatchObject({
+      statusCode: 201,
+      body: `Topic ${discussionId}:'${title}' created`,
+    })
+    expect((await post(owner, body)).statusCode).toBe(409)
+    const result = await read(discussionId)
+    expect(result.statusCode).toBe(200)
+    expect(JSON.parse(String(result.body))).toMatchObject({
+      discussionId,
+      title,
+      isLocked: false,
+      id: expect.stringMatching(/^[A-Za-z0-9_-]{16}$/),
+    })
   }
-  await comments.insertOne(legacy)
-  expect((await post(owner)).statusCode).toBe(409)
-  expect((await post("member", undefined, null)).statusCode).toBe(409)
-  expect(await comments.find({}).toArray()).toEqual([legacy])
+})
+
+test("reopens the converted discussion with both old parent links intact", async () => {
+  const comments = (await service.getDb()).collection("comments")
+  const id = "old-topic"
+  const child = "old-topic_tuw-26xt-c1m4i"
+  const topic = {
+    _id: new ObjectId(),
+    id,
+    discussionId: id,
+    title: "Old",
+    dateCreated: new Date(),
+    isLocked: false,
+  }
+  const replies = [
+    { id: child, parentId: id, text: "Original" },
+    { id: "tuw-26xt-c1m4i_abc-12-def34", parentId: child, text: "Reply" },
+  ]
+  await comments.insertMany([topic, ...replies.map(reply => ({ ...reply }))])
+  const body = "discussionId=old-topic&title=Replacement"
+  expect((await post(owner, body)).statusCode).toBe(409)
+  expect((await post("member", body, null)).statusCode).toBe(409)
+  expect(await comments.findOne({ id })).toEqual(topic)
+  const result = await read(id)
+  expect(JSON.parse(String(result.body))).toMatchObject({
+    id,
+    discussionId: id,
+    replies: expect.arrayContaining(
+      replies.map(reply => expect.objectContaining(reply))
+    ),
+  })
 })
 
 test("an unrelated database conflict does not offer a nonexistent discussion", async () => {
   const comments = (await service.getDb()).collection("comments")
-  expect((await post(owner)).statusCode).toBe(201)
-  await comments.updateOne({ id: "prepared" }, { $set: { id: "other" } })
-  expect((await post(owner)).statusCode).toBe(500)
-  expect(await comments.countDocuments({ id: "prepared" })).toBe(0)
+  const index = await comments.createIndex({ title: 1 }, { unique: true })
+  try {
+    expect((await post(owner)).statusCode).toBe(201)
+    expect(
+      (await post(owner, "discussionId=other&title=Welcome")).statusCode
+    ).toBe(500)
+    expect(await comments.countDocuments({ discussionId: "other" })).toBe(0)
+  } finally {
+    await comments.dropIndex(index)
+  }
 })

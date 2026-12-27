@@ -4,15 +4,15 @@ import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
 
-const discussionId = "http-localhost-5000"
+const rootId = "VWvscAzMyN19HcHO"
 const userId = "testuser"
-const parentCommentId = `${discussionId}-parent-comment`
+const parentCommentId = `${rootId}-parent-comment`
 const replyText = "Authenticated deterministic reply"
 
 const buildDiscussion = () => ({
-  _id: discussionId,
-  id: discussionId,
-  parentId: null,
+  _id: rootId,
+  id: rootId,
+  discussionId: "/",
   text: null,
   title: "Simple Comment",
   user: {},
@@ -21,7 +21,7 @@ const buildDiscussion = () => ({
   replies: [
     {
       id: parentCommentId,
-      parentId: discussionId,
+      parentId: rootId,
       text: "Parent comment for authenticated reply",
       dateCreated: "2023-05-05T06:12:26.781Z",
       user: {
@@ -46,7 +46,7 @@ const buildPostedReply = () => ({
 
 describe("Authenticated reply", () => {
   beforeEach(() => {
-    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
+    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
       expect(req.method).to.equal("GET")
       req.reply({
         statusCode: 200,
@@ -81,11 +81,18 @@ describe("Authenticated reply", () => {
         Date.parse(parent.dateCreated) + i * 1000
       ).toISOString(),
     }))
-    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, {
+    cy.intercept("GET", "/.netlify/functions/topic/%2F", {
       body: discussion,
     })
     cy.visit("/")
     cy.wait("@getSelf")
+    // Let the sign-in placeholder leave and Markdown finish laying out the rows.
+    cy.get("#self-user-id").should("contain.text", userId)
+    cy.get(".self-display.skeleton").should("not.exist")
+    cy.get("ul.comment-replies.is-root .comment-markdown p").should(
+      "have.length",
+      discussion.replies.length
+    )
     const row = "#row-10 > article"
     cy.document().then(doc => doc.fonts.ready)
     cy.get("ul.comment-replies.is-root").then($list => {
@@ -95,8 +102,13 @@ describe("Authenticated reply", () => {
         scrollBehavior: "smooth",
       })
     })
+    cy.document().should(doc => {
+      const { scrollHeight, clientHeight } = doc.documentElement
+      expect(scrollHeight).to.equal(clientHeight)
+    })
     cy.get(row).then($row => {
-      $row[0].scrollIntoView({ block: "center", behavior: "instant" })
+      // Leave space for the reply editor and Cancel inside the scrolling list.
+      $row[0].scrollIntoView({ block: "start", behavior: "instant" })
       const top = $row[0].getBoundingClientRect().top
       const checkPosition = () =>
         cy.get(row).then($body => {

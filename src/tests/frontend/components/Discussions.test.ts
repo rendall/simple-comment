@@ -28,7 +28,8 @@ const moderator: User = {
 }
 const dateCreated = "2026-03-17T17:56:59Z"
 const summary = {
-  id: "books",
+  id: "VWvscAzMyN19Hc_H",
+  discussionId: "books",
   title: "Book reviews",
   dateCreated,
   isLocked: false,
@@ -36,8 +37,8 @@ const summary = {
 const page: TopicPage = { items: [summary], hasMore: false }
 const first: TopicPage = {
   items: [
-    { ...summary, id: "similar", isLocked: true },
-    { ...summary, id: "untitled", title: "" },
+    { ...summary, id: "Ae_1", discussionId: "similar", isLocked: true },
+    { ...summary, id: "Ae_2", discussionId: "untitled", title: "" },
   ],
   hasMore: true,
 }
@@ -177,8 +178,10 @@ test("a loaded detail uses its ID without fetching the list or creating missing 
   expect(await screen.findByRole("alert")).toHaveTextContent("unavailable")
   expect(list).not.toHaveBeenCalled()
   expect(screen.getByRole("link", { name: "Discussions" })).toBeVisible()
-  await rerender({ hash: "#discussions/%2F.." })
-  expect(screen.getByRole("alert")).toHaveTextContent("invalid")
+  for (const segment of ["", "%ZZ", "bad%2Fname", "%2Fabout/extra"]) {
+    await rerender({ hash: "#discussions/" + segment })
+    expect(screen.getByRole("alert")).toHaveTextContent("invalid")
+  }
   expect(get).toHaveBeenCalledTimes(1)
   expect(createNewTopic).not.toHaveBeenCalled()
 })
@@ -200,6 +203,56 @@ test("an older result cannot replace a newer sort or its error", async () => {
 })
 const admin = { ...moderator, privilege: 2, isAdmin: true }
 const button = (name: string | RegExp) => screen.getByRole("button", { name })
+
+test("preserves an exact pathname through search, setup, Back and direct reload", async () => {
+  const discussionId = '/春/🌷 a%2Fb/</script>/"'
+  const selected = { ...summary, id: "Km7pQ2nRx8Ld4s_a", discussionId }
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal("navigator", { clipboard: { writeText } })
+  list.mockResolvedValue({ items: [summary, selected], hasMore: false })
+  get.mockResolvedValue({
+    status: 200,
+    statusText: "OK",
+    ok: true,
+    body: { ...selected, dateCreated: new Date(dateCreated), replies: [] },
+  })
+
+  const { rerender, unmount } = open("#discussions", admin)
+  await screen.findByText(discussionId)
+  await fireEvent.input(screen.getByRole("searchbox"), {
+    target: { value: "a%2Fb" },
+  })
+  await fireEvent.click(button("Search"))
+  expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ q: "a%2Fb" }))
+  const row = (await screen.findByText(discussionId)).closest("a")!
+  const hash = "#discussions/" + encodeURIComponent(discussionId)
+  expect(row.hash).toBe(hash)
+  await fireEvent.click(button(/Manage .*a%2Fb/))
+  expect(screen.getByLabelText("Discussion identifier")).toHaveValue(
+    discussionId
+  )
+  await fireEvent.click(button("Copy identifier"))
+  expect(writeText).toHaveBeenCalledExactlyOnceWith(discussionId)
+  const snippet = screen.getByText(
+    /window.setSimpleCommentDiscussion/
+  ).textContent!
+  expect(snippet.match(/<\/script>/g)).toHaveLength(1)
+  const argument = /window\.setSimpleCommentDiscussion\((.+)\)/.exec(
+    snippet
+  )![1]
+  expect(JSON.parse(argument)).toBe(discussionId)
+
+  await fireEvent.click(row)
+  await rerender({ hash })
+  await screen.findByText("No comments yet.")
+  await rerender({ hash: "#discussions" })
+  expect(screen.getByText(discussionId).closest("a")).toHaveFocus()
+  await unmount()
+  open(hash, admin)
+  await screen.findByText("No comments yet.")
+  expect(get.mock.calls).toEqual([[discussionId], [discussionId]])
+  expect(list).toHaveBeenCalledTimes(2)
+})
 
 test("keeps setup in the correct listing row and ignores a late clipboard result", async () => {
   const pending = Promise.withResolvers<void>()
@@ -251,7 +304,7 @@ test.each([false, true])(
       ok: true,
       body: {
         ...summary,
-        id: expected,
+        discussionId: expected,
         title: "Books",
         dateCreated: new Date(dateCreated),
         replies: [],

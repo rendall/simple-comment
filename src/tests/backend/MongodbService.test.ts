@@ -1940,6 +1940,7 @@ describe("Full API service test", () => {
     }
     const topic: Topic = {
       id: "soft-delete-topic",
+      discussionId: "soft-delete-topic",
       title: "Comment deletion",
       isLocked: false,
       dateCreated: new Date("2026-01-01T00:00:00Z"),
@@ -2154,7 +2155,7 @@ describe("Full API service test", () => {
       return service.topicPOST(newTopic).catch(async value => {
         const deletedTopic = await db
           .collection<Comment | Discussion>("comments")
-          .findOne({ id: newTopic.id })
+          .findOne({ discussionId: newTopic.discussionId })
         expect(deletedTopic).toBeNull()
         expect(value).toHaveProperty("statusCode", 401)
       })
@@ -2166,19 +2167,20 @@ describe("Full API service test", () => {
     const postResponse = await service.topicPOST(newTopic, ordinaryUser.id)
     const deletedTopic = await db
       .collection<Comment | Discussion>("comments")
-      .findOne({ id: newTopic.id })
+      .findOne({ discussionId: newTopic.discussionId })
     expect(deletedTopic).toBeNull()
     expect(postResponse).toHaveProperty("statusCode", 403)
   })
-  test("POST to /topic should return Discussion object and 201 Discussion created", () => {
+  test("POST to /topic creates a root with a server-generated ID", () => {
     const adminUserTest = getAuthUser(u => u.isAdmin!)
     return service
       .topicPOST(testNewTopic, adminUserTest.id)
       .then(async value => {
         const insertedTopic: Discussion | null = await db
           .collection<Discussion>("comments")
-          .findOne({ id: testNewTopic.id })
-        expect(insertedTopic?.id).toBe(testNewTopic.id)
+          .findOne({ discussionId: testNewTopic.discussionId })
+        expect(insertedTopic?.id).toMatch(/^[a-zA-Z0-9_-]{16}$/)
+        expect(insertedTopic?.id).not.toBe(testNewTopic.id)
         expect(insertedTopic?.title).toBe(testNewTopic.title)
         expect(insertedTopic?.isLocked).toBe(testNewTopic.isLocked)
         expect(value).toHaveProperty("statusCode", 201)
@@ -2189,8 +2191,8 @@ describe("Full API service test", () => {
   test("GET to /topic should return a list of topics and 200 OK", () => {
     return service.topicListGET().then((res: Success<Topic[]> | Error) => {
       const resbody = res.body as Topic[]
-      expect(resbody.map(i => i.id)).toEqual(
-        [...testTopics, testDeleteTopic, testNewTopic].map(i => i.id)
+      expect(resbody.map(i => i.discussionId)).toEqual(
+        [...testTopics, testDeleteTopic, testNewTopic].map(i => i.discussionId)
       )
     })
   })
@@ -2305,7 +2307,10 @@ describe("Full API service test", () => {
     const commentAuthor = getAuthUser()
     const topicToDelete = mockTopic("delete-descendants-")
     await service.topicPOST(topicToDelete, adminUserTest.id)
-    const createdTopicId = topicToDelete.id
+    const saved = await db.collection<Discussion>("comments").findOne({
+      discussionId: topicToDelete.discussionId,
+    })
+    const createdTopicId = saved!.id
     const firstComment = await service.commentPOST(
       createdTopicId,
       randomString(alphaUserInput, 200),
@@ -2320,7 +2325,7 @@ describe("Full API service test", () => {
     const secondCommentId = (secondComment.body as Comment).id
 
     const deleteResponse = await service.topicDELETE(
-      createdTopicId,
+      topicToDelete.discussionId,
       adminUserTest.id
     )
     expect(deleteResponse).toBe(success202TopicDeleted)

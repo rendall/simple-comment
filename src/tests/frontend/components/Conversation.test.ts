@@ -38,12 +38,14 @@ const moderator: User = {
 }
 const author = { id: "author", name: "Reader" }
 const when = new Date()
+const rootId = "VWvscAzMyN19H_HO"
+const discussionId = "/Books/a%2Fb/"
 const parent: Comment = {
   id: "parent",
   text: "Parent comment",
   user: author,
   dateCreated: when,
-  parentId: "book",
+  parentId: rootId,
 }
 const target: Comment = {
   ...parent,
@@ -67,7 +69,8 @@ const success = <T>(body: T) => ({
 })
 const discussion = (...replies: Comment[]) =>
   success<Discussion>({
-    id: "book",
+    id: rootId,
+    discussionId,
     title: "Book reviews",
     dateCreated: when,
     isLocked: false,
@@ -86,7 +89,7 @@ const open = (
     authService: createAuthService({ initialUser: moderator }),
     viewerRevision: 1,
     getViewerRevision: () => 1,
-    discussionId: "book",
+    discussionId,
     ...props,
   })
 const more = async (text: string) => {
@@ -107,12 +110,27 @@ beforeEach(() => {
   })) as never
 })
 test("a missing discussion stays unavailable without a creation request", async () => {
-  read.mockRejectedValueOnce({ status: 404, body: "Topic 'book' not found" })
+  read.mockRejectedValueOnce({
+    status: 404,
+    body: `Topic '${discussionId}' not found`,
+  })
   open()
   expect(await screen.findByRole("alert")).toHaveTextContent(/unavailable/i)
   expect(api.createNewTopic).not.toHaveBeenCalled()
   expect(screen.queryByRole("textbox")).toBeNull()
 })
+test.each([{ discussionId: "/Books/a/b/" }, { id: "" }])(
+  "rejects a mismatched or incomplete root %j",
+  async invalid => {
+    const result = discussion(parent, target)
+    read.mockResolvedValueOnce(success({ ...result.body, ...invalid }))
+    open()
+    expect(await screen.findByRole("alert")).toHaveTextContent(/unavailable/i)
+    expect(screen.queryByText(target.text!)).toBeNull()
+    expect(screen.queryByRole("textbox")).toBeNull()
+    expect(api.createNewTopic).not.toHaveBeenCalled()
+  }
+)
 test("keeps the reviewed reply highlighted with its ancestors and descendants after approval", async () => {
   read
     .mockResolvedValueOnce(discussion(parent, target, child))
@@ -321,13 +339,15 @@ test("keeps an interrupted top-level draft through nested cancellation and posti
   )
   await fireEvent.submit(input.closest("form")!)
   await screen.findByText("Answer")
+  expect(api.postComment).toHaveBeenCalledExactlyOnceWith(child.id, "Answer")
   expect(main()).toHaveValue(text)
   vi.mocked(api.postComment).mockResolvedValueOnce(
     success({ ...parent, id: "added", text })
   )
   await fireEvent.submit(main().closest("form")!)
   await waitFor(() => expect(main()).toHaveValue(""))
-  expect(api.postComment).toHaveBeenLastCalledWith("book", text)
+  expect(api.postComment).toHaveBeenLastCalledWith(rootId, text)
+  expect(read).toHaveBeenCalledExactlyOnceWith(discussionId)
 })
 
 test.each(["Unpublish", "Remove"])(

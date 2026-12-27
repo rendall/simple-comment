@@ -8,6 +8,7 @@ import type {
   Error,
   GuestProfile,
   GuestSession,
+  NewTopic,
   NewUser,
   PublicSafeUser,
   Success,
@@ -19,6 +20,7 @@ import type {
   UserId,
 } from "../../../src/lib/simple-comment-types"
 import { AbstractDbService } from "../../../src/lib/AbstractDbService"
+import { getNewTopicInfo } from "../../lib/backend-utilities"
 import type { HeldPage } from "../../lib/held-comments"
 import type { TopicPage } from "../../lib/topic-query"
 
@@ -44,7 +46,10 @@ describe("Ensures API specs match controller service", () => {
 
   // Parse the spec file
   const apiSpecJSON: {
-    components: { schemas: Record<string, unknown> }
+    components: {
+      schemas: Record<string, unknown>
+      parameters: Record<string, unknown>
+    }
     paths: {
       [route: string]: {
         [key in Method]: Record<string, unknown>
@@ -98,6 +103,68 @@ describe("Ensures API specs match controller service", () => {
         401: { description: expect.stringContaining("missing or deleted") },
         500: { description: expect.stringContaining("account lookup") },
       },
+    })
+  })
+
+  test("uses public identifiers on topic routes and permanent parents for posting", () => {
+    const topic = apiSpecJSON.paths["/topic/{discussionId}"]
+    const { schemas, parameters } = apiSpecJSON.components
+    const discussionId = { $ref: "#/components/schemas/DiscussionId" }
+    expect(parameters.discussionId).toMatchObject({
+      name: "discussionId",
+      in: "path",
+      required: true,
+      schema: discussionId,
+    })
+    for (const operation of [topic.get, topic.put, topic.delete]) {
+      expect(operation).toMatchObject({
+        parameters: [{ $ref: "#/components/parameters/discussionId" }],
+        responses: { 400: {}, 401: {}, 404: {} },
+      })
+    }
+    const root = {
+      required: expect.arrayContaining(["id", "discussionId"]),
+      properties: { id: { type: "string" }, discussionId },
+    }
+    expect(schemas.Topic).toMatchObject(root)
+    expect(schemas.Discussion).toMatchObject(root)
+    expect(schemas.TopicPage).toMatchObject({
+      properties: { items: { items: root } },
+    })
+    expect(schemas.HeldComment).toMatchObject({
+      properties: { topic: { ...root, nullable: true } },
+    })
+    expect(apiSpecJSON.paths["/comment/{commentId}"].post).toMatchObject({
+      parameters: [
+        {
+          name: "commentId",
+          description: expect.stringMatching(/root id.*parent comment id/),
+        },
+      ],
+    })
+  })
+
+  test("accepts the documented creation example and declares conflict and denial", () => {
+    const post = apiSpecJSON.paths["/topic"].post
+    const body = post.requestBody as {
+      content: { "text/plain": { example: string } }
+    }
+    const topic = getNewTopicInfo(body.content["text/plain"].example)
+    expect(topic).toEqual({
+      discussionId: "/blog/Spring%20Festival",
+      title: "Spring & Summer",
+      isLocked: false,
+    })
+    expect(apiSpecJSON.components.schemas.DiscussionId).toMatchObject({
+      type: "string",
+      example: topic.discussionId,
+    })
+    expect(post.responses).toMatchObject({
+      201: { content: { "text/plain": { schema: { type: "string" } } } },
+      400: {},
+      401: {},
+      403: {},
+      409: {},
     })
   })
 
@@ -248,14 +315,14 @@ describe("Ensures API specs match controller service", () => {
     }
 
     topicDELETE = async (
-      _topicId: TopicId,
+      _discussionId: string,
       _authUser?: UserId
     ): Promise<Success | Error> => {
       throw "Error: not implemented"
     }
 
     topicGET = async (
-      _topicId: TopicId,
+      _discussionId: string,
       _authUser?: UserId
     ): Promise<Success<Discussion> | Error> => {
       throw "Error: not implemented"
@@ -272,15 +339,15 @@ describe("Ensures API specs match controller service", () => {
     }
 
     topicPOST = async (
-      _topic: Topic,
+      _topic: NewTopic,
       _authUserId?: UserId
-    ): Promise<Success<Discussion> | Error> => {
+    ): Promise<Success | Error> => {
       throw "Error: not implemented"
     }
 
     topicPUT = async (
-      _topicId: TopicId,
-      _topic: Pick<Topic, "title" | "isLocked">,
+      _discussionId: string,
+      _topic: Partial<Pick<Topic, "title" | "isLocked">>,
       _authUserId?: UserId
     ): Promise<Success<Topic> | Error> => {
       throw "Error: not implemented"
@@ -335,9 +402,9 @@ describe("Ensures API specs match controller service", () => {
   const expectedRouteToServiceMethodMap = [
     ["/topic", "get", "topicListGET"],
     ["/topic", "post", "topicPOST"],
-    ["/topic/{topicId}", "get", "topicGET"],
-    ["/topic/{topicId}", "put", "topicPUT"],
-    ["/topic/{topicId}", "delete", "topicDELETE"],
+    ["/topic/{discussionId}", "get", "topicGET"],
+    ["/topic/{discussionId}", "put", "topicPUT"],
+    ["/topic/{discussionId}", "delete", "topicDELETE"],
     ["/comment", "get", "commentListGET"],
     ["/comment/{commentId}", "post", "commentPOST"],
     ["/comment/{commentId}", "get", "commentGET"],

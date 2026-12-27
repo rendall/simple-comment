@@ -49,14 +49,22 @@ const first: HeldComment = {
   heldReason: "Contains a link.",
   isManuallyHeld: false,
   parentId: "parent",
-  topic: { id: "topic-one", title: "A discussion" },
+  topic: {
+    id: "VWvscAzMyN19H_HO",
+    discussionId: "topic-one",
+    title: "A discussion",
+  },
 }
 const second: HeldComment = {
   ...first,
   id: "second",
-  parentId: "topic-two",
+  parentId: "Km7pQ2nRx8Ld4sZa",
   text: "Another held comment",
-  topic: { id: "topic-two", title: "Another discussion" },
+  topic: {
+    id: "Km7pQ2nRx8Ld4sZa",
+    discussionId: "topic-two",
+    title: "Another discussion",
+  },
 }
 const page = (
   items: HeldComment[],
@@ -369,6 +377,45 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   expect(screen.getByRole("article")).toHaveFocus()
   expect(window.scrollTo).toHaveBeenLastCalledWith(0, 300)
 })
+
+test("reopens a nested reply on refresh with the exact pathname and comment ID", async () => {
+  const discussionId = "/Åland/Spring Festival/a%2Fb/"
+  const selected = {
+    ...first,
+    id: "Wt3bN8kYj1F_6vPe",
+    topic: { ...first.topic!, discussionId, title: "" },
+    text: "Selected for review",
+  }
+  load.mockResolvedValueOnce(page([selected]))
+  const { unmount } = show()
+  expect(await screen.findByText(discussionId)).toBeVisible()
+  await fireEvent.click(button("Open in context"))
+  expect(location.hash).toBe(
+    "#review/%2F%C3%85land%2FSpring%20Festival%2Fa%252Fb%2F/" + selected.id
+  )
+  unmount()
+
+  vi.mocked(getOneDiscussion).mockResolvedValueOnce(topic(selected))
+  show(location.hash)
+  await screen.findByText(selected.text)
+  expect(getOneDiscussion).toHaveBeenCalledExactlyOnceWith(discussionId)
+  const row = document.getElementById(selected.id)!
+  expect(row).toHaveAttribute("aria-current", "true")
+  expect(document.getElementById(selected.parentId)).toContainElement(row)
+  const actions = within(screen.getByText(selected.text).closest("article")!)
+  await fireEvent.click(actions.getByRole("button", { name: "Moderate" }))
+  expect(actions.getByRole("button", { name: "Approve" })).toBeEnabled()
+  expect(actions.getByRole("button", { name: "Remove" })).toBeEnabled()
+})
+
+test.each(["#review/%2Fbad%/held", "#review/%2Fone/two/held"])(
+  "never opens a substitute discussion for %s",
+  async hash => {
+    show(hash)
+    expect(await screen.findByRole("alert")).toHaveTextContent(/unavailable/i)
+    expect(getOneDiscussion).not.toHaveBeenCalled()
+  }
+)
 
 test("keeps unavailable contexts reviewable and does not invent a topic", async () => {
   load.mockResolvedValueOnce(page([{ ...first, topic: null, author: null }]))

@@ -14,7 +14,11 @@ const item = {
   author,
   id: "review-item",
   parentId: "parent",
-  topic: { id: "topic-one", title: "A moderated discussion" },
+  topic: {
+    id: "Root_One",
+    discussionId: "topic-one",
+    title: "A moderated discussion",
+  },
   dateCreated: "2026-01-03T09:00:00.000Z",
   text: "Look at this link\nhttps://example.test/" + "a".repeat(120),
   heldReason: "Contains a link.",

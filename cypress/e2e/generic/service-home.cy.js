@@ -85,7 +85,12 @@ describe("Configured service home", () => {
     cy.intercept("GET", api + "/topic/*", req => {
       expect(req.url).to.include("/topic/" + topic)
       req.reply({
-        body: { id: topic, title: "Test your installation", replies },
+        body: {
+          id: "Root_Test",
+          discussionId: topic,
+          title: "Test your installation",
+          replies,
+        },
       })
     }).as("read")
     cy.intercept("POST", api + "/comment/*", req => {

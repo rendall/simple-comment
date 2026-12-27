@@ -13,10 +13,10 @@ import type {
   Error,
   Headers,
   NewUser,
+  NewTopic,
   PublicSafeUser,
   Success,
   TokenClaim,
-  Topic,
   UpdateUser,
   User,
   UserId,
@@ -33,7 +33,13 @@ import {
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
-import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
+import { isDiscussionId } from "./discussion-id"
+import {
+  error400BadRequest,
+  error404NotFound,
+  error403ForbiddenToModify,
+  error403UntrustedOrigin,
+} from "./messages"
 import { SESSION_COOKIE_NAME } from "./session-cookie"
 
 const { allowOrigin, jwtSecret, moderatorId, topicCreationAllowedPages } =
@@ -51,13 +57,9 @@ export const isDefined = <T>(x: T | undefined | null): x is T =>
 
 const dateToString = (d = new Date()) =>
   (d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate()).toString(36)
-const timeToString = (d = new Date()) =>
-  (d.getHours() * 10000 + d.getMinutes() * 100 + d.getSeconds()).toString(36)
 const generateAlpha = (length = 12) =>
   generateString("abcdefghijklmnopqrstuvwxyz", length)
 const generateNumeric = (length = 12) => generateString("0123456789", length)
-const generateAlphaNumeric = (length = 12): string =>
-  generateString("abcdefghijklmnopqrstuvwxyz0123456789", length)
 const generateString = (alpha: string, length = 12, id = ""): string =>
   length <= 0
     ? id
@@ -73,22 +75,9 @@ const FULL_CHARS =
 export const generateGuestId = () =>
   `guest-${generateAlpha(2)}${generateNumeric(3)}-${dateToString()}`
 
-/** Creates an id for a comment */
-export const generateCommentId = (parentId = "", d = new Date()) => {
-  const cId = `${generateAlphaNumeric(3)}-${timeToString(d)}-${dateToString(d)}`
-  if (parentId === "") return cId
-  const appendIndex = parentId.lastIndexOf("_")
-  const pId = parentId.slice(appendIndex + 1)
-  if (pId === "") return cId
-
-  // if the commentId will be longer than 36 characters, truncate it
-  if (pId.length > 36 - cId.length - 1) {
-    const to36 = pId.slice(0, 36)
-    return `${to36.slice(0, -cId.length - 1)}_${cId}`
-  }
-
-  return `${pId}_${cId}`
-}
+/** Independent permanent ID for any root, comment or reply. */
+export const generateCommentId = () =>
+  crypto.randomBytes(12).toString("base64url")
 
 export const generateGuestChallenge = () => generateString(FULL_CHARS, 3)
 
@@ -700,6 +689,46 @@ export const getTargetId = (
   return getTargetId(path, endpoint, dirs.splice(1))
 }
 
+// Match literal segments before decoding. An encoded slash is part of an
+// identifier, never the separator before a moderation action.
+export const getDiscussionRoute = (
+  path: string,
+  endpoint: "topic" | "comment"
+) => {
+  // Keep the existing prefix depth for deployments using a custom API base.
+  const parts = path.split("/")
+  const start = parts.findIndex(part => part === "topic" || part === "comment")
+  if (
+    parts[0] !== "" ||
+    start < 1 ||
+    start > 3 ||
+    parts[start] !== endpoint ||
+    parts.slice(1).includes("")
+  )
+    throw error404NotFound
+
+  const [segment, action, ...extra] = parts.slice(start + 1)
+  if (
+    extra.length ||
+    (action &&
+      (endpoint !== "comment" || (action !== "hold" && action !== "approve")))
+  )
+    throw error404NotFound
+  if (!segment) return { id: "", action: undefined }
+  const id = decodeTopicField(segment)
+  if (endpoint === "topic" ? !isDiscussionId(id) : /[/?#\\\p{Cc}]/u.test(id))
+    throw error400BadRequest
+  return { id, action }
+}
+
+const decodeTopicField = (field: string) => {
+  try {
+    return decodeURIComponent(field)
+  } catch {
+    throw error400BadRequest
+  }
+}
+
 type GenericObj = { [key: string]: string | number | boolean | Date }
 
 const decode = (x: string | undefined) =>
@@ -747,14 +776,46 @@ export const toUpdatedUser = (obj: GenericObj) =>
 export const getUpdatedUserInfo = (body: string): UpdateUser =>
   narrowType<UpdateUser>(parseUserQuery(body), [...updatedUserKeys, "password"])
 
-export const getNewTopicInfo = (body: string): Topic =>
-  toTopic(parseQuery(body))
+const topicFields = (body: string) => {
+  const fields = new Map<string, string>()
+  for (const pair of body.split("&")) {
+    const [key, value, extra] = pair.split("=")
+    if (!key || value === undefined || extra !== undefined)
+      throw error400BadRequest
+    const name = decodeTopicField(key)
+    if (fields.has(name) || name === "id") throw error400BadRequest
+    fields.set(name, decodeTopicField(value))
+  }
+  const lock = fields.get("isLocked")
+  if (lock !== undefined && lock !== "true" && lock !== "false")
+    throw error400BadRequest
+  return fields
+}
 
-export const toTopic = (obj: GenericObj) =>
-  narrowType<Topic>(obj, ["id", "title", "isLocked"]) as Topic
+export const getNewTopicInfo = (body: string): NewTopic =>
+  toTopic(topicFields(body))
 
-export const getUpdateTopicInfo = (body: string): Topic =>
-  narrowType<Topic>(parseQuery(body), ["title", "isLocked"]) as Topic
+export const toTopic = (fields: Map<string, string>): NewTopic => {
+  const discussionId = fields.get("discussionId")
+  if (!isDiscussionId(discussionId)) throw error400BadRequest
+  return {
+    discussionId,
+    title: fields.get("title") ?? "",
+    isLocked: fields.get("isLocked") === "true",
+  }
+}
+
+export const getUpdateTopicInfo = (body: string) => {
+  const fields = topicFields(body)
+  const title = fields.get("title")
+  const lock = fields.get("isLocked")
+  if (fields.has("discussionId") || (title === undefined && lock === undefined))
+    throw error400BadRequest
+  return {
+    ...(title !== undefined && { title }),
+    ...(lock !== undefined && { isLocked: lock === "true" }),
+  }
+}
 
 export const isError = <T>(res: Success<T> | Error): res is Error =>
   res.statusCode >= 400

@@ -13,13 +13,9 @@ context("Input invalid data", () => {
     cy.intercept("GET", "/.netlify/functions/verify", req => {
       req.reply({ statusCode: 401 })
     })
-    cy.intercept(
-      "GET",
-      "/.netlify/functions/topic/http-localhost-5000",
-      req => {
-        req.reply({ statusCode: 200 })
-      }
-    )
+    cy.intercept("GET", "/.netlify/functions/topic/%2F", {
+      body: { id: "VWvscAzMyN19HcHO", discussionId: "/", replies: [] },
+    })
 
     cy.visit("/")
   })

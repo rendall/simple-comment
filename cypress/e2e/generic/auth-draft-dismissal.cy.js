@@ -12,9 +12,21 @@ const discardedText = "This dismissed reply should never post"
 const nextText = "This deliberate comment uses the recovered session"
 const form = "form.comment-form"
 
+const interceptRootPost = (discussionId, alias) => {
+  let rootId
+  cy.intercept("GET", `${api}/topic/${discussionId}`, req => {
+    req.on("response", ({ statusCode, body }) => {
+      if (statusCode === 200) rootId = body.id
+    })
+  })
+  cy.intercept("POST", `${api}/comment/*`, req => {
+    expect(new URL(req.url).pathname).to.equal(`${api}/comment/${rootId}`)
+  }).as(alias)
+}
+
 describe("Draft dismissal during returning guest sign-in", () => {
   it("recovers the cookie session without posting the dismissed reply", () => {
-    cy.intercept("POST", `${api}/comment/${discussion}`).as("seedComment")
+    interceptRootPost(discussion, "seedComment")
     cy.visit(`/?topicId=${discussion}`)
     cy.get(`${form} #guest-name`).should("be.visible").type(guestName)
     cy.get(`${form} #guest-email`).type("lifecycle-guest@example.test")
@@ -24,13 +36,14 @@ describe("Draft dismissal during returning guest sign-in", () => {
     cy.wait("@seedComment").then(({ response }) => {
       expect(response.statusCode).to.equal(201)
       const { id, user } = response.body
+      const comment = `[id="${id}"]`
       cy.getCookie(cookie, { log: false }).should("exist")
 
       cy.clearCookie(cookie, { log: false })
       cy.reload()
-      cy.get(`#${id} button.comment-reply-button`).click()
-      cy.get(`#${id} ${form} #guest-name`).should("have.value", guestName)
-      cy.get(`#${id} ${form} .comment-field`).type(discardedText)
+      cy.get(`${comment} button.comment-reply-button`).click()
+      cy.get(`${comment} ${form} #guest-name`).should("have.value", guestName)
+      cy.get(`${comment} ${form} .comment-field`).type(discardedText)
 
       let releaseProfile
       let profileRequested = false
@@ -43,14 +56,14 @@ describe("Draft dismissal during returning guest sign-in", () => {
       }).as("profile")
       cy.intercept("POST", `${api}/auth`).as("recoverGuest")
       cy.intercept("POST", `${api}/comment/**`).as("postAfterRecovery")
-      cy.get(`#${id} ${form} .comment-submit-button`).click()
+      cy.get(`${comment} ${form} .comment-submit-button`).click()
       cy.wait("@recoverGuest").its("response.statusCode").should("equal", 200)
       cy.wrap(null).should(() => expect(profileRequested).to.equal(true))
 
       cy.get(
         ".simple-comment-discussion > .button-row > .comment-reply-button"
       ).click()
-      cy.get(`#${id} ${form}`).should("not.exist")
+      cy.get(`${comment} ${form}`).should("not.exist")
       cy.then(() => releaseProfile())
 
       cy.wait("@profile").its("response.body.id").should("equal", user.id)
@@ -96,7 +109,7 @@ describe("Draft retry after a rejected guest name", () => {
       const text = "This draft posts only after the name is accepted"
 
       cy.intercept("POST", `${api}/gauth`).as("guestSignup")
-      cy.intercept("POST", `${api}/comment/${topic}`).as("postDraft")
+      interceptRootPost(topic, "postDraft")
       cy.visit(`/?topicId=${topic}`)
       cy.get(`${form} #guest-name`).should("be.visible").type(`Ari ${term}son`)
       cy.get(`${form} #guest-email`).type("display-name-fixture@example.test")

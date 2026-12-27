@@ -52,6 +52,7 @@ const author: User = {
 }
 const topic: Discussion = {
   id: "endpoint-notification-topic",
+  discussionId: "endpoint-notification-topic",
   title: "Endpoint notification wiring",
   isLocked: false,
   dateCreated: new Date("2026-01-01T00:00:00Z"),

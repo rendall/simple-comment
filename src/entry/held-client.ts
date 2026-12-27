@@ -1,4 +1,5 @@
 import { apiRequest, resolveBody } from "../apiClient"
+import { isDiscussionId } from "../lib/discussion-id"
 import {
   heldCursor,
   type HeldComment,
@@ -20,6 +21,8 @@ const isReviewable = (item: HeldComment) =>
       typeof item.author.name === "string")) &&
   (item.topic === null ||
     (typeof item.topic?.id === "string" &&
+      item.topic.id.length > 0 &&
+      isDiscussionId(item.topic.discussionId) &&
       typeof item.topic.title === "string"))
 
 export const getHeldComments = async ({

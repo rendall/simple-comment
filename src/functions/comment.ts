@@ -1,18 +1,12 @@
 import type { HeldPage } from "../lib/held-comments"
 import { parseHeldQuery } from "../lib/held-query"
 import type { NetlifyRequest } from "../lib/backend-utilities"
-import type {
-  CommentId,
-  Success,
-  Error,
-  Comment,
-} from "../lib/simple-comment-types"
+import type { Success, Error, Comment } from "../lib/simple-comment-types"
 import { MongodbService } from "../lib/MongodbService"
 import { getNotificationService } from "../lib/getNotificationService"
 import {
   error400BadRequest,
   error500InternalServerError,
-  error404CommentNotFound,
   error405MethodNotAllowed,
   success200OK,
 } from "./../lib/messages"
@@ -20,7 +14,7 @@ import {
   addHeaders,
   getCookieWriteError,
   getAllowOriginHeaders,
-  getTargetId,
+  getDiscussionRoute,
   getUserId,
   isDefined,
   toApiError,
@@ -42,38 +36,23 @@ const getAllowHeaders = (event: NetlifyRequest) => ({
 })
 
 export const handler = async (event: NetlifyRequest) => {
-  const dirs = event.path.split("/")
-  const action = dirs[dirs.length - 1]
-  const isModerationAction =
-    dirs[dirs.length - 3] === "comment" &&
-    (action === "approve" || action === "hold")
-  const isValidPath =
-    dirs.length <= 5 || (dirs.length === 6 && isModerationAction)
   const headers = {
     ...getAllowHeaders(event),
     ...(event.httpMethod === "GET" && { "Cache-Control": "private, no-store" }),
   }
 
-  if (!isValidPath)
-    return addHeaders(
-      {
-        ...error404CommentNotFound,
-        body: `${event.path} is not valid`,
-      },
-      headers
-    )
   const eventHeaders = toDefinedHeaders(event.headers)
   const blocked = getCookieWriteError(event, eventHeaders)
   if (blocked) return addHeaders(blocked, headers)
   const authUserId = getUserId(event, eventHeaders) ?? undefined
-  const targetId = getTargetId(event.path, "comment") as CommentId
 
   const handleMethod = async (
     method: NetlifyRequest["httpMethod"]
   ): Promise<Success<Comment> | Success<HeldPage> | Error> => {
+    const { id: targetId, action } = getDiscussionRoute(event.path, "comment")
     if (!targetId && method !== "GET" && method !== "OPTIONS")
       return error405MethodNotAllowed
-    if (isModerationAction && method !== "OPTIONS") {
+    if (action && method !== "OPTIONS") {
       if (method !== "POST") return error405MethodNotAllowed
       if (!targetId || !isDefined(event.body)) return error400BadRequest
       return action === "hold"

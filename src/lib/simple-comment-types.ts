@@ -69,6 +69,7 @@ export type ValidationResult = InvalidResult | ValidResult
 export type Discussion = {
   _id?: ObjectId
   id: TopicId
+  discussionId: string
   title: string
   isLocked: boolean
   replies?: Comment[]
@@ -78,8 +79,10 @@ export type Discussion = {
 
 export type Topic = Pick<
   Discussion,
-  "id" | "title" | "isLocked" | "dateCreated"
+  "id" | "discussionId" | "title" | "isLocked" | "dateCreated"
 >
+
+export type NewTopic = Pick<Topic, "discussionId" | "title" | "isLocked">
 
 export type Comment = {
   _id?: ObjectId

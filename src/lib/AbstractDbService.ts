@@ -14,6 +14,7 @@ import type {
   AdminSafeUser,
   PublicSafeUser,
   UpdateUser,
+  NewTopic,
   NewUser,
   GuestProfile,
   GuestSession,
@@ -157,23 +158,23 @@ export abstract class AbstractDbService {
   /**
    * Create a discussion
    *
-   * topicId
+   * discussionId
    * authUserId
    * returns Success 201
    **/
   abstract topicPOST: (
-    topic: Topic,
+    topic: NewTopic,
     authUserId?: UserId
-  ) => Promise<Success<Discussion> | Error>
+  ) => Promise<Success | Error>
 
   /**
    * Read specific discussion
    *
-   * topicId byte[]
+   * discussionId
    * returns Discussion
    **/
   abstract topicGET: (
-    topicId: TopicId,
+    discussionId: string,
     authUser?: UserId
   ) => Promise<Success<Discussion> | Error>
 
@@ -193,19 +194,19 @@ export abstract class AbstractDbService {
   ) => Promise<Success<TopicPage> | Error>
 
   abstract topicPUT: (
-    topicId: TopicId,
-    topic: Pick<Topic, "title" | "isLocked">,
+    discussionId: string,
+    topic: Partial<Pick<Topic, "title" | "isLocked">>,
     authUserId?: UserId
   ) => Promise<Success<Topic> | Error>
 
   /**
    * Delete a discussion
    *
-   * topicId byte[]
+   * discussionId
    * returns Success
    **/
   abstract topicDELETE: (
-    topicId: TopicId,
+    discussionId: string,
     authUser?: UserId
   ) => Promise<Success | Error>
 

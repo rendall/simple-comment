@@ -1,5 +1,6 @@
 import type { Db } from "mongodb"
 import type { NetlifyRequest } from "./backend-utilities"
+import { isDiscussionId } from "./discussion-id"
 import {
   heldCursor,
   type HeldComment,
@@ -60,6 +61,7 @@ export const parseHeldQuery = (
 const maxAncestors = 64
 type Ancestor = {
   id: string
+  discussionId?: string
   parentId?: string
   title?: string
   dateDeleted?: Date
@@ -82,10 +84,11 @@ const resolveTopic = ({
     const parent = byId.get(next)
     if (!parent) return null
     if (parent.parentId == null)
-      return parent.dateDeleted
+      return parent.dateDeleted || !isDiscussionId(parent.discussionId)
         ? null
         : {
             id: parent.id,
+            discussionId: parent.discussionId,
             title: typeof parent.title === "string" ? parent.title : "",
           }
     byId.delete(next)
@@ -156,6 +159,7 @@ export const heldPipeline = ({ held, order, limit, after }: HeldSelection) => {
         isManuallyHeld: { $ne: [{ $ifNull: ["$heldBy", null] }, null] },
         author: { $ifNull: [{ $arrayElemAt: ["$authors", 0] }, null] },
         "ancestors.id": 1,
+        "ancestors.discussionId": 1,
         "ancestors.parentId": 1,
         "ancestors.title": 1,
         "ancestors.dateDeleted": 1,
@@ -170,7 +174,9 @@ export const readHeldPage = async (
 ): Promise<HeldPage> => {
   const rows = await db
     .collection("comments")
-    .aggregate<HeldRow>(heldPipeline(query))
+    .aggregate<HeldRow>(heldPipeline(query), {
+      collation: { locale: "simple" },
+    })
     .toArray()
   const items = rows.slice(0, query.limit).map(row => ({
     id: row.id,

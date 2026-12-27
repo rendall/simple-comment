@@ -88,7 +88,11 @@ const setup = (partitioned: string | undefined, allowOrigin = embedOrigin) => {
       rawUrl: `${apiOrigin}${path}`,
       headers,
       multiValueHeaders,
-      body: "Fixture input",
+      body:
+        route === "topic"
+          ? (httpMethod === "POST" ? "discussionId=discussion&" : "") +
+            "title=Fixture"
+          : "Fixture input",
     } as NetlifyRequest)
   }
   return { request, write, read }

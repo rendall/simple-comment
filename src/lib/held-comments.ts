@@ -18,7 +18,7 @@ export type HeldComment = {
   author: Pick<User, "id" | "name"> | null
   heldReason: string | null
   isManuallyHeld: boolean
-  topic: Pick<Topic, "id" | "title"> | null
+  topic: Pick<Topic, "id" | "discussionId" | "title"> | null
 }
 
 export type HeldPage = {

@@ -124,7 +124,8 @@
       if (!current()) return
       if (!result.ok) throw result
       const topic = result.body
-      if (!topic || topic.id !== discussionId || topic.dateDeleted)
+      if (!topic || topic.discussionId !== discussionId || topic.dateDeleted ||
+        typeof topic.id !== "string" || !topic.id)
         throw { status: 404 }
       const replies = topic.replies ?? []
       if (!Array.isArray(replies)) throw new Error("Missing comment list")
@@ -199,7 +200,7 @@
     <div class="simple-comment">
       <section class="simple-comment-discussion">
         {#if !showReply || posting}
-          <CommentInput {authService} commentId={discussionId} {currentUser}
+          <CommentInput {authService} commentId={discussion.id} {currentUser}
             bind:commentText={draft} bind:posting on:posted={saved} />
         {:else}
           <div class="button-row">

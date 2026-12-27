@@ -11,7 +11,8 @@ const staff = {
   isOwner: false,
 }
 const topic = index => ({
-  id: "book-" + index,
+  id: "Root_" + index,
+  discussionId: "book-" + index,
   title: "Book club",
   dateCreated: "2026-03-17T17:56:59.000Z",
   isLocked: false,

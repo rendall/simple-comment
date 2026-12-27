@@ -9,7 +9,7 @@ describe("Simple Comment right-to-left rendering", () => {
   const ltrTopic = {
     "_id": "64549e0e016f5d012c08cb6d",
     "id": "http-localhost-5000",
-    "parentId": null,
+    "discussionId": "/",
     "text": null,
     "title": "Simple Comment",
     "user": {},
@@ -43,7 +43,7 @@ describe("Simple Comment right-to-left rendering", () => {
   const hebrewTopic = {
     "_id": "64549e0e016f5d012c08cb6d",
     "id": "http-localhost-5000",
-    "parentId": null,
+    "discussionId": "/",
     "text": null,
     "title": "Simple Comment",
     "user": {},
@@ -77,7 +77,7 @@ describe("Simple Comment right-to-left rendering", () => {
   const arabicTopic = {
     "_id": "64549e0e016f5d012c08cb6d",
     "id": "http-localhost-5000",
-    "parentId": null,
+    "discussionId": "/",
     "text": null,
     "title": "Simple Comment",
     "user": {},

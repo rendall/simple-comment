@@ -393,6 +393,7 @@ test("an expired session removes the current viewer", async () => {
 })
 
 const topic = "simple-comment-installation-test"
+const testThread = { id: "VWvscAzMyN19HcHO", discussionId: topic, replies: [] }
 const notice =
   "This is a regular Simple Comment discussion. By default, anyone can read it, and posts may trigger email notifications. Try posting “Hello, world!” Please don't include sensitive information."
 
@@ -406,7 +407,7 @@ test("opens one ordinary topic with the approved notice and reuses the session",
   respond(profile())
   respond("Topic '" + topic + "' not found", 404)
   respond("Created", 201)
-  respond({ id: topic, replies: [] })
+  respond(testThread)
   const { container } = openTest()
   await waitFor(() =>
     expect(urls()).toEqual([
@@ -425,13 +426,16 @@ test("opens one ordinary topic with the approved notice and reuses the session",
   ).toBeTruthy()
   expect(request.mock.calls[3][1]).toMatchObject({
     method: "POST",
-    body: "id=" + topic + "&title=Test your installation&isLocked=false",
+    body:
+      "discussionId=" +
+      topic +
+      "&title=Test%20your%20installation&isLocked=false",
   })
   await fireEvent.input(composer, { target: { value: "sample draft" } })
   location.hash = "#home"
   await screen.findByRole("navigation", { name: "Service home" })
   expect(container.querySelector("textarea")).toBeNull()
-  respond({ id: topic, replies: [] })
+  respond(testThread)
   location.hash = "#test"
   await screen.findByText(notice)
   await waitFor(() => expect(urls().slice(5)).toEqual(["topic/" + topic]))
@@ -622,13 +626,13 @@ test("moderators enter the combined review queue and lose held text when demoted
     items: [
       {
         id: "review1",
-        parentId: "demo",
+        parentId: "Root_One",
         dateCreated: "2026-02-01T10:00:00.000Z",
         author: null,
         text: "Private material for review",
         heldReason: "Link",
         isManuallyHeld: false,
-        topic: { id: "demo", title: "A topic" },
+        topic: { id: "Root_One", discussionId: "demo", title: "A topic" },
       },
     ],
     nextCursor: null,
@@ -667,7 +671,8 @@ test("moderator browsing has no create entry and cleanup discards a late respons
     Response.json({
       items: [
         {
-          id: "old",
+          id: "previous",
+          discussionId: "old",
           title: "Previous title",
           isLocked: false,
           dateCreated: new Date().toISOString(),
@@ -740,12 +745,13 @@ test("keeps Moderate expanded after the same moderator returns to a discussion",
   respond(claim("mod"))
   respond(profile(1, "mod"))
   respond({
-    id: "demo",
+    id: "Root_One",
+    discussionId: "demo",
     title: "A discussion",
     replies: [
       {
         id: "held",
-        parentId: "demo",
+        parentId: "Root_One",
         text: "Held text",
         isApproved: false,
         dateCreated: "2026-02-01T10:00:00.000Z",
@@ -792,7 +798,7 @@ test("keeps Moderate expanded after the same moderator returns to a discussion",
 test("keeps a focused Test draft through verification and clears it on failure", async () => {
   respond(claim())
   respond(profile())
-  respond({ id: topic, replies: [] })
+  respond(testThread)
   const verification = Promise.withResolvers<Response>()
   request.mockReturnValueOnce(verification.promise)
   respond(profile())
@@ -828,11 +834,11 @@ test("keeps a focused Test draft through verification and clears it on failure",
 test("retires the Test draft before a different owner's profile arrives", async () => {
   respond(claim())
   respond(profile())
-  respond({ id: topic, replies: [] })
+  respond(testThread)
   respond(claim("other"))
   const next = Promise.withResolvers<Response>()
   request.mockReturnValueOnce(next.promise)
-  respond({ id: topic, replies: [] })
+  respond(testThread)
   const { container } = openTest()
   await screen.findByText(notice)
   const draft = container.querySelector("textarea")!
