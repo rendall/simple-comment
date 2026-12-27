@@ -4,7 +4,7 @@ import { serveWidget } from "../../fixtures/widget-host"
 beforeEach(serveWidget)
 
 const functions = "/.netlify/functions"
-const discussionId = "http-localhost-5000"
+const rootId = "VWvscAzMyN19HcHO"
 const publishedId = "manual-hold-published"
 const automaticallyHeldId = "manual-hold-automatic"
 const replyId = "manual-hold-reply"
@@ -125,7 +125,7 @@ describe("Manual comment holds", () => {
     const dateCreated = new Date().toISOString()
     const published = {
       id: publishedId,
-      parentId: discussionId,
+      parentId: rootId,
       dateCreated,
       text: publishedText,
       isApproved: true,
@@ -159,11 +159,11 @@ describe("Manual comment holds", () => {
         body: account,
       })
     }
-    cy.intercept("GET", `${functions}/topic/${discussionId}`, req => {
+    cy.intercept("GET", `${functions}/topic/%2F`, req => {
       const canReview = viewer.isModerator || viewer.id === author.id
       const hidden = {
         id: publishedId,
-        parentId: discussionId,
+        parentId: rootId,
         dateCreated,
         text: null,
         isApproved: false,
@@ -177,7 +177,8 @@ describe("Manual comment holds", () => {
       req.reply({
         statusCode: 200,
         body: {
-          id: discussionId,
+          id: rootId,
+          discussionId: "/",
           title: "Manual hold discussion",
           dateCreated,
           isLocked: false,

@@ -92,9 +92,9 @@ Goal · Operate on the same thread the widget shows. Items E01–E05 and T11–T
 
 Goal · Select by browser pathname only when no explicit identifier was supplied. Items F01, T14 and P02. Depends on verified explicit support in slices 2–5.
 
-- [ ] F01 `[widget]` **F1** · Replace the full-address slug default in `src/apiClient.ts` (`getDefaultDiscussionId`) and its use in `src/simple-comment.ts` with `window.location.pathname`. Keep title slug generation in Service Home and preserve placement, configuration order and startup. Verify with T14 and P02.
+- [x] F01 `[widget]` **F1** · Replace the full-address slug default in `src/apiClient.ts` (`getDefaultDiscussionId`) and its use in `src/simple-comment.ts` with `window.location.pathname`. Keep title slug generation in Service Home and preserve placement, configuration order and startup. Verify with T14 and P02.
 - [ ] T14 `[browser]` **D1, F1** · Using the existing embed and initialization checks, verify the loaded discussion, including reload, editing and moderation. Test automatic paths, explicit names and explicit paths against the cases below. Verify explicit choices always win.
-- [ ] P02 `[performance]` **P1** · Repeat S02 after F01. Record the four actual deltas, requested assets and deferred Markdown behavior. Check for Home code or styling in the widget. Require all four limits and one initial JavaScript request. **Stop for review** above +500 raw **or** +200 gzip initial bytes, even if CI passes. Recheck if the candidate changes.
+- [x] P02 `[performance]` **P1** · Repeat S02 after F01. Record the four actual deltas, requested assets and deferred Markdown behavior. Check for Home code or styling in the widget. Require all four limits and one initial JavaScript request. **Stop for review** above +500 raw **or** +200 gzip initial bytes, even if CI passes. Recheck if the candidate changes.
 
 ### Shared spelling cases for T01, T09, T11 and T14
 
@@ -147,3 +147,7 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 **API reference** · The OpenAPI and Service Home contract suites passed 33 tests. All 24 references resolved. The four encoded GET examples and the POST body agree with the client encoder and server parser.
 
 **Service Home** · With explicit selection through the API, all 401 frontend unit and 287 component tests passed. A mixed page retained exact names through navigation, Back, refresh, copying and the existing escaped snippet. Manual creation kept its three-attempt maximum for confirmed conflicts. Posting used permanent parent IDs. Nested review, moderation and access loss passed.
+
+**Default and final measurement** · On this revision with the S02 procedure, the initial widget was 223,940 raw (+35) and 69,901 gzip (−110). Combined assets were 324,916 raw (+35) and 111,166 gzip (−110). The budget check exited 0. JS alone was 207,097 raw and 67,034 gzip. CSS and deferred Markdown were unchanged. The production source map contained no Service Home module. On a clean Chrome 151 load with the measured JS, only `simple-comment.js` and `simple-comment-style.css` loaded initially. The first comment triggered `comment-markdown-BjMCf5jK.js`.
+
+**Browser selection** · Chrome exercised the compiled widget with local Netlify Functions and MongoDB. Fifteen exact spellings were distinct. Title, query and fragment changes retained the root. The same explicit name on two hosts reached one service thread. Editing persisted through reload. The Cypress fixtures were updated and statically checked. The browser run used the existing Chromium helpers directly. Integrated moderation is recorded under G04.

@@ -4,8 +4,8 @@ import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
 
-const discussionId = "http-localhost-5000"
-const parentCommentId = `${discussionId}-parent-comment`
+const rootId = "VWvscAzMyN19HcHO"
+const parentCommentId = `${rootId}-parent-comment`
 const guestUserId = "guest-cd456-c1m6p"
 const guestName = "Reply Baseline Guest"
 const guestEmail = "reply-baseline@example.com"
@@ -17,9 +17,9 @@ const hasGuestSession = request =>
   (request.headers.cookie ?? "").split(/;\s*/).includes(guestSessionCookie)
 
 const buildDiscussion = () => ({
-  _id: discussionId,
-  id: discussionId,
-  parentId: null,
+  _id: rootId,
+  id: rootId,
+  discussionId: "/",
   text: null,
   title: "Simple Comment",
   user: {},
@@ -28,7 +28,7 @@ const buildDiscussion = () => ({
   replies: [
     {
       id: parentCommentId,
-      parentId: discussionId,
+      parentId: rootId,
       text: "Parent comment for reply baseline",
       dateCreated: "2023-05-05T06:12:26.781Z",
       user: {
@@ -53,7 +53,7 @@ const buildPostedReply = () => ({
 
 describe("Reply baseline", () => {
   it("submits a deterministic reply to the parent comment id", () => {
-    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
+    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
       expect(req.method).to.equal("GET")
       req.reply({
         statusCode: 200,

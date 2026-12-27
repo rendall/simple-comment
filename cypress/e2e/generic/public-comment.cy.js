@@ -4,16 +4,16 @@ import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
 
-const discussionId = "http-localhost-5000"
+const rootId = "VWvscAzMyN19HcHO"
 const guestUserId = "guest-ab123-c1m6p"
 const guestName = "Baseline Guest"
 const guestEmail = "baseline@example.com"
 const commentText = "Deterministic baseline top-level comment"
 
 const buildDiscussion = replies => ({
-  _id: discussionId,
-  id: discussionId,
-  parentId: null,
+  _id: rootId,
+  id: rootId,
+  discussionId: "/",
   text: null,
   title: "Simple Comment",
   user: {},
@@ -23,8 +23,8 @@ const buildDiscussion = replies => ({
 })
 
 const buildPostedComment = () => ({
-  id: `${discussionId}-comment-1`,
-  parentId: discussionId,
+  id: `${rootId}-comment-1`,
+  parentId: rootId,
   text: commentText,
   dateCreated: "2023-05-05T06:12:26.781Z",
   user: {
@@ -34,10 +34,10 @@ const buildPostedComment = () => ({
 })
 
 describe("Guest comment baseline", () => {
-  it("submits a deterministic top-level guest comment to the discussion id", () => {
+  it("submits a deterministic top-level guest comment to the permanent root ID", () => {
     let verifyCount = 0
 
-    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
+    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
       expect(req.method).to.equal("GET")
       req.reply({
         statusCode: 200,
@@ -85,9 +85,9 @@ describe("Guest comment baseline", () => {
       })
     }).as("createGuestSession")
 
-    cy.intercept("POST", `/.netlify/functions/comment/${discussionId}`, req => {
+    cy.intercept("POST", `/.netlify/functions/comment/${rootId}`, req => {
       expect(req.method).to.equal("POST")
-      expect(req.url).to.include(`/.netlify/functions/comment/${discussionId}`)
+      expect(req.url).to.include(`/.netlify/functions/comment/${rootId}`)
       expect(req.body).to.equal(commentText)
       req.reply({
         statusCode: 201,

@@ -3,21 +3,19 @@ import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
 
+const rootId = "VWvscAzMyN19HcHO"
 const buildDiscussion = (discussionId, commentText) => ({
-  _id: discussionId,
-  id: discussionId,
-  parentId: null,
-  text: null,
+  id: rootId,
+  discussionId,
+  isLocked: false,
   title: `Discussion ${discussionId}`,
-  user: {},
   dateCreated: "2023-05-05T06:11:26.781Z",
-  dateDeleted: null,
   replies: [
     {
-      id: `${discussionId}-comment-1`,
+      id: "Km7pQ2nRx8Ld4sZa",
       text: commentText,
       dateCreated: "2023-05-05T06:12:26.781Z",
-      parentId: discussionId,
+      parentId: rootId,
       user: {
         id: "guest-baseline-user",
         name: "Baseline User",
@@ -34,7 +32,9 @@ const stubDiscussionBootstrap = (discussionId, commentText) => {
 
   cy.intercept("GET", "/.netlify/functions/topic/*", req => {
     expect(req.method).to.equal("GET")
-    expect(req.url).to.include(`/topic/${discussionId}`)
+    expect(new URL(req.url).pathname).to.equal(
+      "/.netlify/functions/topic/" + encodeURIComponent(discussionId)
+    )
     req.reply({
       statusCode: 200,
       body: buildDiscussion(discussionId, commentText),
@@ -44,13 +44,15 @@ const stubDiscussionBootstrap = (discussionId, commentText) => {
 
 describe("Simple Comment frontend", () => {
   it("auto-inits into #simple-comment and loads the default discussion", () => {
-    const discussionId = "http-localhost-5000"
+    const discussionId = "/"
     const commentText = "Auto-init baseline discussion"
 
     stubDiscussionBootstrap(discussionId, commentText)
 
-    cy.visit("/")
-
+    cy.visit("/?source=home#comments")
+    cy.wait("@getTopic")
+    cy.contains("article.comment-body p", commentText).should("be.visible")
+    cy.reload()
     cy.wait("@getTopic")
     cy.get("#simple-comment")
       .should("exist")

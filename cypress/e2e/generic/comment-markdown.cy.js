@@ -4,12 +4,12 @@ import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
 
-const discussionId = "http-localhost-5000"
+const rootId = "VWvscAzMyN19HcHO"
 const user = { id: "markdown-author", name: "Markdown author" }
 const dateCreated = new Date().toISOString()
 const comment = (id, text) => ({
   id,
-  parentId: discussionId,
+  parentId: rootId,
   dateCreated,
   text,
   user,
@@ -17,11 +17,12 @@ const comment = (id, text) => ({
 })
 
 const showDiscussion = (replies, isLocked = false) => {
-  cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
+  cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
     req.reply({
       statusCode: 200,
       body: {
-        id: discussionId,
+        id: rootId,
+        discussionId: "/",
         title: "Markdown comments",
         dateCreated,
         isLocked,
@@ -51,7 +52,7 @@ describe("Comment Markdown in the browser", () => {
       statusCode: 200,
       body: { ...user, email: "author@example.test" },
     }).as("getSelf")
-    cy.intercept("POST", `/.netlify/functions/comment/${discussionId}`, req => {
+    cy.intercept("POST", `/.netlify/functions/comment/${rootId}`, req => {
       expect(req.body).to.equal(posted)
       const saved = comment(id, posted)
       replies.push(saved)

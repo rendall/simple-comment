@@ -270,14 +270,6 @@ export const getOneDiscussion = async (discussionId: string) => {
 export const getAllTopics = () =>
   apiRequest("/topic").then(res => resolveBody<Topic[]>(res))
 
-/** Generate a Topic id
- * @function
- * @param {string} title - Any string. default: window.location.href
- * @returns {string} - a slug using only characters: `a-z`, `0-9` and `-`
- */
-export const getDefaultDiscussionId = (title: string = window.location.href) =>
-  toSlug(title)
-
 export const createNewTopic = (
   discussionId: string,
   title: string,

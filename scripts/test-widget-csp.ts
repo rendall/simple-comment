@@ -218,7 +218,7 @@ const verifyWidget = async (
     html: widget(fixture.origins.service),
     policy: policy.header,
   })
-  // Keep the embed unconfigured. Seed the real topic ID requested by the widget.
+  // Keep the embed unconfigured and verify the pathname before seeding the root.
   const requested = Promise.withResolvers<string | undefined>()
   const pending = Promise.withResolvers<void>()
   fixture.holdRequests((method, path) => {
@@ -231,7 +231,7 @@ const verifyWidget = async (
   const from = fixture.traffic.length
   const requestDeadline = setTimeout(() => requested.resolve(undefined), 10000)
   let header: string | undefined
-  let topic: string
+  const topic = "csp-root"
   let loading: { spacer: string; animation: string }
   try {
     header = await navigate(page, url, policy.header)
@@ -240,7 +240,7 @@ const verifyWidget = async (
       requestedTopic,
       "Timed out waiting for the intercepted topic request"
     )
-    topic = requestedTopic
+    assert.equal(requestedTopic, pathname)
     await exists(page, loadingSpacer)
     loading = await page.evaluate(`(() => {
       const spacer = document.querySelector("${loadingSpacer}")
@@ -253,6 +253,7 @@ const verifyWidget = async (
     await db.collection("comments").insertMany([
       {
         id: topic,
+        discussionId: pathname,
         title: "Publisher fixture",
         dateCreated: new Date(),
         isLocked: false,

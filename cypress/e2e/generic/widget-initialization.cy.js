@@ -2,19 +2,24 @@
 
 const placeholder = '<div id="simple-comment"></div>'
 const entry = '<script type="module" src="/js/simple-comment.js"></script>'
-const defaultId = "http-localhost-5000"
+const defaultId = "/"
 const api = "/.netlify/functions"
+const topicPath = id => `${api}/topic/${encodeURIComponent(id)}`
 
 // Serve an ordinary host page only inside Cypress. Observe the first mount
 // without changing the widget or replaying any browser events.
-const visit = (body, head = "") => {
-  cy.intercept("GET", "/", {
-    headers: { "content-type": "text/html" },
-    body: `<!doctype html><html><head><title>Host page</title>
+const visit = (body, head = "", address = "/", title = "Host page") => {
+  const { pathname } = new URL(address, Cypress.config("baseUrl"))
+  cy.intercept(
+    { method: "GET", pathname },
+    {
+      headers: { "content-type": "text/html; charset=utf-8" },
+      body: `<!doctype html><html><head><title>${title}</title>
       <link rel="stylesheet" href="/css/simple-comment-style.css">
       ${head}</head><body>${body}</body></html>`,
-  })
-  cy.visit("/", {
+    }
+  )
+  cy.visit(address, {
     onBeforeLoad(win) {
       const doc = win.document
       win.events = []
@@ -45,7 +50,7 @@ const expectRequests = (...ids) => {
   cy.get("@topic.all").should(requests => {
     const urls = requests.map(({ request }) => request.url)
     expect(urls).to.have.members(
-      ids.map(id => `${Cypress.config("baseUrl")}${api}/topic/${id}`)
+      ids.map(id => Cypress.config("baseUrl") + topicPath(id))
     )
   })
 }
@@ -55,17 +60,25 @@ describe("Production widget initialization", () => {
     cy.intercept("GET", `${Cypress.config("baseUrl")}${api}/verify`, {
       statusCode: 401,
     }).as("verify")
+    const roots = new Map()
     cy.intercept("GET", `${api}/topic/*`, req => {
-      const id = req.url.split("/").pop()
+      const discussionId = decodeURIComponent(
+        new URL(req.url).pathname.split("/").pop()
+      )
+      if (!roots.has(discussionId)) roots.set(discussionId, roots.size)
+      const index = roots.get(discussionId)
+      const id = `VWvscAzMyN19HcH${index}`
       req.reply({
         body: {
           id,
-          title: id,
+          discussionId,
+          title: discussionId,
+          isLocked: false,
           replies: [
             {
-              id: `${id}-comment`,
+              id: `Km7pQ2nRx8Ld4sZ${index}`,
               parentId: id,
-              text: `Discussion ${id}`,
+              text: `Discussion ${discussionId}`,
               dateCreated: "2026-01-01T12:00:00Z",
               user: { id: "reader", name: "Reader" },
             },
@@ -84,7 +97,7 @@ describe("Production widget initialization", () => {
         // Count startup scripts before the discussion can trigger deferred Markdown.
         const resources = win.performance.getEntriesByType("resource")
         const topic = resources.find(
-          r => new URL(r.name).pathname === `${api}/topic/${defaultId}`
+          r => new URL(r.name).pathname === topicPath(defaultId)
         )
         const scripts = resources.filter(
           r =>
@@ -97,6 +110,60 @@ describe("Production widget initialization", () => {
       })
     })
   }
+
+  for (const address of [
+    "/?source=search#latest",
+    "/About",
+    "/about",
+    "/about/",
+    "/about//",
+    "/about/index.html",
+    "/blog/Spring Festival",
+    "/a/b/",
+    "/a%2Fb/",
+    "/a%2fb/",
+    "/a%252Fb/",
+    "/春/🌷",
+  ]) {
+    it(`loads only the browser pathname for ${address}`, () => {
+      const id = new URL(address, Cypress.config("baseUrl")).pathname
+      visit(placeholder + entry, "", address, "Another title")
+      expectWidget("#simple-comment", id)
+      expectRequests(id)
+    })
+  }
+
+  for (const id of [
+    "winter-festival",
+    "/blog/Spring Festival",
+    "/blog/Spring%20Festival",
+    "/é🌷",
+    "/e\u0301🌷",
+    "/%C3%A9",
+    "/a%2Fb/",
+    "/50%",
+  ]) {
+    it(`honors the explicit identifier ${id} on another page`, () => {
+      const body = `${placeholder}${entry}<script type="module">
+        window.setSimpleCommentDiscussion(${JSON.stringify(id)})
+      </script>`
+      visit(body, "", "/one/?source=search#latest")
+      expectWidget("#simple-comment", id)
+      if (id === "winter-festival") {
+        visit(body, "", "/two/", "Another title")
+        expectWidget("#simple-comment", id)
+        expectRequests(id, id)
+      } else expectRequests(id)
+    })
+  }
+
+  it("never substitutes a default for an invalid explicit selection", () => {
+    visit(`${placeholder}${entry}<script type="module">
+      window.setSimpleCommentOptions({discussionId: "broken/name"})
+    </script>`)
+    cy.get(".simple-comment-discussion [role=alert]").should("be.visible")
+    cy.get("@topic.all").should("have.length", 0)
+  })
 
   it("falls back to the body when the placeholder is absent", () => {
     visit(entry)
@@ -124,17 +191,20 @@ describe("Production widget initialization", () => {
   })
 
   it("accepts options before DOMContentLoaded while interactive", () => {
+    const chosen = "/a+b&title=50%"
+    const title = "Chosen title +&=50%"
     cy.intercept(
-      { method: "GET", url: `${api}/topic/chosen`, times: 1 },
-      { statusCode: 404, body: "Topic 'chosen' not found" }
+      { method: "GET", url: topicPath(chosen), times: 1 },
+      { statusCode: 404, body: `Topic '${chosen}' not found` }
     ).as("missing")
-    cy.intercept("POST", `${api}/topic`, { statusCode: 200, body: {} }).as(
-      "create"
-    )
+    cy.intercept("POST", `${api}/topic`, {
+      statusCode: 201,
+      body: "Created",
+    }).as("create")
     visit(`${placeholder}<div id="custom"></div>${entry}<script type="module">
       window.record("configure")
-      window.setSimpleCommentOptions({target: document.getElementById("custom"), title: "Chosen title"})
-      window.setSimpleCommentDiscussion("chosen")
+      window.setSimpleCommentOptions({target: document.getElementById("custom"), title: ${JSON.stringify(title)}})
+      window.setSimpleCommentDiscussion(${JSON.stringify(chosen)})
     </script>`)
     cy.window()
       .its("events")
@@ -146,13 +216,15 @@ describe("Production widget initialization", () => {
       ])
     cy.wait("@missing")
     cy.wait("@create").then(({ request }) => {
-      const body = new URLSearchParams(request.body)
-      expect(body.get("id")).to.equal("chosen")
-      expect(body.get("title")).to.equal("Chosen title")
+      expect([...new URLSearchParams(request.body)]).to.deep.equal([
+        ["discussionId", chosen],
+        ["title", title],
+        ["isLocked", "false"],
+      ])
     })
-    expectWidget("#custom", "chosen")
+    expectWidget("#custom", chosen)
     cy.get("#simple-comment").should("be.empty")
-    expectRequests("chosen")
+    expectRequests(chosen)
   })
 
   for (const event of ["DOMContentLoaded", "load"]) {

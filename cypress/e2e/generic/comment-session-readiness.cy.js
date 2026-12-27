@@ -3,7 +3,7 @@ import { sessionClaim } from "../../fixtures/session"
 import { serveWidget } from "../../fixtures/widget-host"
 
 const api = "/.netlify/functions"
-const discussionId = "http-localhost-5000"
+const rootId = "VWvscAzMyN19HcHO"
 const form = "form.comment-form"
 const submit = `${form} .comment-submit-button`
 const draft = "A draft typed while checking the session"
@@ -40,10 +40,11 @@ const assertDraft = () =>
 describe("Comment submission during the initial session check", () => {
   beforeEach(() => {
     serveWidget()
-    cy.intercept("GET", `${api}/topic/${discussionId}`, {
+    cy.intercept("GET", `${api}/topic/%2F`, {
       statusCode: 200,
       body: {
-        id: discussionId,
+        id: rootId,
+        discussionId: "/",
         title: "Test discussion",
         dateCreated: "2026-01-01T00:00:00.000Z",
         replies: [],
@@ -107,15 +108,13 @@ describe("Comment submission during the initial session check", () => {
       "profile"
     )
     cy.intercept("POST", `${api}/**`, request => {
-      expect(new URL(request.url).pathname).to.equal(
-        `${api}/comment/${discussionId}`
-      )
+      expect(new URL(request.url).pathname).to.equal(`${api}/comment/${rootId}`)
       expect(request.body).to.equal(draft)
       request.reply({
         statusCode: 201,
         body: {
           id: "submitted-comment",
-          parentId: discussionId,
+          parentId: rootId,
           text: draft,
           dateCreated: "2026-01-01T00:00:00.000Z",
           user,

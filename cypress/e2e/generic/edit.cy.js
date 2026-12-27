@@ -4,17 +4,17 @@ import { serveWidget } from "../../fixtures/widget-host"
 
 beforeEach(serveWidget)
 
-const discussionId = "http-localhost-5000"
+const rootId = "VWvscAzMyN19HcHO"
 const userId = "testuser"
-const commentId = `${discussionId}-editable-comment`
+const commentId = `${rootId}-editable-comment`
 const originalText = "Original editable comment"
 const updatedText = "Updated deterministic comment"
 const recentDate = new Date().toISOString()
 
 const buildDiscussion = () => ({
-  _id: discussionId,
-  id: discussionId,
-  parentId: null,
+  _id: rootId,
+  id: rootId,
+  discussionId: "/",
   text: null,
   title: "Simple Comment",
   user: {},
@@ -23,7 +23,7 @@ const buildDiscussion = () => ({
   replies: [
     {
       id: commentId,
-      parentId: discussionId,
+      parentId: rootId,
       text: originalText,
       dateCreated: recentDate,
       user: {
@@ -37,7 +37,7 @@ const buildDiscussion = () => ({
 
 describe("Comment edit", () => {
   it("updates an owned recent comment through PUT /comment/:id", () => {
-    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
+    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
       expect(req.method).to.equal("GET")
       req.reply({
         statusCode: 200,
@@ -68,7 +68,7 @@ describe("Comment edit", () => {
         statusCode: 200,
         body: {
           id: commentId,
-          parentId: discussionId,
+          parentId: rootId,
           text: updatedText,
           dateCreated: recentDate,
           user: {
