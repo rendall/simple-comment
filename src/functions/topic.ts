@@ -65,7 +65,9 @@ export const handler = async (event: NetlifyRequest) => {
 
   const handleMethod = (
     method: NetlifyRequest["httpMethod"]
-  ): Promise<Success<Discussion> | Success<Topic[] | TopicPage> | Error> => {
+  ): Promise<
+    Success | Success<Discussion> | Success<Topic[] | TopicPage> | Error
+  > => {
     switch (method) {
       case "GET": {
         if (targetId) return service.topicGET(targetId, authUserId)

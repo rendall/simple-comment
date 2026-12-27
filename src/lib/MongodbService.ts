@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto"
+import { isDiscussionId } from "./discussion-id"
 import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
@@ -10,6 +10,7 @@ import type {
   Success,
   User,
   UserId,
+  NewTopic,
   Topic,
   AdminSafeUser,
   DeletedComment,
@@ -26,7 +27,7 @@ import { isUserAllowedTo } from "./policyEnforcement"
 import type { HeldPage } from "./held-comments"
 import { readHeldPage, type HeldSelection } from "./held-query"
 import type { Collection, Db, WithId } from "mongodb"
-import { MongoClient, MongoServerError, ObjectId } from "mongodb"
+import { MongoClient, MongoServerError } from "mongodb"
 import { readTopicPage, type TopicPage, type TopicQuery } from "./topic-query"
 import { AbstractDbService } from "./AbstractDbService"
 import {
@@ -49,7 +50,6 @@ import {
   toErrorBody,
   toPublicSafeUser,
   toSafeUser,
-  toTopic,
   toUpdatedUser,
   validateGuestUser,
   validateUser,
@@ -125,6 +125,33 @@ const isDuplicateUserIdError = (error: unknown) =>
   error instanceof MongoServerError &&
   error.code === 11000 &&
   isDeepStrictEqual(error.keyPattern, { id: 1 })
+
+const collation = { locale: "simple" }
+
+const duplicateKey = (
+  error: unknown,
+  field: "id" | "discussionId",
+  value: string
+) =>
+  error instanceof MongoServerError &&
+  error.code === 11000 &&
+  isDeepStrictEqual(error.keyPattern, { [field]: 1 }) &&
+  error.keyValue?.[field] === value
+
+// Retry only a known rejection of our generated ID. The driver may already
+// have assigned _id, so keep the same record and change only the permanent ID.
+const insertRecord = async (
+  comments: Collection<Comment | Discussion>,
+  record: Comment | Discussion
+) => {
+  try {
+    return await comments.insertOne(record)
+  } catch (error) {
+    if (!duplicateKey(error, "id", record.id)) throw error
+    record.id = generateCommentId()
+    return comments.insertOne(record)
+  }
+}
 
 const firstActiveCommentAuthor = (users: string) => ({
   $arrayElemAt: [
@@ -730,7 +757,7 @@ export class MongodbService extends AbstractDbService {
     const comments: Collection<Comment | DeletedComment | Discussion> = (
       await this.getDb()
     ).collection("comments")
-    const parent = await comments.findOne({ id: parentId })
+    const parent = await comments.findOne({ id: parentId }, { collation })
 
     if (
       !parent ||
@@ -758,9 +785,8 @@ export class MongodbService extends AbstractDbService {
 
     const adminSafeUser = toAdminSafeUser(authUser)
 
-    const id = generateCommentId(parentId)
     const insertComment: Comment = {
-      id,
+      id: generateCommentId(),
       text,
       dateCreated: new Date(),
       parentId,
@@ -769,7 +795,7 @@ export class MongodbService extends AbstractDbService {
     } as Comment
 
     try {
-      const result = await comments.insertOne(insertComment)
+      const result = await insertRecord(comments, insertComment)
       if (!result.acknowledged) {
         return {
           statusCode: 500,
@@ -791,13 +817,15 @@ export class MongodbService extends AbstractDbService {
         )
         if (notification && isError(notification)) {
           console.error("Comment notification failed", {
-            commentId: id,
+            commentId: insertComment.id,
             statusCode: notification.statusCode,
           })
         }
       } catch {
         // Raw provider errors can contain credentials, headers, and message bodies.
-        console.error("Comment notification failed", { commentId: id })
+        console.error("Comment notification failed", {
+          commentId: insertComment.id,
+        })
       }
     }
 
@@ -1075,7 +1103,6 @@ export class MongodbService extends AbstractDbService {
       _id: foundComment._id,
       dateDeleted: { $exists: false },
     }
-    const collation = { locale: "simple" }
 
     const modifyResult = await comments.findOneAndUpdate(
       { ...liveComment, text: { $ne: text } },
@@ -1381,10 +1408,10 @@ export class MongodbService extends AbstractDbService {
    * returns Success 201
    **/
   topicPOST = async (
-    newTopic: Topic,
+    newTopic: NewTopic,
     authUserId?: UserId,
     source?: ReturnType<typeof getTopicCreationSource> | "manual"
-  ): Promise<Success<Topic> | Error> => {
+  ): Promise<Success | Error> => {
     const authUser = await this.findActiveUser(authUserId)
 
     if (!getUserRole(authUser).isAdmin) {
@@ -1394,52 +1421,35 @@ export class MongodbService extends AbstractDbService {
       if (source !== "allowed") return error403TopicOrigin
     }
 
-    if (!newTopic.id || (source === "manual" && !newTopic.title?.trim()))
+    const { discussionId, title, isLocked } = newTopic
+    if (
+      !isDiscussionId(discussionId) ||
+      (source === "manual" && !title?.trim())
+    )
       return error400BadRequest
 
-    const hasInvalidCharacters = newTopic.id.match(/[^a-z0-9-]/)
-    if (hasInvalidCharacters) {
-      const invalidChar = hasInvalidCharacters ? hasInvalidCharacters[0] : ""
-      return {
-        ...error400BadRequest,
-        body: `Invalid character '${invalidChar}' in topicId`,
-      }
+    const topic: Topic = {
+      id: generateCommentId(),
+      discussionId,
+      title,
+      isLocked: source === "manual" ? false : isLocked,
+      dateCreated: new Date(),
     }
-
-    const topic: Topic = { ...toTopic(newTopic), dateCreated: new Date() }
-    if (source === "manual") topic.isLocked = false
-
-    const discussions: Collection<Discussion> = (await this.getDb()).collection(
+    const comments = (await this.getDb()).collection<Discussion | Comment>(
       "comments"
     )
-    const oldDiscussion = await discussions.findOne({ id: topic.id })
-
-    if (oldDiscussion) {
-      return error409DuplicateTopic
-    }
-
-    // Legacy topics use generated ObjectIds. For new topics, let MongoDB's
-    // unique _id index arbitrate competing first visits and manual requests.
-    const digest = createHash("sha256")
-      .update("topic:" + topic.id)
-      .digest()
-    const _id = new ObjectId(digest.subarray(0, 12))
     try {
-      const result = await discussions.insertOne({ ...topic, _id })
+      const result = await insertRecord(comments, topic)
       if (!result.acknowledged)
         return { statusCode: 500, body: "Database insertion error" }
     } catch (error) {
-      if (
-        error instanceof MongoServerError &&
-        error.code === 11000 &&
-        (await discussions.findOne({ id: topic.id }))
-      )
+      if (duplicateKey(error, "discussionId", discussionId))
         return error409DuplicateTopic
       throw error
     }
     return {
       statusCode: 201,
-      body: `Topic ${topic.id}:'${topic.title}' created`,
+      body: `Topic ${discussionId}:'${title}' created`,
     }
   }
 

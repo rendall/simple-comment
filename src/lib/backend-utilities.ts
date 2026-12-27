@@ -51,13 +51,9 @@ export const isDefined = <T>(x: T | undefined | null): x is T =>
 
 const dateToString = (d = new Date()) =>
   (d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate()).toString(36)
-const timeToString = (d = new Date()) =>
-  (d.getHours() * 10000 + d.getMinutes() * 100 + d.getSeconds()).toString(36)
 const generateAlpha = (length = 12) =>
   generateString("abcdefghijklmnopqrstuvwxyz", length)
 const generateNumeric = (length = 12) => generateString("0123456789", length)
-const generateAlphaNumeric = (length = 12): string =>
-  generateString("abcdefghijklmnopqrstuvwxyz0123456789", length)
 const generateString = (alpha: string, length = 12, id = ""): string =>
   length <= 0
     ? id
@@ -73,22 +69,9 @@ const FULL_CHARS =
 export const generateGuestId = () =>
   `guest-${generateAlpha(2)}${generateNumeric(3)}-${dateToString()}`
 
-/** Creates an id for a comment */
-export const generateCommentId = (parentId = "", d = new Date()) => {
-  const cId = `${generateAlphaNumeric(3)}-${timeToString(d)}-${dateToString(d)}`
-  if (parentId === "") return cId
-  const appendIndex = parentId.lastIndexOf("_")
-  const pId = parentId.slice(appendIndex + 1)
-  if (pId === "") return cId
-
-  // if the commentId will be longer than 36 characters, truncate it
-  if (pId.length > 36 - cId.length - 1) {
-    const to36 = pId.slice(0, 36)
-    return `${to36.slice(0, -cId.length - 1)}_${cId}`
-  }
-
-  return `${pId}_${cId}`
-}
+/** Independent permanent ID for any root, comment or reply. */
+export const generateCommentId = () =>
+  crypto.randomBytes(12).toString("base64url")
 
 export const generateGuestChallenge = () => generateString(FULL_CHARS, 3)
 

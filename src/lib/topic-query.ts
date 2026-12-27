@@ -61,7 +61,14 @@ export const topicPageCursor = (
       ...(q && { $or: [{ title: literal }, { id: literal }] }),
     },
     {
-      projection: { _id: 0, id: 1, title: 1, dateCreated: 1, isLocked: 1 },
+      projection: {
+        _id: 0,
+        id: 1,
+        discussionId: 1,
+        title: 1,
+        dateCreated: 1,
+        isLocked: 1,
+      },
       sort:
         sort === "title"
           ? { title: 1, id: 1, _id: 1 }
@@ -81,8 +88,9 @@ export const readTopicPage = async (
   return {
     items: rows
       .slice(0, query.limit)
-      .map(({ id, title, isLocked, dateCreated }) => ({
+      .map(({ id, discussionId, title, isLocked, dateCreated }) => ({
         id,
+        discussionId,
         title: typeof title === "string" ? title : "",
         // Earlier creation requests stored form values as strings.
         isLocked: isLocked === true || isLocked === "true",

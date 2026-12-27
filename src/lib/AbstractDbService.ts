@@ -14,6 +14,7 @@ import type {
   AdminSafeUser,
   PublicSafeUser,
   UpdateUser,
+  NewTopic,
   NewUser,
   GuestProfile,
   GuestSession,
@@ -162,9 +163,9 @@ export abstract class AbstractDbService {
    * returns Success 201
    **/
   abstract topicPOST: (
-    topic: Topic,
+    topic: NewTopic,
     authUserId?: UserId
-  ) => Promise<Success<Discussion> | Error>
+  ) => Promise<Success | Error>
 
   /**
    * Read specific discussion

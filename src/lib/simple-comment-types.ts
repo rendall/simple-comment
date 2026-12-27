@@ -82,6 +82,8 @@ export type Topic = Pick<
   "id" | "discussionId" | "title" | "isLocked" | "dateCreated"
 >
 
+export type NewTopic = Pick<Topic, "discussionId" | "title" | "isLocked">
+
 export type Comment = {
   _id?: ObjectId
   id: CommentId

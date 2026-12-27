@@ -39,6 +39,7 @@ const author: User = {
 }
 const topic: Discussion = {
   id: "notification-topic",
+  discussionId: "notification-topic",
   title: "Notification lifecycle",
   isLocked: false,
   dateCreated: new Date("2026-01-01T00:00:00Z"),
