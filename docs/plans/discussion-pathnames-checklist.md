@@ -140,6 +140,8 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 
 - [x] V04 · The [maintenance procedure and rollback](discussion-pathnames-maintenance.md) passed on a disposable installation initialized by master. The [staging walkthrough](#isolated-staging-walkthrough) requires verification of both unique indexes before any hosted test write. R03 and R04 remain open.
 
+- [x] V05 · The narrow reply test measured while the page could still scroll and sometimes clipped Cancel. Wait for the signed-in layout and rendered rows, assert that the document cannot scroll and position the row with room for its editor. Three consecutive focused runs passed with both one-pixel checks, focus assertions and ordinary clicks intact. The linked PR records the suite results and the final size comparison.
+
 ## Verification record
 
 **Baseline** · The diff from `a20f426` to `6568338` contained only the plan (Markdown and PDF) and checklist. The existing implementation branch stayed separate. A clean master export with Node 24.23.0, Yarn 1.22.22, frozen Vite 6.4.6 and zlib `1.3.2.1-motley-9f9f52c` reproduced all four totals in the table. The budget check exited 0. JS was 207,062 raw and 67,144 gzip, CSS 16,843 and 2,867, deferred Markdown 100,976 and 41,265.

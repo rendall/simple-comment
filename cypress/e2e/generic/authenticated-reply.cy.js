@@ -86,6 +86,13 @@ describe("Authenticated reply", () => {
     })
     cy.visit("/")
     cy.wait("@getSelf")
+    // Let the sign-in placeholder leave and Markdown finish laying out the rows.
+    cy.get("#self-user-id").should("contain.text", userId)
+    cy.get(".self-display.skeleton").should("not.exist")
+    cy.get("ul.comment-replies.is-root .comment-markdown p").should(
+      "have.length",
+      discussion.replies.length
+    )
     const row = "#row-10 > article"
     cy.document().then(doc => doc.fonts.ready)
     cy.get("ul.comment-replies.is-root").then($list => {
@@ -95,8 +102,13 @@ describe("Authenticated reply", () => {
         scrollBehavior: "smooth",
       })
     })
+    cy.document().should(doc => {
+      const { scrollHeight, clientHeight } = doc.documentElement
+      expect(scrollHeight).to.equal(clientHeight)
+    })
     cy.get(row).then($row => {
-      $row[0].scrollIntoView({ block: "center", behavior: "instant" })
+      // Leave space for the reply editor and Cancel inside the scrolling list.
+      $row[0].scrollIntoView({ block: "start", behavior: "instant" })
       const top = $row[0].getBoundingClientRect().top
       const checkPosition = () =>
         cy.get(row).then($body => {
