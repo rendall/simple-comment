@@ -20,6 +20,8 @@ This Code of Conduct is itself open to discussion, criticism and proposals for i
 
 ## Allow for misunderstanding
 
+We want people to feel at ease. A sense of humor, friendly banter and even irreverence are welcome. We hope that working together on Simple Comment will be an enjoyable experience.
+
 Simple Comment is an international project. Our contributors come from different cultures, speak different languages and have different conventions of communication.
 
 What one person considers refreshingly straightforward, another may consider unnecessarily abrupt. Humor, irony and expressions of familiarity do not always travel well across languages and cultures.
@@ -67,6 +69,6 @@ Responses should be proportionate to the circumstances. Whenever reasonably poss
 
 ## Scope
 
-This Code of Conduct applies to participation in the Simple Comment project, including its repositories, issue trackers, discussions and other official community spaces.
-
 Simple Comment is software that anyone can use to host their own discussions. The independent communities that use it establish their own standards of conduct and moderation. This Code of Conduct does not govern those communities.
+
+This Code of Conduct applies to participation only in the Simple Comment project, including its repositories, issue trackers, discussions and other official community spaces.
