@@ -58,7 +58,7 @@ export const topicPageCursor = (
     {
       parentId: null,
       dateDeleted: { $exists: false },
-      ...(q && { $or: [{ title: literal }, { id: literal }] }),
+      ...(q && { $or: [{ title: literal }, { discussionId: literal }] }),
     },
     {
       projection: {
@@ -71,8 +71,12 @@ export const topicPageCursor = (
       },
       sort:
         sort === "title"
-          ? { title: 1, id: 1, _id: 1 }
-          : { dateCreated: sort === "newest" ? -1 : 1, id: 1, _id: 1 },
+          ? { title: 1, discussionId: 1, _id: 1 }
+          : {
+              dateCreated: sort === "newest" ? -1 : 1,
+              discussionId: 1,
+              _id: 1,
+            },
       ...(sort === "title" && { collation: { locale: "en", strength: 2 } }),
       skip: (page - 1) * limit,
       limit: limit + 1,

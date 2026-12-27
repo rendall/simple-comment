@@ -13,10 +13,10 @@ import type {
   Error,
   Headers,
   NewUser,
+  NewTopic,
   PublicSafeUser,
   Success,
   TokenClaim,
-  Topic,
   UpdateUser,
   User,
   UserId,
@@ -33,7 +33,13 @@ import {
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
-import { error403ForbiddenToModify, error403UntrustedOrigin } from "./messages"
+import { isDiscussionId } from "./discussion-id"
+import {
+  error400BadRequest,
+  error404NotFound,
+  error403ForbiddenToModify,
+  error403UntrustedOrigin,
+} from "./messages"
 import { SESSION_COOKIE_NAME } from "./session-cookie"
 
 const { allowOrigin, jwtSecret, moderatorId, topicCreationAllowedPages } =
@@ -683,6 +689,33 @@ export const getTargetId = (
   return getTargetId(path, endpoint, dirs.splice(1))
 }
 
+// Match literal segments before decoding. An encoded slash is part of an
+// identifier, never the separator before a moderation action.
+export const getDiscussionRoute = (
+  path: string,
+  endpoint: "topic" | "comment"
+) => {
+  const match =
+    /^\/(?:\.netlify\/functions\/)?(topic|comment)(?:\/([^/]+)(?:\/(hold|approve))?)?$/.exec(
+      path
+    )
+  if (!match || match[1] !== endpoint || (match[3] && endpoint !== "comment"))
+    throw error404NotFound
+  if (!match[2]) return { id: "", action: undefined }
+  const id = decodeTopicField(match[2])
+  if (endpoint === "topic" ? !isDiscussionId(id) : /[/?#\\\p{Cc}]/u.test(id))
+    throw error400BadRequest
+  return { id, action: match[3] }
+}
+
+const decodeTopicField = (field: string) => {
+  try {
+    return decodeURIComponent(field)
+  } catch {
+    throw error400BadRequest
+  }
+}
+
 type GenericObj = { [key: string]: string | number | boolean | Date }
 
 const decode = (x: string | undefined) =>
@@ -730,14 +763,46 @@ export const toUpdatedUser = (obj: GenericObj) =>
 export const getUpdatedUserInfo = (body: string): UpdateUser =>
   narrowType<UpdateUser>(parseUserQuery(body), [...updatedUserKeys, "password"])
 
-export const getNewTopicInfo = (body: string): Topic =>
-  toTopic(parseQuery(body))
+const topicFields = (body: string) => {
+  const fields = new Map<string, string>()
+  for (const pair of body.split("&")) {
+    const [key, value, extra] = pair.split("=")
+    if (!key || value === undefined || extra !== undefined)
+      throw error400BadRequest
+    const name = decodeTopicField(key)
+    if (fields.has(name) || name === "id") throw error400BadRequest
+    fields.set(name, decodeTopicField(value))
+  }
+  const lock = fields.get("isLocked")
+  if (lock !== undefined && lock !== "true" && lock !== "false")
+    throw error400BadRequest
+  return fields
+}
 
-export const toTopic = (obj: GenericObj) =>
-  narrowType<Topic>(obj, ["id", "title", "isLocked"]) as Topic
+export const getNewTopicInfo = (body: string): NewTopic =>
+  toTopic(topicFields(body))
 
-export const getUpdateTopicInfo = (body: string): Topic =>
-  narrowType<Topic>(parseQuery(body), ["title", "isLocked"]) as Topic
+export const toTopic = (fields: Map<string, string>): NewTopic => {
+  const discussionId = fields.get("discussionId")
+  if (!isDiscussionId(discussionId)) throw error400BadRequest
+  return {
+    discussionId,
+    title: fields.get("title") ?? "",
+    isLocked: fields.get("isLocked") === "true",
+  }
+}
+
+export const getUpdateTopicInfo = (body: string) => {
+  const fields = topicFields(body)
+  const title = fields.get("title")
+  const lock = fields.get("isLocked")
+  if (fields.has("discussionId") || (title === undefined && lock === undefined))
+    throw error400BadRequest
+  return {
+    ...(title !== undefined && { title }),
+    ...(lock !== undefined && { isLocked: lock === "true" }),
+  }
+}
 
 export const isError = <T>(res: Success<T> | Error): res is Error =>
   res.statusCode >= 400

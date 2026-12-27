@@ -33,11 +33,13 @@ const owner = account(getBackendEnv().moderatorId, Privilege.Admin)
 const dateCreated = new Date("2026-01-01T12:00:00Z")
 const discussion: Discussion = {
   id: "moderation-discussion",
+  discussionId: "/moderation/a%2Fb/",
   title: "Moderation tests",
   isLocked: false,
   dateCreated,
 }
 
+const discussionPath = encodeURIComponent(discussion.discussionId)
 const comment = (id: string, changes: Partial<Comment> = {}): Comment => ({
   id,
   parentId: discussion.id,
@@ -81,7 +83,7 @@ describe("Comment moderation", () => {
   })
 
   const readDiscussion = async (viewer?: User) => {
-    const response = await service.topicGET(discussion.id, viewer?.id)
+    const response = await service.topicGET(discussion.discussionId, viewer?.id)
     expect(response.statusCode).toBe(200)
     return (response.body as Discussion).replies ?? []
   }
@@ -430,7 +432,7 @@ describe("Comment moderation", () => {
     ) =>
       handlers[route]({
         httpMethod,
-        path: `/.netlify/functions/${route}/${path}`,
+        path: `/.netlify/functions/${route}` + (path ? "/" + path : ""),
         headers: user
           ? { Authorization: `Bearer ${getAuthToken(user.id)}` }
           : {},
@@ -438,19 +440,127 @@ describe("Comment moderation", () => {
       } as APIGatewayEvent)
   }
 
+  // The first public name is also another root's permanent ID.
+  test.each([discussion.id, "/other%2Fpath/"])(
+    "topic operations target only the discussion named %s",
+    async discussionId => {
+      const request = createRequest()
+      const other = { ...discussion, id: "other-root", discussionId }
+      const child = comment("child", { parentId: other.id })
+      await comments.insertMany([
+        other,
+        child,
+        comment("nested", { parentId: child.id }),
+      ])
+      const post = await request(
+        "comment",
+        "POST",
+        discussion.id,
+        author,
+        "Keep me"
+      )
+      expect(post.statusCode).toBe(201)
+      const posted = JSON.parse(String(post.body))
+      expect(posted.parentId).toBe(discussion.id)
+      const saved = await comments
+        .find({ id: { $in: [discussion.id, posted.id] } })
+        .sort({ id: 1 })
+        .toArray()
+
+      const path = encodeURIComponent(discussionId)
+      const read = await request("topic", "GET", path)
+      expect(JSON.parse(String(read.body))).toMatchObject({
+        id: other.id,
+        discussionId,
+      })
+      for (const method of ["GET", "PUT", "DELETE"]) {
+        const wrong = await request(
+          "topic",
+          method,
+          other.id,
+          admin,
+          "title=Wrong"
+        )
+        expect(wrong.statusCode).toBe(404)
+      }
+      for (const method of ["PUT", "DELETE"]) {
+        const attempt = (user?: User) =>
+          request("topic", method, path, user, "title=Wrong")
+        expect((await attempt()).statusCode).toBe(401)
+        expect((await attempt(moderator)).statusCode).toBe(403)
+      }
+      const update = (body: string) =>
+        request("topic", "PUT", path, admin, body)
+      for (const body of [
+        "title=Wrong&isLocked=invalid",
+        "title=Wrong&discussionId=rename",
+        "isLocked=true&title=One&title=Two",
+      ])
+        expect((await update(body)).statusCode).toBe(400)
+      expect(await comments.findOne({ id: other.id })).toEqual(other)
+      const changes = await Promise.all([
+        update("title=New"),
+        update("isLocked=true"),
+      ])
+      expect(changes.map(response => response.statusCode)).toEqual([204, 204])
+      expect(await comments.findOne({ id: other.id })).toEqual({
+        ...other,
+        title: "New",
+        isLocked: true,
+      })
+      expect((await request("topic", "DELETE", path, owner)).statusCode).toBe(
+        202
+      )
+      expect(await comments.find().sort({ id: 1 }).toArray()).toEqual(saved)
+    }
+  )
+
+  test("rejects malformed or extra route segments without reading or changing a record", async () => {
+    const request = createRequest()
+    const getDb = jest.spyOn(service, "getDb")
+    try {
+      for (const [route, path, status] of [
+        ["topic", "%ZZ", 400],
+        ["topic", "bad%2Fname", 400],
+        ["topic", discussionPath + "/hold", 404],
+        ["topic", discussionPath + "/approve", 404],
+        ["comment", "%E0%A4%A", 400],
+        ["comment", "entry%2Fhold", 400],
+        ["comment", "entry/%68old", 404],
+        ["comment", "entry/approve/more", 404],
+      ] as const) {
+        expect((await request(route, "GET", path)).statusCode).toBe(status)
+        const body = "discussionId=other&title=Wrong"
+        expect(
+          (await request(route, "POST", path, admin, body)).statusCode
+        ).toBe(status)
+      }
+      expect(getDb).not.toHaveBeenCalled()
+    } finally {
+      getDb.mockRestore()
+    }
+  })
+
   test("the installation topic has ordinary access and moderation rules", async () => {
     const request = createRequest()
     const testId = "simple-comment-installation-test"
-    await comments.insertOne({ ...discussion, id: testId })
+    const installation = {
+      ...discussion,
+      id: "installation-root",
+      discussionId: testId,
+    }
+    await comments.insertOne(installation)
     const listing = await request("topic", "GET", "")
     expect(listing.statusCode).toBe(200)
     expect(JSON.parse(String(listing.body))).toEqual(
       expect.arrayContaining(
-        [discussion.id, testId].map(id => expect.objectContaining({ id }))
+        [discussion, installation].map(({ id, discussionId }) =>
+          expect.objectContaining({ id, discussionId })
+        )
       )
     )
 
-    for (const id of [discussion.id, testId]) {
+    for (const { id, discussionId } of [discussion, installation]) {
       const post = await request("comment", "POST", id, author, "Sample")
       expect(post.statusCode).toBe(201)
       const root = JSON.parse(String(post.body))
@@ -466,9 +576,15 @@ describe("Comment moderation", () => {
       expect(await comments.findOne({ id: child.id })).toMatchObject({
         parentId: root.id,
       })
-      const read = await request("topic", "GET", id)
+      const read = await request(
+        "topic",
+        "GET",
+        encodeURIComponent(discussionId)
+      )
       expect(read.statusCode).toBe(200)
-      expect(JSON.parse(String(read.body)).replies).toEqual(
+      const loaded = JSON.parse(String(read.body))
+      expect(loaded).toMatchObject({ id, discussionId })
+      expect(loaded.replies).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             id: root.id,
@@ -626,7 +742,7 @@ describe("Comment moderation", () => {
       statusCode: 404,
       headers: { "Cache-Control": "private, no-store" },
     })
-    const publicTopic = await request("topic", "GET", discussion.id)
+    const publicTopic = await request("topic", "GET", discussionPath)
     expect(publicTopic).toMatchObject({
       statusCode: 200,
       headers: { "Cache-Control": "private, no-store" },
@@ -637,7 +753,7 @@ describe("Comment moderation", () => {
     const authorizedTopic = await request(
       "topic",
       "GET",
-      discussion.id,
+      discussionPath,
       moderator
     )
     expect(JSON.parse(String(authorizedTopic.body)).replies).toContainEqual(

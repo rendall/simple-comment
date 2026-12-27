@@ -158,7 +158,7 @@ export abstract class AbstractDbService {
   /**
    * Create a discussion
    *
-   * topicId
+   * discussionId
    * authUserId
    * returns Success 201
    **/
@@ -170,11 +170,11 @@ export abstract class AbstractDbService {
   /**
    * Read specific discussion
    *
-   * topicId byte[]
+   * discussionId
    * returns Discussion
    **/
   abstract topicGET: (
-    topicId: TopicId,
+    discussionId: string,
     authUser?: UserId
   ) => Promise<Success<Discussion> | Error>
 
@@ -194,19 +194,19 @@ export abstract class AbstractDbService {
   ) => Promise<Success<TopicPage> | Error>
 
   abstract topicPUT: (
-    topicId: TopicId,
-    topic: Pick<Topic, "title" | "isLocked">,
+    discussionId: string,
+    topic: Partial<Pick<Topic, "title" | "isLocked">>,
     authUserId?: UserId
   ) => Promise<Success<Topic> | Error>
 
   /**
    * Delete a discussion
    *
-   * topicId byte[]
+   * discussionId
    * returns Success
    **/
   abstract topicDELETE: (
-    topicId: TopicId,
+    discussionId: string,
     authUser?: UserId
   ) => Promise<Success | Error>
 

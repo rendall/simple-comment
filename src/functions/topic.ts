@@ -5,7 +5,7 @@ import {
   getAllowOriginHeaders,
   getTopicCreationSource,
   getNewTopicInfo,
-  getTargetId,
+  getDiscussionRoute,
   getUpdateTopicInfo,
   getUserId,
   isDefined,
@@ -17,7 +17,6 @@ import type {
   Error,
   Success,
   Topic,
-  TopicId,
 } from "../lib/simple-comment-types"
 import {
   error400BadRequest,
@@ -44,30 +43,24 @@ const getAllowHeaders = (event: NetlifyRequest) => ({
 })
 
 export const handler = async (event: NetlifyRequest) => {
-  const dirs = event.path.split("/")
-  const isValidPath = dirs.length <= 5
   const headers = {
     ...getAllowHeaders(event),
     ...(event.httpMethod === "GET" && { "Cache-Control": "private, no-store" }),
   }
 
-  if (!isValidPath)
-    return addHeaders(
-      { ...error404TopicNotFound, body: `${event.path} is not valid` },
-      headers
-    )
-
   const eventHeaders = toDefinedHeaders(event.headers)
   const blocked = getCookieWriteError(event, eventHeaders)
   if (blocked) return addHeaders(blocked, headers)
   const authUserId = getUserId(event, eventHeaders) ?? undefined
-  const targetId = getTargetId(event.path, "topic") as TopicId
 
   const handleMethod = (
     method: NetlifyRequest["httpMethod"]
   ): Promise<
     Success | Success<Discussion> | Success<Topic[] | TopicPage> | Error
   > => {
+    const { id: targetId } = getDiscussionRoute(event.path, "topic")
+    if (!targetId && (method === "PUT" || method === "DELETE"))
+      return Promise.resolve(error405MethodNotAllowed)
     switch (method) {
       case "GET": {
         if (targetId) return service.topicGET(targetId, authUserId)
@@ -93,16 +86,8 @@ export const handler = async (event: NetlifyRequest) => {
         )
           return Promise.resolve(error400BadRequest)
 
-        let topic: Topic
-        try {
-          topic = getNewTopicInfo(event.body)
-        } catch (error) {
-          if (error instanceof URIError)
-            return Promise.resolve(error400BadRequest)
-          throw error
-        }
         return service.topicPOST(
-          topic,
+          getNewTopicInfo(event.body),
           authUserId,
           manual || values
             ? "manual"

@@ -61,29 +61,42 @@ const page = async (options: Record<string, string> = {}) => {
 }
 
 test("summary pages exclude replies, deleted topics and non-public fields", async () => {
+  const identity = { id: "VWvscAzMyN19H_HO", discussionId: "/Åland/a%2Fb/🌷/" }
   await comments.insertMany([
     {
-      id: "alpha",
+      ...identity,
       title: "A topic",
       isLocked: "true",
       dateCreated: created,
       heldReason: "private",
       text: "never return",
     },
-    { id: "empty", parentId: null, isLocked: "false", dateCreated: created },
-    { id: "child", parentId: "alpha", text: "reply", dateCreated: created },
-    { id: "deleted", dateDeleted: created, dateCreated: created },
+    {
+      id: "empty",
+      discussionId: "empty",
+      parentId: null,
+      isLocked: "false",
+      dateCreated: created,
+    },
+    { id: "child", parentId: identity.id, text: "reply", dateCreated: created },
+    {
+      id: "deleted",
+      discussionId: "deleted",
+      dateDeleted: created,
+      dateCreated: created,
+    },
   ])
   expect(await page()).toEqual({
     items: [
       {
-        id: "alpha",
+        ...identity,
         title: "A topic",
         isLocked: true,
         dateCreated: created.toISOString(),
       },
       {
         id: "empty",
+        discussionId: "empty",
         title: "",
         isLocked: false,
         dateCreated: created.toISOString(),
@@ -91,19 +104,28 @@ test("summary pages exclude replies, deleted topics and non-public fields", asyn
     ],
     hasMore: false,
   })
-  expect(Array.isArray(JSON.parse((await get({})).body as string))).toBe(true)
+  expect(JSON.parse((await get({})).body as string)).toContainEqual(
+    expect.objectContaining(identity)
+  )
 })
 
-test("title and ID search are literal, case insensitive and limited to topics", async () => {
+test("literal search matches titles and public identifiers, never permanent IDs", async () => {
   await comments.insertMany([
     {
       id: "first-topic",
+      discussionId: "/Articles/Path.+/%2F/",
       title: "FI[N]D.*(this)? + \\here",
       dateCreated: created,
     },
-    { id: "second-topic", title: "Find here", dateCreated: created },
+    {
+      id: "second-topic",
+      discussionId: "news",
+      title: "Find here",
+      dateCreated: created,
+    },
     {
       id: "third-topic",
+      discussionId: "/Articles/Path123/%2F/",
       title: "Other",
       user: { name: "Find" },
       dateCreated: created,
@@ -118,9 +140,10 @@ test("title and ID search are literal, case insensitive and limited to topics", 
   expect((await page({ q: " i[n]d.*(this)? + \\HERE " })).items).toMatchObject([
     { id: "first-topic" },
   ])
-  expect((await page({ q: "FIRST-TO" })).items).toMatchObject([
-    { id: "first-topic" },
+  expect((await page({ q: "path.+/%2f" })).items).toMatchObject([
+    { id: "first-topic", discussionId: "/Articles/Path.+/%2F/" },
   ])
+  expect((await page({ q: "FIRST-TO" })).items).toEqual([])
   expect((await page({ q: "find" })).items).toMatchObject([
     { id: "second-topic" },
   ])
@@ -128,18 +151,19 @@ test("title and ID search are literal, case insensitive and limited to topics", 
 })
 
 test.each([
-  ["newest", ["second", "first", "third"]],
-  ["oldest", ["first", "third", "second"]],
-  ["title", ["first", "second", "third"]],
+  ["newest", ["second", "third", "first"]],
+  ["oldest", ["third", "first", "second"]],
+  ["title", ["second", "first", "third"]],
 ] as const)("uses deterministic %s order across pages", async (sort, ids) => {
   await comments.insertMany([
-    { id: "third", title: "Beta", dateCreated: created },
+    { id: "third", discussionId: "/a/", title: "Beta", dateCreated: created },
     {
       id: "second",
+      discussionId: "/b/",
       title: "alpha",
       dateCreated: new Date(created.valueOf() + 1),
     },
-    { id: "first", title: "Alpha", dateCreated: created },
+    { id: "first", discussionId: "/c/", title: "Alpha", dateCreated: created },
   ])
   const options = { sort, limit: "2" }
   expect(await page(options)).toMatchObject({
@@ -160,6 +184,7 @@ test("defaults to 25 topics and includes the extra result only on the next page"
   await comments.insertMany(
     Array.from({ length: 26 }, (_, n) => ({
       id: "topic-" + n,
+      discussionId: "/topic/" + n,
       dateCreated: new Date(created.valueOf() + n),
     }))
   )

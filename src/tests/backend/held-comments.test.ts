@@ -12,7 +12,11 @@ declare const global: { __MONGO_URI__: string; __MONGO_DB_NAME__: string }
 const owner = getBackendEnv().moderatorId
 const guest = "guest-aa123-abcde"
 const posted = new Date("2026-03-01T10:00:00.001Z")
-const topic = { id: "topic-a", title: "A discussion" }
+const topic = {
+  id: "VWvscAzMyN19H_HO",
+  discussionId: "/Åland/a%2Fb/🌷/",
+  title: "A discussion",
+}
 const held = (id: string, parentId = topic.id) => ({
   id,
   parentId,
@@ -31,6 +35,9 @@ let db: Db
 let handler: typeof import("../../functions/comment").handler
 beforeAll(async () => {
   db = await service.getDb()
+  await db.createCollection("comments", {
+    collation: { locale: "en", strength: 2 },
+  })
   jest.isolateModules(() => {
     jest.doMock("../../lib/MongodbService", () => ({
       MongodbService: jest.fn(() => service),
@@ -117,7 +124,7 @@ test("classifies only live holds, resolves a nested reply through a deleted ance
     { ...held("child", "ancestor"), isApproved: true },
     { ...held("auto", "child"), heldBy: null },
     { ...held("manual"), heldBy: "private", userId: "disabled" },
-    { ...topic, id: "topic-b", isApproved: false },
+    { ...topic, id: "topic-b", discussionId: "topic-b", isApproved: false },
     { ...held("deleted"), dateDeleted: posted },
   ])
   const automatic = await list({ held: "automatic" })
@@ -152,17 +159,42 @@ test("classifies only live holds, resolves a nested reply through a deleted ance
   })
 })
 
+test("follows exact permanent IDs across pages even on a case-insensitive collection", async () => {
+  const other = { ...topic, id: topic.id.toLowerCase(), discussionId: "other" }
+  await db
+    .collection("comments")
+    .insertMany([
+      { ...other },
+      { id: "Parent", parentId: topic.id },
+      { id: "parent", parentId: other.id },
+      held("Reply", "Parent"),
+      held("reply", "parent"),
+    ])
+  const query = { held: "all", limit: "1" }
+  const first = await list(query)
+  expect(first.items).toMatchObject([
+    { id: "Reply", parentId: "Parent", topic },
+  ])
+  const second = await list({ ...query, after: first.nextCursor! })
+  expect(second.items).toMatchObject([
+    { id: "reply", parentId: "parent", topic: other },
+  ])
+  expect(second.nextCursor).toBeNull()
+})
+
 test("keeps unavailable, cyclic and ambiguous context reviewable without guessing a topic", async () => {
   await db
     .collection("comments")
     .insertMany([
       held("broken", "gone"),
       held("loop", "loop"),
+      held("missing-name", "unnamed"),
+      { id: "unnamed", title: "No public identifier" },
       held("other", "duplicate"),
       held("removed", "deleted-root"),
       { ...topic, id: "deleted-root", dateDeleted: posted },
       { ...held("untitled", "legacy"), userId: "admin" },
-      { id: "legacy", dateCreated: posted },
+      { id: "legacy", discussionId: "legacy", dateCreated: posted },
       { ...topic, id: "duplicate" },
       { ...topic, id: "duplicate", title: "Another title" },
     ])
@@ -172,9 +204,10 @@ test("keeps unavailable, cyclic and ambiguous context reviewable without guessin
   expect(page.items.map(row => [row.id, row.topic])).toEqual([
     ["broken", null],
     ["loop", null],
+    ["missing-name", null],
     ["other", null],
     ["removed", null],
-    ["untitled", { id: "legacy", title: "" }],
+    ["untitled", { id: "legacy", discussionId: "legacy", title: "" }],
   ])
 })
 
