@@ -4,6 +4,8 @@
 
 **Decision.** Measure both queries first and add counts if the cost is acceptable. See the [approved checklist](discussion-comment-counts-checklist.md). The **Popularity** experiment will tell us whether to recommend a public sort option. Shipping it requires a separate decision.
 
+**Completed.** Rendall accepted [#597](https://github.com/rendall/simple-comment/pull/597). Published counts shipped on 27 December 2026. Popularity remains deferred on [performance evidence](discussion-comment-counts-results.md). See the [release record](discussion-comment-counts-checklist.md#acceptance-and-release--27-december-2026).
+
 ## Goal and scope
 
 Owners should be able to scan **Service Home → Discussions** and see which conversations have published contributions. Show **12 comments · Dec 24, 2026** beside the existing title and identifier. Keep the date of creation, lock indicator, menu and default **Newest created** order.

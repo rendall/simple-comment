@@ -54,11 +54,21 @@ Rendall approved the [plan at 7c11cd1](https://github.com/rendall/simple-comment
 
 - [x] V01 `[performance]` **A2, A4** · Repeat the matched counts comparison on the final implementation using S03 and M04–M06. Record results and resolve any new pause condition before acceptance.
 - [x] V02 `[widget]` **A4** · Compare matched [production builds](../PERFORMANCE.md#production-asset-report). Verify unchanged widget assets, all four budgets and a single initial JavaScript request.
-- [ ] V03 `[ci]` **A4** · Run [full local validation](../norms/ci-parity.md#local-validation-before-a-pr) against refreshed `master`. Link successful hosted CI for the actual target and candidate in the PR.
-- [ ] V04 `[review]` **A4** · Obtain independent engineering review of the integration diff. Check scope, resolve findings and record Linnea’s technical acceptance with the measurements. Confirm no widget or write changes, stored counters, migrations, new indexes, dependencies, background work or polling.
-- [ ] V05 `[staging]` **A3, A4** · On [authorized isolated staging](../DEPLOYMENT.md#promote-a-staging-candidate), compare known totals with the API and rendered rows. Record revision, tree, deployment, relevant configuration differences, observations and Rendall’s product decision.
-- [ ] V06 `[release]` **A4** · Reconcile the accepted and prospective merge trees and external inputs. Record Rendall’s separate release authorization before merging. Recheck if the candidate changes.
-- [ ] V07 `[operations]` **A4** · After authorized integration, verify the actual tree and deployment, smoke-test the published result and record the outcome.
-- [ ] G01 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+- [x] V03 `[ci]` **A4** · Run [full local validation](../norms/ci-parity.md#local-validation-before-a-pr) against refreshed `master`. Link successful hosted CI for the actual target and candidate in the PR.
+- [x] V04 `[review]` **A4** · Obtain independent engineering review of the integration diff. Check scope, resolve findings and record Linnea’s technical acceptance with the measurements. Confirm no widget or write changes, stored counters, migrations, new indexes, dependencies, background work or polling.
+- [x] V05 `[staging]` **A3, A4** · On [authorized isolated staging](../DEPLOYMENT.md#promote-a-staging-candidate), compare known totals with the API and rendered rows. Record revision, tree, deployment, relevant configuration differences, observations and Rendall’s product decision.
+- [x] V06 `[release]` **A4** · Reconcile the accepted and prospective merge trees and external inputs. Record Rendall’s separate release authorization before merging. Recheck if the candidate changes.
+- [x] V07 `[operations]` **A4** · After authorized integration, verify the actual tree and deployment, smoke-test the published result and record the outcome.
+- [x] G01 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+
+## Acceptance and release · 27 December 2026
+
+**V03–V04.** [PR #597](https://github.com/rendall/simple-comment/pull/597) records Linnea’s technical acceptance and the independent review. The reviewer verified the corrected descendant table. Full local validation and [hosted CI](https://github.com/rendall/simple-comment/actions/runs/52171418230) passed on the same content, including 1,998 application tests. Local tests used MongoDB 7.0.26 with three visible CPUs on the successful retry after timeouts. Hosted CI used 8.2.1. The [measurements](discussion-comment-counts-results.md) support counts and deferral of popularity.
+
+**V05.** The [staging build](https://6b317f4868d57d1f7d4aa87b--simple-comment.netlify.app/) used `8a2b3779674391e90c366e90cbe4824100c1b398` and existing test data. Seven public totals matched the rendered rows at 375 and 1,280 px. The browser test simulated the staff session and used the deployed anonymous summary reads. Rendall accepted the result and authorized integration. Linnea released the slot in the PR.
+
+**V06–V07.** The candidate and prospective merge `f5d3df1` shared the same tree. [Squash 43d371c](https://github.com/rendall/simple-comment/commit/43d371c39c9cd411f0d9769df9bc5657191f44d0) preserves the accepted tree `506a434947b2c466b750f963701f10e9d0c35e2a`. Netlify published [production deploy `6b3182a0e07c6a56efc18cc1`](https://app.netlify.com/sites/fb816766-6f5b-4dff-9c27-3f5948ac9705/deploys/6b3182a0e07c6a56efc18cc1) from that commit on 27 December 2026 at 21:28 UTC. The [live service](https://simple-comment.netlify.app/) matched the [immutable deployment](https://6b3182a0e07c6a56efc18cc1--simple-comment.netlify.app/) for Service Home and widget JS and CSS. Widget assets remained byte-identical to the previous production build. All 25 default summaries returned valid counts. The homepage retained its permanent ID and one published contribution, matching the public discussion read before and after deployment.
+
+**G01.** Archived this checklist, the [plan](discussion-comment-counts.md) and its results together after acceptance and production verification. [#596](https://github.com/rendall/simple-comment/issues/596) is closed.
 
 — Linnea, Technical Director
