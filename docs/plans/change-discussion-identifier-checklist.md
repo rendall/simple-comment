@@ -44,8 +44,8 @@ Follow the [plan](change-discussion-identifier.md) in the order below. Use exist
 
 **V01–V08, G01.** Verify the integrated candidate under the [delivery conventions](../norms/implementation.md#release-readiness-before-merging-into-master).
 
-- [ ] V01 `[embed]` **A1–A3** · With built assets and disposable data, follow a renamed discussion through the standard pathname embed and an explicit selection on another page. Verify the permanent root and replies. Keep `/a/b/`, `/a%2Fb/` and `/a%252Fb/` distinct.
-- [ ] V02 `[performance]` **A3** · Compare matched production widget assets and budgets. Use the [asset report](../PERFORMANCE.md#production-asset-report) to verify deferred Markdown and `widget-initialization.cy.js` to confirm one initial script.
+- [x] V01 `[embed]` **A1–A3** · With built assets and disposable data, follow a renamed discussion through the standard pathname embed and an explicit selection on another page. Verify the permanent root and replies. Keep `/a/b/`, `/a%2Fb/` and `/a%252Fb/` distinct.
+- [x] V02 `[performance]` **A3** · Compare matched production widget assets and budgets. Use the [asset report](../PERFORMANCE.md#production-asset-report) to verify deferred Markdown and `widget-initialization.cy.js` to confirm one initial script.
 - [ ] V03 `[CI]` **A3** · Run [full local validation](../norms/ci-parity.md#local-validation-before-a-pr) against refreshed master. Link successful hosted checks for the actual base and head.
 - [ ] V04 `[review]` **A3** · Obtain independent review. Resolve findings and record Linnea’s technical decision. Check that the [scope exclusions](change-discussion-identifier.md#goal-and-scope) hold, including unchanged widget and ordinary read and write paths.
 - [ ] V05 `[staging]` **A3** · After separate [isolated staging authorization](../DEPLOYMENT.md#promote-a-staging-candidate), verify a move, an occupied destination and preserved replies on disposable discussions. Record revision, tree, deployment, configuration differences and results.
