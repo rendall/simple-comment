@@ -1,6 +1,6 @@
 # Change an existing discussion identifier
 
-[Issue #599](https://github.com/rendall/simple-comment/issues/599) · [Base 43d371c](https://github.com/rendall/simple-comment/commit/43d371c39c9cd411f0d9769df9bc5657191f44d0) · Proposed for Rendall’s review
+[Issue #599](https://github.com/rendall/simple-comment/issues/599) · [Base 43d371c](https://github.com/rendall/simple-comment/commit/43d371c39c9cd411f0d9769df9bc5657191f44d0) · Approved by Rendall on 27 December 2026 · [Executable checklist](change-discussion-identifier-checklist.md)
 
 ## Goal and scope
 
