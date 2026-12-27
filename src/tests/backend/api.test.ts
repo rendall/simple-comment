@@ -9,6 +9,7 @@ import type {
   GuestProfile,
   GuestSession,
   NewTopic,
+  TopicUpdate,
   NewUser,
   PublicSafeUser,
   Success,
@@ -20,7 +21,10 @@ import type {
   UserId,
 } from "../../../src/lib/simple-comment-types"
 import { AbstractDbService } from "../../../src/lib/AbstractDbService"
-import { getNewTopicInfo } from "../../lib/backend-utilities"
+import {
+  getNewTopicInfo,
+  getUpdateTopicInfo,
+} from "../../lib/backend-utilities"
 import type { HeldPage } from "../../lib/held-comments"
 import type { TopicPage } from "../../lib/topic-query"
 
@@ -164,6 +168,30 @@ describe("Ensures API specs match controller service", () => {
       400: {},
       401: {},
       403: {},
+      409: {},
+    })
+  })
+
+  test("documents distinct topic updates and conditional rename outcomes", () => {
+    const put = apiSpecJSON.paths["/topic/{discussionId}"].put
+    const body = put.requestBody as {
+      content: { "text/plain": { examples: Record<string, { value: string }> } }
+    }
+    const { edit, rename } = body.content["text/plain"].examples
+    expect(getUpdateTopicInfo(edit.value)).toEqual({
+      title: "Updated Topic",
+      isLocked: false,
+    })
+    expect(getUpdateTopicInfo(rename.value)).toEqual({
+      newDiscussionId: "/events/a%2Fb/",
+      expectedId: "VWvscAzMyN19H_HO",
+    })
+    expect(put.responses).toMatchObject({
+      204: {},
+      400: {},
+      401: {},
+      403: {},
+      404: {},
       409: {},
     })
   })
@@ -347,7 +375,7 @@ describe("Ensures API specs match controller service", () => {
 
     topicPUT = async (
       _discussionId: string,
-      _topic: Partial<Pick<Topic, "title" | "isLocked">>,
+      _topic: TopicUpdate,
       _authUserId?: UserId
     ): Promise<Success<Topic> | Error> => {
       throw "Error: not implemented"

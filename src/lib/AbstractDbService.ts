@@ -15,6 +15,7 @@ import type {
   PublicSafeUser,
   UpdateUser,
   NewTopic,
+  TopicUpdate,
   NewUser,
   GuestProfile,
   GuestSession,
@@ -195,7 +196,7 @@ export abstract class AbstractDbService {
 
   abstract topicPUT: (
     discussionId: string,
-    topic: Partial<Pick<Topic, "title" | "isLocked">>,
+    topic: TopicUpdate,
     authUserId?: UserId
   ) => Promise<Success<Topic> | Error>
 

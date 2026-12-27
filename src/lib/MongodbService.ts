@@ -11,6 +11,7 @@ import type {
   User,
   UserId,
   NewTopic,
+  TopicUpdate,
   Topic,
   AdminSafeUser,
   DeletedComment,
@@ -26,7 +27,7 @@ import { Action, Privilege } from "./simple-comment-types"
 import { isUserAllowedTo } from "./policyEnforcement"
 import type { HeldPage } from "./held-comments"
 import { readHeldPage, type HeldSelection } from "./held-query"
-import type { Collection, Db, WithId } from "mongodb"
+import type { Collection, Db, Filter, WithId } from "mongodb"
 import { MongoClient, MongoServerError } from "mongodb"
 import { readTopicPage, type TopicPage, type TopicQuery } from "./topic-query"
 import { AbstractDbService } from "./AbstractDbService"
@@ -1689,53 +1690,58 @@ export class MongodbService extends AbstractDbService {
     }
   }
 
-  /**
-   * Update a discussion (lock it)
-   *
-   * discussionId byte[]
-   * returns Success
-   **/
   topicPUT = async (
     discussionId: string,
-    topic: Partial<Pick<Topic, "title" | "isLocked">>,
+    topic: TopicUpdate,
     authUserId?: UserId
   ): Promise<Success<Topic> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
     if (!authUser) return error401UserNotAuthenticated
 
-    const comments: Collection<Comment | Topic> = (
-      await this.getDb()
-    ).collection("comments")
-    const foundTopic = await findRoot(comments, discussionId)
-
-    if (!foundTopic) {
-      return {
-        ...error404TopicNotFound,
-        body: `Topic '${discussionId}' not found`,
+    const comments = (await this.getDb()).collection<Comment | Topic>(
+      "comments"
+    )
+    const rename = "newDiscussionId" in topic
+    let filter: Filter<Comment | Topic>
+    let changes: Partial<Topic>
+    if (rename) {
+      // The old name may now belong to another discussion. Check both
+      // identifiers in the write itself, even when the new name is unchanged.
+      filter = {
+        id: topic.expectedId,
+        discussionId,
+        parentId: { $exists: false },
+      }
+      changes = { discussionId: topic.newDiscussionId }
+    } else {
+      const foundTopic = await findRoot(comments, discussionId)
+      if (!foundTopic) {
+        return {
+          ...error404TopicNotFound,
+          body: `Topic '${discussionId}' not found`,
+        }
+      }
+      filter = { id: foundTopic.id }
+      const { title, isLocked } = topic
+      changes = {
+        ...(title !== undefined && { title }),
+        ...(isLocked !== undefined && { isLocked }),
       }
     }
 
-    const { isAdmin } = getUserRole(authUser)
-    if (!isAdmin) {
-      return error403UserNotAuthorized
-    }
-
-    const { title, isLocked } = topic
+    if (!getUserRole(authUser).isAdmin) return error403UserNotAuthorized
     try {
       const result = await comments.findOneAndUpdate(
-        { id: foundTopic.id },
-        {
-          $set: {
-            ...(title !== undefined && { title }),
-            ...(isLocked !== undefined && { isLocked }),
-          },
-        },
+        filter,
+        { $set: changes },
         { collation, returnDocument: "after" }
       )
       if (!result.ok) return error500UpdateError
       if (!result.value || isComment(result.value)) return error404TopicNotFound
       return { ...success204CommentUpdated, body: result.value }
     } catch (error) {
+      if (rename && duplicateKey(error, "discussionId", topic.newDiscussionId))
+        return error409DuplicateTopic
       return { ...error500UpdateError, body: toErrorBody(error) }
     }
   }

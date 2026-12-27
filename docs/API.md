@@ -34,7 +34,19 @@ Choose a name made of lowercase ASCII letters, digits and hyphens, or a path sta
 
 An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary` for sorting, pagination and search by title or public `discussionId`. Both lists include both IDs. Only the summary view includes `commentCount`, the total number of published comments and replies at every depth.
 
-Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. Sending either identifier in the body returns 400.
+Active administrators and the owner use the current public path for `PUT` and `DELETE`. To edit the title or lock, send `title`, `isLocked` (`true` or `false`), or both in the `PUT` body. A rename uses a separate pair of fields. Both forms return 204 on success and reject `id` and `discussionId` in the body.
+
+### Change a discussion identifier
+
+Send `PUT /topic/{discussionId}` with the current public identifier encoded as one segment. Send exactly two fields in a `text/plain` body. Use the root’s permanent `id` from the selected discussion as `expectedId` and a valid name or path as `newDiscussionId`. Encode each value separately. For example, to move `/blog/a%2Fb/` to `/events/a%2Fb/`, send `PUT /topic/%2Fblog%2Fa%252Fb%2F` with this body.
+
+```text
+newDiscussionId=%2Fevents%2Fa%252Fb%2F&expectedId=VWvscAzMyN19H_HO
+```
+
+Only the root’s public identifier changes. The permanent ID, replies and settings stay intact. A missing or mismatched source returns 404, even if another discussion has claimed the old path. An occupied destination returns 409 and leaves both discussions unchanged. Malformed, duplicate, incomplete or mixed rename fields return 400.
+
+Update any embed that explicitly selects the old identifier. On a subsequent visit, a page still selecting the old identifier may create an empty discussion if first visits allow it. Readers with a page already open can still submit permitted comments and replies using the permanent IDs they loaded.
 
 ### Create a discussion
 
