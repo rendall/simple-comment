@@ -2,27 +2,27 @@
 
 Rendall approved the [plan at 7c11cd1](https://github.com/rendall/simple-comment/blob/7c11cd1d114fd11979478dbd527fc976c685fc3b/docs/plans/discussion-comment-counts.md) on 27 December 2026. [#596](https://github.com/rendall/simple-comment/issues/596) · [Plan and acceptance criteria](discussion-comment-counts.md)
 
-**For separate checklist approval.** After approval, measure both variants locally. Proceed with affordable counts. Shipping **Popularity** requires a separate decision. Record evidence with each completed item and leave unverified items open.
+**Rendall approved this checklist on 27 December 2026.** See the [measurements and decisions](discussion-comment-counts-results.md) for S01–M07. Proceed with affordable counts. Shipping **Popularity** requires a separate decision. Record evidence with each completed item and leave unverified items open.
 
 ## 1. Establish comparable results · mechanical
 
 **S01–S03.** Prepare one reproducible comparison before changing product code.
 
-- [ ] S01 `[source]` **A2** · Check the working tree, branch `show-discussion-counts`, tip and refreshed `master`. Compare with planned base `a432dc0`. Record the actual unchanged baseline, any intervening changes, Node and MongoDB versions and run conditions.
-- [ ] S02 `[data]` **A1, A2** · Seed disposable local MongoDB with the [required indexes](../../scripts/database-indexes.ts), 250 discussions and 10,000 descendants. Record the seed, indexes, depth and size distribution. Include sparse and ordinary pages, several threads of at least 2,000 comments on one page, deep chains and published replies below held and deleted parents.
-- [ ] S03 `[reference]` **A1, A2** · Derive expected counts, ordered permanent IDs and `hasMore` from the seed independently of MongoDB traversal. Preselect ordinary and large-thread cases at limits 25 and 50, first and later pages, unfiltered and selective searches. Include a pair with more matching roots outside the same date-sorted page. Verify identical displayed IDs and counts for that pair.
+- [x] S01 `[source]` **A2** · Check the working tree, branch `show-discussion-counts`, tip and refreshed `master`. Compare with planned base `a432dc0`. Record the actual unchanged baseline, any intervening changes, Node and MongoDB versions and run conditions.
+- [x] S02 `[data]` **A1, A2** · Seed disposable local MongoDB with the [required indexes](../../scripts/database-indexes.ts), 250 discussions and 10,000 descendants. Record the seed, indexes, depth and size distribution. Include sparse and ordinary pages, several threads of at least 2,000 comments on one page, deep chains and published replies below held and deleted parents.
+- [x] S03 `[reference]` **A1, A2** · Derive expected counts, ordered permanent IDs and `hasMore` from the seed independently of MongoDB traversal. Preselect ordinary and large-thread cases at limits 25 and 50, first and later pages, unfiltered and selective searches. Include a pair with more matching roots outside the same date-sorted page. Verify identical displayed IDs and counts for that pair.
 
 ## 2. Measure and decide · behavior
 
 **M01–M07.** Use S01–S03 and the same local `src/functions/topic.ts` handler for all three variants. Keep experimental changes disposable. Correctness precedes timing.
 
-- [ ] M01 `[baseline]` **A2** · Exercise unchanged `topicPageCursor` and `readTopicPage` in `src/lib/topic-query.ts`. Check the expected page, order and continuation against S03.
-- [ ] M02 `[counts]` **A1, A2** · Prototype one aggregation in `readTopicPage` after removing the lookahead row. Start from returned permanent IDs and follow `id` to `parentId` with `$graphLookup` and simple collation. Count descendants once, excluding deleted records and explicit `isApproved: false` only after traversal. Check totals against S03, including zero and case-distinct IDs under title sorting.
-- [ ] M03 `[popularity]` **A1, A2** · In the disposable query variant, filter matching live roots, count all matching threads as in M02 and discard descendant data. Sort by count descending, creation time descending, then `discussionId` and `_id` ascending before paging. Verify S03 including zeros, a winner from page three by date, a search excluding it and ties across a page boundary.
-- [ ] M04 `[timing]` **A2** · Warm up, alternate variants and retain 30 measured requests per variant per case. Record raw times, medians, 95th percentiles and differences from baseline and between popularity and page counts. Repeat borderline cases. Report any interrupted series as incomplete.
-- [ ] M05 `[database]` **A2** · Collect MongoDB `executionStats` separately from timing. Record indexes, keys and documents examined, scans, memory pressure and spills where available. Explain how work changes when only the off-page population grows. Identify missing evidence.
-- [ ] M06 `[decision]` **A2** · Report the counts result under the rule below. If expensive or uncertain, **stop before product changes** and bring Rendall the evidence and smallest alternatives. Otherwise proceed to slice 3 after recording M07.
-- [ ] M07 `[decision]` **A2** · Report popularity independently. Defer expensive or uncertain sorting. If promising, present the scaling evidence to Rendall for a separate decision. Confirm the experimental sort is absent from the delivery diff.
+- [x] M01 `[baseline]` **A2** · Exercise unchanged `topicPageCursor` and `readTopicPage` in `src/lib/topic-query.ts`. Check the expected page, order and continuation against S03.
+- [x] M02 `[counts]` **A1, A2** · Prototype one aggregation in `readTopicPage` after removing the lookahead row. Start from returned permanent IDs and follow `id` to `parentId` with `$graphLookup` and simple collation. Count descendants once, excluding deleted records and explicit `isApproved: false` only after traversal. Check totals against S03, including zero and case-distinct IDs under title sorting.
+- [x] M03 `[popularity]` **A1, A2** · In the disposable query variant, filter matching live roots, count all matching threads as in M02 and discard descendant data. Sort by count descending, creation time descending, then `discussionId` and `_id` ascending before paging. Verify S03 including zeros, a winner from page three by date, a search excluding it and ties across a page boundary.
+- [x] M04 `[timing]` **A2** · Warm up, alternate variants and retain 30 measured requests per variant per case. Record raw times, medians, 95th percentiles and differences from baseline and between popularity and page counts. Repeat borderline cases. Report any interrupted series as incomplete.
+- [x] M05 `[database]` **A2** · Collect MongoDB `executionStats` separately from timing. Record indexes, keys and documents examined, scans, memory pressure and spills where available. Explain how work changes when only the off-page population grows. Identify missing evidence.
+- [x] M06 `[decision]` **A2** · Report the counts result under the rule below. If expensive or uncertain, **stop before product changes** and bring Rendall the evidence and smallest alternatives. Otherwise proceed to slice 3 after recording M07.
+- [x] M07 `[decision]` **A2** · Report popularity independently. Defer expensive or uncertain sorting. If promising, present the scaling evidence to Rendall for a separate decision. Confirm the experimental sort is absent from the delivery diff.
 
 **Apply separately to each variant.** Subtract baseline p95 from variant p95 for the same case. Pause that variant for review above **+100 ms on ordinary pages** or **+250 ms on pages with large threads**. Also pause on timeouts, spills, unexpected scans or material resource costs on the public endpoint. A paused popularity experiment does not block affordable counts.
 

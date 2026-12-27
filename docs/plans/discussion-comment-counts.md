@@ -1,8 +1,8 @@
 # Comment counts in Service Home
 
-[Issue #596](https://github.com/rendall/simple-comment/issues/596) · [Base a432dc0](https://github.com/rendall/simple-comment/commit/a432dc0273a55113520835b25af00c169fc3581f) · Proposed for Rendall’s review · 27 December 2026
+[Issue #596](https://github.com/rendall/simple-comment/issues/596) · [Base a432dc0](https://github.com/rendall/simple-comment/commit/a432dc0273a55113520835b25af00c169fc3581f) · Approved by Rendall · 27 December 2026
 
-**Decision requested.** Approve measuring both queries first and adding counts if the cost is acceptable. The **Popularity** experiment will tell us whether to recommend a public sort option. Shipping it requires a separate decision.
+**Decision.** Measure both queries first and add counts if the cost is acceptable. See the [approved checklist](discussion-comment-counts-checklist.md). The **Popularity** experiment will tell us whether to recommend a public sort option. Shipping it requires a separate decision.
 
 ## Goal and scope
 
