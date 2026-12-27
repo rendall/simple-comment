@@ -1,10 +1,10 @@
 # Pathname discussion selection · #582 checklist
 
-**Plan approved 27 December 2026. Checklist awaiting maintainer approval.**
+**Plan and checklist approved 27 December 2026. Implementation in progress.**
 
-Mara, Technical Lead · The [approved plan at e2154b3](https://github.com/rendall/simple-comment/blob/e2154b3b0d3bf44f48a91a76c45ae263a38e596f/docs/plans/discussion-pathnames.md) and [#582](https://github.com/rendall/simple-comment/issues/582) govern this work. The [working copy](discussion-pathnames.md) contains the requirement IDs below. No implementation, shared configuration change, live maintenance, deployment or merge is authorized by posting this checklist.
+Mara, Technical Lead · The [approved plan at e2154b3](https://github.com/rendall/simple-comment/blob/e2154b3b0d3bf44f48a91a76c45ae263a38e596f/docs/plans/discussion-pathnames.md) and [#582](https://github.com/rendall/simple-comment/issues/582) govern this work. The [working copy](discussion-pathnames.md) contains the requirement IDs below. Implementation is authorized on the feature branch. Shared configuration changes, live maintenance, deployment and merge remain separate.
 
-After checklist approval, work in the order shown. Within a slice, use the verification references to pair changes with focused tests. Reuse existing checks. Mark each item only after its result is verified, recording the revision and evidence in the same commit or linked review. Leave blocked items open.
+Work in the order shown. Within a slice, use the verification references to pair changes with focused tests. Reuse existing checks. Mark each item only after its result is verified, recording the revision and evidence in the same commit or linked review. Leave blocked items open.
 
 **Stop and consult the maintainer** for unexpected scope, extra infrastructure, additional writes on ordinary posts, new installation restrictions or a P1 overrun. Exclude renaming, replacement, new deletion controls, deletion redesign, orphan cleanup, revision parameters, new draft recovery, website links or preferences, owner guides, pre-1.0 compatibility work and general migrations. #585 remains a placeholder.
 
@@ -12,8 +12,8 @@ After checklist approval, work in the order shown. Within a slice, use the verif
 
 Goal · Start from the approved branch with reproducible measurements. Items S01–S02.
 
-- [ ] S01 `[source]` **Delivery order after approval** · Compare the branch with [master a20f426](https://github.com/rendall/simple-comment/commit/a20f4263d75c64f284da5891bca2b5035ee18492). Confirm the starting diff contains only the plan and checklist. Leave the paused branch untouched. Record any later base change separately.
-- [ ] S02 `[performance]` **P1** · Record the master production asset report using the procedure below. Use matching inputs at P01 and P02. Confirm the base inventory and totals against the table. Resolve measurement discrepancies before drawing conclusions.
+- [x] S01 `[source]` **Delivery order after approval** · Compare the branch with [master a20f426](https://github.com/rendall/simple-comment/commit/a20f4263d75c64f284da5891bca2b5035ee18492). Confirm the starting diff contains only the plan and checklist. Leave the paused branch untouched. Record any later base change separately.
+- [x] S02 `[performance]` **P1** · Record the master production asset report using the procedure below. Use matching inputs at P01 and P02. Confirm the base inventory and totals against the table. Resolve measurement discrepancies before drawing conclusions.
 
 Use the [production procedure](../PERFORMANCE.md#production-asset-report) with the pinned Node version, Yarn 1.22.22, frozen lockfile, matching zlib and no additional preloads. Keep the report and the exit status of the budget check.
 
@@ -129,3 +129,7 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 - [ ] R05 `[release]` **Scope and approval** · Hold the merge until the reviewed tree matches the release candidate, required evidence is complete and the maintainer explicitly authorizes release. Keep unresolved checks open.
 - [ ] R06 `[operations]` **Separate maintenance** · After authorized deployment, verify the known homepage comments and replies with the standard embed. Record the observed result against the approved release.
 - [ ] R07 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+
+## Verification record
+
+**Baseline** · The diff from `a20f426` to `6568338` contained only the plan (Markdown and PDF) and checklist. The existing implementation branch stayed separate. A clean master export with Node 24.23.0, Yarn 1.22.22, frozen Vite 6.4.6 and zlib `1.3.2.1-motley-9f9f52c` reproduced all four totals in the table. The budget check exited 0. JS was 207,062 raw and 67,144 gzip, CSS 16,843 and 2,867, deferred Markdown 100,976 and 41,265.
