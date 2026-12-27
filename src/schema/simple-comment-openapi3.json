@@ -435,7 +435,7 @@
           }
         ],
         "requestBody": {
-          "description": "Use the current public identifier in the route. Set title, isLocked (true or false), or both. Alternatively, send only newDiscussionId (a valid name or path) and expectedId (the selected root’s nonempty permanent id). A rename only changes the public identifier. Percent-encode each field separately. Omit id and discussionId.",
+          "description": "Use the current public identifier in the route. Set title, isLocked (true or false), or both. Alternatively, send only newDiscussionId (a valid name or path with no leading or trailing whitespace after transport decoding) and expectedId (the selected root’s nonempty permanent id). A rename only changes the public identifier. Percent-encode each field separately. Omit id and discussionId.",
           "required": true,
           "content": {
             "text/plain": {

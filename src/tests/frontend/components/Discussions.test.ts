@@ -549,6 +549,54 @@ test.each([2, 3])(
 )
 
 const changed = "Discussion identifier changed to"
+test("surrounding spaces alone cannot trigger a rename", async () => {
+  open("#discussions", admin)
+  const input = await submitIdentifier("  similar  ")
+  expect(button("Save")).toBeDisabled()
+  expect(screen.queryByRole("alert")).toBeNull()
+  await fireEvent.input(input, { target: { value: "   " } })
+  await fireEvent.submit(input.closest("form")!)
+  expect(screen.getByRole("alert")).toBeVisible()
+  expect(apiRequest).not.toHaveBeenCalled()
+})
+
+test("trims a pasted name before validation and links to the saved value", async () => {
+  open("#discussions", admin)
+  vi.mocked(apiRequest).mockResolvedValueOnce(
+    new Response(null, { status: 204 })
+  )
+  await submitIdentifier("  spring-festival\u00a0")
+  expect(apiRequest).toHaveBeenCalledExactlyOnceWith("/topic/similar", {
+    method: "PUT",
+    body: "newDiscussionId=spring-festival&expectedId=" + first.items[0].id,
+  })
+  expect(
+    await screen.findByRole("link", { name: "spring-festival" })
+  ).toHaveAttribute("href", "#discussions/spring-festival")
+})
+
+test("can deliberately remove an existing trailing space without trimming the source", async () => {
+  list.mockResolvedValueOnce({
+    ...page,
+    items: [{ ...summary, discussionId: "/spring " }],
+  })
+  open("#discussions", admin)
+  const input = await editIdentifier()
+  expect(input).toHaveValue("/spring ")
+  expect(button("Save")).toBeDisabled()
+  await fireEvent.submit(input.closest("form")!)
+  expect(apiRequest).not.toHaveBeenCalled()
+  vi.mocked(apiRequest).mockResolvedValueOnce(
+    new Response(null, { status: 204 })
+  )
+  await fireEvent.input(input, { target: { value: "/spring" } })
+  await fireEvent.click(button("Save"))
+  expect(apiRequest).toHaveBeenCalledExactlyOnceWith("/topic/%2Fspring%20", {
+    method: "PUT",
+    body: "newDiscussionId=%2Fspring&expectedId=" + summary.id,
+  })
+})
+
 test("renames a pathname exactly and refreshes the current page, link, copy and embed", async () => {
   const original = "/a%2Fb/"
   const next = "/Events/Spring 2026/+&=%252F/"
@@ -575,7 +623,7 @@ test("renames a pathname exactly and refreshes the current page, link, copy and 
   vi.mocked(apiRequest).mockResolvedValueOnce(
     new Response(null, { status: 204 })
   )
-  await submitIdentifier(next)
+  await submitIdentifier("  " + next + "  ")
   await screen.findByText(changed, { exact: false })
   expect(apiRequest).toHaveBeenCalledExactlyOnceWith("/topic/%2Fa%252Fb%2F", {
     method: "PUT",
@@ -636,7 +684,7 @@ test("keeps an occupied destination and offers to view it without retrying", asy
   vi.mocked(apiRequest).mockResolvedValueOnce(
     new Response(null, { status: 409 })
   )
-  const input = await submitIdentifier("/a%252Fb/")
+  const input = await submitIdentifier("/a%252Fb/ ")
   expect(input).toHaveValue("/a%252Fb/")
   expect(input).toHaveFocus()
   expect(screen.getByRole("alert")).toHaveTextContent("similar")

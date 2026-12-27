@@ -2,6 +2,8 @@
 
 [Issue #599](https://github.com/rendall/simple-comment/issues/599) · [Base 43d371c](https://github.com/rendall/simple-comment/commit/43d371c39c9cd411f0d9769df9bc5657191f44d0) · Approved by Rendall on 27 December 2026 · [Executable checklist](change-discussion-identifier-checklist.md)
 
+Rendall approved a correction to A1 and A2 on 28 December 2026 after the first staging walkthrough. Trim the proposed identifier in Service Home and reject surrounding whitespace in direct rename requests. The source remains exact.
+
 ## Goal and scope
 
 When a page moves from `/blog/spring-festival/` to `/events/spring-festival/`, its owner can move the existing conversation with it. Only the root’s public `discussionId` changes. Keep the same permanent `id`, title, creation date, lock, authors, moderation state, published count and reply tree.
@@ -18,13 +20,13 @@ Show the title and exact current identifier. Prefill an editable field, focus it
 
 A widget already open can keep posting to the same permanent ID. Document that behavior. A rename does not move a webpage, require a lock or coordinate with readers.
 
-Cancel or unchanged input sends no request. Reject invalid input without rewriting it. Preserve case, whitespace within paths, trailing slashes and literal escapes. Distinguish `/a/b/`, `/a%2Fb/` and `/a%252Fb/`. Use the shared validator and encode once for each transport.
+On save, trim surrounding whitespace from the proposed value before validation. Cancel, unchanged input and a trimmed result equal to the stored identifier send no request. Reject empty or invalid results. Use the trimmed value for conflict feedback, links and confirmation. Preserve case, whitespace within paths, trailing slashes and literal escapes. Distinguish `/a/b/`, `/a%2Fb/` and `/a%252Fb/`. Use the shared validator and encode once for each transport.
 
 ## A2 · Change one field safely
 
 Extend [PUT /topic/{discussionId}](../../src/functions/topic.ts). The encoded path names the **current** public identifier. A rename sends exactly two text fields through the existing form encoder. `newDiscussionId` is the proposed value and `expectedId` is the permanent ID already present in the selected summary. It is a precondition only. The client cannot set a permanent ID.
 
-Keep title and lock updates unchanged. Reject malformed, missing, duplicate or mixed rename fields with 400. Continue rejecting `id` and `discussionId` in the body. Preserve authentication, authorization and origin checks. Document both request forms in [OpenAPI](../../src/schema/simple-comment-openapi3.json) and the [API guide](../API.md#topic).
+Keep title and lock updates unchanged. Reject leading or trailing whitespace in the decoded `newDiscussionId` with 400. Look up the current identifier exactly as stored so an owner can correct a trailing space. Reject malformed, missing, duplicate or mixed rename fields with 400. Continue rejecting `id` and `discussionId` in the body. Preserve authentication, authorization and origin checks. Document both request forms in [OpenAPI](../../src/schema/simple-comment-openapi3.json) and the [API guide](../API.md#topic).
 
 In [topicPUT](../../src/lib/MongodbService.ts), use a single conditional update for rename. Match a root by the permanent ID **and** the current public identifier with simple collation. Set only `discussionId`. This prevents a stale editor from renaming another conversation that has since claimed the old path. An exact unchanged request can succeed without modifying the record. The existing unique index decides whether the destination is available. Avoid checking availability first.
 

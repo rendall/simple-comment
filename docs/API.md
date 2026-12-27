@@ -38,6 +38,8 @@ Active administrators and the owner use the current public path for `PUT` and `D
 
 ### Change a discussion identifier
 
+Service Home trims surrounding whitespace from the proposed identifier before validating or saving it. If that leaves the current identifier, it sends no request. The API returns 400 for leading or trailing whitespace in the decoded `newDiscussionId`. Spaces inside a path and literal escapes such as `%20` remain significant. Always send the current identifier exactly as stored, even if it ends in a space.
+
 Send `PUT /topic/{discussionId}` with the current public identifier encoded as one segment. Send exactly two fields in a `text/plain` body. Use the root’s permanent `id` from the selected discussion as `expectedId` and a valid name or path as `newDiscussionId`. Encode each value separately. For example, to move `/blog/a%2Fb/` to `/events/a%2Fb/`, send `PUT /topic/%2Fblog%2Fa%252Fb%2F` with this body.
 
 ```text

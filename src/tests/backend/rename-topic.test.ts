@@ -115,6 +115,27 @@ test("rejects malformed or mixed rename forms without modifying the source", asy
   expect(await records()).toEqual(before)
 })
 
+test("rejects surrounding whitespace on rename without rewriting the destination", async () => {
+  const before = await records()
+  for (const id of [" name", "name ", " /blog/", "/blog/ ", "/blog/\u00a0"]) {
+    expect((await rename(id)).statusCode).toBe(400)
+  }
+  expect(await records()).toEqual(before)
+})
+
+test("can move an exact space-suffixed source to a path ending with literal %20", async () => {
+  const old = { ...source, discussionId: "/Old path " }
+  await comments.updateOne(
+    { id: old.id },
+    { $set: { discussionId: old.discussionId } }
+  )
+  expect((await rename("/New path%20", old)).statusCode).toBe(204)
+  expect(await comments.findOne({ id: old.id })).toMatchObject({
+    ...source,
+    discussionId: "/New path%20",
+  })
+})
+
 test.each([
   [undefined, 401],
   ["inactive", 401],

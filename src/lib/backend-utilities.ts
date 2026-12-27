@@ -811,7 +811,12 @@ export const getUpdateTopicInfo = (body: string): TopicUpdate => {
   const newDiscussionId = fields.get("newDiscussionId")
   const expectedId = fields.get("expectedId")
   if (newDiscussionId !== undefined || expectedId !== undefined) {
-    if (fields.size !== 2 || !isDiscussionId(newDiscussionId) || !expectedId)
+    if (
+      fields.size !== 2 ||
+      !isDiscussionId(newDiscussionId) ||
+      newDiscussionId !== newDiscussionId.trim() ||
+      !expectedId
+    )
       throw error400BadRequest
     return { newDiscussionId, expectedId }
   }

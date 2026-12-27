@@ -2,6 +2,8 @@
 
 [#599](https://github.com/rendall/simple-comment/issues/599) · Rendall approved the [plan at 52f095e](https://github.com/rendall/simple-comment/blob/52f095e97001b64a44b3853d8e2c6b1b847f722a/docs/plans/change-discussion-identifier.md) on 27 December 2026. Rendall separately approved the [checklist at 82c29ae](https://github.com/rendall/simple-comment/blob/82c29ae0b5de2a1daa65679da681533238d1750a/docs/plans/change-discussion-identifier-checklist.md) on 27 December 2026.
 
+Rendall approved the surrounding whitespace correction on 28 December 2026. B02, T01, H02 and T08 apply that decision to rename destinations only.
+
 Follow the [plan](change-discussion-identifier.md) in the order below. Use existing coverage where it proves the outcome. Establish a failing example before each behavior change and record the passing evidence with the completed items.
 
 ## 1. Accept a rename request · behavior
@@ -9,9 +11,9 @@ Follow the [plan](change-discussion-identifier.md) in the order below. Use exist
 **B01–B03, T01–T02.** Distinguish renames from the existing title and lock updates.
 
 - [x] B01 `[types]` **A2** · Give `topicPUT` a distinct rename input alongside the existing update type. Keep `src/lib/AbstractDbService.ts`, `src/lib/MongodbService.ts` and the test service in `src/tests/backend/api.test.ts` aligned. Verify by typecheck and T01.
-- [x] B02 `[API]` **A2** · In `src/lib/backend-utilities.ts`, extend `getUpdateTopicInfo` using `topicFields`. Accept exactly `newDiscussionId` and a nonempty `expectedId` for renames. Validate the destination with `isDiscussionId`. Treat the permanent ID as an opaque precondition. Keep the current identifier in the route handled by `src/functions/topic.ts`. Verify with T01.
+- [x] B02 `[API]` **A2** · In `src/lib/backend-utilities.ts`, extend `getUpdateTopicInfo` using `topicFields`. Accept exactly `newDiscussionId` and a nonempty `expectedId` for renames. Validate the destination with `isDiscussionId` and reject surrounding whitespace after decoding. Treat the permanent ID as an opaque precondition. Keep the current identifier in the route handled by `src/functions/topic.ts`. Verify with T01.
 - [x] B03 `[contract]` **A1, A2** · Document both PUT forms, encoding, permissions and outcomes in `docs/API.md` and `src/schema/simple-comment-openapi3.json`. Explain old-page recreation, explicit embeds and already-open readers in the guide. Verify with T02.
-- [x] T01 `[handler]` **A2, A3** · Exercise the topic handler in `src/tests/backend/manual-topic.test.ts` or a focused sibling. Expect 400 for malformed encoding, missing or duplicate fields, invalid destinations, extra or mixed rename fields and supplied `id` or `discussionId`. Retain the title-only, lock-only and combined update checks in `comment.moderation.test.ts`.
+- [x] T01 `[handler]` **A2, A3** · Exercise the topic handler in `src/tests/backend/manual-topic.test.ts` or a focused sibling. Expect 400 for malformed encoding, missing or duplicate fields, invalid destinations including surrounding whitespace, extra or mixed rename fields and supplied `id` or `discussionId`. Retain the title-only, lock-only and combined update checks in `comment.moderation.test.ts`.
 - [x] T02 `[contract]` **A2, A3** · In `src/tests/backend/api.test.ts`, check the OpenAPI examples against the parser and the documented 204, 400, 401, 403, 404 and 409 responses against the handler tests.
 
 ## 2. Move only the selected root · behavior
@@ -31,11 +33,11 @@ Follow the [plan](change-discussion-identifier.md) in the order below. Use exist
 **H01–H05, T08–T11.** Use the outcomes from slice 2. Extend `src/tests/frontend/components/Discussions.test.ts` for T08–T10.
 
 - [x] H01 `[Home]` **A1** · In `src/entry/Discussions.svelte`, offer **Change discussion identifier** in the existing management panel. Show the title and exact current value. Focus a prefilled field, include the old-page warning and provide **Save** and **Cancel**. Verify with T08.
-- [x] H02 `[client]` **A1, A2** · Submit through `apiRequest` with the current identifier encoded once as one segment. Use `objToQuery` for the two values from the edit and selected row. Reuse shared validation without trimming or normalizing. Verify with T08.
+- [x] H02 `[client]` **A1, A2** · Submit through `apiRequest` with the current identifier encoded once as one segment. Use `objToQuery` for the two values from the edit and selected row. Trim the proposed value before shared validation and submission. Keep the source exact. Use the submitted value for conflict feedback and confirmation. Verify with T08.
 - [x] H03 `[Home]` **A2** · On 204 announce and link the exact saved value. Use `load(query)` once. Preserve confirmation if the row no longer matches or refresh fails. Keep links, copy and **Use on website** in `DiscussionIdentifier.svelte` current. Verify with T09.
 - [x] H04 `[Home]` **A2** · On 409 preserve the entry, show both identifiers and offer **View discussion** for the destination and **Cancel**. On 404 require a refreshed selection. For uncertain results advise checking Discussions. Use existing error handling for other failures. Never retry automatically. Verify with T10.
 - [x] H05 `[Home]` **A2** · Prevent duplicate submission. Use the existing viewer and navigation checks to ignore obsolete responses. Preserve access-loss handling. Verify with T10.
-- [x] T08 `[component]` **A1, A3** · Verify role visibility, warning, focus and no request on cancel, unchanged or invalid input. Inspect the PUT for names and paths with case, spaces, trailing slashes, literal escapes and form delimiters.
+- [x] T08 `[component]` **A1, A3** · Verify role visibility, warning, focus and no request on cancel, blank, unchanged after trimming or invalid input. Check padded names and paths, including a stored trailing space that the owner removes. Inspect the PUT for names and paths with case, spaces, trailing slashes, literal escapes and form delimiters.
 - [x] T09 `[component]` **A2, A3** · Assert one refresh with the same search, sort and page. Check updated row, link, copy and snippet, filtered-out success and confirmed save followed by failed refresh.
 - [x] T10 `[component]` **A2, A3** · Exercise conflict navigation, stale selection, network loss, redirects, unexpected responses and double submission. Resolve delayed saves after navigation, viewer change and sign-out. Verify no stale UI or repeat write.
 - [x] T11 `[browser]` **A1–A3** · Extend `cypress/e2e/generic/discussion-browser.cy.js` for keyboard edit, cancel, save, focus and conflict. Check ordinary Back still restores the list without another fetch.

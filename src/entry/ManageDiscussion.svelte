@@ -19,6 +19,8 @@
   let state: "view" | "editing" | "conflict" = "view"
   let value = ""
   let error = ""
+  // An existing identifier can itself end in a space. Keep the source exact.
+  $: unchanged = value === topic.discussionId || value.trim() === topic.discussionId
 
   const start = async () => {
     value = topic.discussionId
@@ -35,7 +37,8 @@
   }
 
   const save = async () => {
-    if (saving || !isCurrent() || value === topic.discussionId) return
+    if (saving || !isCurrent() || unchanged) return
+    value = value.trim()
     if (!isDiscussionId(value)) {
       error = "Use lowercase letters, digits and hyphens, or a path beginning with /."
       input.focus()
@@ -95,7 +98,7 @@
     {:else if error}
       <p role="alert">{error}</p>
     {/if}
-    <button class="save" type="submit" disabled={saving || value === topic.discussionId}>
+    <button class="save" type="submit" disabled={saving || unchanged}>
       {saving ? "Saving…" : "Save"}
     </button>
     <button type="button" disabled={saving} on:click={cancel}>Cancel</button>
