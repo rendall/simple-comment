@@ -1,6 +1,6 @@
 # Simple Comment Code of Conduct
 
-We expect people to treat one another with respect. We do not require them to share a political, philosophical, religious or ideological outlook.
+We expect people to treat one another with respect, civility and good humor. We do not require them to share a political, philosophical, religious or ideological outlook.
 
 ## Everyone is welcome
 
