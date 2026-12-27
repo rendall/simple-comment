@@ -79,14 +79,14 @@ Goal · Keep public lookup separate from permanent parent references. Items B01�
 
 Goal · Operate on the same thread the widget shows. Items E01–E05 and T11–T13. Depends on T08–T10. Files in this slice are under `src/entry/`.
 
-- [ ] E01 `[home]` **E1** · Update `validSummary` in `topic-browser.ts` and the list, search and `href`/hash handling in `Discussions.svelte` to use the exact public identifier. Verify with T11.
-- [ ] E02 `[home]` **E1** · Pass the public value to `DiscussionIdentifier.svelte` for **Copy identifier** and **Use on website**. Verify both reopen the same thread in T11.
-- [ ] E03 `[home]` **E1** · In `CreateDiscussion.svelte` have `create` send the generated name as `discussionId`. Preserve the title-only form and existing bounded handling of manual HTTP 409 responses. Verify with T12.
-- [ ] E04 `[home]` **E1** · In `Conversation.svelte` have `refreshDiscussion` compare the response’s public identifier with the requested value. Post to the permanent root ID or selected comment ID. Verify with T13.
-- [ ] E05 `[home]` **E1** · In `held-client.ts` (`isReviewable`) and `ReviewComments.svelte` (`routeFor`, `route`), retain the public thread identifier and the separate permanent comment target through internal routing. Verify with T13.
-- [ ] T11 `[test]` **E1, F1** · Load one mixed results page with a name, international path, escaped paths and permanent IDs containing uppercase letters and underscores. Verify search, opening, Back, refresh, copying and the embed snippet. One valid row must never invalidate the page.
-- [ ] T12 `[test]` **E1** · Exercise manual creation with a free name, confirmed conflicts and an uncertain result. Verify only confirmed conflicts advance the suffix sequence, with three total attempts at most. Open only a confirmed creation.
-- [ ] T13 `[test]` **B1, E1** · Post and reply from Home. Open a nested review item after refresh. Verify the selected comment, its parent and the permitted moderation actions. Preserve restrictions after access loss.
+- [x] E01 `[home]` **E1** · Update `validSummary` in `topic-browser.ts` and the list, search and `href`/hash handling in `Discussions.svelte` to use the exact public identifier. Verify with T11.
+- [x] E02 `[home]` **E1** · Pass the public value to `DiscussionIdentifier.svelte` for **Copy identifier** and **Use on website**. Verify both reopen the same thread in T11.
+- [x] E03 `[home]` **E1** · In `CreateDiscussion.svelte` have `create` send the generated name as `discussionId`. Preserve the title-only form and existing bounded handling of manual HTTP 409 responses. Verify with T12.
+- [x] E04 `[home]` **E1** · In `Conversation.svelte` have `refreshDiscussion` compare the response’s public identifier with the requested value. Post to the permanent root ID or selected comment ID. Verify with T13.
+- [x] E05 `[home]` **E1** · In `held-client.ts` (`isReviewable`) and `ReviewComments.svelte` (`routeFor`, `route`), retain the public thread identifier and the separate permanent comment target through internal routing. Verify with T13.
+- [x] T11 `[test]` **E1, F1** · Load one mixed results page with a name, international path, escaped paths and permanent IDs containing uppercase letters and underscores. Verify search, opening, Back, refresh, copying and the embed snippet. One valid row must never invalidate the page.
+- [x] T12 `[test]` **E1** · Exercise manual creation with a free name, confirmed conflicts and an uncertain result. Verify only confirmed conflicts advance the suffix sequence, with three total attempts at most. Open only a confirmed creation.
+- [x] T13 `[test]` **B1, E1** · Post and reply from Home. Open a nested review item after refresh. Verify the selected comment, its parent and the permitted moderation actions. Preserve restrictions after access loss.
 
 ## 6. Switch the default and measure again · behavior
 
@@ -145,3 +145,5 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 **API and summaries** · The handler suites passed 96 tests, the MongoDB service and cookie guard suites passed 168, and the topic browser and held queue passed 17. Distinct escaped paths, nested moderation, unrelated IDs with equal spelling, denied operations and a converted thread were exercised. The public-name deletion test now passes. Topic and comment handlers validate the complete literal route before decoding one item. The original `getTargetId` remains confined to users. Only supplied title and lock fields are updated.
 
 **API reference** · The OpenAPI and Service Home contract suites passed 33 tests. All 24 references resolved. The four encoded GET examples and the POST body agree with the client encoder and server parser.
+
+**Service Home** · With explicit selection through the API, all 401 frontend unit and 287 component tests passed. A mixed page retained exact names through navigation, Back, refresh, copying and the existing escaped snippet. Manual creation kept its three-attempt maximum for confirmed conflicts. Posting used permanent parent IDs. Nested review, moderation and access loss passed.

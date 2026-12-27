@@ -1,11 +1,13 @@
 import { apiRequest, resolveBody } from "../apiClient"
+import { isDiscussionId } from "../lib/discussion-id"
 import type { TopicPage, TopicQuery, TopicSummary } from "../lib/topic-query"
 
 export type { TopicPage, TopicSort, TopicSummary } from "../lib/topic-query"
 
 const validSummary = (item: TopicSummary) =>
   typeof item?.id === "string" &&
-  /^[a-z0-9-]+$/.test(item.id) &&
+  item.id.length > 0 &&
+  isDiscussionId(item.discussionId) &&
   typeof item.title === "string" &&
   typeof item.isLocked === "boolean" &&
   typeof item.dateCreated === "string" &&
@@ -32,6 +34,8 @@ export const getTopicPage = async ({
     body.items.length > (limit ?? 25) ||
     !body.items.every(validSummary) ||
     new Set(body.items.map(item => item.id)).size !== body.items.length ||
+    new Set(body.items.map(item => item.discussionId)).size !==
+      body.items.length ||
     typeof body.hasMore !== "boolean" ||
     (body.hasMore && body.items.length !== (limit ?? 25))
   )

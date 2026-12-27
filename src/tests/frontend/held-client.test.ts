@@ -18,6 +18,11 @@ const item: HeldComment = {
   topic: null,
 }
 const cursor = heldCursor(item)
+const topic = {
+  id: "VWvscAzMyN19H_HO",
+  discussionId: "/Åland/a%2Fb/🌷/",
+  title: "Spring",
+}
 test.each(destinations)(
   "$setting sends a credentialed request using the chosen order and continuation",
   async ({ setting, url, automatic }) => {
@@ -27,7 +32,10 @@ test.each(destinations)(
     })
     const { initializeApiBase } = await import("../../lib/api-base")
     initializeApiBase(entryOrigin)
-    const page = { items: [item], nextCursor: null }
+    const page = {
+      items: [item, { ...item, id: "nested", topic }],
+      nextCursor: null,
+    }
     const request = jest
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(Response.json(page))
@@ -60,6 +68,11 @@ test("does not mistake malformed responses or denied requests for an empty queue
     null,
     {},
     { items: [{ ...item, text: null }], nextCursor: null },
+    { items: [{ ...item, topic: { ...topic, id: "" } }], nextCursor: null },
+    {
+      items: [{ ...item, topic: { ...topic, discussionId: "/bad?query" } }],
+      nextCursor: null,
+    },
     { items: [], nextCursor: cursor },
     { items: [item], nextCursor: "unrelated" },
   ]) {

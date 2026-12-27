@@ -57,7 +57,7 @@ test.each(destinations)(
       method: "POST",
       ...(automatic && { redirect: "error" }),
       credentials: "include",
-      body: "id=fish-chips-100-caf&title=Fish%20%26%20chips%20%3D%20100%25%20%2B%20caf%C3%A9&isLocked=false",
+      body: "discussionId=fish-chips-100-caf&title=Fish%20%26%20chips%20%3D%20100%25%20%2B%20caf%C3%A9&isLocked=false",
     })
     expect(onOpen).not.toHaveBeenCalled()
     pending.resolve(reply(201))
@@ -92,7 +92,7 @@ test.each([
     await submit()
     await waitFor(() => expect(onOpen).toHaveBeenCalledWith(expected))
     expect(bodies()).toEqual([
-      `id=${expected}&title=${encodeURIComponent(value)}&isLocked=false`,
+      `discussionId=${expected}&title=${encodeURIComponent(value)}&isLocked=false`,
     ])
   }
 )
@@ -121,7 +121,8 @@ test.each([
     expect(onOpen).toHaveBeenCalledOnce()
     expect(bodies()).toEqual(
       ids.map(
-        key => `id=${key}&title=${encodeURIComponent(value)}&isLocked=false`
+        key =>
+          `discussionId=${key}&title=${encodeURIComponent(value)}&isLocked=false`
       )
     )
     for (const [url, options] of request.mock.calls) {

@@ -3,6 +3,7 @@
   import type { AuthService } from "../lib/auth-service"
   import { Privilege, type User } from "../lib/simple-comment-types"
   import { getPublicErrorMessage } from "../lib/public-error"
+  import { decodeDiscussionId } from "../lib/discussion-id"
   import { getTopicPage, type TopicPage, type TopicSort } from "./topic-browser"
   import More from "carbon-icons-svelte/lib/OverflowMenuHorizontal.svelte"
   import Breadcrumbs from "./Breadcrumbs.svelte"
@@ -120,7 +121,7 @@
     window.scrollTo(0, top)
   }
   $: void enter(hash)
-  $: discussionId = /^#discussions\/([a-z0-9-]+)$/.exec(hash)?.[1]
+  $: discussionId = decodeDiscussionId(/^#discussions\/([^/]+)$/.exec(hash)?.[1])
   onDestroy(() => { generation++ })
 </script>
 
@@ -174,22 +175,22 @@
         <ul>
           {#each results.items as topic (topic.id)}
             <li>
-              <a href={href(topic.id)} on:click={event => savePosition(topic.id, event.currentTarget)}>
+              <a href={href(topic.discussionId)} on:click={event => savePosition(topic.discussionId, event.currentTarget)}>
                 <span>
                   <strong dir="auto">{topic.title || "Untitled discussion"}</strong>
-                  <code>{topic.id}</code>
+                  <code>{topic.discussionId}</code>
                 </span>
                 {#if topic.isLocked}<span class="lock">Locked</span>{/if}
                 <time datetime={topic.dateCreated}>{date.format(new Date(topic.dateCreated))}</time>
               </a>
               {#if canCreate}
                 <button class="manage" aria-expanded={managing === topic.id}
-                  aria-label={`Manage ${topic.title || "Untitled discussion"} (${topic.id})`}
+                  aria-label={`Manage ${topic.title || "Untitled discussion"} (${topic.discussionId})`}
                   on:click={() => managing = managing === topic.id ? "" : topic.id}>
                   <More size={22} />
                 </button>
                 {#if managing === topic.id}
-                  <div class="setup"><DiscussionIdentifier discussionId={topic.id} /></div>
+                  <div class="setup"><DiscussionIdentifier discussionId={topic.discussionId} /></div>
                 {/if}
               {/if}
             </li>
@@ -291,7 +292,7 @@
   li a { padding: 0.8rem 0.35rem; text-decoration: none; }
   li a:hover strong { text-decoration: underline; }
   li a span:first-child { flex: 1 1 16rem; min-width: 0; }
-  code { display: block; font-size: 0.925rem; overflow-wrap: anywhere; }
+  code { display: block; font-size: 0.925rem; overflow-wrap: anywhere; white-space: pre-wrap; }
   code, time, small { color: #4a637c; }
   time { font-size: 0.95rem; }
   .lock { background: #edf6ff; padding: 0.1rem 0.5rem; color: #184a80; border-radius: 0.3rem; font-size: 0.9rem; }

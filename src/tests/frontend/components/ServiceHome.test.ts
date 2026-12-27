@@ -626,13 +626,13 @@ test("moderators enter the combined review queue and lose held text when demoted
     items: [
       {
         id: "review1",
-        parentId: "demo",
+        parentId: "Root_One",
         dateCreated: "2026-02-01T10:00:00.000Z",
         author: null,
         text: "Private material for review",
         heldReason: "Link",
         isManuallyHeld: false,
-        topic: { id: "demo", title: "A topic" },
+        topic: { id: "Root_One", discussionId: "demo", title: "A topic" },
       },
     ],
     nextCursor: null,
@@ -671,7 +671,8 @@ test("moderator browsing has no create entry and cleanup discards a late respons
     Response.json({
       items: [
         {
-          id: "old",
+          id: "previous",
+          discussionId: "old",
           title: "Previous title",
           isLocked: false,
           dateCreated: new Date().toISOString(),
@@ -744,12 +745,13 @@ test("keeps Moderate expanded after the same moderator returns to a discussion",
   respond(claim("mod"))
   respond(profile(1, "mod"))
   respond({
-    id: "demo",
+    id: "Root_One",
+    discussionId: "demo",
     title: "A discussion",
     replies: [
       {
         id: "held",
-        parentId: "demo",
+        parentId: "Root_One",
         text: "Held text",
         isApproved: false,
         dateCreated: "2026-02-01T10:00:00.000Z",

@@ -2,6 +2,7 @@
   import { onDestroy, tick } from "svelte"
   import { approveComment } from "../apiClient"
   import type { AuthService } from "../lib/auth-service"
+  import { decodeDiscussionId } from "../lib/discussion-id"
   import {
     heldCursor,
     type HeldComment,
@@ -31,7 +32,7 @@
     all: "No comments are awaiting moderation or unpublished.",
   }
   const routeFor = (item: HeldComment) =>
-    `#review/${encodeURIComponent(item.topic?.id ?? "_")}/${encodeURIComponent(item.id)}`
+    `#review/${encodeURIComponent(item.topic?.discussionId ?? "_")}/${encodeURIComponent(item.id)}`
 
   let held: HeldFilter = "all"
   let order: HeldOrder = "oldest"
@@ -207,14 +208,15 @@
   }
 
   $: route(hash)
-  $: context = /^#review\/([a-z0-9-]+)\/([a-zA-Z0-9_-]+)$/.exec(hash)
+  $: context = /^#review\/([^/]+)\/([a-zA-Z0-9_-]+)$/.exec(hash)
+  $: discussionId = decodeDiscussionId(context?.[1])
 
   // A new selection remounts Conversation. Only its topic and viewer own the draft.
   const scopeDraft = (topic?: string) => {
     if (draftTopic !== topic) draft = ""
     draftTopic = topic
   }
-  $: scopeDraft(context?.[1])
+  $: scopeDraft(discussionId)
 </script>
 
 {#if hash === "#review" || phase === "denied"}
@@ -267,7 +269,7 @@
             <PublicationStatus manual={item.isManuallyHeld} reason={item.heldReason || "No reason recorded"} />
             <time datetime={item.dateCreated}>{new Date(item.dateCreated).toLocaleString()}</time>
           </div>
-          <h2>{item.topic ? item.topic.title || item.topic.id : "Discussion unavailable"}</h2>
+          <h2>{item.topic ? item.topic.title || item.topic.discussionId : "Discussion unavailable"}</h2>
           <p><strong dir="auto">{item.author?.name || "Unknown author"}</strong>
             {#if item.author} <bdi>@{item.author.id}</bdi>{/if}
           </p>
@@ -309,10 +311,10 @@
     {#if error}<p class="feedback" role="alert">{error}</p>{/if}
     {#if status}<p class="feedback" role="status">{status}</p>{/if}
   {/snippet}
-  {#if context}
+  {#if context && discussionId}
     {#key hash}
       <Conversation {authService} {currentUser} {viewerRevision} {getViewerRevision}
-        bind:draft bind:posting discussionId={context[1]} commentId={context[2]} onAccessLost={clearReview}>
+        bind:draft bind:posting {discussionId} commentId={context[2]} onAccessLost={clearReview}>
         <svelte:fragment slot="navigation">{@render navigation()}</svelte:fragment>
       </Conversation>
     {/key}

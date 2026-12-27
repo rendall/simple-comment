@@ -3,12 +3,25 @@ import { destinations, entryOrigin } from "./api-destinations"
 
 const service = "https://comments.example.org/api"
 const sample = {
-  id: "topic-1",
+  id: "VWvscAzMyN19Hc_H",
+  discussionId: "winter-festival",
   title: "A title",
   isLocked: false,
   dateCreated: "2026-03-19T13:40:00.000Z",
 }
-const page = { items: [sample], hasMore: false }
+const page = {
+  items: [
+    sample,
+    ...["/春/🌷", "/a/b/", "/a%2Fb/", "/a%252Fb/"].map(
+      (discussionId, index) => ({
+        ...sample,
+        id: "Km7pQ2nRx8Ld4s_" + index,
+        discussionId,
+      })
+    ),
+  ],
+  hasMore: false,
+}
 const loadClient = async (setting = service) => {
   jest.replaceProperty(process, "env", {
     ...process.env,
@@ -67,8 +80,11 @@ test("preserves HTTP rejection and never treats malformed data as an empty page"
     {},
     null,
     { ...page, hasMore: true },
-    { ...page, items: [sample, sample] },
-    { ...page, items: [{ ...sample, id: "../other" }] },
+    { ...page, items: [sample, { ...sample, discussionId: "another" }] },
+    { ...page, items: [sample, { ...sample, id: "another" }] },
+    { ...page, items: [{ ...sample, id: "" }] },
+    { ...page, items: [{ ...sample, discussionId: "../other" }] },
+    { ...page, items: [{ ...sample, discussionId: undefined }] },
     { ...page, items: [{ ...sample, dateCreated: "invalid" }] },
     { ...page, items: [{ ...sample, isLocked: "false" }] },
   ]) {
