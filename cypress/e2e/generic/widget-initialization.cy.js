@@ -9,7 +9,8 @@ const topicPath = id => `${api}/topic/${encodeURIComponent(id)}`
 // Serve an ordinary host page only inside Cypress. Observe the first mount
 // without changing the widget or replaying any browser events.
 const visit = (body, head = "", address = "/", title = "Host page") => {
-  const { pathname } = new URL(address, Cypress.config("baseUrl"))
+  // Cypress makes a Node request before the browser can serialize Unicode.
+  const { pathname, href } = new URL(address, Cypress.config("baseUrl"))
   cy.intercept(
     { method: "GET", pathname },
     {
@@ -19,7 +20,7 @@ const visit = (body, head = "", address = "/", title = "Host page") => {
       ${head}</head><body>${body}</body></html>`,
     }
   )
-  cy.visit(address, {
+  cy.visit(href, {
     onBeforeLoad(win) {
       const doc = win.document
       win.events = []
@@ -128,6 +129,7 @@ describe("Production widget initialization", () => {
     it(`loads only the browser pathname for ${address}`, () => {
       const id = new URL(address, Cypress.config("baseUrl")).pathname
       visit(placeholder + entry, "", address, "Another title")
+      cy.location("pathname").should("equal", id)
       expectWidget("#simple-comment", id)
       expectRequests(id)
     })

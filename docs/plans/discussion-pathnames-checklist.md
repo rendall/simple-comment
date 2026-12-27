@@ -136,6 +136,8 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 
 - [x] V02 · Sign-in without a loaded parent leaves the draft ready for explicit submission, even if the parent arrives before authentication completes. The startup session check also preserves typing. The existing session-readiness spec reproduced draft loss on master and passed all three cases on the corrected build. With public discussion reads disabled on disposable Functions and MongoDB, login, registration and guest sign-in each preserved the draft through the 401 and authenticated reload. Each sent zero premature posts and exactly one deliberate post to the permanent root. Both focused component suites passed 64 tests. Independent review found no blockers.
 
+- [x] V03 · Cypress rejected a literal Unicode request before the browser loaded. The visit now uses the browser-serialized URL and independently checks `location.pathname` alongside the existing exact request and rendering assertions. All 35 initialization cases passed on the production build, including `/春/🌷`.
+
 ## Verification record
 
 **Baseline** · The diff from `a20f426` to `6568338` contained only the plan (Markdown and PDF) and checklist. The existing implementation branch stayed separate. A clean master export with Node 24.23.0, Yarn 1.22.22, frozen Vite 6.4.6 and zlib `1.3.2.1-motley-9f9f52c` reproduced all four totals in the table. The budget check exited 0. JS was 207,062 raw and 67,144 gzip, CSS 16,843 and 2,867, deferred Markdown 100,976 and 41,265.
