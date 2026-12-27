@@ -10,7 +10,10 @@ export type TopicQuery = {
   page: number
   limit: number
 }
-export type TopicSummary = Omit<Topic, "dateCreated"> & { dateCreated: string }
+export type TopicSummary = Omit<Topic, "dateCreated"> & {
+  dateCreated: string
+  commentCount: number
+}
 export type TopicPage = { items: TopicSummary[]; hasMore: boolean }
 
 // Keep the existing unqualified GET /topic response. A malformed page
@@ -84,22 +87,73 @@ export const topicPageCursor = (
   )
 }
 
+// Hidden or deleted ancestors can still have published replies. Apply the
+// public visibility rule after walking the entire tree, for every viewer.
+const publishedReplies = {
+  $filter: {
+    input: "$descendants",
+    as: "reply",
+    cond: {
+      $and: [
+        { $eq: [{ $ifNull: ["$$reply.dateDeleted", null] }, null] },
+        { $ne: ["$$reply.isApproved", false] },
+      ],
+    },
+  },
+}
+
+const countComments = async (db: Db, ids: string[]) => {
+  const counts = new Map<string, number>()
+  if (!ids.length) return counts
+
+  const rows = await db
+    .collection("comments")
+    .aggregate<{ id: string; count: number }>(
+      [
+        { $match: { id: { $in: ids } } },
+        {
+          $graphLookup: {
+            from: "comments",
+            startWith: "$id",
+            connectFromField: "id",
+            connectToField: "parentId",
+            as: "descendants",
+          },
+        },
+        { $project: { _id: 0, id: 1, count: { $size: publishedReplies } } },
+      ],
+      { collation: { locale: "simple" } }
+    )
+    .toArray()
+  for (const { id, count } of rows) counts.set(id, count)
+  return counts
+}
+
 export const readTopicPage = async (
   db: Db,
   query: TopicQuery
 ): Promise<TopicPage> => {
   const rows = await topicPageCursor(db, query).toArray()
-  return {
-    items: rows
-      .slice(0, query.limit)
-      .map(({ id, discussionId, title, isLocked, dateCreated }) => ({
+  const page = rows.slice(0, query.limit)
+  const counts = await countComments(
+    db,
+    page.map(row => row.id)
+  )
+  const items = page.map(
+    ({ id, discussionId, title, isLocked, dateCreated }) => {
+      const commentCount = counts.get(id)
+      if (commentCount === undefined)
+        throw new Error("Missing discussion count")
+      return {
         id,
         discussionId,
         title: typeof title === "string" ? title : "",
         // Earlier creation requests stored form values as strings.
         isLocked: isLocked === true || isLocked === "true",
         dateCreated: dateCreated.toISOString(),
-      })),
-    hasMore: rows.length > query.limit,
-  }
+        commentCount,
+      }
+    }
+  )
+  return { items, hasMore: rows.length > query.limit }
 }

@@ -30,12 +30,12 @@ Rendall approved the [plan at 7c11cd1](https://github.com/rendall/simple-comment
 
 **B01–B03, T01–T03.** Requires a favorable M06. Keep the existing read permissions, sort options and all write paths intact.
 
-- [ ] B01 `[database]` **A1, A2** · Apply the verified M02 aggregation to `src/lib/topic-query.ts`. Return only permanent root IDs and totals from the aggregation. Skip author joins. Verify with T01 and T02.
-- [ ] B02 `[api]` **A2, A3** · Add required `commentCount` to `TopicSummary` and merge totals by permanent ID in `readTopicPage`. Preserve row order and `hasMore`. Propagate calculation failures through the existing error path. Verify with T02 and T03.
-- [ ] B03 `[contract]` **A3** · Require an integer with minimum zero on `TopicPage` items in `src/schema/simple-comment-openapi3.json`. Align [API guidance](../API.md#topic) and the [summary example](../topic-browser.md). Verify with T03.
-- [ ] T01 `[backend]` **A1, A4** · Extend `src/tests/backend/topic-browser.test.ts` against MongoDB. Check the next fetch after posting, replying, holding, approving and deleting. A parent with two published replies counts as three, then two if held or deleted. Include missing approval flags, automatic and manual holds, deep replies and empty threads.
-- [ ] T02 `[backend]` **A2, A4** · In the same suite, verify one count aggregation for displayed IDs only, none on empty, invalid or denied requests. Cover all three existing sorts, literal search, case-distinct IDs, pagination and failed aggregation. Confirm `sort=popularity` still returns 400.
-- [ ] T03 `[contract]` **A1, A3** · Check handler output and `src/tests/backend/service-home-contract.test.ts` against the schema and example. Require the same published count across authorized viewers, no private fields, unchanged access restrictions, original unqualified list and single-topic responses.
+- [x] B01 `[database]` **A1, A2** · Apply the verified M02 aggregation to `src/lib/topic-query.ts`. Return only permanent root IDs and totals from the aggregation. Skip author joins. Verify with T01 and T02.
+- [x] B02 `[api]` **A2, A3** · Add required `commentCount` to `TopicSummary` and merge totals by permanent ID in `readTopicPage`. Preserve row order and `hasMore`. Propagate calculation failures through the existing error path. Verify with T02 and T03.
+- [x] B03 `[contract]` **A3** · Require an integer with minimum zero on `TopicPage` items in `src/schema/simple-comment-openapi3.json`. Align [API guidance](../API.md#topic) and the [summary example](../topic-browser.md). Verify with T03.
+- [x] T01 `[backend]` **A1, A4** · Extend `src/tests/backend/topic-browser.test.ts` against MongoDB. Check the next fetch after posting, replying, holding, approving and deleting. A parent with two published replies counts as three, then two if held or deleted. Include missing approval flags, automatic and manual holds, deep replies and empty threads.
+- [x] T02 `[backend]` **A2, A4** · In the same suite, verify one count aggregation for displayed IDs only, none on empty, invalid or denied requests. Cover all three existing sorts, literal search, case-distinct IDs, pagination and failed aggregation. Confirm `sort=popularity` still returns 400.
+- [x] T03 `[contract]` **A1, A3** · Check handler output and `src/tests/backend/service-home-contract.test.ts` against the schema and example. Require the same published count across authorized viewers, no private fields, unchanged access restrictions, original unqualified list and single-topic responses.
 
 ## 4. Show the count in Service Home · behavior
 

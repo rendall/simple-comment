@@ -22,11 +22,16 @@ For example, `GET /topic?view=summary&q=reading&sort=oldest` could return
       "discussionId": "reading-group",
       "title": "Reading group",
       "dateCreated": "2026-03-19T13:40:00.000Z",
-      "isLocked": false
+      "isLocked": false,
+      "commentCount": 12
     }
   ],
   "hasMore": false
 }
 ```
+
+Each summary includes `commentCount`, a nonnegative integer. It counts published comments and replies at every depth. The discussion itself, deleted comments and comments awaiting review contribute nothing. A parent with two published replies counts as three. Hiding or deleting the parent leaves two. Every viewer gets the same count, including moderators.
+
+Counts update on the next list request. Returning to a saved list with the browser’s Back button preserves the previous results.
 
 A missing title is returned as an empty string. `hasMore` indicates that another matching topic exists. Narrow the search when the page limit is reached. The list excludes deleted topics, comments and authors. Open an existing discussion with [the single-topic read](API.md#topic).
