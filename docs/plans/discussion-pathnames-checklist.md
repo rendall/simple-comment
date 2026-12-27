@@ -93,7 +93,7 @@ Goal · Operate on the same thread the widget shows. Items E01–E05 and T11–T
 Goal · Select by browser pathname only when no explicit identifier was supplied. Items F01, T14 and P02. Depends on verified explicit support in slices 2–5.
 
 - [x] F01 `[widget]` **F1** · Replace the full-address slug default in `src/apiClient.ts` (`getDefaultDiscussionId`) and its use in `src/simple-comment.ts` with `window.location.pathname`. Keep title slug generation in Service Home and preserve placement, configuration order and startup. Verify with T14 and P02.
-- [ ] T14 `[browser]` **D1, F1** · Using the existing embed and initialization checks, verify the loaded discussion, including reload, editing and moderation. Test automatic paths, explicit names and explicit paths against the cases below. Verify explicit choices always win.
+- [x] T14 `[browser]` **D1, F1** · Using the existing embed and initialization checks, verify the loaded discussion, including reload, editing and moderation. Test automatic paths, explicit names and explicit paths against the cases below. Verify explicit choices always win.
 - [x] P02 `[performance]` **P1** · Repeat S02 after F01. Record the four actual deltas, requested assets and deferred Markdown behavior. Check for Home code or styling in the widget. Require all four limits and one initial JavaScript request. **Stop for review** above +500 raw **or** +200 gzip initial bytes, even if CI passes. Recheck if the candidate changes.
 
 ### Shared spelling cases for T01, T09, T11 and T14
@@ -113,10 +113,10 @@ Apply each case at the relevant boundary. Compare the selected, stored and copie
 
 Goal · Prove the two previously colliding pages remain independent. Items G01–G04 are consecutive observations in [one walkthrough](https://github.com/rendall/simple-comment/issues/589). Depends on P02. Use the compiled candidate widget and Service Home with the actual API and a disposable database. Mock responses cannot establish these results.
 
-- [ ] G01 `[integration]` **G1** · Use the same standard embed without overrides on `/blog/spring-festival/` and `/blog-spring-festival/` on one site. Confirm each requests its own pathname.
-- [ ] G02 `[integration]` **G1** · Post a distinct comment and reply on each page. Reload both. Each must show exactly its own conversation and correct nesting.
-- [ ] G03 `[integration]` **G1** · Open both in Home. Match each public identifier, comment and reply to the corresponding widget. Fail on any crossed, missing or duplicate thread.
-- [ ] G04 `[integration]` **G1** · Moderate one comment in Home. Reload both widgets and confirm only the intended thread changes. Record the tested revision, environment and result.
+- [x] G01 `[integration]` **G1** · Use the same standard embed without overrides on `/blog/spring-festival/` and `/blog-spring-festival/` on one site. Confirm each requests its own pathname.
+- [x] G02 `[integration]` **G1** · Post a distinct comment and reply on each page. Reload both. Each must show exactly its own conversation and correct nesting.
+- [x] G03 `[integration]` **G1** · Open both in Home. Match each public identifier, comment and reply to the corresponding widget. Fail on any crossed, missing or duplicate thread.
+- [x] G04 `[integration]` **G1** · Moderate one comment in Home. Reload both widgets and confirm only the intended thread changes. Record the tested revision, environment and result.
 
 ## 8. Review, release boundaries and closeout · mechanical
 
@@ -151,3 +151,5 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 **Default and final measurement** · On this revision with the S02 procedure, the initial widget was 223,940 raw (+35) and 69,901 gzip (−110). Combined assets were 324,916 raw (+35) and 111,166 gzip (−110). The budget check exited 0. JS alone was 207,097 raw and 67,034 gzip. CSS and deferred Markdown were unchanged. The production source map contained no Service Home module. On a clean Chrome 151 load with the measured JS, only `simple-comment.js` and `simple-comment-style.css` loaded initially. The first comment triggered `comment-markdown-BjMCf5jK.js`.
 
 **Browser selection** · Chrome exercised the compiled widget with local Netlify Functions and MongoDB. Fifteen exact spellings were distinct. Title, query and fragment changes retained the root. The same explicit name on two hosts reached one service thread. Editing persisted through reload. The Cypress fixtures were updated and statically checked. The browser run used the existing Chromium helpers directly. Integrated moderation is recorded under G04.
+
+**Two-path walkthrough** · At [729bc97](https://github.com/rendall/simple-comment/commit/729bc9799e6c0f8df98ec26b9607070b33d59b8b), Chrome 151 used the same standard embed on both festival pages with local Netlify Functions and disposable MongoDB 7.0.26. Each requested its own pathname and retained only its own comment and nested reply after reload. Service Home opened both matching trees. After the owner unpublished the second page’s comment, a signed-out reload retained its reply and left the first page unchanged. Both the public views and stored threads were checked.
