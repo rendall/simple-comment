@@ -138,6 +138,8 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 
 - [x] V03 · Cypress rejected a literal Unicode request before the browser loaded. The visit now uses the browser-serialized URL and independently checks `location.pathname` alongside the existing exact request and rendering assertions. All 35 initialization cases passed on the production build, including `/春/🌷`.
 
+- [x] V04 · The [maintenance procedure and rollback](discussion-pathnames-maintenance.md) passed on a disposable installation initialized by master. The [staging walkthrough](#isolated-staging-walkthrough) requires verification of both unique indexes before any hosted test write. R03 and R04 remain open.
+
 ## Verification record
 
 **Baseline** · The diff from `a20f426` to `6568338` contained only the plan (Markdown and PDF) and checklist. The existing implementation branch stayed separate. A clean master export with Node 24.23.0, Yarn 1.22.22, frozen Vite 6.4.6 and zlib `1.3.2.1-motley-9f9f52c` reproduced all four totals in the table. The budget check exited 0. JS was 207,062 raw and 67,144 gzip, CSS 16,843 and 2,867, deferred Markdown 100,976 and 41,265.
@@ -165,3 +167,23 @@ Goal · Give the maintainer a verifiable decision and keep live work separate. I
 **Independent review** · Review against `a20f426` covered #583, #584 and #586–589. #585 remains a placeholder. This revision corrects the summary examples and root fixture, preserves existing API base prefixes and adds literal route tests. The follow-up review found no blockers. All 327 related backend tests and the browser selection and two-path walkthroughs passed again. Before any hosted writes in R03, verify that the isolated database has both required unique indexes. Preview builds skip setup.
 
 **R01 local evidence** · With the application at [7bf2daf](https://github.com/rendall/simple-comment/commit/7bf2dafa84177eb052cf1b202fd6d6ad24a126b8) and a fresh `master` at `a20f426`, full local validation passed 8 routing checks, 66 build tests, 10 environment tests, 1,287 backend tests, 401 frontend unit tests and 287 component tests. The production widget matched P02 byte for byte. Running a separate browser build in parallel had caused database timeouts. Running the suites separately passed without changing the test limits. Chrome sessions passed with both `/.netlify/functions` and `/api/v1`. The browser policy checks reported only known gaps with inline styles and avatar data URLs. Independent review confirmed the clarified API references. Record the final local and hosted results against the same commit in the linked PR before completing R01.
+
+## Isolated staging walkthrough
+
+Record the candidate SHA, Git tree, engineering run and PR in the [staging reservation](../DEPLOYMENT.md#promote-a-staging-candidate). Obtain the existing slot owner's release and coordinate any shared configuration changes first. Record the actual Netlify deploy ID, immutable URL, asset/API origins and differences from production. Stop if the build, database or credentials cannot be matched to the isolated candidate. A PR preview is not a staging reservation.
+
+**Before any hosted test write**, including sign-in or loading an auto-creating widget, confirm the Functions database is dedicated to this activity. Run `yarn run setup:database --check` from the reviewed checkout against that same database and retain its redacted result. Require success on all five indexes. In particular, verify unique `comments.id` across all records and unique `comments.discussionId` with `{ discussionId: { $exists: true } }`, both with simple collation. A missing or incompatible index blocks the walkthrough. Do not repair a shared database as part of testing.
+
+1. On a trusted test origin, serve the same standard embed with no discussion override on the three pages below. Confirm the widget requests the staged API. Use distinct fictitious text for each page. Verify the public identifier and permanent root ID in the topic response.
+2. On each page post one comment and reply to it. Verify the POST paths use the root ID and then the comment ID. Reload with a changed title, query and fragment. Expect only that page's two messages, with the reply nested. Sign in to Service Home as the isolated owner or administrator. In Discussions, search for each discussion and use its row’s Manage → Copy identifier. Check the exact value against the table, then open and reopen the conversation.
+3. Unpublish one comment on the second festival page. Check the signed-out views of all three pages. The reply remains visible. The other conversations must be unchanged.
+4. For the last three rows, first GET each exact API suffix directly. A matching missing-topic response verifies transport only. On the isolated installation, visit each page, post a distinct marker, reload and verify three different permanent IDs and three separate markers in the widget and Home. Record outcomes, actual identifiers and maintainer acceptance in the PR. Keep release on hold until the [maintenance procedure](discussion-pathnames-maintenance.md) and release decision are separately authorized.
+
+| Page                     | Public identifier        | Encoded segment after `/topic/` |
+| ------------------------ | ------------------------ | ------------------------------- |
+| `/blog/spring-festival/` | `/blog/spring-festival/` | `%2Fblog%2Fspring-festival%2F`  |
+| `/blog-spring-festival/` | `/blog-spring-festival/` | `%2Fblog-spring-festival%2F`    |
+| `/blog/kevät/`           | `/blog/kev%C3%A4t/`      | `%2Fblog%2Fkev%25C3%25A4t%2F`   |
+| `/a/b/`                  | `/a/b/`                  | `%2Fa%2Fb%2F`                   |
+| `/a%2Fb/`                | `/a%2Fb/`                | `%2Fa%252Fb%2F`                 |
+| `/a%252Fb/`              | `/a%252Fb/`              | `%2Fa%25252Fb%2F`               |
