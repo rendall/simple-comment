@@ -30,15 +30,15 @@ Follow the [plan](change-discussion-identifier.md) in the order below. Use exist
 
 **H01–H05, T08–T11.** Use the outcomes from slice 2. Extend `src/tests/frontend/components/Discussions.test.ts` for T08–T10.
 
-- [ ] H01 `[Home]` **A1** · In `src/entry/Discussions.svelte`, offer **Change discussion identifier** in the existing management panel. Show the title and exact current value. Focus a prefilled field, include the old-page warning and provide **Save** and **Cancel**. Verify with T08.
-- [ ] H02 `[client]` **A1, A2** · Submit through `apiRequest` with the current identifier encoded once as one segment. Use `objToQuery` for the two values from the edit and selected row. Reuse shared validation without trimming or normalizing. Verify with T08.
-- [ ] H03 `[Home]` **A2** · On 204 announce and link the exact saved value. Use `load(query)` once. Preserve confirmation if the row no longer matches or refresh fails. Keep links, copy and **Use on website** in `DiscussionIdentifier.svelte` current. Verify with T09.
-- [ ] H04 `[Home]` **A2** · On 409 preserve the entry, show both identifiers and offer **View discussion** for the destination and **Cancel**. On 404 require a refreshed selection. For uncertain results advise checking Discussions. Use existing error handling for other failures. Never retry automatically. Verify with T10.
-- [ ] H05 `[Home]` **A2** · Prevent duplicate submission. Use the existing viewer and navigation checks to ignore obsolete responses. Preserve access-loss handling. Verify with T10.
-- [ ] T08 `[component]` **A1, A3** · Verify role visibility, warning, focus and no request on cancel, unchanged or invalid input. Inspect the PUT for names and paths with case, spaces, trailing slashes, literal escapes and form delimiters.
-- [ ] T09 `[component]` **A2, A3** · Assert one refresh with the same search, sort and page. Check updated row, link, copy and snippet, filtered-out success and confirmed save followed by failed refresh.
-- [ ] T10 `[component]` **A2, A3** · Exercise conflict navigation, stale selection, network loss, redirects, unexpected responses and double submission. Resolve delayed saves after navigation, viewer change and sign-out. Verify no stale UI or repeat write.
-- [ ] T11 `[browser]` **A1–A3** · Extend `cypress/e2e/generic/discussion-browser.cy.js` for keyboard edit, cancel, save, focus and conflict. Check ordinary Back still restores the list without another fetch.
+- [x] H01 `[Home]` **A1** · In `src/entry/Discussions.svelte`, offer **Change discussion identifier** in the existing management panel. Show the title and exact current value. Focus a prefilled field, include the old-page warning and provide **Save** and **Cancel**. Verify with T08.
+- [x] H02 `[client]` **A1, A2** · Submit through `apiRequest` with the current identifier encoded once as one segment. Use `objToQuery` for the two values from the edit and selected row. Reuse shared validation without trimming or normalizing. Verify with T08.
+- [x] H03 `[Home]` **A2** · On 204 announce and link the exact saved value. Use `load(query)` once. Preserve confirmation if the row no longer matches or refresh fails. Keep links, copy and **Use on website** in `DiscussionIdentifier.svelte` current. Verify with T09.
+- [x] H04 `[Home]` **A2** · On 409 preserve the entry, show both identifiers and offer **View discussion** for the destination and **Cancel**. On 404 require a refreshed selection. For uncertain results advise checking Discussions. Use existing error handling for other failures. Never retry automatically. Verify with T10.
+- [x] H05 `[Home]` **A2** · Prevent duplicate submission. Use the existing viewer and navigation checks to ignore obsolete responses. Preserve access-loss handling. Verify with T10.
+- [x] T08 `[component]` **A1, A3** · Verify role visibility, warning, focus and no request on cancel, unchanged or invalid input. Inspect the PUT for names and paths with case, spaces, trailing slashes, literal escapes and form delimiters.
+- [x] T09 `[component]` **A2, A3** · Assert one refresh with the same search, sort and page. Check updated row, link, copy and snippet, filtered-out success and confirmed save followed by failed refresh.
+- [x] T10 `[component]` **A2, A3** · Exercise conflict navigation, stale selection, network loss, redirects, unexpected responses and double submission. Resolve delayed saves after navigation, viewer change and sign-out. Verify no stale UI or repeat write.
+- [x] T11 `[browser]` **A1–A3** · Extend `cypress/e2e/generic/discussion-browser.cy.js` for keyboard edit, cancel, save, focus and conflict. Check ordinary Back still restores the list without another fetch.
 
 ## 4. Verify and close · mechanical
 

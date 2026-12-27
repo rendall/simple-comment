@@ -506,3 +506,245 @@ test("only the current creation can release its pending controls", async () => {
   expect(screen.queryByLabelText("Discussion title")).toBeNull()
   expect(button("Create discussion")).toBeEnabled()
 })
+
+const changeId = "Change discussion identifier"
+const newLabel = "New discussion identifier"
+const editIdentifier = async () => {
+  await fireEvent.click(
+    await screen.findByRole("button", { name: /Manage Book reviews/ })
+  )
+  await fireEvent.click(button(changeId))
+  return screen.getByLabelText(newLabel)
+}
+const submitIdentifier = async (value: string) => {
+  const input = await editIdentifier()
+  await fireEvent.input(input, { target: { value } })
+  await fireEvent.submit(input.closest("form")!)
+  return input
+}
+
+test.each([2, 3])(
+  "privilege %i can edit without saving invalid, unchanged or cancelled input",
+  async privilege => {
+    open("#discussions", { ...admin, privilege })
+    const input = await editIdentifier()
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue("similar")
+    expect(screen.getByText(/automatic creation/i)).toBeVisible()
+    expect(button("Save")).toBeDisabled()
+    await fireEvent.submit(input.closest("form")!)
+    await fireEvent.input(input, { target: { value: "invalid name" } })
+    await fireEvent.submit(input.closest("form")!)
+    expect(input).toHaveValue("invalid name")
+    expect(screen.getByRole("alert")).toBeVisible()
+    await fireEvent.input(input, { target: { value: "available" } })
+    await fireEvent.click(button("Cancel"))
+    expect(button(changeId)).toHaveFocus()
+    expect(screen.getByLabelText("Discussion identifier")).toHaveValue(
+      "similar"
+    )
+    expect(apiRequest).not.toHaveBeenCalled()
+    expect(list).toHaveBeenCalledOnce()
+  }
+)
+
+const changed = "Discussion identifier changed to"
+test("renames a pathname exactly and refreshes the current page, link, copy and embed", async () => {
+  const original = "/a%2Fb/"
+  const next = "/Events/Spring 2026/+&=%252F/"
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal("navigator", { clipboard: { writeText } })
+  open("#discussions", admin)
+  await screen.findByText("similar")
+  await fireEvent.input(screen.getByRole("searchbox"), {
+    target: { value: "book" },
+  })
+  await fireEvent.click(button("Search"))
+  await fireEvent.change(screen.getByRole("combobox"), {
+    target: { value: "oldest" },
+  })
+  list.mockResolvedValueOnce({
+    ...page,
+    items: [{ ...summary, discussionId: original }],
+  })
+  await fireEvent.click(button("Next"))
+  list.mockResolvedValueOnce({
+    ...page,
+    items: [{ ...summary, discussionId: next }],
+  })
+  vi.mocked(apiRequest).mockResolvedValueOnce(
+    new Response(null, { status: 204 })
+  )
+  await submitIdentifier(next)
+  await screen.findByText(changed, { exact: false })
+  expect(apiRequest).toHaveBeenCalledExactlyOnceWith("/topic/%2Fa%252Fb%2F", {
+    method: "PUT",
+    body:
+      "newDiscussionId=%2FEvents%2FSpring%202026%2F%2B%26%3D%25252F%2F&expectedId=" +
+      summary.id,
+  })
+  expect(list).toHaveBeenCalledTimes(5)
+  expect(list).toHaveBeenLastCalledWith({
+    q: "book",
+    sort: "oldest",
+    page: 2,
+    limit: 25,
+  })
+  expect(screen.getByRole("link", { name: /Book reviews/ })).toHaveAttribute(
+    "href",
+    "#discussions/" + encodeURIComponent(next)
+  )
+  expect(screen.queryByText(original)).toBeNull()
+  await fireEvent.click(button(/Manage Book reviews/))
+  await fireEvent.click(button("Copy identifier"))
+  expect(writeText).toHaveBeenCalledExactlyOnceWith(next)
+  expect(
+    screen.getByText(/window.setSimpleCommentDiscussion/)
+  ).toHaveTextContent(JSON.stringify(next))
+})
+
+test.each([true, false])(
+  "a confirmed rename survives a failed or filtered refresh (failed %s)",
+  async failed => {
+    open("#discussions", admin)
+    await screen.findByText("similar")
+    await fireEvent.input(screen.getByRole("searchbox"), {
+      target: { value: "similar" },
+    })
+    await fireEvent.click(button("Search"))
+    if (failed) list.mockRejectedValueOnce({ status: 503 })
+    else list.mockResolvedValueOnce({ items: [], hasMore: false })
+    vi.mocked(apiRequest).mockResolvedValueOnce(
+      new Response(null, { status: 204 })
+    )
+    await submitIdentifier("moved")
+    const notice = await screen.findByText(changed, { exact: false })
+    expect(notice).toHaveTextContent("moved")
+    expect(screen.getByRole("link", { name: "moved" })).toHaveAttribute(
+      "href",
+      "#discussions/moved"
+    )
+    if (failed) expect(screen.getByRole("alert")).toBeVisible()
+    else expect(screen.getByText(/No discussions match/)).toBeVisible()
+    expect(list).toHaveBeenCalledTimes(3)
+    expect(apiRequest).toHaveBeenCalledOnce()
+  }
+)
+
+test("keeps an occupied destination and offers to view it without retrying", async () => {
+  open("#discussions", admin)
+  vi.mocked(apiRequest).mockResolvedValueOnce(
+    new Response(null, { status: 409 })
+  )
+  const input = await submitIdentifier("/a%252Fb/")
+  expect(input).toHaveValue("/a%252Fb/")
+  expect(input).toHaveFocus()
+  expect(screen.getByRole("alert")).toHaveTextContent("similar")
+  expect(screen.getByRole("alert")).toHaveTextContent("/a%252Fb/")
+  expect(screen.getByRole("link", { name: "View discussion" })).toHaveAttribute(
+    "href",
+    "#discussions/%2Fa%25252Fb%2F"
+  )
+  await fireEvent.click(button("Cancel"))
+  expect(screen.queryByRole("alert")).toBeNull()
+  expect(list).toHaveBeenCalledOnce()
+  expect(apiRequest).toHaveBeenCalledOnce()
+})
+
+test("a stale source must be selected afresh before saving", async () => {
+  open("#discussions", admin)
+  vi.mocked(apiRequest).mockResolvedValueOnce(
+    new Response(null, { status: 404 })
+  )
+  await submitIdentifier("available")
+  expect(screen.getByRole("alert")).toHaveTextContent(/no longer/)
+  expect(screen.queryByRole("button", { name: /Manage/ })).toBeNull()
+  expect(
+    screen.getByRole("region", { name: "Discussion results" })
+  ).toHaveFocus()
+  list.mockResolvedValueOnce(page)
+  await fireEvent.click(button("Refresh discussions"))
+  expect(await screen.findByText("books")).toBeVisible()
+  expect(apiRequest).toHaveBeenCalledOnce()
+})
+
+test.each(["network", "redirect", "unexpected", "server"])(
+  "warns before retry on uncertain rename (%s)",
+  async cause => {
+    open("#discussions", admin)
+    if (cause === "network")
+      vi.mocked(apiRequest).mockRejectedValueOnce(new TypeError("private"))
+    else {
+      const status = cause === "redirect" ? 204 : cause === "server" ? 500 : 200
+      const response = new Response(null, { status })
+      if (cause === "redirect")
+        Object.defineProperty(response, "redirected", { value: true })
+      vi.mocked(apiRequest).mockResolvedValueOnce(response)
+    }
+    await submitIdentifier("available")
+    expect(screen.getByRole("alert")).toHaveTextContent(/Check Discussions/)
+    expect(screen.queryByText(/private/)).toBeNull()
+    expect(list).toHaveBeenCalledOnce()
+    expect(apiRequest).toHaveBeenCalledOnce()
+  }
+)
+
+test.each(["navigation", "viewer", "sign-out"])(
+  "ignores an obsolete rename after %s and submits once",
+  async reason => {
+    let revision = 1
+    const { unmount } = open("#discussions", admin, () => revision)
+    const pending = Promise.withResolvers<Response>()
+    vi.mocked(apiRequest).mockReturnValueOnce(pending.promise)
+    const input = await submitIdentifier("available")
+    expect(input).toBeDisabled()
+    await fireEvent.submit(input.closest("form")!)
+    expect(apiRequest).toHaveBeenCalledOnce()
+    if (reason === "navigation") location.hash = "#help"
+    if (reason === "viewer") revision++
+    if (reason === "sign-out") await unmount()
+    pending.resolve(new Response(null, { status: 204 }))
+    await pending.promise
+    await tick()
+    expect(list).toHaveBeenCalledOnce()
+    expect(screen.queryByText(changed, { exact: false })).toBeNull()
+  }
+)
+
+test.each([401, 403])(
+  "permission loss while renaming clears private results (%i)",
+  async status => {
+    open("#discussions", admin)
+    vi.mocked(apiRequest).mockResolvedValueOnce(new Response(null, { status }))
+    await submitIdentifier("available")
+    expect(screen.getByRole("alert")).toBeVisible()
+    expect(onAccessLost).toHaveBeenCalledOnce()
+    expect(screen.queryByText("similar")).toBeNull()
+  }
+)
+
+test("keeps the active row until the rename response arrives", async () => {
+  open("#discussions", admin)
+  const pending = Promise.withResolvers<Response>()
+  vi.mocked(apiRequest).mockReturnValueOnce(pending.promise)
+  const input = await submitIdentifier("moved")
+  const manage = screen.getAllByRole("button", { name: /^Manage / })
+  for (const toggle of manage) expect(toggle).toBeDisabled()
+  expect(button("Next")).toBeDisabled()
+  expect(screen.getByRole("combobox")).toBeDisabled()
+  expect(button("Search")).toBeDisabled()
+  expect(input).toHaveValue("moved")
+  list.mockResolvedValueOnce({
+    ...page,
+    items: [{ ...summary, discussionId: "moved" }],
+  })
+  pending.resolve(new Response(null, { status: 204 }))
+  expect(await screen.findByText(changed, { exact: false })).toHaveTextContent(
+    "moved"
+  )
+  expect(
+    await screen.findByRole("button", { name: /Manage .*moved/ })
+  ).toBeEnabled()
+  expect(list).toHaveBeenCalledTimes(2)
+  expect(apiRequest).toHaveBeenCalledOnce()
+})
