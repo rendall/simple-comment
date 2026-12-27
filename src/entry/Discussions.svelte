@@ -181,7 +181,10 @@
                   <code>{topic.discussionId}</code>
                 </span>
                 {#if topic.isLocked}<span class="lock">Locked</span>{/if}
-                <time datetime={topic.dateCreated}>{date.format(new Date(topic.dateCreated))}</time>
+                <span class="metadata">
+                  <span class:active={topic.commentCount > 0}>{topic.commentCount} {topic.commentCount === 1 ? "comment" : "comments"}</span>
+                  · <time datetime={topic.dateCreated}>{date.format(new Date(topic.dateCreated))}</time>
+                </span>
               </a>
               {#if canCreate}
                 <button class="manage" aria-expanded={managing === topic.id}
@@ -291,10 +294,11 @@
   li:last-child { border-bottom: 1px solid #d5e5f4; }
   li a { padding: 0.8rem 0.35rem; text-decoration: none; }
   li a:hover strong { text-decoration: underline; }
-  li a span:first-child { flex: 1 1 16rem; min-width: 0; }
+  li a > span:first-child { flex: 1 1 16rem; min-width: 0; }
   code { display: block; font-size: 0.925rem; overflow-wrap: anywhere; white-space: pre-wrap; }
-  code, time, small { color: #4a637c; }
-  time { font-size: 0.95rem; }
+  code, .metadata, small { color: #4a637c; }
+  .metadata { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .metadata .active { font-weight: 600; color: #184a80; }
   .lock { background: #edf6ff; padding: 0.1rem 0.5rem; color: #184a80; border-radius: 0.3rem; font-size: 0.9rem; }
   nav { margin-top: 1rem; justify-content: space-between; }
   [role="alert"] { color: #983d2c; }

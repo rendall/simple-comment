@@ -7,6 +7,7 @@ const sample = {
   discussionId: "winter-festival",
   title: "A title",
   isLocked: false,
+  commentCount: 0,
   dateCreated: "2026-03-19T13:40:00.000Z",
 }
 const page = {
@@ -17,6 +18,7 @@ const page = {
         ...sample,
         id: "Km7pQ2nRx8Ld4s_" + index,
         discussionId,
+        commentCount: index + 1,
       })
     ),
   ],
@@ -85,6 +87,10 @@ test("preserves HTTP rejection and never treats malformed data as an empty page"
     { ...page, items: [{ ...sample, id: "" }] },
     { ...page, items: [{ ...sample, discussionId: "../other" }] },
     { ...page, items: [{ ...sample, discussionId: undefined }] },
+    ...[undefined, null, -1, 0.5, "12"].map(commentCount => ({
+      ...page,
+      items: [{ ...sample, commentCount }],
+    })),
     { ...page, items: [{ ...sample, dateCreated: "invalid" }] },
     { ...page, items: [{ ...sample, isLocked: "false" }] },
   ]) {

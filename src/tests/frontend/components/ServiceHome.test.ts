@@ -674,6 +674,7 @@ test("moderator browsing has no create entry and cleanup discards a late respons
           id: "previous",
           discussionId: "old",
           title: "Previous title",
+          commentCount: 7,
           isLocked: false,
           dateCreated: new Date().toISOString(),
         },

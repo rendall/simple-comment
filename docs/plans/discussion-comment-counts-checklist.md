@@ -41,12 +41,12 @@ Rendall approved the [plan at 7c11cd1](https://github.com/rendall/simple-comment
 
 **H01–H02, T04–T07.** Use slice 3’s verified summary. Preserve the existing list lifecycle.
 
-- [ ] H01 `[client]` **A3** · Validate the required count in `validSummary` in `src/entry/topic-browser.ts`. Reject malformed pages through `getTopicPage`. Verify with T04.
-- [ ] H02 `[home]` **A3** · Render the count beside the creation date in `src/entry/Discussions.svelte`. Keep the title, identifier, lock indicator, menu and default **Newest created** order. Retain the last fetched counts on ordinary Back navigation. Verify with T05 and T07.
-- [ ] T04 `[client]` **A3, A4** · In `src/tests/frontend/topic-browser.test.ts`, accept zero and positive integers. Reject missing, negative, fractional, null and string values. Check one summary request per fetch.
-- [ ] T05 `[component]` **A3, A4** · In `src/tests/frontend/components/Discussions.test.ts`, verify **0 comments**, **1 comment**, **2 comments**, row actions, refreshed counts and retry after errors without showing false zeros.
-- [ ] T06 `[component]` **A3, A4** · Give the late summary response in `src/tests/frontend/components/ServiceHome.test.ts` a valid count. Confirm signing out still prevents previous results from appearing.
-- [ ] T07 `[browser]` **A3, A4** · Extend `cypress/e2e/generic/discussion-browser.cy.js`. At 375 px and desktop width, check readable rows without horizontal overflow, keyboard navigation, focus and scroll restoration. Preserve search, sort and page on Back without another summary request.
+- [x] H01 `[client]` **A3** · Validate the required count in `validSummary` in `src/entry/topic-browser.ts`. Reject malformed pages through `getTopicPage`. Verify with T04.
+- [x] H02 `[home]` **A3** · Render the count beside the creation date in `src/entry/Discussions.svelte`. Keep the title, identifier, lock indicator, menu and default **Newest created** order. Retain the last fetched counts on ordinary Back navigation. Verify with T05 and T07.
+- [x] T04 `[client]` **A3, A4** · In `src/tests/frontend/topic-browser.test.ts`, accept zero and positive integers. Reject missing, negative, fractional, null and string values. Check one summary request per fetch.
+- [x] T05 `[component]` **A3, A4** · In `src/tests/frontend/components/Discussions.test.ts`, verify **0 comments**, **1 comment**, **2 comments**, row actions, refreshed counts and retry after errors without showing false zeros.
+- [x] T06 `[component]` **A3, A4** · Give the late summary response in `src/tests/frontend/components/ServiceHome.test.ts` a valid count. Confirm signing out still prevents previous results from appearing.
+- [x] T07 `[browser]` **A3, A4** · Extend `cypress/e2e/generic/discussion-browser.cy.js`. At 375 px and desktop width, check readable rows without horizontal overflow, keyboard navigation, focus and scroll restoration. Preserve search, sort and page on Back without another summary request.
 
 ## 5. Verify and close · mechanical
 
