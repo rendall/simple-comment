@@ -14,11 +14,17 @@ The new discussion opens with **Copy identifier** and **Use on website**. You ca
 
 ## Connect the webpage
 
-Open **Connect your website**, select the prepared discussion and copy the embed HTML. The standard embed uses the page path to choose a discussion. Page paths start with `/` and exclude the query and fragment. Pages on different sites with the same path can open the same discussion on this service.
+In **Connect your website**, enter your webpage address. If you’re preparing the page, choose **I haven’t published the page yet**. For a published page, follow the questions about what you see. If the correct conversation already appears, leave the code in place.
+
+If you have no address yet, select **I don’t have an address yet**. Choose or prepare your discussion and copy the HTML. **Enter an address** keeps that choice for your first check.
+
+The standard embed uses the page path to choose a discussion. Page paths start with `/` and exclude the query and fragment. Pages on different sites with the same path can open the same discussion on this service.
 
 If you’re unsure what to enter, paste the webpage address into **Connect your website**. Whether the address ends in `/blog/kevät/` or `/blog/kev%C3%A4t/`, Connect suggests `/blog/kevät/`. Typing `/blog/kev%C3%A4t/` directly into **Discussion identifier** chooses a different discussion.
 
-If a discussion already uses this path, check its title and choose **Use this discussion** to keep the conversation together. To start a separate conversation, choose **Create a new discussion** and enter a title. Connect suggests a new name and includes it in your code. **Discussion selected** shows which conversation the code will open. You can change your choice before copying the code.
+If a discussion already uses this path, the standard code opens it automatically. Check its title before copying. To choose another conversation, open **I want a different discussion**. If the path is free, open **Choose or prepare a discussion**. You can choose a saved discussion or create one. A new discussion on an occupied path needs a different name. Connect suggests one from your title.
+
+**Discussion selected** shows which conversation the code will open. Choosing a discussion changes the instructions in Connect. You still need to put the code on your page. If Connect can’t confirm your selection later, retry the check or choose another discussion. **Use the page address instead** returns to the standard behavior.
 
 For a name or a different path, the code includes a second module script. If you already have the standard embed, copy this module from **Use on website** and place it immediately after the standard module script. Replace any previous selection. For example, this opens `kevät-juhla` on any page using the same service.
 

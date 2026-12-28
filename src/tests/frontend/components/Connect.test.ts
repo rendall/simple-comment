@@ -35,6 +35,21 @@ const check = async (url = address) => {
   await input("Webpage address", url)
   await click("Continue")
 }
+const question = "Do you see Simple Comment on your webpage?"
+const visible = "Yes, I see it"
+const absent = "No, I don’t"
+const planned = "I haven’t published the page yet"
+
+const openOptions = async () =>
+  fireEvent.click(
+    await screen.findByText(
+      /^(Choose or prepare a discussion|I want a different discussion)$/
+    )
+  )
+const plan = async (url = address) => {
+  await check(url)
+  await click(planned)
+}
 const miss = () =>
   request.mockResolvedValueOnce(
     new Response(`Topic '${path}' not found`, { status: 404 })
@@ -104,6 +119,8 @@ test("checks just the origin and path on Continue, then suggests a title and pre
   expect(website).not.toHaveBeenCalled()
   miss()
   await click("Continue")
+  await click(planned)
+  await openOptions()
   await screen.findByText("Prepare discussion now")
   expect(request).toHaveBeenCalledTimes(1)
   expect(website).toHaveBeenCalledTimes(1)
@@ -169,7 +186,8 @@ test.each([
     request.mockResolvedValueOnce(
       new Response("Topic '/kevät/' not found", { status: 404 })
     )
-    await check("https://example.org/kevät/")
+    await plan("https://example.org/kevät/")
+    await openOptions()
     await screen.findByText("Prepare discussion now")
     expect(request.mock.calls[0][0]).toBe(
       "/.netlify/functions/topic/%2Fkev%C3%A4t%2F"
@@ -218,7 +236,7 @@ test("shows published replies only and uses the standard embed for a path match"
       ],
     })
   )
-  await check()
+  await plan()
   await screen.findByText("Spring Festival")
   expect(screen.getByText("2 published comments")).toBeVisible()
   expect(embed()).not.toContain("setSimpleCommentDiscussion")
@@ -267,6 +285,7 @@ test.each([
     view()
     request.mockResolvedValueOnce(Response.json(body, { status }))
     await check()
+    if (status !== 403) await click(planned)
     await screen.findByText("Try again")
     expect(screen.queryByText("Prepare discussion now")).toBeNull()
     expect(screen.queryByText(/secret|denied/)).toBeNull()
@@ -287,7 +306,7 @@ test("ignores an earlier check when the owner changes pages", async () => {
   request.mockResolvedValueOnce(
     Response.json({ ...topic, title: "New page", discussionId: "/" })
   )
-  await check("https://blog.example.org")
+  await plan("https://blog.example.org")
   await screen.findByText("New page")
   respond(Response.json(topic))
   await waitFor(() => expect(screen.getByText("New page")).toBeVisible())
@@ -316,7 +335,8 @@ test("copies a serialized origin while allowing commas in a path and query", () 
 test("revoked search access clears the former selection during re-verification", async () => {
   view()
   request.mockResolvedValueOnce(Response.json(topic))
-  await check()
+  await plan()
+  await openOptions()
   await screen.findByText("Spring Festival")
   request.mockResolvedValueOnce(new Response("", { status: 403 }))
   await click("Browse discussions")
@@ -327,18 +347,23 @@ test("revoked search access clears the former selection during re-verification",
   expect(screen.queryByText("Cancel")).toBeNull()
 })
 
-test("confirming the page match makes the choice visible and keeps standard code", async () => {
+test("a path match needs no confirmation and can be reselected from the list without changing the code", async () => {
   view()
   request.mockResolvedValueOnce(Response.json(topic))
-  await check()
+  await plan()
+  await openOptions()
   await screen.findByText("Spring Festival")
   const standard = embed()
   expect(screen.queryByText("Discussion selected")).toBeNull()
-  await click("Use this discussion")
+  expect(screen.queryByText("Use this discussion")).toBeNull()
+  expect(screen.getByText(/standard code will open/)).toBeVisible()
+  request.mockResolvedValueOnce(Response.json({ items: [], hasMore: false }))
+  await click("Browse discussions")
+  await fireEvent.click(await screen.findByText("Spring Festival"))
   expect(screen.getByText("Discussion selected")).toBeVisible()
-  expect(screen.getByText(/Add the code in step 2/)).toBeVisible()
+  expect(screen.getByText(/Your webpage only changes/)).toBeVisible()
   expect(
-    screen.getByRole("heading", { name: /Choose the conversation/ })
+    screen.getByRole("heading", { name: /Add Simple Comment/ })
   ).toHaveFocus()
   expect(screen.queryByText("Use this discussion")).toBeNull()
   expect(screen.queryByText("Use standard embed")).toBeNull()
@@ -346,7 +371,7 @@ test("confirming the page match makes the choice visible and keeps standard code
   await click("Create a new discussion")
   await click("Cancel")
   expect(screen.getByText("Discussion selected")).toBeVisible()
-  expect(request).toHaveBeenCalledTimes(1)
+  expect(request).toHaveBeenCalledTimes(2)
   await click("Change webpage")
   expect(screen.queryByText("Discussion selected")).toBeNull()
 })
@@ -365,7 +390,8 @@ test("keeps a page match and a different selection in reach without duplicating 
       Response.json({ items: newer, hasMore: true })
     )
   request.mockResolvedValueOnce(Response.json(match))
-  await check("https://example.org/kevät/")
+  await plan("https://example.org/kevät/")
+  await openOptions()
   await screen.findByText("Kevät")
   firstPage()
   await click("Browse discussions")
@@ -408,7 +434,8 @@ test("keeps a page match and a different selection in reach without duplicating 
 test("offers the existing conversation and prevents a known duplicate even with a new title", async () => {
   view()
   request.mockResolvedValueOnce(Response.json(topic))
-  await check()
+  await plan()
+  await openOptions()
   await screen.findByText("Spring Festival")
   await click("Create a new discussion")
   expect(screen.getByText("Spring Festival")).toBeVisible()
@@ -428,7 +455,8 @@ test("offers the existing conversation and prevents a known duplicate even with 
 test("a late conflict offers the saved title, keeps the draft and remembers the match after cancel", async () => {
   view()
   miss()
-  await check()
+  await plan()
+  await openOptions()
   await fireEvent.click(await screen.findByText("Prepare discussion now"))
   await input("Discussion title", "Unsaved title")
   request.mockResolvedValueOnce(new Response("", { status: 409 }))
@@ -447,6 +475,7 @@ test("a late conflict offers the saved title, keeps the draft and remembers the 
   expect(screen.queryByText("Discussion selected")).toBeNull()
   expect(screen.getByText("1 published comment")).toBeVisible()
   request.mockResolvedValueOnce(Response.json({ items: [], hasMore: false }))
+  await openOptions()
   await click("Browse discussions")
   await fireEvent.click(await screen.findByText("Spring Festival"))
   expect(screen.getByText("Discussion selected")).toBeVisible()
@@ -456,7 +485,8 @@ test("a late conflict offers the saved title, keeps the draft and remembers the 
 test("a conflicting custom name selects the saved discussion only on request", async () => {
   view()
   miss()
-  await check()
+  await plan()
+  await openOptions()
   await fireEvent.click(await screen.findByText("Prepare discussion now"))
   await input("Discussion identifier", "kevät")
   request.mockResolvedValueOnce(new Response("", { status: 409 }))
@@ -481,7 +511,8 @@ test.each([403, 503])(
   async status => {
     view()
     miss()
-    await check()
+    await plan()
+    await openOptions()
     await fireEvent.click(await screen.findByText("Prepare discussion now"))
     request.mockResolvedValueOnce(new Response("", { status: 409 }))
     request.mockResolvedValueOnce(
@@ -517,13 +548,13 @@ test.each([403, 503])(
 test("recognizes an untitled discussion but never offers a deleted one", async () => {
   view()
   request.mockResolvedValueOnce(Response.json({ ...topic, title: null }))
-  await check()
+  await plan()
   await screen.findByText("Untitled discussion")
   await click("Change webpage")
   request.mockResolvedValueOnce(
     Response.json({ ...topic, dateDeleted: "2026-03-21" })
   )
-  await check()
+  await plan()
   await screen.findByText("Try again")
   expect(screen.queryByText("Open discussion")).toBeNull()
 })
@@ -531,8 +562,9 @@ test("recognizes an untitled discussion but never offers a deleted one", async (
 test("private page details stay out of HTML and the standard code can be copied in pieces", async () => {
   view()
   miss()
-  await check()
-  await fireEvent.click(await screen.findByText("Copy one piece at a time"))
+  await plan()
+  await fireEvent.click(await screen.findByText("Where do I put this code?"))
+  await fireEvent.click(screen.getByText("Copy one piece at a time"))
   for (const [index, label] of [
     "Stylesheet",
     "Comment section",
@@ -552,7 +584,7 @@ test("confirms trust by the address while the discussion is still loading", asyn
   let respond!: (r: Response) => void
   request.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
   website.mockResolvedValueOnce(Response.json({ allowed: true }))
-  await check("https://täst.de:8443/blog/spring-festival/?private=email#secret")
+  await plan("https://täst.de:8443/blog/spring-festival/?private=email#secret")
   await screen.findByText("Domain recognized")
   expect(website.mock.calls[0][1]?.body).toBe("https://xn--tst-qla.de:8443")
   expect(screen.getByText(/Looking for a discussion/)).toBeVisible()
@@ -566,7 +598,8 @@ test("confirms trust by the address while the discussion is still loading", asyn
 test("rechecks just website access and keeps the selected discussion and embed", async () => {
   view()
   miss()
-  await check()
+  await plan()
+  await openOptions()
   await screen.findByText(unlisted)
   request.mockResolvedValueOnce(
     Response.json({
@@ -599,7 +632,7 @@ test.each([
     view()
     website.mockResolvedValueOnce(Response.json(body, { status }))
     request.mockResolvedValueOnce(Response.json(topic))
-    await check()
+    await plan()
     await screen.findByText("We couldn’t check website access.")
     expect(screen.queryByText(unlisted)).toBeNull()
     expect(screen.queryByText(/internal details/)).toBeNull()
@@ -617,14 +650,16 @@ test("a slow access check cannot block preparation or mark the next page as allo
   let respond!: (r: Response) => void
   website.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
   miss()
-  await check()
+  await plan()
+  await openOptions()
   await screen.findByText("Checking website access…")
   await fireEvent.click(await screen.findByText("Prepare discussion now"))
   expect(screen.getByLabelText("Discussion identifier")).toHaveValue(path)
   await click("Change webpage")
   expect(website.mock.calls[0][1]?.signal?.aborted).toBe(true)
   miss()
-  await check("https://new.example.org" + path)
+  await plan("https://new.example.org" + path)
+  await openOptions()
   await screen.findByText(unlisted)
   respond(Response.json({ allowed: true }))
   await fireEvent.click(await screen.findByText("Prepare discussion now"))
@@ -730,7 +765,7 @@ test.each([
     vi.stubEnv("SITE_NAME", name)
     view(api)
     miss()
-    await check()
+    await plan()
     await screen.findByText("Prepare discussion now")
     expect(screen.queryByText("Netlify environment variables")).toBeNull()
     expect(screen.getByText(/Project configuration/)).toBeInTheDocument()
@@ -744,7 +779,7 @@ test("describes the preview’s own website settings without guessing the produc
   )
   view()
   miss()
-  await check()
+  await plan()
   await screen.findByText(unlisted)
   await showSetup()
   expect(
@@ -774,4 +809,335 @@ test("selects just the website origin for manual copying when clipboard access f
   expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe(
     "https://blog.example.org"
   )
+})
+
+test("the owner sees one question, then a fresh read finds the discussion started by a visit", async () => {
+  view()
+  website.mockResolvedValueOnce(Response.json({ allowed: true }))
+  miss()
+  await check()
+  expect(await screen.findByText(question)).toBeVisible()
+  expect(screen.getByText("Domain recognized")).toBeVisible()
+  expect(screen.getByText("Visit webpage")).toHaveAttribute("href", address)
+  expect(screen.queryByText("Prepare discussion now")).toBeNull()
+  expect(screen.queryByText("Browse discussions")).toBeNull()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  expect(screen.queryByText("Open discussion")).toBeNull()
+  request.mockResolvedValueOnce(Response.json(topic))
+  await click(visible)
+  expect(await screen.findByText("Spring Festival")).toBeVisible()
+  expect(screen.getByText("0 published comments")).toBeVisible()
+  expect(screen.getByText("Open discussion")).toHaveAttribute(
+    "href",
+    "#discussions/" + encodeURIComponent(path)
+  )
+  expect(screen.getByRole("link", { name: "Done" })).toHaveAttribute(
+    "href",
+    "#home"
+  )
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  expect(request.mock.calls.map(([url]) => url)).toEqual(
+    Array(2).fill("/.netlify/functions/topic/" + encodeURIComponent(path))
+  )
+  expect(website).toHaveBeenCalledOnce()
+  expect(request.mock.calls.every(([, options]) => !options?.body)).toBe(true)
+})
+
+test("a planned page can use automatic creation and finish verification without starting over", async () => {
+  view()
+  website.mockResolvedValueOnce(Response.json({ allowed: true }))
+  miss()
+  await plan()
+  expect(await screen.findByText(/first visit can start/)).toBeVisible()
+  expect(
+    screen.getByRole("heading", { name: /Add Simple Comment/ })
+  ).toHaveFocus()
+  expect(screen.getByText("Prepare discussion now")).not.toBeVisible()
+  expect(screen.getByText("Copy embed HTML")).toBeVisible()
+  expect(embed()).not.toContain("setSimpleCommentDiscussion")
+  await fireEvent.click(screen.getByText("I’m using a website template"))
+  expect(screen.getByText(/Add the code once/)).toBeVisible()
+  expect(screen.queryByText("TOPIC_CREATION_ALLOWED_PAGES")).toBeNull()
+  await fireEvent.click(screen.getByText("First visits and sign-in settings"))
+  expect(await screen.findByText("TOPIC_CREATION_ALLOWED_PAGES")).toBeVisible()
+  expect(request).toHaveBeenCalledOnce()
+  request.mockResolvedValueOnce(Response.json({ ...topic, replies: [{}] }))
+  await click("I see Simple Comment now")
+  expect(await screen.findByText("1 published comment")).toBeVisible()
+  expect(screen.getByText(/private window/)).toBeVisible()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  expect(request).toHaveBeenCalledTimes(2)
+  expect(website).toHaveBeenCalledOnce()
+})
+
+test("a missing section and no prior installation lead to code, a failed installation to help", async () => {
+  view()
+  request.mockResolvedValueOnce(Response.json(topic))
+  await check()
+  expect(screen.queryByText("Spring Festival")).toBeNull()
+  await click(absent)
+  expect(screen.getByText(/Have you already added/)).toHaveFocus()
+  expect(screen.queryByText("Copy embed HTML")).toBeNull()
+  await click("Back")
+  expect(screen.getByText(question)).toHaveFocus()
+  await click(absent)
+  await click("No, I need the code")
+  expect(screen.getByText("Spring Festival")).toBeVisible()
+  expect(embed()).not.toContain("setSimpleCommentDiscussion")
+  await click("It’s missing")
+  expect(screen.getByText("Nothing at all")).toBeVisible()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  await click("Back")
+  await click("Yes, I’ve added it")
+  await fireEvent.click(screen.getByText("An error message"))
+  expect(screen.getByText(/If the message mentions/)).toBeVisible()
+  expect(request).toHaveBeenCalledOnce()
+  await click("Check the code")
+  expect(screen.getByText(/Replace only/)).toBeVisible()
+  await fireEvent.click(screen.getByText("How do I update the existing code?"))
+  expect(screen.getByText(/Remove the old selection/)).toBeVisible()
+})
+
+test("unsure owners can identify the widget and check a template before adding code", async () => {
+  view()
+  miss()
+  await check()
+  await fireEvent.click(screen.getByText("What should I look for?"))
+  expect(screen.getByText("Your comment")).toBeVisible()
+  await click(absent)
+  await click("I’m not sure")
+  expect(screen.getByText("simple-comment.js")).toBeVisible()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  await click("I found the code")
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  for (const symptom of [
+    "Nothing at all",
+    "A loading message",
+    "An error message",
+    "Something else",
+  ])
+    expect(screen.getByText(symptom)).toBeVisible()
+  request.mockResolvedValueOnce(Response.json(topic))
+  await click("I see Simple Comment now")
+  expect(await screen.findByText("Spring Festival")).toBeVisible()
+  expect(screen.getByText(/Give your website access/)).toBeVisible()
+  expect(screen.queryByText(/leave a test comment/)).toBeNull()
+})
+
+test("a visible widget with no match can be investigated without overwriting an installation", async () => {
+  view()
+  miss()
+  await check()
+  miss()
+  await click(visible)
+  expect(
+    await screen.findByText(/We couldn’t find a discussion for/)
+  ).toBeVisible()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  expect(screen.getByText("Check the webpage address")).toBeVisible()
+  expect(
+    screen.getByText("Check which comment service the page uses")
+  ).toBeVisible()
+  request.mockResolvedValueOnce(Response.json({ items: [], hasMore: false }))
+  await click("Browse discussions")
+  await screen.findByText("No discussions found.")
+  await click("Cancel")
+  expect(screen.getByText("Let’s find your discussion")).toHaveFocus()
+  request.mockResolvedValueOnce(Response.json(topic))
+  await click("Try again")
+  expect(await screen.findByText("Spring Festival")).toBeVisible()
+  expect(request).toHaveBeenCalledTimes(4)
+  expect(request.mock.calls.every(([, options]) => !options?.body)).toBe(true)
+})
+
+test("the owner can correct a mismatch and verify an explicit selection independently of the page path", async () => {
+  view()
+  const other = { ...topic, discussionId: "kevät", title: "Other discussion" }
+  request.mockResolvedValueOnce(Response.json(topic))
+  await check()
+  request.mockResolvedValueOnce(Response.json(topic))
+  await click(visible)
+  await screen.findByText("Spring Festival")
+  await click("This isn’t the right discussion")
+  request.mockResolvedValueOnce(
+    Response.json({ items: [other], hasMore: false })
+  )
+  await click("Browse discussions")
+  await fireEvent.click(await screen.findByText(other.title))
+  expect(embed()).toContain(selectionModule(other.discussionId))
+  expect(screen.getByText(/Replace only/)).toBeVisible()
+  request.mockResolvedValueOnce(
+    new Response("internal details", { status: 503 })
+  )
+  await click("I see Simple Comment now")
+  expect(await screen.findByText(/didn’t give us a clear answer/)).toBeVisible()
+  expect(
+    screen.queryByText(
+      /internal details|couldn’t find a discussion|Spring Festival/
+    )
+  ).toBeNull()
+  request.mockResolvedValueOnce(
+    new Response("Topic 'kevät' not found", { status: 404 })
+  )
+  await click("Try again")
+  expect(
+    await screen.findByText(/We couldn’t find a discussion for/)
+  ).toHaveTextContent(other.discussionId)
+  request.mockResolvedValueOnce(Response.json({ ...other, replies: [{}] }))
+  await click("Try again")
+  expect(await screen.findByText(other.title)).toBeVisible()
+  expect(screen.getByText("1 published comment")).toBeVisible()
+  expect(screen.queryByText("Spring Festival")).toBeNull()
+  expect(request.mock.calls.slice(-3).map(([url]) => url)).toEqual(
+    Array(3).fill("/.netlify/functions/topic/kev%C3%A4t")
+  )
+})
+
+test("a fresh visit supersedes the initial lookup, even when its response arrives last", async () => {
+  view()
+  let respond!: (r: Response) => void
+  request.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
+  await check()
+  request.mockResolvedValueOnce(Response.json(topic))
+  await click(visible)
+  expect(request.mock.calls[0][1]?.signal?.aborted).toBe(true)
+  respond(new Response("late denial", { status: 403 }))
+  await screen.findByText("Spring Festival")
+  await click("This isn’t the right discussion")
+  expect(lost).not.toHaveBeenCalled()
+  expect(
+    screen.getByRole("button", { name: "Browse discussions" })
+  ).toBeVisible()
+})
+
+test("changing the address during verification cancels it and clears any prior match", async () => {
+  view()
+  request.mockResolvedValueOnce(Response.json(topic))
+  await check()
+  let respond!: (r: Response) => void
+  request.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
+  await click(visible)
+  await screen.findByText("Checking for your discussion…")
+  await click("Change webpage")
+  expect(request.mock.calls[1][1]?.signal?.aborted).toBe(true)
+  expect(screen.getByLabelText("Webpage address")).toHaveFocus()
+  miss()
+  await check("https://new.example.org" + path)
+  respond(Response.json(topic))
+  await click(planned)
+  expect(await screen.findByText(/first visit can start/)).toBeVisible()
+  expect(screen.queryByText("Spring Festival")).toBeNull()
+})
+
+test.each([401, 403])(
+  "a denied verification (%s) clears prior results before rechecking privileges",
+  async status => {
+    view()
+    request.mockResolvedValueOnce(Response.json(topic))
+    await plan()
+    await screen.findByText("Spring Festival")
+    request.mockResolvedValueOnce(new Response("denied", { status }))
+    await click("I see Simple Comment now")
+    await waitFor(() => expect(lost).toHaveBeenCalledOnce())
+    expect(
+      screen.queryByText(/denied|Spring Festival|Open discussion/)
+    ).toBeNull()
+    expect(screen.queryByText("Done")).toBeNull()
+  }
+)
+
+test("the first address keeps a manually chosen discussion, a change of address starts fresh", async () => {
+  view()
+  const other = { ...topic, title: "Shared comments", discussionId: "shared" }
+  await click("I don’t have an address yet")
+  request.mockResolvedValueOnce(
+    Response.json({ items: [other], hasMore: false })
+  )
+  await click("Use an existing discussion")
+  await fireEvent.click(await screen.findByText(other.title))
+  expect(embed()).toContain(selectionModule("shared"))
+  await click("Enter an address")
+  expect(screen.getByText(other.title)).toBeVisible()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  let respond!: (r: Response) => void
+  request.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
+  await check()
+  request.mockResolvedValueOnce(Response.json(other))
+  await click(visible)
+  await screen.findByText("Open discussion")
+  expect(request.mock.calls[2][0]).toBe("/.netlify/functions/topic/shared")
+  expect(request.mock.calls[1][1]?.signal?.aborted).toBe(true)
+  respond(Response.json(topic))
+  await click("Change my answer")
+  await click(planned)
+  expect(screen.getByText(other.title)).toBeVisible()
+  expect(embed()).toContain(selectionModule("shared"))
+  await click("Change webpage")
+  expect(screen.queryByText(other.title)).toBeNull()
+  miss()
+  await plan("https://new.example.org" + path)
+  expect(await screen.findByText(/first visit can start/)).toBeVisible()
+  expect(embed()).not.toContain("setSimpleCommentDiscussion")
+})
+
+test("a missing explicit choice never silently falls back to another path match", async () => {
+  view()
+  const other = { ...topic, title: "Shared comments", discussionId: "shared" }
+  request.mockResolvedValueOnce(Response.json(topic))
+  await plan()
+  await openOptions()
+  request.mockResolvedValueOnce(
+    Response.json({ items: [other], hasMore: false })
+  )
+  await click("Browse discussions")
+  await fireEvent.click(await screen.findByText(other.title))
+  request.mockResolvedValueOnce(
+    new Response("Topic 'shared' not found", { status: 404 })
+  )
+  await click("I see Simple Comment now")
+  await screen.findByText(/We couldn’t find a discussion for/)
+  expect(screen.queryByText("Check the code")).toBeNull()
+  await click("Change my answer")
+  request.mockResolvedValueOnce(new Response("down", { status: 503 }))
+  await click(visible)
+  await screen.findByText(/clear answer/)
+  expect(request.mock.calls[3][0]).toBe("/.netlify/functions/topic/shared")
+  await click("Change my answer")
+  await click(planned)
+  expect(screen.queryByText(other.title)).toBeNull()
+  expect(screen.queryByText(topic.title)).toBeNull()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  await click("Use the page address instead")
+  expect(screen.getByText(topic.title)).toBeVisible()
+  expect(embed()).not.toContain("setSimpleCommentDiscussion")
+})
+
+test("troubleshooting points to the host of the widget when the API is separate", async () => {
+  view("https://api.example.org/.netlify/functions")
+  miss()
+  await check()
+  await click(absent)
+  await click("Yes, I’ve added it")
+  await fireEvent.click(
+    screen.getByText("Check which comment service the page uses")
+  )
+  const host = screen.getByText("https://garden.netlify.app/")
+  expect(host).toBeVisible()
+  await click("Check the code")
+  expect(embed()).toContain("https://garden.netlify.app/js/simple-comment.js")
+})
+
+test("a delayed verification respects focus moved to another control", async () => {
+  view()
+  miss()
+  await check()
+  let respond!: (r: Response) => void
+  request.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
+  await click(visible)
+  await screen.findByText("Checking for your discussion…")
+  const change = screen.getByRole("button", { name: "Change webpage" })
+  change.focus()
+  respond(Response.json(topic))
+  await screen.findByText("Spring Festival")
+  expect(change).toHaveFocus()
 })

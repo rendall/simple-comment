@@ -5,6 +5,7 @@
   export let installation: Installation
   export let selection: string | undefined = undefined
   export let shortcut = false
+  export let updating = false
 
   let preview = false
   $: parts = embedParts(installation.assets, selection)
@@ -20,42 +21,52 @@
   {/if}
 {/if}
 {#if installation.assets && (!installation.temporary || preview)}
-  {#if !shortcut}
-    {#if selection}
-      <p>Put the stylesheet in <code>&lt;head&gt;</code>, the <code>&lt;div&gt;</code> where you want comments
-        and both scripts after it, together in the order shown.</p>
-      <p>The extra script opens <bdi>{selection}</bdi> on every page that uses this code.
-      Keep it out of a shared template unless you want one conversation across all those pages.</p>
-    {:else}
-      <p>Use this once in your page or template. Put the stylesheet in <code>&lt;head&gt;</code>,
-        the <code>&lt;div&gt;</code> where you want comments and the script after it.</p>
-    {/if}
+  {#if !shortcut && selection}
+    <p>The extra script opens <bdi>{selection}</bdi> on every page that uses this code.
+      Only use it in a shared template if every article should share the same comments.</p>
   {/if}
 
   {#key selection}
     <CopyField label="Embed HTML" value={parts.map(part => part.html).join("\n\n")} />
     {#if !shortcut}
-      <details class="pieces">
-        <summary>Copy one piece at a time</summary>
-        <ol>
-          {#each parts as part}
-            <li>
-              <strong>{part.label}</strong> · {part.where}
-              <CopyField label={part.label} value={part.html} compact />
-            </li>
-          {/each}
-        </ol>
+      {#if updating}
+        <details>
+          <summary>How do I update the existing code?</summary>
+          {@render replaceSelection()}
+        </details>
+      {/if}
+      <details>
+        <summary>Where do I put this code?</summary>
+        <p>Open your webpage in your website editor. Use a place that accepts HTML and scripts.
+          Put the stylesheet in <code>&lt;head&gt;</code>, the <code>&lt;div&gt;</code> where you want comments
+          and {selection ? "both scripts" : "the script"} after it, in the order shown. Publish your changes.</p>
+        {#if !updating}
+          <details>
+            <summary>Already have comments on this page?</summary>
+            {@render replaceSelection()}
+          </details>
+        {/if}
+        <details class="pieces">
+          <summary>Copy one piece at a time</summary>
+          <ol>
+            {#each parts as part}
+              <li>
+                <strong>{part.label}</strong> · {part.where}
+                <CopyField label={part.label} value={part.html} compact />
+              </li>
+            {/each}
+          </ol>
+        </details>
       </details>
-      <details class="pieces">
-        <summary>Already have comments on this page?</summary>
-        <p>Keep one copy of each element. Check the addresses in your stylesheet and widget script against this code.</p>
-        <p>Look for <code>setSimpleCommentDiscussion</code> or a discussion identifier in your options.
-          {#if selection}
-            Replace the old selection with the last script above, immediately after the widget script.
-          {:else}
-            Remove the old selection to use the page path. Keep your other options.
-          {/if}
-        </p>
+      <details>
+        <summary>I’m using a website template</summary>
+        {#if selection}
+          <p>Use this code in your template only if all those pages should share one conversation.
+            For separate discussions, leave out the last script that selects <bdi>{selection}</bdi>.</p>
+        {:else}
+          <p>Add the code once to your article template. Each page’s path opens its own discussion.
+            If first visits can start discussions, you don’t need to set up individual articles.</p>
+        {/if}
       </details>
     {/if}
   {/key}
@@ -70,6 +81,17 @@
   </p>
   <p><a href={configuration} target="_blank" rel="noreferrer">Check your API address</a></p>
 {/if}
+
+{#snippet replaceSelection()}
+  <p>Keep one copy of each element. Check the addresses in your stylesheet and widget script against this code.</p>
+  <p>Look for <code>setSimpleCommentDiscussion</code> or a discussion identifier in your options.
+    {#if selection}
+      Replace the old selection with the last script above, immediately after the widget script.
+    {:else}
+      Remove the old selection to use the page path. Keep your other options.
+    {/if}
+  </p>
+{/snippet}
 
 <style>
   p { margin: 0.55rem 0; }

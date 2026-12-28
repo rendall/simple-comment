@@ -22,6 +22,10 @@ Run both checks on Continue. Confirm access by the address, offer setup and an i
 
 **A7 · Explain website access.** Rendall asked for a clear explanation before asking anyone to change settings. Owners who control the website can reveal setup steps. Others can continue exploring. Reuse the project settings link for previews when Netlify’s public build name matches the service host. Keep manual guidance when the target is uncertain. No additional request or preview service.
 
+**A8 · Guide the owner by what they see.** On 29 December 2026 Rendall approved Nora’s guided conversation and the combined opening question under the same authorization as above. This replaces the mandatory choice in A6. Keep both checks on Continue, the direct template shortcut and all preparation options. Let the owner report a visible section, a missing one or a page they cannot check yet. Ask about installation only when relevant. Help unsure owners check for existing code and offer brief symptom guidance before any replacement. Owners can go directly from installation to verification.
+
+After the owner reports seeing the section, make one fresh read for the intended discussion, including any explicit selection. Help compare the result, investigate a different discussion or retry an unavailable read. Keep verifying the visitor experience separate from finding a record. Retain the A2–A7 boundaries. No webpage fetch, polling, settings change, widget change or claim of successful installation based on a lookup alone.
+
 ## Executable checklist
 
 - [x] T1 · A1 · Test suggestions, fallback, intentional edits, whitespace, collisions, exact Unicode and escaped path transport, posting, replies and permissions with the existing API and a disposable indexed database. Align OpenAPI and documentation.
@@ -32,6 +36,8 @@ Run both checks on Continue. Confirm access by the address, offer setup and an i
 - [x] T6 · A5 · Verify both checks, recovery, changed pages, authorization loss, manual setup and copy on desktop and mobile with fresh local fixtures. Check keyboard behavior, network traffic, widget assets and guidance.
 - [x] T7 · A6 · Check a match outside the first page of results, confirmation, changing and cancelling a choice, attempted duplicates, late conflicts and access loss. Verify both kinds of embed, mobile and keyboard use with disposable discussions.
 - [x] T8 · A7 · Verify the explanation, owner disclosure, exact address, project link and safe fallback. Test copy and retry with a selected discussion, desktop and mobile layouts, and unchanged widget assets.
+- [x] T9 · A8 · Exercise the guided questions, corrections, uncertain answers, symptom help, conditional preparation, updating an existing embed and direct verification in Connect. Test exact reads, missing and unavailable results, conflicts, access loss, late responses and keyboard focus. Update the connection guides.
+- [x] T10 · A8 · Check desktop and phone layouts, the automatic first visit, prepared and shared discussions, international paths and visitor reloads on fresh local fixtures. Compare requests and production assets with `8f8f98d`.
 - [ ] V1 · Run local parity, collect hosted CI for the exact revision and obtain independent engineering review. Record evidence and limitations in the PR.
 - [ ] V2 · After handoff, record the staging tree, deployment, scenarios and technical recommendation separately from product acceptance.
 - [ ] G1 · After acceptance and separate integration authorization, reconcile the release tree, verify the release and archive this record.
