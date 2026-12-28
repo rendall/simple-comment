@@ -160,7 +160,11 @@ On **Service home**, choose **Test your installation**.
 
 Open **Service home → Connect your website**. Paste your page’s address and select **Continue**. You can use a planned address. Your comment service checks website access and looks up the discussion for the page. It won’t visit or edit your website. If the address ends in `/kev%C3%A4t/`, you’ll see `/kevät/` just as you would if you typed the Finnish letters yourself.
 
-If you see **Domain recognized**, continue to the conversation. If you see **Allow this website**, follow the instructions by the address. Keep the current entries in `ALLOW_ORIGIN`, add your website and redeploy. Select **Check again** without reloading the page. If the check is unavailable, you can [check access manually](CONFIGURATION.md#allowed-origins-and-new-discussions) and keep preparing your page.
+If you see **Domain recognized**, continue to the conversation. If the website isn’t on your allowed list, visitors can’t comment there yet. Only allow websites where you control the site and its code. You can try an example without changing any settings.
+
+For your own website, open **I manage this site. Show steps**. Copy the address as shown, including `https://` for an HTTPS website. For example, the entry for `https://example.org/kevät/` is `https://example.org`. Open the linked Netlify environment variables for your comment service and find `ALLOW_ORIGIN`. If it already contains addresses, add a comma after the last one before pasting yours.
+
+Save and redeploy your comment service, then select **Check again**. If you’re testing a preview, only change a separate preview value and check the updated preview after redeploying it. Leave production and shared values unchanged. If the check is unavailable, you can [check access manually](CONFIGURATION.md#allowed-origins-and-new-discussions) and keep preparing your page.
 
 Under **Choose the conversation**, look for a discussion that matches your page’s path. Check its title and select **Use this discussion** if it’s the one you want. **Discussion selected** tells you which conversation the code in step 2 will open. You can still **Change discussion** before copying the code.
 

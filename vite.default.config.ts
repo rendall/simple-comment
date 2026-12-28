@@ -73,6 +73,7 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
   const buildCssHref = "/css/simple-comment-style.css"
   const styleHrefPlaceholder = "__SIMPLE_COMMENT_STYLE_HREF__"
   const frontendApiUrl = env.SIMPLE_COMMENT_API_URL
+  const siteName = process.env.NETLIFY === "true" && process.env.SITE_NAME
   const frontendApiUrlDefine =
     frontendApiUrl === undefined ? "undefined" : JSON.stringify(frontendApiUrl)
   const toFsPath = (targetPath: string) =>
@@ -87,6 +88,7 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
     },
     define: {
       "process.env.SIMPLE_COMMENT_API_URL": frontendApiUrlDefine,
+      "process.env.SITE_NAME": JSON.stringify(siteName || ""),
     },
     plugins: [
       svelte({

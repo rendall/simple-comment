@@ -2,7 +2,6 @@
   import { tick } from "svelte"
   import CheckmarkFilled from "carbon-icons-svelte/lib/CheckmarkFilled.svelte"
   import Information from "carbon-icons-svelte/lib/Information.svelte"
-  import WarningAlt from "carbon-icons-svelte/lib/WarningAlt.svelte"
   import type { Installation, WebsiteStatus } from "./connection"
   import CopyField from "./CopyField.svelte"
 
@@ -14,6 +13,7 @@
 
   const { project, canCheckAccess, temporary } = installation
   let status: HTMLDivElement
+  let showSetup = false
   const retry = async () => {
     await checkAccess()
     await tick()
@@ -29,7 +29,7 @@
     {:else if access === "checking"}
       Checking website access…
     {:else if access === "unlisted"}
-      <WarningAlt size={19} /> Allow this website
+      <Information size={19} /> This website isn’t on your allowed list
     {:else if !origin}
       You can prepare a discussion now and check website access later.
     {:else if !canCheckAccess}
@@ -39,44 +39,63 @@
     {/if}
   </div>
   {#if access === "unlisted" || access === "unknown"}
-    {#if origin && canCheckAccess && access === "unknown"}
+    {#if access === "unlisted"}
+      <p>Visitors can’t comment here until you give this website access.
+        Only do this if you control the site and the code it runs.</p>
+    {:else if origin && canCheckAccess}
       <p>You can keep going and check your settings manually.</p>
     {/if}
-    <details open={access === "unlisted"}>
-      <summary>{access === "unlisted" ? "Set up access in Netlify" : "How to check website access"}</summary>
+    <details bind:open={showSetup}>
+      <summary>{access === "unlisted" ? "I manage this site. Show steps" : "How to check website access"}</summary>
       {#if temporary}
-        <p>This check applies to the preview. Leave your production settings unchanged.</p>
+        <p>This check applies to the preview. Only edit a separate preview value.
+          Leave production and shared values unchanged.</p>
       {/if}
       {#if access === "unknown"}
-        <p>The service’s own address is always allowed. An existing wildcard rule may also cover your website.</p>
+        <p>Only allow websites you control. The service’s own address is always allowed.
+          An existing wildcard rule may also cover your website.</p>
       {/if}
       <ol>
+        {#if origin}
+          <li>
+            {access === "unlisted" ? "Copy this address as shown." : "Use this part of your webpage address."}
+            <strong class="origin" dir="ltr">{origin}</strong>
+            <CopyField label="Website address" value={origin} compact />
+          </li>
+        {/if}
         <li>
           {#if project}
             Open <a href={"https://app.netlify.com/projects/" + project + "/configuration/env"} target="_blank" rel="noreferrer">Netlify environment variables</a>
-            for your comment service.
+            for <strong>{project}</strong>.
           {:else}
             Open your comment service in <a href="https://app.netlify.com/" target="_blank" rel="noreferrer">Netlify</a>.
             Choose <strong>Project configuration → Environment variables</strong>.
           {/if}
+          Find <code>ALLOW_ORIGIN</code>.
         </li>
         <li>
-          {#if origin}
-            {#if access === "unlisted"}
-              Add <strong>{origin}</strong> to <code>ALLOW_ORIGIN</code>.
-            {:else}
-              Check <code>ALLOW_ORIGIN</code> and add <strong>{origin}</strong> if needed.
-            {/if}
+          {#if access === "unlisted"}
+            If the value is empty, paste the address. Otherwise, keep the existing entries,
+            add a comma at the end and paste the address after it.
           {:else}
-            Check <code>ALLOW_ORIGIN</code> for your website address, such as <bdi>https://blog.example.org</bdi>.
+            Check for {origin ? "the address above" : "your website address, such as https://blog.example.org"}.
+            If needed, add it to the list. Keep the existing entries and separate them with commas.
           {/if}
-          Keep existing entries and separate them with commas. Only allow websites you control.
-          {#if origin}<CopyField label="Website address" value={origin} compact />{/if}
         </li>
-        <li>{access === "unlisted" ? "Save and redeploy your comment service." : "Redeploy your comment service if you make changes."}</li>
+        <li>
+          {#if temporary}
+            If you make changes, redeploy only the preview and check access on the updated preview.
+          {:else if access === "unlisted"}
+            Save and redeploy your comment service, then come back here to check again.
+          {:else}
+            Redeploy your comment service if you make changes.
+          {/if}
+        </li>
       </ol>
     </details>
-    {#if origin && canCheckAccess}
+    {#if access === "unlisted" && !showSetup}
+      <p class="hint">Just trying an example? Skip setup and continue below.</p>
+    {:else if origin && canCheckAccess}
       <button type="button" disabled={pending} on:click={retry}>Check again</button>
     {/if}
   {/if}
@@ -90,8 +109,10 @@
   .allowed { color: #116451; font-weight: 600; }
   .unlisted { color: #774409; font-weight: 650; font-size: 1.08rem; margin-top: 0.35rem; }
   p { margin: 0.35rem 0; }
+  .hint { margin-top: 0; font-size: 0.93rem; color: #515967; }
+  .origin { display: block; margin-top: 0.3rem; }
   summary, a { color: #125fae; }
-  summary { cursor: pointer; padding: 0.5rem 0; }
+  summary { cursor: pointer; padding: 0.6rem 0; font-weight: 600; }
   ol { padding-left: 1.45rem; margin: 0 0 0.6rem; }
   li { margin: 0.48rem 0; padding-left: 0.25rem; }
   button { cursor: pointer; font: inherit; padding: 0.55rem 0.85rem; border: 1px solid #9abfde; border-radius: 0.55rem; background: white; color: #125fae; }

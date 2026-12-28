@@ -149,7 +149,16 @@ export const installationFor = (api = "") => {
     !!home &&
     /^[a-z0-9-]+--[a-z0-9-]+\.netlify\.app$/.test(new URL(home).hostname)
   const server = service && new URL(service)
-  const project = server && !server.port && trustedProjectSlug(server.hostname)
+  // Use Netlify's own project name, never a guess from a preview suffix.
+  const site = process.env.SITE_NAME
+  const project =
+    server &&
+    !server.port &&
+    trustedProjectSlug(
+      temporary && site && server.hostname.endsWith(`--${site}.netlify.app`)
+        ? `${site}.netlify.app`
+        : server.hostname
+    )
   // Home and the widget normally ship together. Never guess a proxy's target.
   const assets = temporary
     ? home

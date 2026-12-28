@@ -20,6 +20,8 @@ Run both checks on Continue. Confirm access by the address, offer setup and an i
 
 **A6 · Make the choice explicit.** Following Rendall’s preview review, label a trusted address **Domain recognized**. Distinguish a path match from a confirmed choice, keep the match and current selection easy to find and show what the code will open. Offer to use a saved discussion before submitting a known duplicate. For a new conflict, check the exact name once and preserve the draft. Reuse the current view’s results without storing page associations.
 
+**A7 · Explain website access.** Rendall asked for a clear explanation before asking anyone to change settings. Owners who control the website can reveal setup steps. Others can continue exploring. Reuse the project settings link for previews when Netlify’s public build name matches the service host. Keep manual guidance when the target is uncertain. No additional request or preview service.
+
 ## Executable checklist
 
 - [x] T1 · A1 · Test suggestions, fallback, intentional edits, whitespace, collisions, exact Unicode and escaped path transport, posting, replies and permissions with the existing API and a disposable indexed database. Align OpenAPI and documentation.
@@ -29,6 +31,7 @@ Run both checks on Continue. Confirm access by the address, offer setup and an i
 - [x] T5 · A5 · Test authentication, active privileges, origin policy, response privacy and malformed input. Update the API contract.
 - [x] T6 · A5 · Verify both checks, recovery, changed pages, authorization loss, manual setup and copy on desktop and mobile with fresh local fixtures. Check keyboard behavior, network traffic, widget assets and guidance.
 - [x] T7 · A6 · Check a match outside the first page of results, confirmation, changing and cancelling a choice, attempted duplicates, late conflicts and access loss. Verify both kinds of embed, mobile and keyboard use with disposable discussions.
+- [x] T8 · A7 · Verify the explanation, owner disclosure, exact address, project link and safe fallback. Test copy and retry with a selected discussion, desktop and mobile layouts, and unchanged widget assets.
 - [ ] V1 · Run local parity, collect hosted CI for the exact revision and obtain independent engineering review. Record evidence and limitations in the PR.
 - [ ] V2 · After handoff, record the staging tree, deployment, scenarios and technical recommendation separately from product acceptance.
 - [ ] G1 · After acceptance and separate integration authorization, reconcile the release tree, verify the release and archive this record.

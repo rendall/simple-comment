@@ -22,6 +22,12 @@ const input = (label: string, value: string) =>
   fireEvent.input(screen.getByLabelText(label), { target: { value } })
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }))
+const unlisted = "This website isn’t on your allowed list"
+const setup = "I manage this site. Show steps"
+const showSetup = async () => {
+  await fireEvent.click(await screen.findByText(setup))
+  await screen.findByRole("button", { name: "Check again" })
+}
 const address =
   "https://blog.example.org/blog/spring-festival/?private=key#draft"
 const path = "/blog/spring-festival/"
@@ -54,6 +60,7 @@ beforeEach(() => {
   )
 })
 afterEach(() => {
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -109,7 +116,15 @@ test("checks just the origin and path on Continue, then suggests a title and pre
       redirect: "error",
     })
   )
-  expect(screen.getByText("Allow this website")).toBeVisible()
+  expect(screen.getByText(unlisted)).toBeVisible()
+  expect(screen.getByText(/Visitors can’t comment here/)).toBeVisible()
+  expect(screen.getByText(/Just trying an example/)).toBeVisible()
+  expect(screen.getByText(setup).closest("details")).not.toHaveAttribute("open")
+  expect(screen.getByText("ALLOW_ORIGIN")).not.toBeVisible()
+  await showSetup()
+  expect(screen.getByText("ALLOW_ORIGIN")).toBeVisible()
+  expect(screen.getByText(/add a comma/)).toBeVisible()
+  expect(website).toHaveBeenCalledTimes(1)
   expect(request).toHaveBeenCalledWith(
     "/.netlify/functions/topic/%2Fblog%2Fspring-festival%2F",
     expect.objectContaining({ redirect: "error" })
@@ -552,7 +567,7 @@ test("rechecks just website access and keeps the selected discussion and embed",
   view()
   miss()
   await check()
-  await screen.findByText("Allow this website")
+  await screen.findByText(unlisted)
   request.mockResolvedValueOnce(
     Response.json({
       items: [{ ...topic, discussionId: "spring" }],
@@ -563,6 +578,7 @@ test("rechecks just website access and keeps the selected discussion and embed",
   await fireEvent.click(await screen.findByText("Spring Festival"))
   const html = embed()
   expect(html).toContain(selectionModule("spring"))
+  await showSetup()
   website.mockResolvedValueOnce(Response.json({ allowed: true }))
   await click("Check again")
   await screen.findByText("Domain recognized")
@@ -585,13 +601,13 @@ test.each([
     request.mockResolvedValueOnce(Response.json(topic))
     await check()
     await screen.findByText("We couldn’t check website access.")
-    expect(screen.queryByText("Allow this website")).toBeNull()
+    expect(screen.queryByText(unlisted)).toBeNull()
     expect(screen.queryByText(/internal details/)).toBeNull()
     expect(screen.getByText("How to check website access")).toBeVisible()
     expect(await screen.findByText("Open discussion")).toBeVisible()
     expect(embed()).toContain("simple-comment.js")
     await click("Check again")
-    await screen.findByText("Allow this website")
+    await screen.findByText(unlisted)
     expect(request).toHaveBeenCalledTimes(1)
   }
 )
@@ -609,7 +625,7 @@ test("a slow access check cannot block preparation or mark the next page as allo
   expect(website.mock.calls[0][1]?.signal?.aborted).toBe(true)
   miss()
   await check("https://new.example.org" + path)
-  await screen.findByText("Allow this website")
+  await screen.findByText(unlisted)
   respond(Response.json({ allowed: true }))
   await fireEvent.click(await screen.findByText("Prepare discussion now"))
   expect(screen.queryByText("Domain recognized")).toBeNull()
@@ -632,7 +648,7 @@ test.each([401, 403])(
     respond(Response.json(topic))
     await fireEvent.click(screen.getByText("How to check website access"))
     expect(screen.queryByText("Open discussion")).toBeNull()
-    expect(screen.queryByText("Allow this website")).toBeNull()
+    expect(screen.queryByText(unlisted)).toBeNull()
   }
 )
 
@@ -659,6 +675,68 @@ test("does not claim to know which service a publisher proxy will use", async ()
   expect(screen.queryByText("Domain recognized")).toBeNull()
 })
 
+test("the preview links to the verified comment project and copies just the website origin", async () => {
+  vi.stubGlobal(
+    "location",
+    new URL("https://deploy-preview-4--garden.netlify.app/#connect")
+  )
+  vi.stubEnv("SITE_NAME", "garden")
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal("navigator", { clipboard: { writeText } })
+  view()
+  miss()
+  await check(
+    "https://publisher.netlify.app:8443" + path + "?private=key#draft"
+  )
+  await screen.findByText(unlisted)
+  expect(screen.getByText("Netlify environment variables")).not.toBeVisible()
+  await showSetup()
+  const link = screen.getByRole("link", {
+    name: "Netlify environment variables",
+  })
+  expect(link).toHaveAttribute(
+    "href",
+    "https://app.netlify.com/projects/garden/configuration/env"
+  )
+  expect(link).toHaveAttribute("rel", expect.stringContaining("noreferrer"))
+  expect(screen.queryByText(/Project configuration/)).toBeNull()
+  expect(screen.getByText(/redeploy only the preview/)).toBeVisible()
+  expect(
+    screen.getByText(/Leave production and shared values unchanged/)
+  ).toBeVisible()
+  await click("Copy website address")
+  expect(writeText).toHaveBeenCalledWith("https://publisher.netlify.app:8443")
+  expect(website).toHaveBeenCalledOnce()
+  expect(request).toHaveBeenCalledOnce()
+  await click("Change webpage")
+  miss()
+  await check()
+  expect(
+    (await screen.findByText(setup)).closest("details")
+  ).not.toHaveAttribute("open")
+})
+
+test.each([
+  ["another", "*/.netlify/functions"],
+  ["garden", "https://other.example.org/.netlify/functions"],
+  ["garden", "/.netlify/functions"],
+])(
+  "does not use preview build name %s to guess a project for %s",
+  async (name, api) => {
+    vi.stubGlobal(
+      "location",
+      new URL("https://deploy-preview-4--garden.netlify.app/#connect")
+    )
+    vi.stubEnv("SITE_NAME", name)
+    view(api)
+    miss()
+    await check()
+    await screen.findByText("Prepare discussion now")
+    expect(screen.queryByText("Netlify environment variables")).toBeNull()
+    expect(screen.getByText(/Project configuration/)).toBeInTheDocument()
+  }
+)
+
 test("describes the preview’s own website settings without guessing the production project", async () => {
   vi.stubGlobal(
     "location",
@@ -667,9 +745,10 @@ test("describes the preview’s own website settings without guessing the produc
   view()
   miss()
   await check()
-  await screen.findByText("Allow this website")
+  await screen.findByText(unlisted)
+  await showSetup()
   expect(
-    screen.getByText(/Leave your production settings unchanged/)
+    screen.getByText(/Leave production and shared values unchanged/)
   ).toBeVisible()
   expect(screen.queryByText("Netlify environment variables")).toBeNull()
   website.mockResolvedValueOnce(Response.json({ allowed: true }))
@@ -685,6 +764,7 @@ test("selects just the website origin for manual copying when clipboard access f
   view()
   miss()
   await check()
+  await showSetup()
   const copy = await screen.findByText("Copy website address")
   await fireEvent.click(copy)
   await screen.findByText(/copy the selected address/)
