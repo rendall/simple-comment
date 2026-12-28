@@ -31,7 +31,7 @@
   let selected: Choice | undefined
 
   $: chosen = selected ?? matched
-  $: override = chosen && chosen.discussionId !== page?.pathname ? chosen.discussionId : undefined
+  $: override = chosen && chosen.discussionId !== page?.defaultDiscussionId ? chosen.discussionId : undefined
   const disabled = installation.automatic && !canFirstVisitCreateTopic
 
   onDestroy(() => {
@@ -76,7 +76,7 @@
     check = controller
     const timeout = setTimeout(() => controller.abort(), 12000)
     try {
-      const match = await checkDiscussion(target.pathname, controller.signal)
+      const match = await checkDiscussion(target.defaultDiscussionId, controller.signal)
       if (!isCurrent() || check !== controller || page !== target) return
       matched = match ?? undefined
       stage = match ? "found" : "missing"
@@ -99,7 +99,7 @@
 
   const select = (choice?: Choice) => {
     if (!isCurrent()) return
-    if (choice && choice.discussionId === page?.pathname) {
+    if (choice && choice.discussionId === page?.defaultDiscussionId) {
       matched = choice
       selected = undefined
       stage = "found"
@@ -156,7 +156,7 @@
     <div class="page">
       <div>
         <strong>{page?.origin ?? "No webpage address yet"}</strong>
-        {#if page}<bdi>{page.pathname}</bdi>{/if}
+        {#if page}<bdi>{page.defaultDiscussionId}</bdi>{/if}
       </div>
       <button class="link" type="button" disabled={pending} on:click={changePage}>
         {page ? "Change webpage" : "Enter an address"}
@@ -170,7 +170,7 @@
       {:else if editor}
         {#if editor === "prepare"}
           {#if matched}<p>This page path is taken. Give the new discussion a different identifier.</p>{/if}
-          <CreateDiscussion initialTitle={page?.title ?? ""} initialDiscussionId={page?.pathname}
+          <CreateDiscussion initialTitle={page?.title ?? ""} initialDiscussionId={page?.defaultDiscussionId}
             onOpen={created} {isCurrent} onAccessLost={accessLost} bind:pending />
         {:else}
           <DiscussionPicker onSelect={select} {isCurrent} onAccessLost={accessLost} />

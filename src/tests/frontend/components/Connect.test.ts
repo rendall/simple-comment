@@ -51,12 +51,16 @@ afterEach(() => vi.unstubAllGlobals())
 test.each([
   ["https://a.com", "/", "a.com"],
   [address, path, "Spring Festival"],
-  ["https://a.com/R/kevät-juhla/", "/R/kev%C3%A4t-juhla/", "Kevät Juhla"],
+  ["https://a.com/R/kevät-juhla/", "/R/kevät-juhla/", "Kevät Juhla"],
+  ["https://a.com/R/kev%C3%A4t-juhla/", "/R/kevät-juhla/", "Kevät Juhla"],
   ["https://a.com/%2f/%252F/A%20B.html", "/%2f/%252F/A%20B.html", "A B"],
   ["https://a.com/comments/%ZZ", "/comments/%ZZ", "%ZZ"],
-])("keeps the browser path of %s", (url, pathname, title) => {
-  expect(parsePage(url)).toMatchObject({ pathname, title })
-})
+])(
+  "derives the standard embed identifier for %s",
+  (url, defaultDiscussionId, title) => {
+    expect(parsePage(url)).toMatchObject({ defaultDiscussionId, title })
+  }
+)
 
 test.each([
   "https://*.example.com/path",
@@ -117,6 +121,52 @@ test("only checks the exact path on Continue, then suggests a title and preserve
     "#discussions/%2Fblog%2Fspring-festival%2F"
   )
 })
+
+test.each([
+  ["/kevät/", "%2Fkev%C3%A4t%2F"],
+  ["/kev%C3%A4t/", "%2Fkev%25C3%25A4t%2F"],
+])(
+  "prepares %s on a Unicode page and selects it only if needed",
+  async (id, segment) => {
+    view()
+    request.mockResolvedValueOnce(
+      new Response("Topic '/kevät/' not found", { status: 404 })
+    )
+    await check("https://example.org/kevät/")
+    await screen.findByText("Prepare discussion now")
+    expect(request.mock.calls[0][0]).toBe(
+      "/.netlify/functions/topic/%2Fkev%C3%A4t%2F"
+    )
+    expect(screen.getByText("Visit webpage")).toHaveAttribute(
+      "href",
+      "https://example.org/kev%C3%A4t/"
+    )
+    expect(screen.getByText("/kevät/")).toBeVisible()
+    await click("Prepare discussion now")
+    expect(screen.getByLabelText("Discussion identifier")).toHaveValue(
+      "/kevät/"
+    )
+    if (id !== "/kevät/") {
+      await input("Discussion identifier", id)
+      expect(
+        screen.getByLabelText("Discussion identifier")
+      ).toHaveAccessibleDescription(/The standard embed uses \/kevät\//)
+    }
+    request.mockResolvedValueOnce(new Response("", { status: 201 }))
+    await click("Create discussion")
+    await screen.findByText("Open discussion")
+    expect(String(request.mock.calls[1][1]?.body)).toContain(
+      "discussionId=" + segment
+    )
+    expect(screen.getByText("Open discussion")).toHaveAttribute(
+      "href",
+      "#discussions/" + segment
+    )
+    if (id === "/kevät/")
+      expect(embed()).not.toContain("setSimpleCommentDiscussion")
+    else expect(embed()).toContain(selectionModule(id))
+  }
+)
 
 test("shows published replies only and uses the standard embed for a path match", async () => {
   view()
@@ -221,7 +271,7 @@ test("requires explicit opt-in to a temporary automatic preview", async () => {
 test("copies a serialized origin while allowing commas in a path and query", () => {
   expect(parsePage("https://täst.de:8443/man,ual?tags=a,b")).toMatchObject({
     origin: "https://xn--tst-qla.de:8443",
-    pathname: "/man,ual",
+    defaultDiscussionId: "/man,ual",
   })
 })
 

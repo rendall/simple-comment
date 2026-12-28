@@ -103,9 +103,12 @@
   <p id="new-topic-help">
     {#if initialDiscussionId?.startsWith("/") && discussionId.trim() === initialDiscussionId}
       This path lets the standard embed open this discussion on your page.
+    {:else if initialDiscussionId}
+      The standard embed uses <bdi>{initialDiscussionId}</bdi>.
+      We’ll include your chosen identifier in the code for this page.
     {:else}
       A name like <bdi>kevät-juhla</bdi> tells a page which discussion to open.
-      Use the exact page path, such as <bdi>/news/</bdi>, to select it automatically.
+      For the standard embed, use the path suggested by Connect your website, such as <bdi>/kevät/</bdi>.
     {/if}
     {#if !chosen}If the suggested name is taken, we’ll add a short suffix.{/if}
   </p>

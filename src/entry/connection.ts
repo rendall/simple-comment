@@ -3,6 +3,7 @@ import {
   normalizeOrigin,
   trustedProjectSlug,
 } from "../deployment-pages/installation-assistant/settings.js"
+import { discussionIdFromPathname } from "../lib/discussion-id"
 import { parseOrigin } from "../lib/origin"
 import { readServerError } from "../lib/public-error"
 import type { Discussion } from "../lib/simple-comment-types"
@@ -41,7 +42,7 @@ export const parsePage = (address: string) => {
     return {
       href,
       origin,
-      pathname,
+      defaultDiscussionId: discussionIdFromPathname(pathname),
       title: titleFromPath(page),
       extras: !!(search || hash),
     }

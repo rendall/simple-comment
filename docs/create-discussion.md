@@ -3,7 +3,7 @@
 Sign in to Service Home as an administrator or owner. Open **Discussions** and select **Create discussion**.
 
 1. Enter a **Discussion title**. Two discussions can share a title.
-2. Check the **Discussion identifier**. This tells a webpage which conversation to open. You can keep the suggestion, choose a name or enter the exact path of the page, including its final slash. For example, use `/blog/kev%C3%A4t/` if that is the published path.
+2. Check the **Discussion identifier**. This tells a webpage which conversation to open. You can keep the suggestion, choose a name or enter the page path, including its final slash. For example, use `/blog/kevät/`.
 3. Select **Create discussion** to save.
 
 Suggestions keep international letters. **Kevät juhla** becomes `kevät-juhla`, and **京都** stays `京都`. A title that produces an empty or very long suggestion gets a short one such as `discussion-k7m2`. When an untouched suggestion is taken, Simple Comment tries up to two alternatives with a short suffix. Check the final identifier before using it.
@@ -14,7 +14,9 @@ The new discussion opens with **Copy identifier** and **Use on website**. You ca
 
 ## Connect the webpage
 
-Open **Connect your website**, select the prepared discussion and copy the embed HTML. If the identifier matches the page path exactly, the standard embed is enough. Page paths start with `/` and exclude the query and fragment. Pages on different sites with the same path can open the same discussion on this service.
+Open **Connect your website**, select the prepared discussion and copy the embed HTML. The standard embed uses the page path to choose a discussion. Page paths start with `/` and exclude the query and fragment. Pages on different sites with the same path can open the same discussion on this service.
+
+If you’re unsure what to enter, paste the webpage address into **Connect your website**. Whether the address ends in `/blog/kevät/` or `/blog/kev%C3%A4t/`, Connect suggests `/blog/kevät/`. Typing `/blog/kev%C3%A4t/` directly into **Discussion identifier** chooses a different discussion.
 
 For a name or a different path, the code includes a second module script. If you already have the standard embed, copy this module from **Use on website** and place it immediately after the standard module script. Replace any previous selection. For example, this opens `kevät-juhla` on any page using the same service.
 

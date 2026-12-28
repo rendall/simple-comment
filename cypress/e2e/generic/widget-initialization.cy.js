@@ -112,24 +112,27 @@ describe("Production widget initialization", () => {
     })
   }
 
-  for (const address of [
-    "/?source=search#latest",
-    "/About",
-    "/about",
-    "/about/",
-    "/about//",
-    "/about/index.html",
-    "/blog/Spring Festival",
-    "/a/b/",
-    "/a%2Fb/",
-    "/a%2fb/",
-    "/a%252Fb/",
-    "/春/🌷",
+  for (const [address, id] of [
+    ["/?source=search#latest", "/"],
+    ["/About", "/About"],
+    ["/about", "/about"],
+    ["/about/", "/about/"],
+    ["/about//", "/about//"],
+    ["/about/index.html", "/about/index.html"],
+    ["/blog/Spring Festival", "/blog/Spring%20Festival"],
+    ["/a/b/", "/a/b/"],
+    ["/a%2Fb/", "/a%2Fb/"],
+    ["/a%2fb/", "/a%2fb/"],
+    ["/a%252Fb/", "/a%252Fb/"],
+    ["/kevät/", "/kevät/"],
+    ["/kev%C3%A4t/", "/kevät/"],
+    ["/春/🌷", "/春/🌷"],
+    ["/kevät%20juhla%2F🌷", "/kevät%20juhla%2F🌷"],
   ]) {
-    it(`loads only the browser pathname for ${address}`, () => {
-      const id = new URL(address, Cypress.config("baseUrl")).pathname
+    it(`loads only the default discussion for ${address}`, () => {
+      const { pathname } = new URL(address, Cypress.config("baseUrl"))
       visit(placeholder + entry, "", address, "Another title")
-      cy.location("pathname").should("equal", id)
+      cy.location("pathname").should("equal", pathname)
       expectWidget("#simple-comment", id)
       expectRequests(id)
     })

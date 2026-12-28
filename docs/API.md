@@ -24,7 +24,9 @@ A topic is the root of a discussion. It has a public `discussionId` and a perman
 Use an independent name or a path starting with `/`.
 
 - Names accept lowercase and uncased Unicode letters, decimal digits and hyphens. Combining marks may follow letters or digits. For example, `kevät-juhla` and `京都` are valid. Only title-derived suggestions are lowercased and normalized to NFC. The service compares supplied identifiers exactly, so composed and decomposed spellings can select different conversations.
-- Paths exclude `?`, `#`, backslashes and control characters. Case, trailing slashes, spaces and percent escapes are significant. To match a page, use its exact `window.location.pathname`.
+- Paths exclude `?`, `#`, backslashes and control characters. Case, trailing slashes, spaces and percent escapes are significant.
+
+Connect and the standard widget derive the default identifier from the browser pathname. They restore non-ASCII characters from valid UTF-8 escapes, except whitespace and controls. ASCII escapes such as `%2F`, `%20` and `%25` and malformed sequences keep their spelling. For example, `/kev%C3%A4t/` in a page URL selects `/kevät/`. An identifier supplied directly through a form, the widget options or the API keeps its literal spelling.
 
 The API rejects leading or trailing whitespace on creation or rename. Keep the original spelling, including any trailing space, when addressing an existing discussion.
 
@@ -35,6 +37,8 @@ The API rejects leading or trailing whitespace on creation or rename. Keep the o
 | `/`                       | `GET /topic/%2F`                           |
 | `winter-festival`         | `GET /topic/winter-festival`               |
 | `kevät-juhla`             | `GET /topic/kev%C3%A4t-juhla`              |
+| `/kevät/`                 | `GET /topic/%2Fkev%C3%A4t%2F`              |
+| `/kev%C3%A4t/`            | `GET /topic/%2Fkev%25C3%25A4t%2F`          |
 | `/blog/Spring Festival`   | `GET /topic/%2Fblog%2FSpring%20Festival`   |
 | `/blog/Spring%20Festival` | `GET /topic/%2Fblog%2FSpring%2520Festival` |
 

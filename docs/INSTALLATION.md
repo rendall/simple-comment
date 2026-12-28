@@ -158,7 +158,7 @@ On **Service home**, choose **Test your installation**.
 
 ### Add comments to your website
 
-Open **Service home → Connect your website**. Paste your page’s address and select **Continue**. You can use a planned address. The service checks for a discussion at that page path. It won’t visit or edit your website.
+Open **Service home → Connect your website**. Paste your page’s address and select **Continue**. You can use a planned address. The service checks for a discussion at that page path. It won’t visit or edit your website. If the address ends in `/kev%C3%A4t/`, you’ll see `/kevät/` just as you would if you typed the Finnish letters yourself.
 
 If you allow first visits to start discussions, you can go straight to checking website access. Otherwise, select **Prepare discussion now**. Keep the suggested path to use the standard code. To share a conversation with another page, choose **Use an existing discussion**.
 

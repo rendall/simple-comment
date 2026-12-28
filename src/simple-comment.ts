@@ -1,5 +1,6 @@
 import { mount } from "svelte"
 import { prepareApi } from "./lib/api-base"
+import { discussionIdFromPathname } from "./lib/discussion-id"
 import SimpleComment from "./components/SimpleComment.svelte"
 
 declare global {
@@ -23,7 +24,7 @@ type Options = {
 
 let options: Options = {
   cancel: false,
-  discussionId: window.location.pathname,
+  discussionId: discussionIdFromPathname(window.location.pathname),
   title: document.title,
 }
 
