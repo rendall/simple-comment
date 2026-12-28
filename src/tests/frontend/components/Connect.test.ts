@@ -270,6 +270,7 @@ test("private page details stay out of HTML and the standard code can be copied 
   view()
   miss()
   await check()
+  await fireEvent.click(await screen.findByText("Copy one piece at a time"))
   for (const [index, label] of [
     "Stylesheet",
     "Comment section",
