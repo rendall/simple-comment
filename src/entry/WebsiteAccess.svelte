@@ -25,7 +25,7 @@
   <div class="status" class:allowed={access === "allowed"} class:unlisted={access === "unlisted"}
     role="status" tabindex="-1" bind:this={status}>
     {#if access === "allowed"}
-      <CheckmarkFilled size={18} /> Website allowed{temporary ? " on this preview" : ""}
+      <CheckmarkFilled size={18} /> Domain recognized
     {:else if access === "checking"}
       Checking website access…
     {:else if access === "unlisted"}

@@ -18,6 +18,8 @@ Rendall authorized working feature branches on 28 December 2026 with one excepti
 
 Run both checks on Continue. Confirm access by the address, offer setup and an independent retry when needed, and keep manual help if the check is unavailable. Leave selecting, preparing and copying available. Trust alone cannot verify the embed, sign-in or first-visit creation.
 
+**A6 · Make the choice explicit.** Following Rendall’s preview review, label a trusted address **Domain recognized**. Distinguish a path match from a confirmed choice, keep the match and current selection easy to find and show what the code will open. Offer to use a saved discussion before submitting a known duplicate. For a new conflict, check the exact name once and preserve the draft. Reuse the current view’s results without storing page associations.
+
 ## Executable checklist
 
 - [x] T1 · A1 · Test suggestions, fallback, intentional edits, whitespace, collisions, exact Unicode and escaped path transport, posting, replies and permissions with the existing API and a disposable indexed database. Align OpenAPI and documentation.
@@ -26,6 +28,7 @@ Run both checks on Continue. Confirm access by the address, offer setup and an i
 - [x] T4 · A4 · Verify both URL spellings, exact explicit selections and preserved escapes. Test preparation, automatic creation, posting, replies and reload with fresh local fixtures. Recheck widget startup requests and size.
 - [x] T5 · A5 · Test authentication, active privileges, origin policy, response privacy and malformed input. Update the API contract.
 - [x] T6 · A5 · Verify both checks, recovery, changed pages, authorization loss, manual setup and copy on desktop and mobile with fresh local fixtures. Check keyboard behavior, network traffic, widget assets and guidance.
+- [x] T7 · A6 · Check a match outside the first page of results, confirmation, changing and cancelling a choice, attempted duplicates, late conflicts and access loss. Verify both kinds of embed, mobile and keyboard use with disposable discussions.
 - [ ] V1 · Run local parity, collect hosted CI for the exact revision and obtain independent engineering review. Record evidence and limitations in the PR.
 - [ ] V2 · After handoff, record the staging tree, deployment, scenarios and technical recommendation separately from product acceptance.
 - [ ] G1 · After acceptance and separate integration authorization, reconcile the release tree, verify the release and archive this record.

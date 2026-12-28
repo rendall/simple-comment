@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte"
   import ArrowRight from "carbon-icons-svelte/lib/ArrowRight.svelte"
+  import CheckmarkFilled from "carbon-icons-svelte/lib/CheckmarkFilled.svelte"
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
   import { canFirstVisitCreateTopic } from "../policy.json"
   import { readServerError } from "../lib/public-error"
@@ -33,8 +34,11 @@
   let summary: HTMLDivElement
   let matched: Choice | undefined
   let selected: Choice | undefined
+  let conflict: Choice | undefined
 
   $: chosen = selected ?? matched
+  $: known = [selected, matched, conflict].filter((item): item is Choice => !!item)
+    .filter((item, index, list) => list.findIndex(other => other.discussionId === item.discussionId) === index)
   $: override = chosen && chosen.discussionId !== page?.defaultDiscussionId ? chosen.discussionId : undefined
   const disabled = installation.automatic && !canFirstVisitCreateTopic
 
@@ -59,7 +63,7 @@
     if (pending) return
     cancelChecks()
     stage = "start"
-    selected = matched = page = editor = undefined
+    selected = matched = conflict = page = editor = undefined
     invalid = false
     await tick()
     field?.focus()
@@ -67,7 +71,7 @@
 
   const accessLost = () => {
     cancelChecks()
-    matched = selected = editor = undefined
+    matched = selected = conflict = editor = undefined
     pending = false
     stage = page ? "unknown" : "manual"
     onAccessLost()
@@ -93,11 +97,33 @@
     }
   }
 
-  const begin = async (target?: Webpage) => {
-    if (pending || !isCurrent()) return
+  const lookup = async (id: string) => {
     check?.abort()
+    const controller = new AbortController()
+    check = controller
+    const timeout = setTimeout(() => controller.abort(), 12000)
+    try {
+      const match = await checkDiscussion(id, controller.signal)
+      if (!isCurrent() || check !== controller) return
+      if (id === page?.defaultDiscussionId) {
+        matched = match ?? undefined
+        stage = match ? "found" : "missing"
+      } else conflict = match ?? undefined
+    } catch (error) {
+      if (!isCurrent() || check !== controller) return
+      if (id === page?.defaultDiscussionId) stage = "unknown"
+      const {status} = readServerError(error)
+      if (status === 401 || status === 403) accessLost()
+    } finally {
+      clearTimeout(timeout)
+      if (check === controller) check = undefined
+    }
+  }
+
+  const begin = (target?: Webpage) => {
+    if (pending || !isCurrent()) return
     page = target
-    selected = matched = editor = undefined
+    selected = matched = conflict = editor = undefined
     stage = target ? "checking" : "manual"
     if (!target) {
       address = ""
@@ -105,28 +131,13 @@
       return
     }
     void tick().then(() => summary?.focus())
-    const controller = new AbortController()
-    check = controller
-    const timeout = setTimeout(() => controller.abort(), 12000)
-    try {
-      const match = await checkDiscussion(target.defaultDiscussionId, controller.signal)
-      if (!isCurrent() || check !== controller || page !== target) return
-      matched = match ?? undefined
-      stage = match ? "found" : "missing"
-    } catch (error) {
-      if (!isCurrent() || check !== controller || page !== target) return
-      stage = "unknown"
-      const {status} = readServerError(error)
-      if (status === 401 || status === 403) accessLost()
-    } finally {
-      clearTimeout(timeout)
-    }
+    void lookup(target.defaultDiscussionId)
   }
 
   const submit = () => {
     const target = parsePage(address)
     if (target) {
-      void begin(target)
+      begin(target)
       void checkAccess()
       return
     }
@@ -138,9 +149,10 @@
     if (!isCurrent()) return
     if (choice && choice.discussionId === page?.defaultDiscussionId) {
       matched = choice
-      selected = undefined
       stage = "found"
-    } else selected = choice
+    }
+    selected = choice
+    conflict = undefined
     editor = undefined
     void focusHeading()
   }
@@ -207,28 +219,35 @@
         <p role="status">Looking for a discussion on your service…</p>
       {:else if editor}
         {#if editor === "prepare"}
-          {#if matched}<p>This page path is taken. Give the new discussion a different identifier.</p>{/if}
           <CreateDiscussion initialTitle={page?.title ?? ""} initialDiscussionId={page?.defaultDiscussionId}
-            onOpen={created} {isCurrent} onAccessLost={accessLost} bind:pending />
+            {known} onUse={select} onConflict={lookup} onOpen={created} {isCurrent} onAccessLost={accessLost} bind:pending />
         {:else}
-          <DiscussionPicker onSelect={select} {isCurrent} onAccessLost={accessLost} />
+          <DiscussionPicker {known} {selected} {matched} onSelect={select} {isCurrent} onAccessLost={accessLost} />
         {/if}
         <button type="button" class="link" disabled={pending} on:click={() => { editor = undefined; void focusHeading() }}>Cancel</button>
       {:else}
         {#if chosen}
-          <div class="saved" role="status">
-            <strong dir="auto">{chosen.title || "Untitled discussion"}</strong>
-            <bdi>{chosen.discussionId}</bdi>
+          <div class="saved" class:confirmed={selected}>
+            <div role="status">
+              {#if selected}
+                <div class="confirmation"><CheckmarkFilled size={19} /> Discussion selected</div>
+              {:else}
+                <div class="match">Discussion found for this path</div>
+              {/if}
+              <strong dir="auto">{chosen.title || "Untitled discussion"}</strong>
+              <bdi>{chosen.discussionId}</bdi>
+            </div>
             <div class="row">
               <small>{chosen.commentCount} published {chosen.commentCount === 1 ? "comment" : "comments"}</small>
               <a href={"#discussions/" + encodeURIComponent(chosen.discussionId)} target="_blank" rel="noopener noreferrer">Open discussion <Launch size={16} /></a>
             </div>
+            {#if selected}
+              <p>Add the code in step 2 to show this conversation on your page.</p>
+            {:else}
+              <p>The standard code opens this conversation on any page with the same path.</p>
+              <button type="button" class="primary" on:click={() => select(chosen)}>Use this discussion</button>
+            {/if}
           </div>
-          {#if override}
-            <p>Use the code below to share this conversation. Saving a discussion here leaves your website unchanged.</p>
-          {:else}
-            <p>The standard embed opens this discussion. Other websites using this service and the same path can share it.</p>
-          {/if}
         {:else if stage === "unknown"}
           <p role="alert">We couldn’t check this path. A discussion may already exist. You can still use the standard code.</p>
           <button type="button" on:click={() => begin(page)}>Try again</button>
@@ -251,17 +270,19 @@
           <p class="hint">The part after <code>?</code> or <code>#</code> doesn’t select a separate discussion.</p>
         {/if}
         <div class="row choices">
-          {#if selected}
-            <button type="button" on:click={() => select()}>Use standard embed</button>
-          {/if}
+          <button type="button" on:click={() => editor = "choose"}>
+            {selected ? "Change discussion" : matched ? "Browse discussions" : "Use an existing discussion"}
+          </button>
           {#if stage !== "unknown" || chosen}
             <button type="button" class:primary={!chosen && disabled} on:click={() => editor = "prepare"}>
               {chosen ? "Create a new discussion" : "Prepare discussion now"}
             </button>
           {/if}
-          <button type="button" on:click={() => editor = "choose"}>Use an existing discussion</button>
+          {#if override && !matched}
+            <button type="button" class="link" on:click={() => select()}>Use standard embed</button>
+          {/if}
         </div>
-        {#if page}
+        {#if page && !selected}
           <p class="hint">Moved a page? Open the original conversation in
             <a href="#discussions" target="_blank" rel="noopener noreferrer">Discussions</a> to change its identifier.</p>
         {/if}
@@ -345,14 +366,20 @@
     color: #125fae;
     background: #e4f2ff;
   }
-  .saved { background: #f0faf7; padding: 0.85rem 1rem; border-radius: 0.65rem; }
+  .saved { background: #f0f7ff; padding: 1rem; border-radius: 0.65rem; }
+  .confirmed { background: #effaf6; border: 1px solid #a2dac9; }
+  .confirmation, .match { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.55rem; font-size: 0.96rem; font-weight: 650; color: #245981; }
+  .confirmation { color: #116451; }
+  .saved strong { display: block; font-size: 1.15rem; }
+  .saved p { border-top: 1px solid #cedee6; margin: 0.75rem 0 0; padding-top: 0.7rem; }
+  .saved button { margin-top: 0.8rem; }
   .saved .row { margin-top: 0.35rem; justify-content: space-between; font-size: 0.98rem; }
   .choices { margin: 1rem 0 0.7rem; font-size: 0.98rem; }
   [role="alert"] { color: #983d2c; }
   aside { gap: 0.6rem 1.2rem; padding-top: 1.1rem; }
   @media(max-width: 35rem) {
     .intro :global(svg) { display:none; }
-    form button.primary { width: 100%; }
+    form button.primary, .saved button.primary { width: 100%; }
     .choices button { width: 100%; }
   }
 </style>

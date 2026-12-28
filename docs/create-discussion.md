@@ -18,6 +18,8 @@ Open **Connect your website**, select the prepared discussion and copy the embed
 
 If you’re unsure what to enter, paste the webpage address into **Connect your website**. Whether the address ends in `/blog/kevät/` or `/blog/kev%C3%A4t/`, Connect suggests `/blog/kevät/`. Typing `/blog/kev%C3%A4t/` directly into **Discussion identifier** chooses a different discussion.
 
+If a discussion already uses this path, check its title and choose **Use this discussion** to keep the conversation together. To start a separate conversation, choose **Create a new discussion** and enter a title. Connect suggests a new name and includes it in your code. **Discussion selected** shows which conversation the code will open. You can change your choice before copying the code.
+
 For a name or a different path, the code includes a second module script. If you already have the standard embed, copy this module from **Use on website** and place it immediately after the standard module script. Replace any previous selection. For example, this opens `kevät-juhla` on any page using the same service.
 
 ```html

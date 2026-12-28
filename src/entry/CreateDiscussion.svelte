@@ -3,6 +3,7 @@
   import { apiRequest, objToQuery, resolveBody, toSlug } from "../apiClient"
   import { isDiscussionId } from "../lib/discussion-id"
   import { apiRouteHint, getPublicErrorMessage, readServerError } from "../lib/public-error"
+  import type { Choice } from "./connection"
 
   export let onOpen: (id: string, title: string) => void
   export let onAccessLost: (message: string) => void
@@ -10,6 +11,9 @@
   export let pending = false
   export let initialTitle = ""
   export let initialDiscussionId: string | undefined = undefined
+  export let known: Choice[] = []
+  export let onUse: ((choice: Choice) => void) | undefined = undefined
+  export let onConflict: ((id: string) => Promise<void>) | undefined = undefined
 
   const uncertain = "Creation could not be confirmed. Check Discussions before trying again."
   const suffixCount = 36 ** 4
@@ -17,18 +21,25 @@
   const withSuffix = (base: string, value: number) =>
     `${base || "discussion"}-${(value % suffixCount).toString(36).padStart(4, "0")}`
 
-  let title = initialTitle
-  let discussionId = initialDiscussionId ?? ""
-  let chosen = initialDiscussionId !== undefined
+  // Use a fresh title suggestion for an already occupied path. A later
+  // conflict must leave the owner's draft intact.
+  const separate = known.some(item => item.discussionId === initialDiscussionId)
+  let title = separate ? "" : initialTitle
+  let discussionId = separate ? "" : initialDiscussionId ?? ""
+  let chosen = !separate && initialDiscussionId !== undefined
   let titleInput: HTMLInputElement
   let idInput: HTMLInputElement
   let error = ""
-  let conflict = false
+  let conflictId: string | undefined
   let active = true
   // Leave room for a suffix within the 100-character search limit.
   $: slug = toSlug(title)
   $: base = slug.length <= 95 ? slug : ""
   $: if (!chosen) discussionId = title.trim() ? base || withSuffix("", suffix) : ""
+  $: nameInUse = conflictId === discussionId.trim()
+  $: taken = known.find(item => item.discussionId === discussionId.trim())
+  $: blocked = !!taken || nameInUse
+  $: existing = taken ?? (!nameInUse && known.find(item => item.discussionId === initialDiscussionId))
 
   onMount(() => titleInput.focus())
   onDestroy(() => {
@@ -36,7 +47,7 @@
   })
 
   const create = async () => {
-    if (pending || !isCurrent()) return
+    if (pending || blocked || !isCurrent()) return
     const name = title.trim()
     if (!name) {
       error = "Enter a discussion title."
@@ -51,7 +62,6 @@
     }
 
     error = ""
-    conflict = false
     pending = true
     try {
       // The fallback suggestion already uses the first suffix.
@@ -70,7 +80,9 @@
         }
         if (response.status === 409) {
           if (!chosen) continue
-          conflict = true
+          await onConflict?.(candidate)
+          if (!active || !isCurrent()) return
+          conflictId = candidate
           return
         }
         if (!response.ok) await resolveBody(response)
@@ -93,7 +105,7 @@
   }
 </script>
 
-<form on:submit|preventDefault={create} on:input={() => { error = ""; conflict = false }}>
+<form on:submit|preventDefault={create} on:input={() => error = ""}>
   <label for="new-topic-title">Discussion title</label>
   <input id="new-topic-title" bind:this={titleInput} bind:value={title} disabled={pending} required dir="auto" />
   <label for="new-topic-id">Discussion identifier</label>
@@ -101,7 +113,11 @@
     disabled={pending} required dir="auto" spellcheck="false" autocapitalize="off"
     aria-describedby="new-topic-help" />
   <p id="new-topic-help">
-    {#if initialDiscussionId?.startsWith("/") && discussionId.trim() === initialDiscussionId}
+    {#if taken}
+      To start a separate conversation, enter a different name here.
+    {:else if separate}
+      We’ll include this name in the code so your page opens the new conversation.
+    {:else if initialDiscussionId?.startsWith("/") && discussionId.trim() === initialDiscussionId}
       This path lets the standard embed open this discussion on your page.
     {:else if initialDiscussionId}
       The standard embed uses <bdi>{initialDiscussionId}</bdi>.
@@ -110,20 +126,39 @@
       A name like <bdi>kevät-juhla</bdi> tells a page which discussion to open.
       For the standard embed, use the path suggested by Connect your website, such as <bdi>/kevät/</bdi>.
     {/if}
-    {#if !chosen}If the suggested name is taken, we’ll add a short suffix.{/if}
+    {#if !chosen && !taken}If the suggested name is taken, we’ll add a short suffix.{/if}
   </p>
-  {#if conflict}
+  {#if nameInUse && !taken}
     <p role="alert">
-      Another discussion already uses <bdi>{discussionId}</bdi>. Choose another identifier.
-      <a href={"#discussions/" + encodeURIComponent(discussionId)} target="_blank" rel="noopener noreferrer">
+      A discussion already uses <bdi>{conflictId}</bdi>. Enter a different name to start a new one.
+      <a href={"#discussions/" + encodeURIComponent(discussionId.trim())} target="_blank" rel="noopener noreferrer">
         View discussion in a new tab
       </a>
     </p>
   {/if}
   {#if error}<p role="alert">{error}</p>{/if}
-  <button type="submit" disabled={pending}>
+  <button type="submit" disabled={pending || blocked}>
     {pending ? "Creating…" : "Create discussion"}
   </button>
+  {#if existing && onUse}
+    <div class="existing">
+      <div role="status">
+        {existing.discussionId === initialDiscussionId
+          ? "There’s already a discussion for this path."
+          : "A discussion already uses this name."}
+        <strong dir="auto">{existing.title || "Untitled discussion"}</strong>
+        <bdi>{existing.discussionId}</bdi>
+      </div>
+      <div class="actions">
+        <button type="button" class:secondary={!taken} disabled={pending} on:click={() => existing && onUse?.(existing)}>Use this discussion</button>
+        {#if taken}
+          <a href={"#discussions/" + encodeURIComponent(taken.discussionId)} target="_blank" rel="noopener noreferrer">
+            View discussion in a new tab
+          </a>
+        {/if}
+      </div>
+    </div>
+  {/if}
 </form>
 
 <style>
@@ -166,7 +201,14 @@
     padding: 0.55rem 0.9rem;
   }
   button:disabled {
-    cursor: wait;
-    opacity: 0.7;
+    cursor: not-allowed;
+    background: #e2ebf5;
+    border-color: #e2ebf5;
+    color: #536779;
   }
+  .existing { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid #c6dced; overflow-wrap: anywhere; }
+  .existing strong { display: block; margin-top: 0.4rem; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem; }
+  .secondary { color: #125fae; background: white; }
+  .secondary:hover { background: #eef7ff; }
 </style>
