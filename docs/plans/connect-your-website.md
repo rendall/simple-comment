@@ -14,8 +14,8 @@ Rendall authorized working feature branches on 28 December 2026 with one excepti
 
 ## Executable checklist
 
-- [ ] T1 · A1 · Test suggestions, fallback, intentional edits, whitespace, collisions, exact Unicode and escaped path transport, posting, replies and permissions with the existing API and a disposable indexed database. Align OpenAPI and documentation.
-- [ ] T2 · A2 · Exercise first visits, occupied paths, private and planned pages, existing and shared discussions, failed checks, cancellation and keyboard focus. Check traffic for accidental writes and address disclosure.
+- [x] T1 · A1 · Test suggestions, fallback, intentional edits, whitespace, collisions, exact Unicode and escaped path transport, posting, replies and permissions with the existing API and a disposable indexed database. Align OpenAPI and documentation.
+- [x] T2 · A2 · Exercise first visits, occupied paths, private and planned pages, existing and shared discussions, failed checks, cancellation and keyboard focus. Check traffic for accidental writes and address disclosure.
 - [ ] T3 · A3 · Verify whole and individual snippets, selected and automatic widget startup, access guidance, mobile and desktop. Compare production widget assets and initial requests against the base. Update installation guidance and [#566](https://github.com/rendall/simple-comment/issues/566).
 - [ ] V1 · Run local parity, collect hosted CI for the exact revision and obtain independent engineering review. Record evidence and limitations in the PR.
 - [ ] V2 · After handoff, record the staging tree, deployment, scenarios and technical recommendation separately from product acceptance.

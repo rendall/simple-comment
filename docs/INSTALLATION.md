@@ -8,11 +8,11 @@ Add a comment section to your website and keep the comments and accounts in a da
 
 You can create your accounts as you go. Have a password manager handy and decide which website should display comments. You can try the service on its own first.
 
-| Service | What you’ll use it for |
-| --- | --- |
-| [GitHub](https://github.com/) | Keep your own copy of Simple Comment, called a fork. |
-| [Netlify](https://app.netlify.com/) | Run your comment service at a permanent web address. |
-| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store discussions, comments and user accounts. |
+| Service                                        | What you’ll use it for                               |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| [GitHub](https://github.com/)                  | Keep your own copy of Simple Comment, called a fork. |
+| [Netlify](https://app.netlify.com/)            | Run your comment service at a permanent web address. |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store discussions, comments and user accounts.       |
 
 Simple Comment is free and open source. These services offer free plans with [Netlify usage allowances](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [Atlas limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/). You can start on those plans. If Atlas asks for payment, [check for a free cluster](MONGODB_ATLAS.md#only-paid-plans-or-a-payment-request) before continuing.
 
@@ -60,9 +60,9 @@ If the Assistant doesn’t appear, [check your first deployment](TROUBLESHOOTING
 
 ### Your websites
 
-| Field | What to enter |
-| --- | --- |
-| **Server site** | The permanent address of your new comment service. Check the suggested address or enter your own, such as `https://my-comments.netlify.app`. |
+| Field            | What to enter                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Server site**  | The permanent address of your new comment service. Check the suggested address or enter your own, such as `https://my-comments.netlify.app`.                         |
 | **Client sites** | Each website you control where you’ll display comments, such as `https://www.example.org`. Enter one address per row. Leave this blank to try the server site alone. |
 
 Use the HTTPS address up to the end of the site name. For `https://www.example.org/news/article`, enter `https://www.example.org`. Include `www` if visitors see it. If visitors use both versions, add both. The server site is already allowed.
@@ -83,11 +83,11 @@ Keep the suggested **Database name** of `simple-comment-db`. You will use this n
 
 When you come back, leave **Help me complete my Atlas connection string** selected.
 
-| Field | What to enter |
-| --- | --- |
-| **Database name** | The exact database name you granted access to in Atlas, usually `simple-comment-db`. |
-| **Database username** | Your dedicated Atlas database user, usually `simple-comment-user`. |
-| **Database password** | The original password saved for that user. Paste it exactly, including any punctuation. |
+| Field                            | What to enter                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Database name**                | The exact database name you granted access to in Atlas, usually `simple-comment-db`.                |
+| **Database username**            | Your dedicated Atlas database user, usually `simple-comment-user`.                                  |
+| **Database password**            | The original password saved for that user. Paste it exactly, including any punctuation.             |
 | **Connection string from Atlas** | The address copied from **Connect → Drivers**. Leave placeholders such as `<db_password>` in place. |
 
 ![Guided Database step with the suggested names, separate password and Atlas address fields, and a complete-string alternative](images/installation/assistant-database.jpg)
@@ -125,11 +125,11 @@ If Netlify reports conflicting settings, check that you’re in the right projec
 
 For each of the following settings, expand it, select **Options → Edit**, check **Contains secret values**, then select **Save variable**.
 
-| Setting | What it protects |
-| --- | --- |
-| `DB_CONNECTION_STRING` | Access to your database |
-| `JWT_SECRET` | The key used to verify sign-ins |
-| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | Your owner password |
+| Setting                             | What it protects                |
+| ----------------------------------- | ------------------------------- |
+| `DB_CONNECTION_STRING`              | Access to your database         |
+| `JWT_SECRET`                        | The key used to verify sign-ins |
+| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | Your owner password             |
 
 Check for closed padlocks on those three settings. Once protected, Netlify hides the full saved production values. Keep your own private copies. [How Netlify handles secrets](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-environment-variable-secrets)
 
@@ -158,9 +158,13 @@ On **Service home**, choose **Test your installation**.
 
 ### Add comments to your website
 
-Return to **Service home → Connect your website**. Select **Copy embed HTML**. You can come back here whenever you need another copy.
+Open **Service home → Connect your website**. Paste your page’s address and select **Continue**. You can use a planned address. The service checks for a discussion at that page path. It won’t visit or edit your website.
 
-![Connect your website showing the three elements and Copy embed HTML](images/installation/service-copy.jpg)
+If you allow first visits to start discussions, you can go straight to checking website access. Otherwise, select **Prepare discussion now**. Keep the suggested path to use the standard code. To share a conversation with another page, choose **Use an existing discussion**.
+
+Check website access, then select **Copy embed HTML**. For a whole blog, you can copy the standard code directly from the first screen and add it once to your article template. Each path selects its own conversation.
+
+[How are comments connected to my pages?](create-discussion.md#connect-the-webpage) · [More examples planned for the connection manual](https://github.com/rendall/simple-comment/issues/566)
 
 <details>
 <summary>If you still have the Installation Assistant open</summary>
@@ -177,7 +181,9 @@ Open the page or template in your website editor. Use a location that accepts cu
 2. Place the `<div>` where you want the discussion.
 3. Put the module script after the `<div>`, near the end of `<body>`.
 
-Here is how the pieces fit together. Replace `https://comments.example.org` in both places with the service address from your copied snippet.
+If Connect supplied a second script, keep it immediately after the first one. It selects a particular discussion. If you already have the embed, replace the previous selection and keep just one copy of each element.
+
+Here is how the standard pieces fit together. Replace `https://comments.example.org` in both places with the service address from your copied snippet.
 
 ```html
 <!doctype html>
@@ -210,14 +216,14 @@ Your comment service supplies the scripts, styles and fonts. If you skipped **Cl
 Before launching a public discussion, check that visitors can reach the comment service. Some Netlify teams start new projects privately. When you’re ready for public access, use **Make public** for the production service if needed. You can keep previews private. [Netlify project visibility](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)
 
 1. Publish your website page and open it in a browser where you’re signed out of Netlify.
-2. Look for the comment section on the page. The new page has its own discussion, so you won’t see the owner’s test comment here.
+2. Look for the comment section on the page. Check that you see the intended conversation. A fresh path with the standard embed starts empty when first visits are allowed.
 3. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
 
 ![An example visitor’s saved comment under My first article on a separate website](images/installation/website-discussion.jpg)
 
 Check the browsers your visitors use, especially for unrelated sites. If the test discussion works but your page doesn’t, [check the website integration](TROUBLESHOOTING.md#the-service-works-but-your-website-does-not).
 
-## You're ready!
+## You're ready
 
 You can reuse the same snippet on other pages to give each one its own discussion. Bookmark your service address for managing discussions and reviewing comments.
 
