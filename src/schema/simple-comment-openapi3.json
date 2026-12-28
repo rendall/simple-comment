@@ -239,7 +239,7 @@
           }
         ],
         "requestBody": {
-          "description": "Send discussionId and optional title and isLocked fields as ampersand-separated key=value pairs. Use a path starting with / or a name made of lowercase ASCII letters, digits and hyphens. Percent-encode each value separately, including slashes and existing percent signs. Encode spaces as %20 and literal plus signs as %2B. Supply each field once. The server assigns id.",
+          "description": "Send discussionId and optional title and isLocked fields as ampersand-separated key=value pairs. Use a path starting with / or a name made of lowercase or uncased Unicode letters, decimal digits and hyphens. Combining marks may follow letters and digits. Leading or trailing whitespace after transport decoding returns 400. Percent-encode each value separately, including slashes and existing percent signs. Encode spaces as %20 and literal plus signs as %2B. Supply each field once. The server assigns id.",
           "required": true,
           "content": {
             "text/plain": {
@@ -2302,7 +2302,7 @@
       "DiscussionId": {
         "type": "string",
         "minLength": 1,
-        "description": "Exact public identifier of a discussion. Use a name made of lowercase ASCII letters, digits and hyphens or a path starting with / without a query, fragment, backslash or control characters. Case, trailing slashes, spaces and percent escapes are significant.",
+        "description": "Exact public identifier of a discussion. Use a name made of lowercase or uncased Unicode letters, decimal digits and hyphens, with combining marks allowed after letters and digits. Or use a path starting with / without a query, fragment, backslash or control characters. Identifiers are compared without normalization. Case, trailing slashes, spaces and percent escapes are significant.",
         "example": "/blog/Spring%20Festival"
       }
     },

@@ -313,9 +313,15 @@ test("keeps setup in the correct listing row and ignores a late clipboard result
   expect(screen.queryByText("Use on website")).toBeNull()
 })
 
-test.each([false, true])(
-  "offers immediate setup for the confirmed ID (collision %s)",
-  async conflict => {
+test.each([
+  { conflict: false, choice: undefined, expected: "books" },
+  { conflict: true, choice: undefined, expected: "books-0000" },
+  { conflict: false, choice: "  kevät-京都  ", expected: "kevät-京都" },
+])(
+  "offers immediate setup for the confirmed ID $expected",
+  async ({ conflict, choice, expected }) => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal("navigator", { clipboard: { writeText } })
     const { rerender } = open("#discussions", admin)
     await screen.findByText("similar")
     await fireEvent.input(screen.getByRole("searchbox"), {
@@ -330,7 +336,7 @@ test.each([false, true])(
     vi.mocked(apiRequest).mockResolvedValueOnce(
       new Response("", { status: 201 })
     )
-    const expected = conflict ? "books-0000" : "books"
+    const hash = "#discussions/" + encodeURIComponent(expected)
     get.mockResolvedValue({
       status: 200,
       statusText: "OK",
@@ -343,13 +349,15 @@ test.each([false, true])(
         replies: [],
       },
     })
-    await submitCreation("Books")
-    await waitFor(() => expect(location.hash).toBe("#discussions/" + expected))
+    await submitCreation("Books", choice)
+    await waitFor(() => expect(location.hash).toBe(hash))
     await rerender({ hash: location.hash })
     await screen.findByText("No comments yet.")
     expect(get).toHaveBeenCalledExactlyOnceWith(expected)
     expect(screen.getByText("Use on website")).toBeVisible()
     expect(screen.getByLabelText("Discussion identifier")).toHaveValue(expected)
+    await fireEvent.click(button("Copy identifier"))
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(expected)
     expect(
       screen.getByText(/window.setSimpleCommentDiscussion/)
     ).toHaveTextContent(`window.setSimpleCommentDiscussion("${expected}")`)
@@ -358,7 +366,7 @@ test.each([false, true])(
     expect(screen.queryByText("Copy identifier")).toBeNull()
     await rerender({ hash: "#discussions" })
     expect(screen.getByRole("searchbox")).toHaveValue("another")
-    await rerender({ hash: "#discussions/" + expected })
+    await rerender({ hash })
     await screen.findByText("No comments yet.")
     expect(screen.queryByText("Use on website")).toBeNull()
     expect(apiRequest).toHaveBeenCalledTimes(conflict ? 2 : 1)
@@ -398,14 +406,35 @@ test("returning after a denied detail reloads the list without the private searc
   expect(window.scrollTo).not.toHaveBeenCalled()
 })
 
-const submitCreation = async (value: string) => {
+const submitCreation = async (value: string, choice?: string) => {
   await fireEvent.click(button("Create discussion"))
   const title = screen.getByLabelText("Discussion title")
   expect(title).toHaveFocus()
-  expect(screen.queryByLabelText("Discussion identifier")).toBeNull()
   await fireEvent.input(title, { target: { value } })
+  if (choice) {
+    await fireEvent.input(screen.getByLabelText("Discussion identifier"), {
+      target: { value: choice },
+    })
+  }
   await fireEvent.submit(title.closest("form")!)
 }
+
+test("cancelling a chosen identifier discards the draft without a write", async () => {
+  open("#discussions", admin)
+  await screen.findByText("similar")
+  await fireEvent.click(button("Create discussion"))
+  await fireEvent.input(screen.getByLabelText("Discussion title"), {
+    target: { value: "New discussion" },
+  })
+  await fireEvent.input(screen.getByLabelText("Discussion identifier"), {
+    target: { value: "kevät-juhla" },
+  })
+  await fireEvent.click(button("Cancel"))
+  await fireEvent.click(button("Create discussion"))
+  expect(screen.getByLabelText("Discussion title")).toHaveValue("")
+  expect(screen.getByLabelText("Discussion identifier")).toHaveValue("")
+  expect(apiRequest).not.toHaveBeenCalled()
+})
 
 test.each([201, 409, 403])(
   "a changed viewer cannot continue a pending creation (%s)",

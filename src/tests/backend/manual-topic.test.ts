@@ -16,6 +16,7 @@ const originalPolicy = policy.canFirstVisitCreateTopic
 const origin = "https://comments.example.test"
 const path = "/.netlify/functions/topic"
 let handler: typeof import("../../functions/topic").handler
+let commentHandler: typeof import("../../functions/comment").handler
 
 beforeAll(async () => {
   const db = await service.getDb()
@@ -42,6 +43,7 @@ beforeAll(async () => {
       MongodbService: jest.fn(() => service),
     }))
     handler = jest.requireActual("../../functions/topic").handler
+    commentHandler = jest.requireActual("../../functions/comment").handler
   })
   jest.dontMock("../../lib/MongodbService")
 })
@@ -136,6 +138,13 @@ test.each([
   "discussionId=one&id=two&title=Story",
   "discussionId=&title=Story",
   "discussionId=Bad_ID&title=Story",
+  "discussionId=Spring&title=Story",
+  "discussionId=%CC%81accent&title=Story",
+  "discussionId=word-%CC%81word&title=Story",
+  "discussionId=two%20words&title=Story",
+  "discussionId=%20%2Fpage&title=Story",
+  "discussionId=%2Fpage%20&title=Story",
+  "discussionId=%2Fpage%C2%A0&title=Story",
   "discussionId=one&discussion%49d=two&title=Story",
   "discussionId=one&title=Story&title=Other",
   "discussionId=one&title=Story&isLocked=true&isLocked=false",
@@ -227,6 +236,13 @@ test("first visits and manual requests select the same exact spelling", async ()
     "/article/hold",
     "/article/approve",
     "winter-festival",
+    "kevät-juhla",
+    "keva\u0308t-juhla",
+    "京都",
+    "أهلاً-٢٠٢٦",
+    "नमस्ते",
+    "/kev%C3%A4t/",
+    "/New path%20",
   ]) {
     const body = `discussionId=${encodeURIComponent(discussionId)}&title=${encodeURIComponent(title)}&isLocked=false`
     expect(await post("member", body, null)).toMatchObject({
@@ -243,6 +259,35 @@ test("first visits and manual requests select the same exact spelling", async ()
       id: expect.stringMatching(/^[A-Za-z0-9_-]{16}$/),
     })
   }
+})
+
+test("a prepared Unicode name opens the same root after a comment and nested reply", async () => {
+  const reply = (parentId: string, body: string) => {
+    const event: Partial<NetlifyRequest> = {
+      path: "/.netlify/functions/comment/" + parentId,
+      httpMethod: "POST",
+      headers: { Authorization: "Bearer " + getAuthToken("member") },
+      body,
+    }
+    return commentHandler(event as NetlifyRequest)
+  }
+  const discussionId = "kevät-京都"
+  const body = "discussionId=kev%C3%A4t-%E4%BA%AC%E9%83%BD&title=Festival"
+  expect((await post(owner, body)).statusCode).toBe(201)
+  const { id } = JSON.parse(String((await read(discussionId)).body))
+  const comment = await reply(id, "Hello")
+  expect(comment.statusCode).toBe(201)
+  const parentId = JSON.parse(String(comment.body)).id
+  expect((await reply(parentId, "Reply")).statusCode).toBe(201)
+  expect((await post(owner, body)).statusCode).toBe(409)
+  expect(JSON.parse(String((await read(discussionId)).body))).toMatchObject({
+    id,
+    discussionId,
+    replies: expect.arrayContaining([
+      expect.objectContaining({ parentId: id, id: parentId, text: "Hello" }),
+      expect.objectContaining({ parentId, text: "Reply" }),
+    ]),
+  })
 })
 
 test("reopens the converted discussion with both old parent links intact", async () => {

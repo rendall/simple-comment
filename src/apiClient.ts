@@ -19,15 +19,13 @@ import type {
   UserId,
 } from "./lib/simple-comment-types"
 
-const trimDash = (slug: string) => slug.replace(/-+$/, "").replace(/^-+/, "")
-const cleanSlug = (slug: string): string =>
-  slug.match(/--/) ? cleanSlug(slug.replace(/--/g, "-")) : trimDash(slug)
-
-/** Returns a slugified version of the given string */
-export const toSlug = (x: string) => {
-  const slug = x.toLowerCase().replace(/[^a-z0-9]+/g, "-")
-  return cleanSlug(slug)
-}
+/** Only generated suggestions are normalized. Never transform a chosen name. */
+export const toSlug = (title: string) =>
+  title
+    .toLowerCase()
+    .normalize("NFC")
+    .match(/[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*/gu)
+    ?.join("-") ?? ""
 
 export const getSimpleCommentURL = () => getApiBase().url
 

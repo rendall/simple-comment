@@ -21,7 +21,12 @@ For a cross-discussion review queue, active moderators, administrators and the o
 
 A topic is the root of a discussion. It has a public `discussionId` and a permanent `id`. A public identifier can equal another record’s permanent ID. Each operation looks up only its designated field.
 
-Choose a name made of lowercase ASCII letters, digits and hyphens, or a path starting with `/`. Paths exclude `?`, `#`, backslashes and control characters. Case, trailing slashes, spaces and percent escapes are significant. To match a page, use its exact `window.location.pathname`.
+Use an independent name or a path starting with `/`.
+
+- Names accept lowercase and uncased Unicode letters, decimal digits and hyphens. Combining marks may follow letters or digits. For example, `kevät-juhla` and `京都` are valid. Only title-derived suggestions are lowercased and normalized to NFC. The service compares supplied identifiers exactly, so composed and decomposed spellings can select different conversations.
+- Paths exclude `?`, `#`, backslashes and control characters. Case, trailing slashes, spaces and percent escapes are significant. To match a page, use its exact `window.location.pathname`.
+
+The API rejects leading or trailing whitespace on creation or rename. Keep the original spelling, including any trailing space, when addressing an existing discussion.
 
 `GET /topic/{discussionId}` returns both IDs and the replies visible to the viewer. Percent-encode the entire public identifier as one path segment. The server decodes it once.
 
@@ -29,6 +34,7 @@ Choose a name made of lowercase ASCII letters, digits and hyphens, or a path sta
 | ------------------------- | ------------------------------------------ |
 | `/`                       | `GET /topic/%2F`                           |
 | `winter-festival`         | `GET /topic/winter-festival`               |
+| `kevät-juhla`             | `GET /topic/kev%C3%A4t-juhla`              |
 | `/blog/Spring Festival`   | `GET /topic/%2Fblog%2FSpring%20Festival`   |
 | `/blog/Spring%20Festival` | `GET /topic/%2Fblog%2FSpring%2520Festival` |
 
@@ -38,7 +44,7 @@ Active administrators and the owner use the current public path for `PUT` and `D
 
 ### Change a discussion identifier
 
-Service Home trims surrounding whitespace from the proposed identifier before validating or saving it. If that leaves the current identifier, it sends no request. The API returns 400 for leading or trailing whitespace in the decoded `newDiscussionId`. Spaces inside a path and literal escapes such as `%20` remain significant. Always send the current identifier exactly as stored, even if it ends in a space.
+Service Home trims surrounding whitespace from the proposed identifier before validating or saving it. If that leaves the current identifier, it sends no request. The API returns 400 for leading or trailing whitespace in the decoded `newDiscussionId`. Spaces inside a path and literal escapes such as `%20` remain significant.
 
 Send `PUT /topic/{discussionId}` with the current public identifier encoded as one segment. Send exactly two fields in a `text/plain` body. Use the root’s permanent `id` from the selected discussion as `expectedId` and a valid name or path as `newDiscussionId`. Encode each value separately. For example, to move `/blog/a%2Fb/` to `/events/a%2Fb/`, send `PUT /topic/%2Fblog%2Fa%252Fb%2F` with this body.
 
@@ -60,7 +66,7 @@ discussionId=%2Fblog%2FSpring%2520Festival&title=Spring%20%26%20Summer&isLocked=
 
 The server assigns `id`. Repeated fields or a supplied `id` return 400. Success returns 201 with a text message. Read the discussion by `discussionId` to obtain the permanent ID. An occupied identifier returns 409 and leaves the existing discussion unchanged.
 
-Use `POST /topic?manual=true` with a nonblank title to prepare an unlocked discussion. Only active administrators and the owner can use this form, even when ordinary first visits are allowed. See [discussion creation](create-discussion.md).
+Use `POST /topic?manual=true` with a nonblank title to prepare an unlocked discussion. Only active administrators and the owner can use this form, even when ordinary first visits are allowed. Both creation forms return 400 for surrounding whitespace in the decoded `discussionId` and 409 for an occupied identifier. See [discussion creation](create-discussion.md).
 
 Administrators and the owner may also create directly through `POST /topic`. The first-visit form defaults to an empty title and an unlocked discussion. When `canFirstVisitCreateTopic` is disabled, anonymous callers receive 401 and authenticated non-administrators receive 403.
 

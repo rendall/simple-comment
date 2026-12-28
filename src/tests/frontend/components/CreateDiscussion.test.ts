@@ -12,19 +12,22 @@ vi.hoisted(() => {
 const request = vi.fn<typeof fetch>()
 const id = "spring-festival"
 const title = "Fish & chips = 100% + café"
-const create = async (value = title) => {
+const create = async (value = title, initialDiscussionId?: string) => {
   const onOpen = vi.fn()
   const onAccessLost = vi.fn()
   const view = render(CreateDiscussion, {
+    initialDiscussionId,
     onOpen,
     onAccessLost,
     isCurrent: () => true,
   })
   const heading = screen.getByLabelText("Discussion title")
+  const identifier = screen.getByLabelText("Discussion identifier")
   await fireEvent.input(heading, { target: { value } })
   return {
     ...view,
     heading,
+    identifier,
     onOpen,
     onAccessLost,
     submit: () => fireEvent.submit(heading.closest("form")!),
@@ -46,23 +49,26 @@ test.each(destinations)(
     vi.spyOn(apiBase, "getApiBase").mockReturnValue({ url, automatic })
     const pending = Promise.withResolvers<Response>()
     request.mockReturnValueOnce(pending.promise)
-    const { submit, onOpen, heading } = await create("  " + title + "  ")
-    expect(screen.getAllByRole("textbox")).toEqual([heading])
+    const { submit, onOpen, heading, identifier } = await create(
+      "  " + title + "  "
+    )
+    expect(screen.getAllByRole("textbox")).toEqual([heading, identifier])
     expect(heading).toHaveFocus()
     await submit()
     expect(heading).toBeDisabled()
+    expect(identifier).toBeDisabled()
     await submit()
     expect(request).toHaveBeenCalledOnce()
     expect(request).toHaveBeenCalledWith(url + "/topic?manual=true", {
       method: "POST",
       ...(automatic && { redirect: "error" }),
       credentials: "include",
-      body: "discussionId=fish-chips-100-caf&title=Fish%20%26%20chips%20%3D%20100%25%20%2B%20caf%C3%A9&isLocked=false",
+      body: "discussionId=fish-chips-100-caf%C3%A9&title=Fish%20%26%20chips%20%3D%20100%25%20%2B%20caf%C3%A9&isLocked=false",
     })
     expect(onOpen).not.toHaveBeenCalled()
     pending.resolve(reply(201))
     await waitFor(() =>
-      expect(onOpen).toHaveBeenCalledWith("fish-chips-100-caf")
+      expect(onOpen).toHaveBeenCalledWith("fish-chips-100-café", title)
     )
     expect(onOpen).toHaveBeenCalledOnce()
   }
@@ -80,20 +86,97 @@ test.each([
   ["a".repeat(95), "a".repeat(95)],
   ["a".repeat(96), "discussion-0000"],
   ["?!", "discussion-0000"],
-  ["京都", "discussion-0000"],
-  ["أهلا", "discussion-0000"],
+  ["Kevät juhla", "kevät-juhla"],
+  ["Keva\u0308t juhla", "kevät-juhla"],
+  ["京都", "京都"],
+  ["أهلاً ٢٠٢٦", "أهلاً-٢٠٢٦"],
+  ["नमस्ते दुनिया", "नमस्ते-दुनिया"],
   ["🐧", "discussion-0000"],
 ])(
   "derives an ID for %s without changing its title",
   async (value, expected) => {
     vi.spyOn(Math, "random").mockReturnValue(0)
     request.mockResolvedValueOnce(reply(201))
-    const { submit, onOpen } = await create(value)
+    const { submit, onOpen, identifier } = await create(value)
+    expect(identifier).toHaveValue(expected)
     await submit()
-    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(expected))
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(expected, value))
     expect(bodies()).toEqual([
-      `discussionId=${expected}&title=${encodeURIComponent(value)}&isLocked=false`,
+      `discussionId=${encodeURIComponent(expected)}&title=${encodeURIComponent(value)}&isLocked=false`,
     ])
+  }
+)
+
+test("the suggestion follows the title only until the first deliberate edit", async () => {
+  const { identifier, heading, submit, onOpen } = await create("Festival")
+  await fireEvent.input(heading, { target: { value: "Kevät juhla" } })
+  expect(identifier).toHaveValue("kevät-juhla")
+  const exact = "keva\u0308t-京都"
+  await fireEvent.input(identifier, {
+    target: { value: "  " + exact + "\u00a0" },
+  })
+  await fireEvent.input(heading, { target: { value: "Another title" } })
+  expect(identifier).toHaveValue("  " + exact + "\u00a0")
+  expect(request).not.toHaveBeenCalled()
+  request.mockResolvedValueOnce(reply(201))
+  await submit()
+  await waitFor(() =>
+    expect(onOpen).toHaveBeenCalledWith(exact, "Another title")
+  )
+  expect(bodies()).toEqual([
+    `discussionId=${encodeURIComponent(exact)}&title=Another%20title&isLocked=false`,
+  ])
+})
+
+test.each(["", "  ", "bad name", "MixedCase", "/bad?query"])(
+  "editing the title cannot replace an invalid choice (%s) or trigger a write",
+  async value => {
+    const { heading, identifier, submit } = await create()
+    await fireEvent.input(identifier, { target: { value } })
+    await fireEvent.input(heading, { target: { value: "Festival" } })
+    await submit()
+    expect(screen.getByRole("alert")).toBeVisible()
+    expect(identifier).toHaveFocus()
+    expect(request).not.toHaveBeenCalled()
+  }
+)
+
+test.each([
+  [undefined, "kevät-juhla"],
+  ["/blog/kev%C3%A4t/", "/blog/kev%C3%A4t/"],
+] as const)(
+  "never suffixes a chosen name or initial path",
+  async (initial, exact) => {
+    const { submit, onOpen, identifier, heading } = await create(
+      "Festival",
+      initial
+    )
+    if (initial) expect(identifier).toHaveValue(initial)
+    else
+      await fireEvent.input(identifier, {
+        target: { value: "  " + exact + "  " },
+      })
+    request.mockResolvedValueOnce(reply(409))
+    await submit()
+    expect(await screen.findByRole("alert")).toHaveTextContent(exact)
+    expect(
+      screen.getByRole("link", { name: /view discussion/i })
+    ).toHaveAttribute("href", "#discussions/" + encodeURIComponent(exact))
+    expect(heading).toHaveValue("Festival")
+    expect(identifier).toHaveValue(exact)
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(request).toHaveBeenCalledOnce()
+    await fireEvent.input(identifier, {
+      target: { value: " /Spring festival%20/ " },
+    })
+    request.mockResolvedValueOnce(reply(201))
+    await submit()
+    await waitFor(() =>
+      expect(onOpen).toHaveBeenCalledWith("/Spring festival%20/", "Festival")
+    )
+    expect(bodies()[1]).toBe(
+      "discussionId=%2FSpring%20festival%2520%2F&title=Festival&isLocked=false"
+    )
   }
 )
 
@@ -117,7 +200,7 @@ test.each([
     await submit()
     expect(onOpen).not.toHaveBeenCalled()
     last.resolve(reply(201))
-    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(ids.at(-1)))
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith(ids.at(-1), value))
     expect(onOpen).toHaveBeenCalledOnce()
     expect(bodies()).toEqual(
       ids.map(
@@ -132,7 +215,7 @@ test.each([
   }
 )
 
-test("three conflicts stop without opening an existing discussion", async () => {
+test("three conflicts stop and a deliberate retry can try new suffixes", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0)
   request.mockImplementation(async () => reply(409))
   const { submit, heading, onOpen } = await create("Spring Festival")
@@ -143,6 +226,14 @@ test("three conflicts stop without opening an existing discussion", async () => 
   expect(heading).toHaveValue("Spring Festival")
   expect(onOpen).not.toHaveBeenCalled()
   expect(screen.queryByText("Open existing discussion")).toBeNull()
+  request.mockResolvedValueOnce(reply(409)).mockResolvedValueOnce(reply(201))
+  await submit()
+  await waitFor(() =>
+    expect(onOpen).toHaveBeenCalledWith(
+      "spring-festival-0002",
+      "Spring Festival"
+    )
+  )
 })
 
 test.each([200, 400, 503])(
@@ -160,7 +251,7 @@ test.each([200, 400, 503])(
     request.mockResolvedValueOnce(reply(201))
     await submit()
     await waitFor(() =>
-      expect(onOpen).toHaveBeenCalledWith("fish-chips-100-caf")
+      expect(onOpen).toHaveBeenCalledWith("fish-chips-100-café", title)
     )
     expect(request).toHaveBeenCalledTimes(2)
   }

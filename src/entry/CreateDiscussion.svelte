@@ -1,19 +1,35 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte"
   import { apiRequest, objToQuery, resolveBody, toSlug } from "../apiClient"
+  import { isDiscussionId } from "../lib/discussion-id"
   import { apiRouteHint, getPublicErrorMessage, readServerError } from "../lib/public-error"
 
-  export let onOpen: (id: string) => void
+  export let onOpen: (id: string, title: string) => void
   export let onAccessLost: (message: string) => void
   export let isCurrent: () => boolean
   export let pending = false
+  export let initialTitle = ""
+  export let initialDiscussionId: string | undefined = undefined
 
   const uncertain = "Creation could not be confirmed. Check Discussions before trying again."
   const suffixCount = 36 ** 4
-  let title = ""
+  let suffix = Math.floor(Math.random() * suffixCount)
+  const withSuffix = (base: string, value: number) =>
+    `${base || "discussion"}-${(value % suffixCount).toString(36).padStart(4, "0")}`
+
+  let title = initialTitle
+  let discussionId = initialDiscussionId ?? ""
+  let chosen = initialDiscussionId !== undefined
   let titleInput: HTMLInputElement
+  let idInput: HTMLInputElement
   let error = ""
+  let conflict = false
   let active = true
+  // Leave room for a suffix within the 100-character search limit.
+  $: slug = toSlug(title)
+  $: base = slug.length <= 95 ? slug : ""
+  $: if (!chosen) discussionId = title.trim() ? base || withSuffix("", suffix) : ""
+
   onMount(() => titleInput.focus())
   onDestroy(() => {
     active = false
@@ -27,21 +43,24 @@
       return
     }
 
-    // Leave room for a hyphen and four characters within the 100-character search limit.
-    const slug = toSlug(name)
-    const base = slug.length <= 95 ? slug : ""
-    let suffix = Math.floor(Math.random() * suffixCount)
-    const nextId = () =>
-      `${base || "discussion"}-${(suffix++ % suffixCount).toString(36).padStart(4, "0")}`
+    discussionId = discussionId.trim()
+    if (!isDiscussionId(discussionId)) {
+      error = "Use lowercase letters, digits and hyphens, or a path beginning with /."
+      idInput.focus()
+      return
+    }
 
     error = ""
+    conflict = false
     pending = true
     try {
+      // The fallback suggestion already uses the first suffix.
+      let next = base ? suffix : suffix + 1
       for (let attempt = 0; attempt < 3; attempt++) {
-        const discussionId = attempt === 0 && base ? base : nextId()
+        const candidate = attempt === 0 ? discussionId : withSuffix(base, next++)
         const response = await apiRequest("/topic?manual=true", {
           method: "POST",
-          body: objToQuery({ discussionId, title: name, isLocked: false }),
+          body: objToQuery({ discussionId: candidate, title: name, isLocked: false }),
         })
         if (!active || !isCurrent()) return
         if (response.redirected) {
@@ -49,13 +68,17 @@
           if (response.status === 401 || response.status === 403) onAccessLost(error)
           return
         }
-        // Only a conflict from the manual endpoint proves this attempt did not create a topic.
-        if (response.status === 409) continue
+        if (response.status === 409) {
+          if (!chosen) continue
+          conflict = true
+          return
+        }
         if (!response.ok) await resolveBody(response)
-        if (response.status === 201) onOpen(discussionId)
+        if (response.status === 201) onOpen(candidate, name)
         else error = uncertain
         return
       }
+      suffix = next
       error = "Could not create a unique identifier after three attempts. Try again."
     } catch (failure) {
       if (!active || !isCurrent()) return
@@ -70,9 +93,30 @@
   }
 </script>
 
-<form on:submit|preventDefault={create} on:input={() => error = ""}>
+<form on:submit|preventDefault={create} on:input={() => { error = ""; conflict = false }}>
   <label for="new-topic-title">Discussion title</label>
   <input id="new-topic-title" bind:this={titleInput} bind:value={title} disabled={pending} required dir="auto" />
+  <label for="new-topic-id">Discussion identifier</label>
+  <input id="new-topic-id" bind:this={idInput} bind:value={discussionId} on:input={() => chosen = true}
+    disabled={pending} required dir="auto" spellcheck="false" autocapitalize="off"
+    aria-describedby="new-topic-help" />
+  <p id="new-topic-help">
+    {#if initialDiscussionId?.startsWith("/") && discussionId.trim() === initialDiscussionId}
+      This path lets the standard embed open this discussion on your page.
+    {:else}
+      A name like <bdi>kevät-juhla</bdi> tells a page which discussion to open.
+      Use the exact page path, such as <bdi>/news/</bdi>, to select it automatically.
+    {/if}
+    {#if !chosen}If the suggested name is taken, we’ll add a short suffix.{/if}
+  </p>
+  {#if conflict}
+    <p role="alert">
+      Another discussion already uses <bdi>{discussionId}</bdi>. Choose another identifier.
+      <a href={"#discussions/" + encodeURIComponent(discussionId)} target="_blank" rel="noopener noreferrer">
+        View discussion in a new tab
+      </a>
+    </p>
+  {/if}
   {#if error}<p role="alert">{error}</p>{/if}
   <button type="submit" disabled={pending}>
     {pending ? "Creating…" : "Create discussion"}
@@ -101,8 +145,11 @@
   }
   p {
     margin: 0.4rem 0 0.9rem;
-    font-size: 1rem;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    font-size: 0.95rem;
   }
+  a { color: #125fae; }
   [role="alert"] {
     color: #983d2c;
   }

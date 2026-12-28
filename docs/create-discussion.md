@@ -1,18 +1,26 @@
 # Prepare a discussion before publication
 
-Sign in to Service Home as an administrator or owner. Open **Discussions** and select **Create discussion**. Enter a **Discussion title** and press Enter or select **Create discussion** to save.
+Sign in to Service Home as an administrator or owner. Open **Discussions** and select **Create discussion**.
 
-Simple Comment assigns an identifier based on the title. For example, **Spring Festival 2027** becomes `spring-festival-2027`. Two discussions can share a title. If the identifier is taken, Simple Comment tries up to two alternatives with a short suffix. The original discussion stays unchanged. A title that produces an empty or very long identifier gets a short one such as `discussion-k7m2`.
+1. Enter a **Discussion title**. Two discussions can share a title.
+2. Check the **Discussion identifier**. This tells a webpage which conversation to open. You can keep the suggestion, choose a name or enter the exact path of the page, including its final slash. For example, use `/blog/kev%C3%A4t/` if that is the published path.
+3. Select **Create discussion** to save.
+
+Suggestions keep international letters. **Kevät juhla** becomes `kevät-juhla`, and **京都** stays `京都`. A title that produces an empty or very long suggestion gets a short one such as `discussion-k7m2`. When an untouched suggestion is taken, Simple Comment tries up to two alternatives with a short suffix. Check the final identifier before using it.
+
+You can edit the identifier before saving. Use lowercase letters, digits and hyphens for a name. Once you enter your own identifier, changing the title leaves your choice alone. Service Home removes spaces at the beginning and end. If your choice or a proposed page path is already taken, you can inspect the existing conversation in a new tab or enter another identifier. The existing discussion stays unchanged.
 
 The new discussion opens with **Copy identifier** and **Use on website**. You can also find these controls later in the discussion’s management menu in **Discussions**. If creation could not be confirmed, check **Discussions** before trying again. The server may have saved the discussion even if the response did not arrive.
 
 ## Connect the webpage
 
-Paste the standard embed from **Connect your website** into your HTML. Immediately after its module script, add the module from **Use on website**. Use the exact identifier shown for the saved discussion. For example, a second discussion named **Spring Festival 2027** might use this module.
+Open **Connect your website**, select the prepared discussion and copy the embed HTML. If the identifier matches the page path exactly, the standard embed is enough. Page paths start with `/` and exclude the query and fragment. Pages on different sites with the same path can open the same discussion on this service.
+
+For a name or a different path, the code includes a second module script. If you already have the standard embed, copy this module from **Use on website** and place it immediately after the standard module script. Replace any previous selection. For example, this opens `kevät-juhla` on any page using the same service.
 
 ```html
 <script type="module">
-  window.setSimpleCommentDiscussion("spring-festival-2027-k7m2")
+  window.setSimpleCommentDiscussion("kevät-juhla")
 </script>
 ```
 

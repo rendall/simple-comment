@@ -1,4 +1,4 @@
-import { isDiscussionId } from "./discussion-id"
+import { isNewDiscussionId } from "./discussion-id"
 import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
@@ -1438,7 +1438,7 @@ export class MongodbService extends AbstractDbService {
 
     const { discussionId, title, isLocked } = newTopic
     if (
-      !isDiscussionId(discussionId) ||
+      !isNewDiscussionId(discussionId) ||
       (source === "manual" && !title?.trim())
     )
       return error400BadRequest

@@ -34,7 +34,7 @@ import {
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
-import { isDiscussionId } from "./discussion-id"
+import { isDiscussionId, isNewDiscussionId } from "./discussion-id"
 import {
   error400BadRequest,
   error404NotFound,
@@ -798,7 +798,7 @@ export const getNewTopicInfo = (body: string): NewTopic =>
 
 export const toTopic = (fields: Map<string, string>): NewTopic => {
   const discussionId = fields.get("discussionId")
-  if (!isDiscussionId(discussionId)) throw error400BadRequest
+  if (!isNewDiscussionId(discussionId)) throw error400BadRequest
   return {
     discussionId,
     title: fields.get("title") ?? "",
@@ -811,12 +811,7 @@ export const getUpdateTopicInfo = (body: string): TopicUpdate => {
   const newDiscussionId = fields.get("newDiscussionId")
   const expectedId = fields.get("expectedId")
   if (newDiscussionId !== undefined || expectedId !== undefined) {
-    if (
-      fields.size !== 2 ||
-      !isDiscussionId(newDiscussionId) ||
-      newDiscussionId !== newDiscussionId.trim() ||
-      !expectedId
-    )
+    if (fields.size !== 2 || !isNewDiscussionId(newDiscussionId) || !expectedId)
       throw error400BadRequest
     return { newDiscussionId, expectedId }
   }

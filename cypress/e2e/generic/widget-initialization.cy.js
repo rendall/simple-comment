@@ -137,6 +137,8 @@ describe("Production widget initialization", () => {
 
   for (const id of [
     "winter-festival",
+    "kevät-juhla",
+    "京都",
     "/blog/Spring Festival",
     "/blog/Spring%20Festival",
     "/é🌷",
