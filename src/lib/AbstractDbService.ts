@@ -213,6 +213,12 @@ export abstract class AbstractDbService {
 
   abstract authDELETE: (rawUrl?: string) => Promise<Success | Error>
 
+  abstract websiteAccessPOST: (
+    origin: string,
+    authUserId?: UserId,
+    rawUrl?: string
+  ) => Promise<Success<{ allowed: boolean }> | Error>
+
   abstract verifyGET: (
     authToken: AuthToken
   ) => Promise<Success<TokenClaim> | Error>

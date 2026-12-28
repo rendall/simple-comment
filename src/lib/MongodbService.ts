@@ -1,4 +1,5 @@
 import { isNewDiscussionId } from "./discussion-id"
+import { parseOrigin } from "./origin"
 import { isDeepStrictEqual } from "node:util"
 import type {
   AuthToken,
@@ -46,6 +47,7 @@ import {
   isEmail,
   isError,
   isTokenClaim,
+  isTrustedWebsite,
   isUser,
   toAdminSafeUser,
   toErrorBody,
@@ -1820,6 +1822,21 @@ export class MongodbService extends AbstractDbService {
       ...success202LoggedOut,
       headers: { "Set-Cookie": expireSessionCookie(rawUrl) },
     })
+  }
+
+  websiteAccessPOST = async (
+    origin: string,
+    authUserId?: UserId,
+    rawUrl?: string
+  ): Promise<Success<{ allowed: boolean }> | Error> => {
+    const user = await this.findActiveUser(authUserId)
+    if (!user) return error401UserNotAuthenticated
+    if (!getUserRole(user).isAdmin) return error403UserNotAuthorized
+    if (!parseOrigin(origin)) return error400BadRequest
+    return {
+      ...success200OK,
+      body: { allowed: isTrustedWebsite(origin, rawUrl) },
+    }
   }
 
   verifyGET = async (

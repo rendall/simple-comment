@@ -110,6 +110,14 @@ A name that matches the site's private terms returns `400` with `Please choose a
 
 Supply a nonempty `token` query value, as in `POST /gauth?token=true`, to receive the new guest JWT as plain text with no session cookie. A tool can omit provenance headers in this mode. When supplied, those headers must satisfy the trusted-origin check. Send the JWT as an HTTP Bearer token on subsequent API requests. [Guest authentication flow](GUEST_AUTHENTICATION_FLOW.md)
 
+## `/website-access`
+
+An active administrator or owner can check one website with `POST /website-access`. Send its serialized HTTP or HTTPS origin as the entire `text/plain` body, for example `https://blog.example.org:8443`. Omit the path, query and fragment. The POST keeps this address out of the request URL. It never visits the website or changes a setting. Cookie requests require a trusted caller independently of the website being checked.
+
+The service returns `200` with `{"allowed":true}` for its own origin or a credentialed [website match](CONFIGURATION.md#allowed-origins-and-new-discussions). Other valid origins return `200` with `{"allowed":false}`. A public `*` alone grants no website trust. The answer applies to the deployment handling the request. Sign-in, page rules for first visits and whether the widget is installed are separate questions.
+
+Invalid origins return 400. Missing or inactive authentication returns 401. Insufficient privileges or an untrusted cookie request return 403. An error is inconclusive. The service never returns its list of websites. Responses use `Cache-Control: private, no-store`.
+
 ## `/verify`
 
 Verifies a JWT supplied in the active session cookie or as an HTTP Bearer token. If both are present, the active cookie takes precedence. Verification requires an active account and responses carry `Cache-Control: no-store`.

@@ -571,6 +571,10 @@ const readProvenanceHeader = (
   return single ?? multiple
 }
 
+export const isTrustedWebsite = (source: string, rawUrl?: string) =>
+  source === httpOrigin(rawUrl) ||
+  matchesTrustedOrigin(source, getAllowedOrigins())
+
 export const getRequestProvenance = (
   event: ProvenanceRequest,
   headers: Headers
@@ -590,12 +594,7 @@ export const getRequestProvenance = (
 
   const referer = readProvenanceHeader(headers, multiValueHeaders, "referer")
   const source = origin ?? (referer && refererOrigin(referer))
-  if (
-    source &&
-    (source === httpOrigin(event.rawUrl) ||
-      matchesTrustedOrigin(source, getAllowedOrigins()))
-  )
-    return "trusted"
+  if (source && isTrustedWebsite(source, event.rawUrl)) return "trusted"
 
   return origin === undefined &&
     referer === undefined &&

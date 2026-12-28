@@ -1777,6 +1777,48 @@
         }
       }
     },
+    "/website-access": {
+      "post": {
+        "summary": "Check whether this service trusts one website",
+        "description": "Read-only. Requires an active owner or administrator. Cookie requests require a trusted caller. The candidate origin cannot authorize the caller. Returns only the trust decision for the service’s own origin or a credentialed ALLOW_ORIGIN match. Does not fetch the website, change settings, test sign-in or evaluate first-visit page rules. Responses are private and use no-store.",
+        "security": [
+          { "CookieAuth": [] },
+          { "PartitionedCookieAuth": [] },
+          { "BearerAuth": [] }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": { "type": "string" },
+              "example": "https://blog.example.org:8443"
+            }
+          },
+          "description": "One serialized HTTP or HTTPS origin without a path, query, fragment or credentials."
+        },
+        "responses": {
+          "200": {
+            "description": "Website trust result for this deployment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["allowed"],
+                  "additionalProperties": false,
+                  "properties": { "allowed": { "type": "boolean" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid origin" },
+          "401": { "description": "Active account required" },
+          "403": {
+            "description": "Insufficient privilege or untrusted cookie request"
+          },
+          "500": { "description": "Could not check access" }
+        }
+      }
+    },
     "/verify": {
       "get": {
         "summary": "Verify a token and its active account",

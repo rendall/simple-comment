@@ -416,6 +416,12 @@ describe("Ensures API specs match controller service", () => {
       throw "Error: not implemented"
     }
 
+    websiteAccessPOST = async (): Promise<
+      Success<{ allowed: boolean }> | Error
+    > => {
+      throw "Error: not implemented"
+    }
+
     verifyGET = async (
       _authToken: AuthToken
     ): Promise<Success<TokenClaim> | Error> => {
@@ -449,6 +455,7 @@ describe("Ensures API specs match controller service", () => {
     ["/auth", "delete", "authDELETE"],
     ["/gauth", "post", "gauthPOST"],
     ["/verify", "get", "verifyGET"],
+    ["/website-access", "post", "websiteAccessPOST"],
   ] as const
 
   const specRouteMethods = Object.entries(apiSpecJSON.paths)
