@@ -34,6 +34,7 @@ import {
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
+import { parseOrigin, dnsLabel } from "./origin"
 import { isDiscussionId, isNewDiscussionId } from "./discussion-id"
 import {
   error400BadRequest,
@@ -245,31 +246,6 @@ export const getAllowedOrigins = () =>
     .split(",")
     .map(origin => origin.trim())
     .filter(origin => origin.length > 0)
-
-const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
-
-// Require a serialized origin. URL alone also accepts paths, credentials and rewrites.
-const parseOrigin = (value: string) => {
-  try {
-    const url = new URL(value)
-    if (
-      !/^https?:$/.test(url.protocol) ||
-      url.origin !== value ||
-      url.port === "0"
-    )
-      return
-    const name = url.hostname.replace(/\.$/, "")
-    if (
-      name.length > 253 ||
-      (!name.startsWith("[") &&
-        !name.split(".").every(label => dnsLabel.test(label)))
-    )
-      return
-    return url
-  } catch {
-    return undefined
-  }
-}
 
 const matchesOrigin = (url: URL, entries: string[]) => {
   if (entries.includes(url.origin)) return true
