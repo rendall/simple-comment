@@ -498,8 +498,16 @@ test.each(["*/.netlify/functions", "*/api/v1"])(
   }
 )
 
+test("a known preview offers test code without an API warning or a production embed", async () => {
+  const origin = "https://deploy-preview-4--comments.netlify.app"
+  vi.stubGlobal("location", new URL(origin + "/#connect"))
+  openConnect("*/api/v1")
+  await screen.findByText("Get test code")
+  expect(screen.queryByText("Check your API address")).toBeNull()
+  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+})
+
 test.each([
-  "https://deploy-preview-4--comments.netlify.app",
   "https://deploy-preview-4--comments.netlify.app.",
   "https://localhost:5000",
   "http://example.org",

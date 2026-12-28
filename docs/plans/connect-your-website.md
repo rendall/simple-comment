@@ -25,7 +25,7 @@ Run both checks on Continue. Confirm access by the address, offer setup and an i
 - [x] T3 · A3 · Verify whole and individual snippets, selected and automatic widget startup, access guidance, mobile and desktop. Compare production widget assets and initial requests against the base. Update installation guidance and [#566](https://github.com/rendall/simple-comment/issues/566).
 - [x] T4 · A4 · Verify both URL spellings, exact explicit selections and preserved escapes. Test preparation, automatic creation, posting, replies and reload with fresh local fixtures. Recheck widget startup requests and size.
 - [x] T5 · A5 · Test authentication, active privileges, origin policy, response privacy and malformed input. Update the API contract.
-- [ ] T6 · A5 · Verify both checks, recovery, changed pages, authorization loss, manual setup and copy on desktop and mobile with fresh local fixtures. Check keyboard behavior, network traffic, widget assets and guidance.
+- [x] T6 · A5 · Verify both checks, recovery, changed pages, authorization loss, manual setup and copy on desktop and mobile with fresh local fixtures. Check keyboard behavior, network traffic, widget assets and guidance.
 - [ ] V1 · Run local parity, collect hosted CI for the exact revision and obtain independent engineering review. Record evidence and limitations in the PR.
 - [ ] V2 · After handoff, record the staging tree, deployment, scenarios and technical recommendation separately from product acceptance.
 - [ ] G1 · After acceptance and separate integration authorization, reconcile the release tree, verify the release and archive this record.

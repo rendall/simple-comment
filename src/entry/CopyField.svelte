@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from "svelte"
+
   export let label: string
   export let value: string
   export let compact = false
@@ -16,7 +18,8 @@
     } catch {
       if (!current()) return
       open = true
-      input.closest("details")?.setAttribute("open", "")
+      await tick()
+      if (!current()) return
       input.focus()
       input.select()
       status = "Use your browser’s Copy command to copy the selected " +
@@ -27,7 +30,7 @@
 
 <div class="copy-field" class:compact>
   <button type="button" on:click={copy}>Copy {label === "Embed HTML" ? "embed HTML" : label.toLowerCase()}</button>
-  <details bind:open>
+  <details bind:open hidden={label === "Website address" && !open}>
     <summary>{open ? "Hide" : "Show"} {label === "Website address" ? "address" : "HTML"}</summary>
     <textarea aria-label={label} readonly bind:this={field} {value}
       rows={Math.min(12, value.split("\n").length + 1)} spellcheck="false"></textarea>

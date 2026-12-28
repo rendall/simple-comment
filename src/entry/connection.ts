@@ -28,7 +28,7 @@ const titleFromPath = (page: URL) => {
   }
 }
 
-export const parsePage = (address: string) => {
+const webAddress = (address: string) => {
   const value = address.trim()
   if (
     !/^https?:\/\/[^/?#@\s]+(?:[/?#]|$)/i.test(value) ||
@@ -38,20 +38,45 @@ export const parsePage = (address: string) => {
   try {
     const page = new URL(value)
     if (page.username || page.password || !parseOrigin(page.origin)) return
-    const { href, origin, pathname, search, hash } = page
-    return {
-      href,
-      origin,
-      defaultDiscussionId: discussionIdFromPathname(pathname),
-      title: titleFromPath(page),
-      extras: !!(search || hash),
-    }
+    return page
   } catch {
     return
   }
 }
 
+export const parsePage = (address: string) => {
+  const page = webAddress(address)
+  if (!page) return
+  const { href, origin, pathname, search, hash } = page
+  return {
+    href,
+    origin,
+    defaultDiscussionId: discussionIdFromPathname(pathname),
+    title: titleFromPath(page),
+    extras: !!(search || hash),
+  }
+}
+
 export type Webpage = NonNullable<ReturnType<typeof parsePage>>
+
+export type WebsiteStatus = "checking" | "allowed" | "unlisted" | "unknown"
+
+export const checkWebsiteAccess = async (
+  origin: string,
+  signal: AbortSignal
+) => {
+  const response = await apiRequest("/website-access", {
+    method: "POST",
+    body: origin,
+    redirect: "error",
+    signal,
+  })
+  if (response.status !== 200 || response.redirected) throw response
+  const result = await response.json()
+  if (typeof result?.allowed !== "boolean")
+    throw new Error("Invalid access result")
+  return result.allowed ? "allowed" : "unlisted"
+}
 
 // A host's generic 404, a redirect and an unexpected topic are all inconclusive.
 export const checkDiscussion = async (
@@ -107,6 +132,11 @@ const permanentOrigin = (origin: string) => {
 
 export const installationFor = (api = "") => {
   const automatic = api.startsWith("*/")
+  // An absolute custom prefix can answer for itself. A relative path on
+  // the publisher's page may route to a different service than Service Home.
+  const endpoint = automatic ? undefined : webAddress(api)
+  const canCheckAccess =
+    automatic || !!(endpoint && !endpoint.search && !endpoint.hash)
   const home = normalizeOrigin(location.origin)
   const suffix = "/.netlify/functions"
   const service = automatic
@@ -126,6 +156,7 @@ export const installationFor = (api = "") => {
     : permanentOrigin(service) && (permanentOrigin(home) || service)
   return {
     automatic,
+    canCheckAccess,
     temporary,
     service,
     assets,

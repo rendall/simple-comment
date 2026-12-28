@@ -59,17 +59,15 @@
       </details>
     {/if}
   {/key}
-{:else}
-  {#if !installation.temporary}
-    <p>Open Service Home at its permanent HTTPS address to get the embed.
-      {#if installation.relative}
-        Your relative API path sends requests to the website that publishes the page.
-        Check that your website forwards those requests to this service.
-      {:else}
-        For separate hosts, use the public widget files and build with the full API address.
-      {/if}
-    </p>
-  {/if}
+{:else if !installation.temporary}
+  <p>Open Service Home at its permanent HTTPS address to get the embed.
+    {#if installation.relative}
+      Your relative API path sends requests to the website that publishes the page.
+      Check that your website forwards those requests to this service.
+    {:else}
+      For separate hosts, use the public widget files and build with the full API address.
+    {/if}
+  </p>
   <p><a href={configuration} target="_blank" rel="noreferrer">Check your API address</a></p>
 {/if}
 

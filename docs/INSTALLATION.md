@@ -158,11 +158,13 @@ On **Service home**, choose **Test your installation**.
 
 ### Add comments to your website
 
-Open **Service home → Connect your website**. Paste your page’s address and select **Continue**. You can use a planned address. The service checks for a discussion at that page path. It won’t visit or edit your website. If the address ends in `/kev%C3%A4t/`, you’ll see `/kevät/` just as you would if you typed the Finnish letters yourself.
+Open **Service home → Connect your website**. Paste your page’s address and select **Continue**. You can use a planned address. Your comment service checks website access and looks up the discussion for the page. It won’t visit or edit your website. If the address ends in `/kev%C3%A4t/`, you’ll see `/kevät/` just as you would if you typed the Finnish letters yourself.
 
-If you allow first visits to start discussions, you can go straight to checking website access. Otherwise, select **Prepare discussion now**. Keep the suggested path to use the standard code. To share a conversation with another page, choose **Use an existing discussion**.
+If you see **Website allowed**, continue to the conversation. If you see **Allow this website**, follow the instructions by the address. Keep the current entries in `ALLOW_ORIGIN`, add your website and redeploy. Select **Check again** without reloading the page. If the check is unavailable, you can [check access manually](CONFIGURATION.md#allowed-origins-and-new-discussions) and keep preparing your page.
 
-Check website access, then select **Copy embed HTML**. For a whole blog, you can copy the standard code directly from the first screen and add it once to your article template. Each path selects its own conversation.
+If you allow first visits to start discussions, you can go straight to **Copy embed HTML**. Otherwise, select **Prepare discussion now** and keep the suggested path to use the standard code. To share a conversation with another page, choose **Use an existing discussion**.
+
+For a whole blog, you can copy the standard code directly from the first screen and add it once to your article template. Each path selects its own conversation.
 
 [How are comments connected to my pages?](create-discussion.md#connect-the-webpage) · [More examples planned for the connection manual](https://github.com/rendall/simple-comment/issues/566)
 

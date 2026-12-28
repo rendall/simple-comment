@@ -4,11 +4,12 @@
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
   import { canFirstVisitCreateTopic } from "../policy.json"
   import { readServerError } from "../lib/public-error"
-  import { checkDiscussion, installationFor, parsePage, type Choice, type Webpage } from "./connection"
+  import { checkDiscussion, checkWebsiteAccess, installationFor, parsePage, type Choice, type Webpage, type WebsiteStatus } from "./connection"
   import CreateDiscussion from "./CreateDiscussion.svelte"
   import DiscussionPicker from "./DiscussionPicker.svelte"
   import EmbedCode from "./EmbedCode.svelte"
   import WebsiteAccess from "./WebsiteAccess.svelte"
+  import WebsiteSettings from "./WebsiteSettings.svelte"
 
   export let api: string | undefined
   export let viewerRevision: number
@@ -27,6 +28,9 @@
   let editor: "choose" | "prepare" | undefined
   let pending = false
   let check: AbortController | undefined
+  let websiteCheck: AbortController | undefined
+  let access: WebsiteStatus = "unknown"
+  let summary: HTMLDivElement
   let matched: Choice | undefined
   let selected: Choice | undefined
 
@@ -34,9 +38,16 @@
   $: override = chosen && chosen.discussionId !== page?.defaultDiscussionId ? chosen.discussionId : undefined
   const disabled = installation.automatic && !canFirstVisitCreateTopic
 
+  const cancelChecks = () => {
+    check?.abort()
+    websiteCheck?.abort()
+    check = websiteCheck = undefined
+    access = "unknown"
+  }
+
   onDestroy(() => {
     active = false
-    check?.abort()
+    cancelChecks()
   })
 
   const focusHeading = async () => {
@@ -46,7 +57,7 @@
 
   const changePage = async () => {
     if (pending) return
-    check?.abort()
+    cancelChecks()
     stage = "start"
     selected = matched = page = editor = undefined
     invalid = false
@@ -55,10 +66,31 @@
   }
 
   const accessLost = () => {
+    cancelChecks()
     matched = selected = editor = undefined
     pending = false
     stage = page ? "unknown" : "manual"
     onAccessLost()
+  }
+
+  const checkAccess = async () => {
+    if (!page || !installation.canCheckAccess || !isCurrent() || access === "checking") return
+    const controller = new AbortController()
+    websiteCheck = controller
+    access = "checking"
+    const timeout = setTimeout(() => controller.abort(), 12000)
+    try {
+      const result = await checkWebsiteAccess(page.origin, controller.signal)
+      if (isCurrent() && controller === websiteCheck) access = result
+    } catch (error) {
+      if (!isCurrent() || controller !== websiteCheck) return
+      access = "unknown"
+      const { status } = readServerError(error)
+      if (status === 401 || status === 403) accessLost()
+    } finally {
+      clearTimeout(timeout)
+      if (controller === websiteCheck) websiteCheck = undefined
+    }
   }
 
   const begin = async (target?: Webpage) => {
@@ -67,11 +99,12 @@
     page = target
     selected = matched = editor = undefined
     stage = target ? "checking" : "manual"
-    void focusHeading()
     if (!target) {
       address = ""
+      void focusHeading()
       return
     }
+    void tick().then(() => summary?.focus())
     const controller = new AbortController()
     check = controller
     const timeout = setTimeout(() => controller.abort(), 12000)
@@ -92,7 +125,11 @@
 
   const submit = () => {
     const target = parsePage(address)
-    if (target) return begin(target)
+    if (target) {
+      void begin(target)
+      void checkAccess()
+      return
+    }
     invalid = true
     field.focus()
   }
@@ -141,7 +178,7 @@
       {#if invalid}
         <p role="alert">Enter a full webpage address starting with https:// or http://, without a username or password.</p>
       {/if}
-      <p class="hint" id="privacy">We’ll check the page path with your comment service. We won’t visit the page or save its address.</p>
+      <p class="hint" id="privacy">Your comment service checks the website address and looks up the page path. We won’t visit the page or save its address.</p>
       <button type="button" class="link" on:click={() => begin()}>I don’t have an address yet</button>
     </form>
     <div class="shortcut">
@@ -153,14 +190,15 @@
       <button class="link" type="button" on:click={() => begin()}>Show installation steps</button>
     </div>
   {:else}
-    <div class="page">
-      <div>
+    <div class="page" class:allowed={access === "allowed"} class:unlisted={access === "unlisted"}>
+      <div class="address" tabindex="-1" bind:this={summary}>
         <strong>{page?.origin ?? "No webpage address yet"}</strong>
         {#if page}<bdi>{page.defaultDiscussionId}</bdi>{/if}
       </div>
       <button class="link" type="button" disabled={pending} on:click={changePage}>
         {page ? "Change webpage" : "Enter an address"}
       </button>
+      <WebsiteAccess {installation} origin={page?.origin} {access} {checkAccess} {pending} />
     </div>
 
     <section>
@@ -197,7 +235,7 @@
         {:else if stage === "missing"}
           <p role="status">There’s no discussion for this path yet.
             {#if installation.automatic && !disabled}
-              If first visits are allowed here, skip ahead to website access. The standard code will start a discussion when someone opens the page.
+              The standard code can start one on the first visit if your settings allow it.
             {:else if disabled}
               Automatic creation is off. Prepare a discussion or choose an existing one.
             {:else}
@@ -231,15 +269,12 @@
     </section>
     {#if !editor && stage !== "checking"}
       <section>
-        <h2><span>2</span> Check website access</h2>
-        <WebsiteAccess {installation} origin={page?.origin} automatic={!chosen} />
-      </section>
-      <section>
-        <h2><span>3</span> Add the code to your website</h2>
+        <h2><span>2</span> Add the code to your website</h2>
         <EmbedCode {installation} selection={override} />
+        <WebsiteSettings {installation} origin={page?.origin} automatic={!chosen && !disabled} />
       </section>
       <section>
-        <h2><span>4</span> Check what visitors see</h2>
+        <h2><span>3</span> Check what visitors see</h2>
         <p>Open the published page and look for the intended conversation.
           If it’s private or still a draft, check it when you have access.</p>
         <p>In a separate browser profile, post a test comment as a visitor if allowed.
@@ -293,8 +328,10 @@
   .hint, small, aside { color: #44617b; font-size: 0.94rem; }
   .shortcut { margin: 1.8rem 0 0.6rem; }
   .shortcut .link { margin-top: 0.55rem; }
-  .page { justify-content: space-between; padding-block: 0.9rem; }
-  .page > div { min-width: 0; flex: 1 1 13rem; }
+  .page { justify-content: space-between; padding-block: 0.95rem; row-gap: 0.4rem; }
+  .page.allowed { background: #effaf6; }
+  .page.unlisted { background: #fff7e6; }
+  .address { min-width: 0; flex: 1 1 13rem; }
   bdi { display: block; font-size: 0.98rem; }
   section { padding-block: 1.4rem; border-bottom: 1px solid #dae7f4; }
   section h2 { margin-bottom: 0.85rem; }

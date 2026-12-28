@@ -2,12 +2,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import Connect from "../../../entry/Connect.svelte"
 import { parsePage, selectionModule } from "../../../entry/connection"
+import * as apiBase from "../../../lib/api-base"
 
 vi.hoisted(() => {
   process.env.SIMPLE_COMMENT_API_URL = "/.netlify/functions"
 })
 
 const request = vi.fn<typeof fetch>()
+const website = vi.fn<typeof fetch>()
 const lost = vi.fn()
 const view = (api = "*/.netlify/functions") =>
   render(Connect, {
@@ -44,9 +46,17 @@ const topic = {
 beforeEach(() => {
   vi.stubGlobal("location", new URL("https://garden.netlify.app/#connect"))
   request.mockReset().mockRejectedValue(new Error("unexpected"))
-  vi.stubGlobal("fetch", request)
+  website
+    .mockReset()
+    .mockImplementation(async () => Response.json({ allowed: false }))
+  vi.stubGlobal("fetch", (url: string, options: RequestInit) =>
+    (url.endsWith("/website-access") ? website : request)(url, options)
+  )
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 test.each([
   ["https://a.com", "/", "a.com"],
@@ -80,14 +90,26 @@ test.each([
   expect(parsePage(value)).toBeUndefined()
 })
 
-test("only checks the exact path on Continue, then suggests a title and preserves the chosen path", async () => {
+test("checks just the origin and path on Continue, then suggests a title and preserves the chosen path", async () => {
   view()
   await input("Webpage address", address)
   expect(request).not.toHaveBeenCalled()
+  expect(website).not.toHaveBeenCalled()
   miss()
   await click("Continue")
   await screen.findByText("Prepare discussion now")
   expect(request).toHaveBeenCalledTimes(1)
+  expect(website).toHaveBeenCalledTimes(1)
+  expect(website).toHaveBeenCalledWith(
+    "/.netlify/functions/website-access",
+    expect.objectContaining({
+      method: "POST",
+      body: "https://blog.example.org",
+      credentials: "include",
+      redirect: "error",
+    })
+  )
+  expect(screen.getByText("Allow this website")).toBeVisible()
   expect(request).toHaveBeenCalledWith(
     "/.netlify/functions/topic/%2Fblog%2Fspring-festival%2F",
     expect.objectContaining({ redirect: "error" })
@@ -195,6 +217,7 @@ test("no-address template owners can search, cancel, then share a saved discussi
   view()
   await click("I don’t have an address yet")
   expect(request).not.toHaveBeenCalled()
+  expect(website).not.toHaveBeenCalled()
   request.mockResolvedValueOnce(Response.json({ items: [], hasMore: false }))
   await click("Use an existing discussion")
   await screen.findByText("No discussions found.")
@@ -331,6 +354,167 @@ test("private page details stay out of HTML and the standard code can be copied 
     expect(item).not.toContain("private")
   }
   expect(screen.getByLabelText("Website address")).toHaveValue(
+    "https://blog.example.org"
+  )
+})
+
+test("confirms trust by the address while the discussion is still loading", async () => {
+  view()
+  let respond!: (r: Response) => void
+  request.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
+  website.mockResolvedValueOnce(Response.json({ allowed: true }))
+  await check("https://täst.de:8443/blog/spring-festival/?private=email#secret")
+  await screen.findByText("Website allowed")
+  expect(website.mock.calls[0][1]?.body).toBe("https://xn--tst-qla.de:8443")
+  expect(screen.getByText(/Looking for a discussion/)).toBeVisible()
+  expect(screen.queryByText("ALLOW_ORIGIN")).toBeNull()
+  respond(Response.json(topic))
+  await screen.findByText("Spring Festival")
+  expect(screen.queryByText("Check website access")).toBeNull()
+  expect(screen.getByText("Copy embed HTML")).toBeVisible()
+})
+
+test("rechecks just website access and keeps the selected discussion and embed", async () => {
+  view()
+  miss()
+  await check()
+  await screen.findByText("Allow this website")
+  request.mockResolvedValueOnce(
+    Response.json({
+      items: [{ ...topic, discussionId: "spring" }],
+      hasMore: false,
+    })
+  )
+  await fireEvent.click(await screen.findByText("Use an existing discussion"))
+  await fireEvent.click(await screen.findByText("Spring Festival"))
+  const html = embed()
+  expect(html).toContain(selectionModule("spring"))
+  website.mockResolvedValueOnce(Response.json({ allowed: true }))
+  await click("Check again")
+  await screen.findByText("Website allowed")
+  expect(website).toHaveBeenCalledTimes(2)
+  expect(request).toHaveBeenCalledTimes(2)
+  expect(embed()).toBe(html)
+  expect(screen.queryByText("ALLOW_ORIGIN")).toBeNull()
+})
+
+test.each([
+  [404, { allowed: false }],
+  [503, "internal details"],
+  [200, { allowed: "false" }],
+  [200, null],
+])(
+  "unknown access (%s) keeps the conversation usable",
+  async (status, body) => {
+    view()
+    website.mockResolvedValueOnce(Response.json(body, { status }))
+    request.mockResolvedValueOnce(Response.json(topic))
+    await check()
+    await screen.findByText("We couldn’t check website access.")
+    expect(screen.queryByText("Allow this website")).toBeNull()
+    expect(screen.queryByText(/internal details/)).toBeNull()
+    expect(screen.getByText("How to check website access")).toBeVisible()
+    expect(await screen.findByText("Open discussion")).toBeVisible()
+    expect(embed()).toContain("simple-comment.js")
+    await click("Check again")
+    await screen.findByText("Allow this website")
+    expect(request).toHaveBeenCalledTimes(1)
+  }
+)
+
+test("a slow access check cannot block preparation or mark the next page as allowed", async () => {
+  view()
+  let respond!: (r: Response) => void
+  website.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
+  miss()
+  await check()
+  await screen.findByText("Checking website access…")
+  await fireEvent.click(await screen.findByText("Prepare discussion now"))
+  expect(screen.getByLabelText("Discussion identifier")).toHaveValue(path)
+  await click("Change webpage")
+  expect(website.mock.calls[0][1]?.signal?.aborted).toBe(true)
+  miss()
+  await check("https://new.example.org" + path)
+  await screen.findByText("Allow this website")
+  respond(Response.json({ allowed: true }))
+  await fireEvent.click(await screen.findByText("Prepare discussion now"))
+  expect(screen.queryByText("Website allowed")).toBeNull()
+  expect(screen.getByLabelText("Website address")).toHaveValue(
+    "https://new.example.org"
+  )
+})
+
+test.each([401, 403])(
+  "an access check returning %s triggers re-verification and discards a late topic",
+  async status => {
+    view()
+    let respond!: (r: Response) => void
+    request.mockReturnValueOnce(new Promise(resolve => (respond = resolve)))
+    website.mockResolvedValueOnce(new Response("", { status }))
+    await check()
+    await screen.findByText("Try again")
+    expect(lost).toHaveBeenCalledOnce()
+    expect(request.mock.calls[0][1]?.signal?.aborted).toBe(true)
+    respond(Response.json(topic))
+    await fireEvent.click(screen.getByText("How to check website access"))
+    expect(screen.queryByText("Open discussion")).toBeNull()
+    expect(screen.queryByText("Allow this website")).toBeNull()
+  }
+)
+
+test("checks access for a configured absolute API with a custom prefix", async () => {
+  const url = "https://comments.example.org/api/v1"
+  vi.spyOn(apiBase, "getApiBase").mockReturnValue({ url, automatic: false })
+  view(url)
+  website.mockResolvedValueOnce(Response.json({ allowed: true }))
+  miss()
+  await check()
+  await screen.findByText("Website allowed")
+  expect(website).toHaveBeenCalledTimes(1)
+  expect(website.mock.calls[0][0]).toBe(url + "/website-access")
+  expect(screen.queryByText("Netlify environment variables")).toBeNull()
+})
+
+test("does not claim to know which service a publisher proxy will use", async () => {
+  view("/.netlify/functions")
+  miss()
+  await check()
+  await screen.findByText(/Check where your website sends comments/)
+  expect(website).not.toHaveBeenCalled()
+  expect(screen.queryByText("Check again")).toBeNull()
+  expect(screen.queryByText("Website allowed")).toBeNull()
+})
+
+test("describes the preview’s own website settings without guessing the production project", async () => {
+  vi.stubGlobal(
+    "location",
+    new URL("https://deploy-preview-4--garden.netlify.app/#connect")
+  )
+  view()
+  miss()
+  await check()
+  await screen.findByText("Allow this website")
+  expect(
+    screen.getByText(/Leave your production settings unchanged/)
+  ).toBeVisible()
+  expect(screen.queryByText("Netlify environment variables")).toBeNull()
+  await screen.findByText("Get test code")
+  expect(screen.queryByText("Check your API address")).toBeNull()
+  await click("Get test code")
+  expect(embed()).toContain("https://deploy-preview-4--garden.netlify.app/js/")
+})
+
+test("selects just the website origin for manual copying when clipboard access fails", async () => {
+  view()
+  miss()
+  await check()
+  const copy = await screen.findByText("Copy website address")
+  await fireEvent.click(copy)
+  await screen.findByText(/copy the selected address/)
+  const field = screen.getByLabelText<HTMLTextAreaElement>("Website address")
+  expect(field).toBeVisible()
+  expect(field).toHaveFocus()
+  expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe(
     "https://blog.example.org"
   )
 })
