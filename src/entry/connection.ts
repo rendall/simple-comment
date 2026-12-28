@@ -1,0 +1,167 @@
+import { apiRequest, resolveBody } from "../apiClient"
+import {
+  normalizeOrigin,
+  trustedProjectSlug,
+} from "../deployment-pages/installation-assistant/settings.js"
+import { parseOrigin } from "../lib/origin"
+import { readServerError } from "../lib/public-error"
+import type { Discussion } from "../lib/simple-comment-types"
+import type { TopicSummary } from "./topic-browser"
+
+export type Choice = Pick<
+  TopicSummary,
+  "discussionId" | "title" | "commentCount"
+>
+
+const titleFromPath = (page: URL) => {
+  const part = page.pathname.split("/").filter(Boolean).pop()
+  if (!part) return page.hostname
+  try {
+    return decodeURIComponent(part)
+      .replace(/\.html?$/i, "")
+      .replace(/[-_]+/g, " ")
+      .trim()
+      .replace(/(^|\s)\p{L}/gu, initial => initial.toUpperCase())
+  } catch {
+    return part
+  }
+}
+
+export const parsePage = (address: string) => {
+  const value = address.trim()
+  if (
+    !/^https?:\/\/[^/?#@\s]+(?:[/?#]|$)/i.test(value) ||
+    /[\\\p{Cc}]/u.test(value)
+  )
+    return
+  try {
+    const page = new URL(value)
+    if (page.username || page.password || !parseOrigin(page.origin)) return
+    const { href, origin, pathname, search, hash } = page
+    return {
+      href,
+      origin,
+      pathname,
+      title: titleFromPath(page),
+      extras: !!(search || hash),
+    }
+  } catch {
+    return
+  }
+}
+
+export type Webpage = NonNullable<ReturnType<typeof parsePage>>
+
+// A host's generic 404, a redirect and an unexpected topic are all inconclusive.
+export const checkDiscussion = async (
+  path: string,
+  signal: AbortSignal
+): Promise<Choice | null> => {
+  try {
+    const response = await apiRequest("/topic/" + encodeURIComponent(path), {
+      signal,
+      redirect: "error",
+    })
+    const result = await resolveBody<Discussion>(response)
+    if (!result.ok) throw result
+    const { status, body } = result
+    if (
+      status !== 200 ||
+      !body?.id ||
+      typeof body.id !== "string" ||
+      body.discussionId !== path ||
+      body.dateDeleted ||
+      (body.title != null && typeof body.title !== "string") ||
+      (body.replies !== undefined && !Array.isArray(body.replies))
+    )
+      throw new Error("Invalid discussion")
+    return {
+      discussionId: path,
+      title: body.title ?? "",
+      commentCount: (body.replies ?? []).filter(
+        reply => !reply.dateDeleted && reply.isApproved !== false
+      ).length,
+    }
+  } catch (error) {
+    const { status, detail } = readServerError(error)
+    if (
+      status === 404 &&
+      (detail === `Topic '${path}' not found` || detail === "Topic not found")
+    )
+      return null
+    throw error
+  }
+}
+
+export const configuration =
+  "https://github.com/rendall/simple-comment/blob/master/docs/CONFIGURATION.md"
+
+const permanentOrigin = (origin: string) => {
+  if (!origin) return ""
+  const host = new URL(origin).hostname.replace(/\.$/, "")
+  if (!host.includes(".") || /(^|\.)localhost$|^127\./.test(host)) return ""
+  if (host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
+  return origin
+}
+
+export const installationFor = (api = "") => {
+  const automatic = api.startsWith("*/")
+  const home = normalizeOrigin(location.origin)
+  const suffix = "/.netlify/functions"
+  const service = automatic
+    ? home
+    : api.endsWith(suffix)
+      ? permanentOrigin(normalizeOrigin(api.slice(0, -suffix.length)))
+      : ""
+  const temporary =
+    automatic &&
+    !!home &&
+    /^[a-z0-9-]+--[a-z0-9-]+\.netlify\.app$/.test(new URL(home).hostname)
+  const server = service && new URL(service)
+  const project = server && !server.port && trustedProjectSlug(server.hostname)
+  // Home and the widget normally ship together. Never guess a proxy's target.
+  const assets = temporary
+    ? home
+    : permanentOrigin(service) && (permanentOrigin(home) || service)
+  return {
+    automatic,
+    temporary,
+    service,
+    assets,
+    project,
+    relative: api.startsWith("/") && !api.startsWith("//"),
+  }
+}
+
+export type Installation = ReturnType<typeof installationFor>
+
+export const selectionModule = (id: string) => `<script type="module">
+  window.setSimpleCommentDiscussion(${JSON.stringify(id).replace(/</g, "\\u003c")})
+</script>`
+
+export const embedParts = (origin: string, id?: string) => [
+  {
+    label: "Stylesheet",
+    where: "In the page’s <head>.",
+    html: `<link rel="stylesheet" href="${origin}/css/simple-comment-style.css">`,
+  },
+  {
+    label: "Comment section",
+    where: "Where you want comments to appear.",
+    html: '<div id="simple-comment"></div>',
+  },
+  {
+    label: "Widget script",
+    where: "After the comment section, near the end of <body>.",
+    html: `<script type="module" src="${origin}/js/simple-comment.js"></script>`,
+  },
+  ...(id
+    ? [
+        {
+          label: "Discussion selection",
+          where: "Immediately after the widget script.",
+          html: selectionModule(id),
+        },
+      ]
+    : []),
+]

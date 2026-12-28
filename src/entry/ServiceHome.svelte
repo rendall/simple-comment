@@ -21,50 +21,11 @@
   import Help from "carbon-icons-svelte/lib/Help.svelte"
   import ArrowRight from "carbon-icons-svelte/lib/ArrowRight.svelte"
 
-  import {
-    normalizeOrigin,
-    trustedProjectSlug,
-  } from "../deployment-pages/installation-assistant/settings.js"
-
+  import Connect from "./Connect.svelte"
   const docs = "https://github.com/rendall/simple-comment/blob/master/docs"
   const configuration = docs + "/CONFIGURATION.md"
   const installation = docs + "/INSTALLATION.md"
   const troubleshooting = docs + "/TROUBLESHOOTING.md"
-
-  const embedFor = (api = "") => {
-    const suffix = "/.netlify/functions"
-    const automatic = api.startsWith("*/")
-    if (!automatic && !api.endsWith(suffix)) return ""
-    const server = normalizeOrigin(
-      automatic ? location.origin : api.slice(0, -suffix.length)
-    )
-    if (!server) return ""
-    const host = new URL(server).hostname.replace(/\.$/, "")
-    if (!host.includes(".") || /(^|\.)localhost\.?$|^127\./.test(host))
-      return ""
-    if (host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
-    return `<link rel="stylesheet" href="${server}/css/simple-comment-style.css">
-
-<div id="simple-comment"></div>
-
-<script type="module" src="${server}/js/simple-comment.js">\x3c/script>`
-  }
-  const embed = embedFor(process.env.SIMPLE_COMMENT_API_URL)
-
-  let embedField: HTMLTextAreaElement
-  let copyStatus = ""
-  const copyEmbed = async () => {
-    const field = embedField
-    try {
-      await navigator.clipboard.writeText(embed)
-      if (field === embedField) copyStatus = "Embed HTML copied."
-    } catch {
-      if (field !== embedField) return
-      field.focus()
-      field.select()
-      copyStatus = "Use your browser’s Copy command to copy the selected HTML."
-    }
-  }
 
   const moderation = [
     { hash: "#review", title: "Review comments", icon: ListChecked, description: "Approve or publish comments, or read them in context." },
@@ -81,7 +42,6 @@
   let hash = location.hash
   let panel: HTMLElement
   const navigate = async () => {
-    copyStatus = ""
     const previous = destination(hash)
     hash = location.hash
     await tick()
@@ -229,7 +189,6 @@
       if (identity !== next) {
         viewerRevision++
         nameEdit = undefined
-        copyStatus = ""
         identity = next
         password = ""
       }
@@ -268,14 +227,14 @@
 
 <svelte:window on:hashchange={navigate} />
 
-<header>
+<header class:compact={authorized && page?.hash === "#connect"}>
   <a class="brand" href="/">
     <img alt="" src="/img/simple-comment-logo.svg" width="40" height="40" />
     Simple Comment
   </a>
 </header>
 
-<main class:wide={authorized && !!page} class:workspace={authorized && workspace}>
+<main class:connecting={authorized && page?.hash === "#connect"} class:wide={authorized && !!page} class:workspace={authorized && workspace}>
   {#if established && !logoutFailed && !loginError && !signingIn}
     <section class="account" aria-label="Your account">
       {#if authorized && $currentUser}
@@ -415,51 +374,14 @@
               {/key}
             </div>
           {:else if page.hash === "#connect"}
-            {#if embed}
-              <p>
-                Add these three elements to each page where you want comments.
-              </p>
-              <ol>
-                <li>
-                  Put the stylesheet link in the page’s <code>&lt;head&gt;</code
-                  >.
-                </li>
-                <li>
-                  Place the <code>&lt;div&gt;</code> where you want comments to appear.
-                </li>
-                <li>Put the script after the <code>&lt;div&gt;</code>.</li>
-              </ol>
-              <textarea
-                bind:this={embedField}
-                aria-label="Embed HTML"
-                readonly
-                rows="7"
-                value={embed}
-              ></textarea>
-              <button type="button" class="action copy" on:click={copyEmbed}
-                >Copy embed HTML</button
-              >
-              <p role="status">{copyStatus}</p>
-            {:else}
-              <p>
-                Open Connect on the permanent HTTPS service address to copy
-                an embed with automatic routing. For separate asset and API
-                hosts, use the public asset URLs in the embed and set
-                <code>SIMPLE_COMMENT_API_URL</code> to the full API address
-                before rebuilding.
-              </p>
-              <p><a href={configuration}>Check your API address</a></p>
-            {/if}
-            <p>
-              Before posting, check the <a
-                href={configuration + "#allowed-origins-and-new-discussions"}
-                >allowed origins and page addresses</a
-              >
-              and
-              <a href={configuration + "#partitioned-sessions"}
-                >session settings</a
-              > for your website.
-            </p>
+            {#key viewerRevision}
+              <Connect
+                api={process.env.SIMPLE_COMMENT_API_URL}
+                {viewerRevision}
+                {getViewerRevision}
+                onAccessLost={recheck}
+              />
+            {/key}
           {:else if page.hash === "#help"}
             <p>Find instructions for your Simple Comment service on GitHub.</p>
             <h2>Manage discussions</h2>
@@ -631,26 +553,6 @@
   li {
     margin-block: 0.4rem;
   }
-  textarea {
-    field-sizing: content;
-    min-height: 10rem;
-    max-height: 24rem;
-    box-sizing: border-box;
-    display: block;
-    width: 100%;
-    padding: 0.875rem;
-    color: #233d56;
-    background: #f5faff;
-    border: 1px solid #b2cde7;
-    border-radius: 0.5rem;
-    font:
-      0.9375rem/1.5 "SimpleComment input",
-      monospace;
-    resize: vertical;
-  }
-  .copy {
-    margin-top: 1rem;
-  }
   .notice {
     padding: 0.875rem 1rem;
     margin-bottom: 1.5rem;
@@ -660,6 +562,12 @@
   }
   .wide {
     width: min(100% - 2rem, 43rem);
+  }
+  .wide.connecting {
+    width: min(100% - 2rem, 49rem);
+  }
+  header.compact {
+    margin-block: 1.5rem;
   }
   nav {
     display: grid;

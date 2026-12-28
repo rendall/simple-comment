@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { selectionModule } from "./connection"
   export let discussionId: string
 
   let field: HTMLInputElement
@@ -18,9 +19,7 @@
     }
   }
 
-  $: snippet = `<script type="module">
-  window.setSimpleCommentDiscussion(${JSON.stringify(discussionId).replace(/</g, "\\u003c")})
-<\x2fscript>`
+  $: snippet = selectionModule(discussionId)
 </script>
 
 <div class="identifier">
