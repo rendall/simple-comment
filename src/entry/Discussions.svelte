@@ -10,6 +10,7 @@
   import Conversation from "./Conversation.svelte"
   import CreateDiscussion from "./CreateDiscussion.svelte"
   import DiscussionIdentifier from "./DiscussionIdentifier.svelte"
+  import ManageDiscussion from "./ManageDiscussion.svelte"
 
   export let authService: AuthService
   export let currentUser: User
@@ -32,6 +33,9 @@
   let returnTo: { id: string; top: number; offset?: number } | undefined
   let refreshOnReturn = false
   let managing = ""
+  let renaming = false
+  const missing = "This discussion is no longer at that identifier. Refresh Discussions and select it again."
+  let renamedId = ""
   let createdId = ""
   let creating = false
   let pending = false
@@ -43,14 +47,27 @@
     search = ""
     query = defaultQuery
     results = returnTo = undefined
-    createdId = managing = ""
-    creating = pending = false
+    renamedId = createdId = managing = ""
+    creating = pending = renaming = false
     refreshOnReturn = loading = false
     failure = ""
     onAccessLost()
   }
 
-  const load = async (next: typeof query, focus = true) => {
+  const managementAccessLost = (message: string) => {
+    accessLost()
+    failure = message
+  }
+  const sourceMissing = async () => {
+    managing = ""
+    results = undefined
+    failure = missing
+    await tick()
+    if (document.activeElement === document.body) resultArea?.focus()
+  }
+
+  const load = async (next: typeof query, focus = true, savedId = "") => {
+    renamedId = savedId
     const origin = document.activeElement
     query = next
     failure = ""
@@ -101,7 +118,9 @@
   const enter = async (route: string) => {
     if (route !== href(createdId)) createdId = ""
     if (route !== listRoute) {
-      creating = pending = false
+      if (renaming) refreshOnReturn = true
+      managing = renamedId = ""
+      creating = pending = renaming = false
       return
     }
     if (refreshOnReturn || (!results && !failure && !loading)) {
@@ -137,26 +156,24 @@
     {/if}
   </div>
   {#if creating && canCreate}
-    <CreateDiscussion bind:pending isCurrent={canFinishCreation} onOpen={openNewTopic} onAccessLost={message => {
-      accessLost()
-      failure = message
-    }} />
+    <CreateDiscussion bind:pending isCurrent={canFinishCreation} onOpen={openNewTopic}
+      onAccessLost={managementAccessLost} />
   {/if}
   <form role="search" on:submit|preventDefault={submit}>
     <label for="discussion-search">Search by title or identifier</label>
     <div class="search">
       <input id="discussion-search" type="search" maxlength="100" bind:value={search}
         aria-describedby="discussion-search-tip" />
-      <button class="submit" type="submit">Search</button>
+      <button class="submit" type="submit" disabled={renaming}>Search</button>
       {#if search || query.q}
-        <button type="button" on:click={clear}>Clear search</button>
+        <button type="button" disabled={renaming} on:click={clear}>Clear search</button>
       {/if}
     </div>
     <small id="discussion-search-tip">Matches any part of the title or identifier, ignoring case.</small>
   </form>
   <div class="tools">
     <label>Sort by
-      <select value={query.sort} on:change={event =>
+      <select disabled={renaming} value={query.sort} on:change={event =>
         load({ ...query, page: 1, sort: event.currentTarget.value as TopicSort })}>
         <option value="newest">Newest created</option>
         <option value="oldest">Oldest created</option>
@@ -165,11 +182,15 @@
     </label>
   </div>
   <section bind:this={resultArea} class="results" tabindex="-1" aria-label="Discussion results">
+    {#if renamedId}
+      <p role="status">Discussion identifier changed to <a href={href(renamedId)}
+        on:click={event => savePosition(renamedId, event.currentTarget)}>{renamedId}</a></p>
+    {/if}
     {#if loading}
       <p role="status">Loading discussions…</p>
     {:else if failure}
       <p role="alert">{failure}</p>
-      <button on:click={() => load(query)}>Try again</button>
+      <button on:click={() => load(query)}>{failure === missing ? "Refresh discussions" : "Try again"}</button>
     {:else if results}
       {#if results.items.length}
         <ul>
@@ -187,13 +208,25 @@
                 </span>
               </a>
               {#if canCreate}
-                <button class="manage" aria-expanded={managing === topic.id}
+                <button class="manage" disabled={renaming} aria-expanded={managing === topic.id}
                   aria-label={`Manage ${topic.title || "Untitled discussion"} (${topic.discussionId})`}
-                  on:click={() => managing = managing === topic.id ? "" : topic.id}>
+                  on:click={() => {
+                    renamedId = ""
+                    managing = managing === topic.id ? "" : topic.id
+                  }}>
                   <More size={22} />
                 </button>
                 {#if managing === topic.id}
-                  <div class="setup"><DiscussionIdentifier discussionId={topic.discussionId} /></div>
+                  <div class="setup">
+                    <ManageDiscussion {topic} bind:saving={renaming}
+                      isCurrent={() => managing === topic.id && canCreate &&
+                        hash === listRoute && location.hash === listRoute &&
+                        viewerRevision === getViewerRevision()}
+                      onSaved={id => load(query, true, id)}
+                      onMissing={sourceMissing}
+                      onAccessLost={managementAccessLost}
+                    />
+                  </div>
                 {/if}
               {/if}
             </li>
@@ -208,9 +241,9 @@
       {/if}
       {#if results.hasMore || query.page > 1}
         <nav aria-label="Discussion pages">
-          <button disabled={query.page <= 1} on:click={() => load({ ...query, page: query.page - 1 })}>Previous</button>
+          <button disabled={renaming || query.page <= 1} on:click={() => load({ ...query, page: query.page - 1 })}>Previous</button>
           <span>Page {query.page}</span>
-          <button disabled={!results.hasMore || query.page >= 10000} on:click={() => load({ ...query, page: query.page + 1 })}>Next</button>
+          <button disabled={renaming || !results.hasMore || query.page >= 10000} on:click={() => load({ ...query, page: query.page + 1 })}>Next</button>
         </nav>
       {/if}
     {/if}
@@ -271,6 +304,7 @@
   .submit, .submit:enabled:hover { background: #136ac2; color: white; border-color: #136ac2; }
   .submit:enabled:hover { background: #0e559f; }
   .results { margin: 1rem 0; scroll-margin-top: 1rem; overflow-wrap: anywhere; }
+  .results p[role="status"] a { white-space: pre-wrap; }
   ul { list-style: none; padding: 0; margin: 0; }
   .listing-heading, .confirmation { justify-content: space-between; margin-bottom: 0.8rem; }
   .listing-heading h1 { margin: 0; }

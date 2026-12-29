@@ -359,7 +359,7 @@
             "description": "Topic {discussionId} updated"
           },
           "400": {
-            "description": "Invalid discussionId, invalid or missing update fields, or an attempt to change either identifier.",
+            "description": "Invalid identifier, malformed or mixed update fields, missing precondition, or a supplied id or discussionId field.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -389,12 +389,21 @@
             }
           },
           "404": {
-            "description": "Topic {discussionId} not found",
+            "description": "The selected discussion no longer matches the current identifier and, for a rename, expectedId.",
             "content": {
               "text/plain": {
                 "schema": {
                   "type": "string"
                 }
+              }
+            }
+          },
+          "409": {
+            "description": "The requested newDiscussionId is occupied. Both discussions are unchanged.",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" },
+                "example": "Discussion already exists"
               }
             }
           },
@@ -426,14 +435,19 @@
           }
         ],
         "requestBody": {
-          "description": "Set title, isLocked (true or false), or both. Percent-encode the values separately. Omit id and discussionId.",
+          "description": "Use the current public identifier in the route. Set title, isLocked (true or false), or both. Alternatively, send only newDiscussionId (a valid name or path with no leading or trailing whitespace after transport decoding) and expectedId (the selected root’s nonempty permanent id). A rename only changes the public identifier. Percent-encode each field separately. Omit id and discussionId.",
           "required": true,
           "content": {
             "text/plain": {
               "schema": {
                 "type": "string"
               },
-              "example": "title=Updated%20Topic&isLocked=false"
+              "examples": {
+                "edit": { "value": "title=Updated%20Topic&isLocked=false" },
+                "rename": {
+                  "value": "newDiscussionId=%2Fevents%2Fa%252Fb%2F&expectedId=VWvscAzMyN19H_HO"
+                }
+              }
             }
           }
         }

@@ -84,6 +84,10 @@ export type Topic = Pick<
 
 export type NewTopic = Pick<Topic, "discussionId" | "title" | "isLocked">
 
+export type TopicUpdate =
+  | Partial<Pick<Topic, "title" | "isLocked">>
+  | { newDiscussionId: string; expectedId: TopicId }
+
 export type Comment = {
   _id?: ObjectId
   id: CommentId

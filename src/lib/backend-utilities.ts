@@ -14,6 +14,7 @@ import type {
   Headers,
   NewUser,
   NewTopic,
+  TopicUpdate,
   PublicSafeUser,
   Success,
   TokenClaim,
@@ -805,8 +806,21 @@ export const toTopic = (fields: Map<string, string>): NewTopic => {
   }
 }
 
-export const getUpdateTopicInfo = (body: string) => {
+export const getUpdateTopicInfo = (body: string): TopicUpdate => {
   const fields = topicFields(body)
+  const newDiscussionId = fields.get("newDiscussionId")
+  const expectedId = fields.get("expectedId")
+  if (newDiscussionId !== undefined || expectedId !== undefined) {
+    if (
+      fields.size !== 2 ||
+      !isDiscussionId(newDiscussionId) ||
+      newDiscussionId !== newDiscussionId.trim() ||
+      !expectedId
+    )
+      throw error400BadRequest
+    return { newDiscussionId, expectedId }
+  }
+
   const title = fields.get("title")
   const lock = fields.get("isLocked")
   if (fields.has("discussionId") || (title === undefined && lock === undefined))
