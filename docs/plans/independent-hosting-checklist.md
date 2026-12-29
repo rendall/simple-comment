@@ -12,12 +12,12 @@
 
 ## S2 · Distribute and exercise S1 (behavior)
 
-- [ ] C5 [packaging] Build one Node artifact and a Compose stack in Dockerfile and compose.yaml with an internal authenticated database, private configuration and persistent storage. AC1, AC4. Verify build context, clean start, privileges, bindings, health and invalid settings.
+- [x] C5 [packaging] Build one Node artifact and a Compose stack in Dockerfile and compose.yaml with an internal authenticated database, private configuration and persistent storage. AC1, AC4. Verify build context, clean start, privileges, bindings, health and invalid settings.
 - [ ] C6 [browser] Exercise actual Home, same-site and partitioned cross-site sessions and discussions using scripts/test-self-hosted.ts. AC2, AC3. Check moderation, editing, posting, login/logout, API destinations and initial requests.
-- [ ] C7 [operations] Rehearse offline use with disposable data. AC3. Check connectivity and actual operations.
-- [ ] C7b [operations] Restart both processes and rebuild the image. AC4. Verify data and sessions.
-- [ ] C7c [operations] Back up and restore separately. AC4. Verify records and private configuration.
-- [ ] C7d [operations] Measure application and database resources separately. AC4. Record conditions and results.
+- [x] C7 [operations] Rehearse offline use with disposable data. AC3. Check connectivity and actual operations.
+- [x] C7b [operations] Restart both processes and rebuild the image. AC4. Verify data and sessions.
+- [x] C7c [operations] Back up and restore separately. AC4. Verify records and private configuration.
+- [x] C7d [operations] Measure application and database resources separately. AC4. Record conditions and results.
 - [x] C8 [regression] Compare widget assets to master with automatic routing, verify budgets. AC3. Record sizes and requests.
 - [ ] C8b [regression] Run full local parity against refreshed master. AC5. Record results and gaps.
 

@@ -1,0 +1,62 @@
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      MODERATION_TERMS_FILE: /run/moderation-terms.txt
+    depends_on:
+      - mongo
+    networks: [default, storage]
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    volumes:
+      - type: bind
+        source: ./.simple-comment/moderation-terms.txt
+        target: /run/moderation-terms.txt
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/readyz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      start_period: 45s
+      start_interval: 3s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--auth", "--wiredTigerCacheSizeGB", "0.25"]
+    env_file: .simple-comment/mongo.env
+    environment:
+      MONGO_INITDB_DATABASE: simple-comment
+      MONGOSH_DISABLE_TELEMETRY: "1"
+    networks: [storage]
+    volumes:
+      - data:/data/db
+    configs:
+      - source: create-user
+        target: /docker-entrypoint-initdb.d/create-user.js
+    restart: unless-stopped
+    stop_grace_period: 60s
+networks:
+  storage:
+    internal: true
+volumes:
+  data:
+configs:
+  create-user:
+    content: |
+      const pwd = process.env.MONGO_APP_PASSWORD
+      if (!/^[a-f0-9]{64}$$/.test(pwd)) throw new Error("Missing MONGO_APP_PASSWORD")
+      db.createUser({user: "comment", pwd, roles: [{role: "readWrite", db: "simple-comment"}]})
