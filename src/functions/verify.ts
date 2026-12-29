@@ -1,4 +1,4 @@
-import type { Handler, APIGatewayEvent } from "aws-lambda"
+import type { APIGatewayEvent } from "aws-lambda"
 import {
   addHeaders,
   getAllowOriginHeaders,
@@ -17,15 +17,9 @@ import {
   error405MethodNotAllowed,
   success200OK,
 } from "../lib/messages"
-import { MongodbService } from "../lib/MongodbService"
-import { getBackendEnv } from "../lib/env"
+import { getHandlerService } from "../lib/handler-service"
 
-const { dbConnectionString, databaseName } = getBackendEnv()
-
-const service: MongodbService = new MongodbService(
-  dbConnectionString,
-  databaseName
-)
+const service = getHandlerService()
 
 const getAllowHeaders = (event: APIGatewayEvent) => ({
   "Access-Control-Allow-Methods": "GET,OPTIONS",
@@ -33,7 +27,7 @@ const getAllowHeaders = (event: APIGatewayEvent) => ({
   ...getAllowOriginHeaders(event),
 })
 
-export const handler: Handler = async (event: APIGatewayEvent) => {
+export const handler = async (event: APIGatewayEvent) => {
   const dirs = event.path.split("/")
   const isValidPath = dirs.length <= 5
   const headers = getAllowHeaders(event)

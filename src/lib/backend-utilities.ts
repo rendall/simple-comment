@@ -342,6 +342,20 @@ export const isAllowedReferer = (url: string, allowedPatterns: string[]) =>
     ].filter(pattern => pattern.length > 0)
   )
 
+export const parseTopicPages = (pages: string) => {
+  try {
+    const patterns = pages.split(",").map(entry => entry.trim())
+    for (const pattern of patterns) {
+      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern)) return
+      picomatch.makeRe(pattern, { strictBrackets: true })
+      normalizeAllowedOrigin(pattern)
+    }
+    return patterns
+  } catch {
+    return undefined
+  }
+}
+
 // A browser may reduce a nested URL to its origin. Never infer a path from "/".
 export const isTopicPageAllowed = (
   referer: string | undefined,
@@ -350,13 +364,8 @@ export const isTopicPageAllowed = (
   if (pages === undefined) return true
   if (!referer) return false
   try {
-    const patterns = pages.split(",").map(entry => entry.trim())
-    for (const pattern of patterns) {
-      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern))
-        return false
-      picomatch.makeRe(pattern, { strictBrackets: true })
-      normalizeAllowedOrigin(pattern)
-    }
+    const patterns = parseTopicPages(pages)
+    if (!patterns) return false
     const root = new URL(referer).pathname === "/"
     const eligible = root
       ? patterns.filter(

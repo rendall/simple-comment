@@ -1,4 +1,3 @@
-import type { Context } from "aws-lambda"
 import type { Db } from "mongodb"
 import type { NetlifyRequest } from "../../lib/backend-utilities"
 import { sign } from "jsonwebtoken"
@@ -104,18 +103,14 @@ const setup = (partitioned = false, allowOrigin = embedOrigin) => {
     extra: Partial<NetlifyRequest> = {}
   ) => {
     const path = `/.netlify/functions/${route}`
-    const response = await handlers[route](
-      {
-        path,
-        httpMethod: method,
-        rawUrl: `${apiOrigin}${path}`,
-        headers,
-        body: route === "gauth" && method === "POST" ? guestBody : null,
-        ...extra,
-      } as NetlifyRequest,
-      {} as Context,
-      jest.fn()
-    )
+    const response = await handlers[route]({
+      path,
+      httpMethod: method,
+      rawUrl: `${apiOrigin}${path}`,
+      headers,
+      body: route === "gauth" && method === "POST" ? guestBody : null,
+      ...extra,
+    } as NetlifyRequest)
     const responseHeaders: Headers = response.headers
     return { ...response, headers: responseHeaders }
   }

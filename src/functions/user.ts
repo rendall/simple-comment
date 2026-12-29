@@ -5,7 +5,7 @@ import {
   error500InternalServerError,
   success200OK,
 } from "../lib/messages"
-import { MongodbService } from "../lib/MongodbService"
+import { getHandlerService } from "../lib/handler-service"
 import type {
   AdminSafeUser,
   PublicSafeUser,
@@ -26,14 +26,8 @@ import {
   toApiError,
   toDefinedHeaders,
 } from "../lib/backend-utilities"
-import { getBackendEnv } from "../lib/env"
 
-const { dbConnectionString, databaseName } = getBackendEnv()
-
-const service: MongodbService = new MongodbService(
-  dbConnectionString,
-  databaseName
-)
+const service = getHandlerService()
 
 const getAllowHeaders = (event: NetlifyRequest) => ({
   "Access-Control-Allow-Methods": "POST,GET,PUT,DELETE,OPTIONS",
