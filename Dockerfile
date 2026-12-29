@@ -3,7 +3,10 @@ WORKDIR /app
 COPY package.json yarn.lock ./
 # The optional Netlify CLI is for local development. Keep platform packages
 # (Rollup, esbuild) and use only locked dependencies, without install scripts.
-RUN node -e "const p=require('./package.json'); delete p.optionalDependencies['netlify-cli']; require('node:fs').writeFileSync('package.json', JSON.stringify(p))" \
+# A private registry CA may be supplied for this step only.
+RUN --mount=type=secret,id=registry_ca \
+    if [ -s /run/secrets/registry_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/registry_ca; fi \
+ && node -e "const p=require('./package.json'); delete p.optionalDependencies['netlify-cli']; require('node:fs').writeFileSync('package.json', JSON.stringify(p))" \
  && yarn install --frozen-lockfile --production=false --ignore-scripts --non-interactive
 COPY . .
 RUN yarn run build:standalone

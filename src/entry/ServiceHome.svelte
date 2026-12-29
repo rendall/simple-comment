@@ -454,7 +454,7 @@
               <p><a href={configuration}>Check your API address</a></p>
             {/if}
             {#if standalone}
-              <p>In <code>.env</code>, add your website’s exact origin to <code>ALLOW_ORIGIN</code>. Check the <a href="#help">session settings</a> and apply changes with <code>docker compose up -d --force-recreate app</code> or restart your native service.</p>
+              <p>In <code>.env</code>, add your website’s exact origin to <code>ALLOW_ORIGIN</code>. Check the <a href="#help">session settings</a> and apply changes with <code>docker compose up -d --no-deps --force-recreate --wait app</code> or restart your native service.</p>
             {:else}
               <p>
                 Before posting, check the <a
@@ -474,7 +474,7 @@
             <p>For a separate site on another domain, use HTTPS and set <code>PARTITIONED_COOKIES=true</code>. Each site has its own sign-in. Browser support varies.</p>
             <h2>Review comments</h2>
             <p>Links and private terms hold comments for review, including your own. Use <a href="#review">Review comments</a> to approve them. See <code>docs/MODERATION.md</code> for the moderation controls.</p>
-            <p>After changing configuration or private terms in Compose, run <code>docker compose up -d --force-recreate app</code>.</p>
+            <p>After changing configuration or private terms in Compose, run <code>docker compose up -d --no-deps --force-recreate --wait app</code>.</p>
           {:else if page.hash === "#help"}
             <p>Find instructions for your Simple Comment service on GitHub.</p>
             <h2>Manage discussions</h2>
