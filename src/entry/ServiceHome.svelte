@@ -33,7 +33,7 @@
   ]
   const administration = [
     { hash: "#test", title: "Test your installation", icon: Chat, description: "Try a real comment and check that it saves." },
-    { hash: "#connect", title: "Connect your website", icon: Code, description: "Get the embed and check website settings." },
+    { hash: "#connect", title: "Connect your website", icon: Code, description: "Add a comment box to a webpage." },
     { hash: "#help", title: "Help and documentation", icon: Help, description: "Find guides for running your service." },
   ]
   const destination = (route: string) =>

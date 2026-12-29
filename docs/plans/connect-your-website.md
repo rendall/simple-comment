@@ -26,6 +26,10 @@ Run both checks on Continue. Confirm access by the address, offer setup and an i
 
 After the owner reports seeing the section, make one fresh read for the intended discussion, including any explicit selection. Help compare the result, investigate a different discussion or retry an unavailable read. Keep verifying the visitor experience separate from finding a record. Retain the A2–A7 boundaries. No webpage fetch, polling, settings change, widget change or claim of successful installation based on a lookup alone.
 
+**A9 · Start with the help the owner wants.** Rendall approved [Elise’s revised specification](https://github.com/rendall/simple-comment/issues/448#issuecomment-8198226947) and [handoff](https://github.com/rendall/simple-comment/pull/603#issuecomment-8198242221) on 29 December 2026. Its wording and sequence supersede earlier product guidance. Keep the existing Service Home destination, permission checks, embed generator, shared pathname rules and explicit choices. Lead with the page check and the three ways to add a box. Ask once for an address when checking or tailoring the assistant message. Make the whole block above the closing body tag the first manual edit. Keep the alternative placements, template and preview safeguards. A temporary assistant message must identify test code.
+
+**A10 · Let owners finish or recover.** Use the owner’s observation to distinguish a clear box, error, missing box and other problem. Keep the fresh read, make comparison optional and surface known problems without treating a failed check as a refusal. Preserve the address, deliberate choice and separate editable drafts while switching paths. Drop them on exit or identity change. Open a blank issue form separately. Never submit, inspect the page, publish or connect to an assistant. Keep [#606](https://github.com/rendall/simple-comment/issues/606) independent. No API or widget changes. Keep visitor posting, reload and comparison in verification.
+
 ## Executable checklist
 
 - [x] T1 · A1 · Test suggestions, fallback, intentional edits, whitespace, collisions, exact Unicode and escaped path transport, posting, replies and permissions with the existing API and a disposable indexed database. Align OpenAPI and documentation.
@@ -38,8 +42,11 @@ After the owner reports seeing the section, make one fresh read for the intended
 - [x] T8 · A7 · Verify the explanation, owner disclosure, exact address, project link and safe fallback. Test copy and retry with a selected discussion, desktop and mobile layouts, and unchanged widget assets.
 - [x] T9 · A8 · Exercise the guided questions, corrections, uncertain answers, symptom help, conditional preparation, updating an existing embed and direct verification in Connect. Test exact reads, missing and unavailable results, conflicts, access loss, late responses and keyboard focus. Update the connection guides.
 - [x] T10 · A8 · Check desktop and phone layouts, the automatic first visit, prepared and shared discussions, international paths and visitor reloads on fresh local fixtures. Compare requests and production assets with `8f8f98d`.
+- [x] T11 · A9 · Exercise sections 01–09 and 15–16. Verify dashboard and empty list, order, preparation, change of address, authorized and unavailable checks, Unicode, conflict, deliberate selection, exact messages, code and placement, preview gate and clipboard fallback. Align both guides.
+- [x] T12 · A10 · Exercise sections 08–19. Verify known problems, fresh reads and comparison, retry, error precedence, symptom help, per-observation edits, private drafts, stale responses, identity changes and exit.
+- [x] T13 · A9–A10 · Repeat section 21 on local production builds, including desktop, mobile, keyboard, templates, posting, reload and comparison on a separate test website. Compare widget bytes and requests against `a3cd5d5`. Obtain independent engineering and product walkthrough reviews, address findings and recheck.
 - [ ] V1 · Run local parity, collect hosted CI for the exact revision and obtain independent engineering review. Record evidence and limitations in the PR.
-- [ ] V2 · After handoff, record the staging tree, deployment, scenarios and technical recommendation separately from product acceptance.
+- [ ] V2 · After handoff, repeat the placement and visitor check on a separate hosted website and record the staging tree, deployment, scenarios and technical recommendation separately from product acceptance.
 - [ ] G1 · After acceptance and separate integration authorization, reconcile the release tree, verify the release and archive this record.
 
 — Linnea, Technical Director

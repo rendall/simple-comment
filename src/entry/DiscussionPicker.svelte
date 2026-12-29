@@ -82,7 +82,7 @@
         <bdi>{item.discussionId}</bdi>
         <span class="count">{item.commentCount} {item.commentCount === 1 ? "comment" : "comments"}</span>
       </span>
-      <ChevronRight size={20} />
+      <span class="use">Use this discussion <ChevronRight size={18} /></span>
     </button>
   {/each}
   {#if results && (results.hasMore || page > 1)}
@@ -102,6 +102,8 @@
   button:hover { background: #eef7ff; }
   button:disabled { opacity: 0.65; }
   .result { display: flex; align-items: center; gap: 0.5rem; text-align: left; width: 100%; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+  .use { display: flex; align-items: center; gap: 0.25rem; font-size: 0.95rem; }
+  @media(max-width: 35rem) { .result { flex-direction: column; align-items: stretch; } }
   .pinned { border-color: #3e86c2; background: #f0f7ff; }
   .pinned:hover { background: #e2efff; }
   .summary { flex: 1; min-width: 0; }

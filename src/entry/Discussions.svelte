@@ -237,7 +237,11 @@
       {:else if query.q}
         <p role="status">No discussions match “{query.q}”.</p>
       {:else}
-        <p role="status">There are no discussions yet.</p>
+        <h2>No discussions yet</h2>
+        {#if canCreate && !creating}
+          <p>Here to add comments to a webpage? We can help you get started.</p>
+          <a href="#connect">Connect your website</a>
+        {/if}
       {/if}
       {#if results.hasMore || query.page > 1}
         <nav aria-label="Discussion pages">

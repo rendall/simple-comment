@@ -173,10 +173,25 @@ test("shows summary metadata and keeps search, sort, page, scroll and focus afte
     limit: 25,
   })
 })
+test("the empty list offers owners a direct route to Connect without opening a form", async () => {
+  list.mockResolvedValue({ items: [], hasMore: false })
+  open("#discussions", {
+    ...moderator,
+    privilege: 3,
+    isAdmin: true,
+    isOwner: true,
+  })
+  expect(
+    await screen.findByRole("link", { name: "Connect your website" })
+  ).toHaveAttribute("href", "#connect")
+  expect(screen.queryByLabelText("Discussion title")).toBeNull()
+})
+
 test("distinguishes no matches from no discussions and clears a search", async () => {
   list.mockResolvedValue({ items: [], hasMore: false })
   open()
-  await screen.findByText("There are no discussions yet.")
+  await screen.findByText("No discussions yet")
+  expect(screen.queryByText("Connect your website")).toBeNull()
   await fireEvent.input(screen.getByRole("searchbox"), {
     target: { value: "Finance" },
   })
@@ -185,7 +200,7 @@ test("distinguishes no matches from no discussions and clears a search", async (
     "Finance"
   )
   await fireEvent.click(screen.getByRole("button", { name: "Clear search" }))
-  expect(await screen.findByText("There are no discussions yet.")).toBeVisible()
+  expect(await screen.findByText("No discussions yet")).toBeVisible()
   expect(screen.getByRole("searchbox")).toHaveValue("")
 })
 test("updates counts on another fetch and never invents zero on failure", async () => {
@@ -394,7 +409,7 @@ test("returning after a denied detail reloads the list without the private searc
   await waitFor(() => expect(onAccessLost).toHaveBeenCalledOnce())
   list.mockResolvedValueOnce({ items: [], hasMore: false })
   await rerender({ hash: "#discussions" })
-  await screen.findByText("There are no discussions yet.")
+  await screen.findByText("No discussions yet")
   expect(screen.getByRole("searchbox")).toHaveValue("")
   expect(screen.queryByText("similar")).toBeNull()
   expect(list).toHaveBeenLastCalledWith({

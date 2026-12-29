@@ -158,7 +158,17 @@ On **Service home**, choose **Test your installation**.
 
 ### Add comments to your website
 
-Open **Service home → Connect your website**. Paste your page’s address and select **Continue**. You can use a planned address. Your comment service checks website access and looks up the discussion for the page. It won’t visit or edit your website. If the address ends in `/kev%C3%A4t/`, you’ll see `/kevät/` just as you would if you typed the Finnish letters yourself.
+Open **Service home → Connect your website**. If you may already have the widget, start with **Help me check my page**. Otherwise, choose how you’d like to add a comment box.
+
+- **Give me instructions for my AI assistant** prepares a message to copy. You can describe a page that doesn’t have an address yet. Review the message and remove private information before sharing it.
+- **Show me how to do it myself** shows exactly where to paste the code, with an example and help for website builders.
+- **Just give me the code** lets you copy the widget without entering an address.
+
+Use **Back to all options** to change your mind. Connect keeps your address and discussion choice while you switch routes. Returning to Service Home clears these details.
+
+### Check your webpage
+
+Select **Help me check my page**. Paste your page’s address and select **Continue**. You can use a planned address. Your comment service checks website access and looks up the discussion. It won’t visit or edit your website. If the address ends in `/kev%C3%A4t/`, the standard code uses `/kevät/` just as it would if you typed the Finnish letters yourself.
 
 **Domain recognized** means your comment service trusts this website. You still need to check what appears on the page. If the website isn’t on your allowed list, visitors can’t comment there yet. Only allow websites where you control the site and its code. You can try an example without changing any settings.
 
@@ -166,19 +176,20 @@ For your own website, open **I manage this site. Show steps**. Copy the address 
 
 Save and redeploy your comment service, then select **Check again**. If you’re testing a preview, only change a separate preview value and check the updated preview after redeploying it. Leave production and shared values unchanged. If the check is unavailable, you can [check access manually](CONFIGURATION.md#allowed-origins-and-new-discussions) and keep preparing your page.
 
-### Check your webpage
+Select **Visit webpage**. Scroll past the footer and look for **Your comment** or **Add comment**. A visit can start the discussion automatically. Return to the same Service home tab and tell Connect what you see.
 
-Select **Visit webpage**. Look for a place to write a comment, even if nobody has posted yet. A visit can start the discussion automatically. Return to the same Service home tab.
+- **I see the comment box!** finishes the check if there’s no known setup problem. To compare conversations, select **Check which discussion this page uses** and **Open discussion**.
+- **I see an error message.** Choose this even if you also see the box. Keep the code in place. You can get help on GitHub immediately. Edit the report before copying it. GitHub issues are public.
+- **I don’t see the comment box.** If you’re unsure whether you added the code, look for `simple-comment.js` in your page or template. Keep just one copy.
+- **Something else is wrong.** Choose the closest description, including if you see comments from another page.
 
-- **Yes, I see it** checks the discussion again. Use **Open discussion** to compare the comments with the ones on your page. If they match, [test as a visitor](#check-what-visitors-see). You can skip the HTML instructions.
-- **No, I don’t** asks whether you’ve already added the code. If you have, follow the advice for what you see. Avoid adding a second copy. If you’re unsure, look for `simple-comment.js` in your page or template.
-- **I haven’t published the page yet** takes you straight to the installation instructions. You can also use this route for a page you can’t open yet.
+If the page isn’t live yet, **I haven’t published the page yet** returns you to the installation choices. You can check again after publishing.
 
-If the wrong conversation appears, choose **This isn’t the right discussion**. Check the address after any redirect and the comment service your page uses. **Browse discussions** lets you select a different conversation. If a check fails, you can retry it. A failed check doesn’t mean the discussion is missing.
+If the wrong conversation appears, check the page address after any redirect and the comment service your page uses. You can browse discussions, check the code or retry an unavailable check. A failed check doesn’t mean the discussion is missing.
 
 ### Add or update the code
 
-Choose **Copy embed HTML**. Open **Where do I put this code?** for placement instructions and individual pieces. For a whole blog, you can copy the standard code directly from the first screen and add it once to your article template. Each path selects its own conversation.
+Choose **Show me how to do it myself**. Back up your HTML file. Select **Copy widget code** and paste the block on a new line immediately above `</body>`. Leave that tag in place. Save and publish the page. If you prefer the comments above your footer, paste the block before the footer instead. For a blog, you can add the standard block once to your article template. Each path selects its own conversation.
 
 If first visits can start discussions, you can publish the page without preparing one. To start one yourself, open **Choose or prepare a discussion** and select **Prepare discussion now**. If automatic creation is off, prepare a discussion or choose one that already exists before publishing.
 
@@ -193,7 +204,7 @@ Its **Copy embed snippet** button also gives you the public HTML. **Copy setting
 
 </details>
 
-Open the page or template in your website editor. Use a location that accepts custom HTML and scripts. Include each element once per page.
+If your editor requires separate pieces, select **Just give me the code → Copy one piece at a time**. Use a location that accepts custom HTML and scripts. Include each element once per page.
 
 1. Put the stylesheet link in `<head>`.
 2. Place the `<div>` where you want the discussion.
@@ -231,7 +242,7 @@ Your comment service supplies the scripts, styles and fonts. If you skipped **Cl
 
 ### Check what visitors see
 
-After publishing your changes, select **Visit webpage** in Connect. Return to that tab and select **I see Simple Comment now** to check the conversation or **It’s missing** to get help.
+After publishing your changes, use **Help me check my page** in Connect. [Check your webpage](#check-your-webpage) and compare the conversation if you’re unsure which one you’re seeing.
 
 Before launching a public discussion, check that visitors can reach the comment service. Some Netlify teams start new projects privately. When you’re ready for public access, use **Make public** for the production service if needed. You can keep previews private. [Netlify project visibility](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)
 

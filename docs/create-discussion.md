@@ -14,15 +14,11 @@ The new discussion opens with **Copy identifier** and **Use on website**. You ca
 
 ## Connect the webpage
 
-In **Connect your website**, enter your webpage address. If you’re preparing the page, choose **I haven’t published the page yet**. For a published page, follow the questions about what you see. If the correct conversation already appears, leave the code in place.
+In **Connect your website**, select **Help me check my page** to enter a webpage address. If you’re preparing the page, choose **I haven’t published the page yet**. For a published page, follow the questions about what you see. If the right conversation already appears, leave the code in place.
 
-If you have no address yet, select **I don’t have an address yet**. Choose or prepare your discussion and copy the HTML. **Enter an address** keeps that choice for your first check.
+The standard embed uses the page path to choose a discussion. Page paths start with `/` and exclude the query and fragment. Pages on different sites with the same path can open the same discussion on this service. Whether the address ends in `/blog/kevät/` or `/blog/kev%C3%A4t/`, Connect suggests `/blog/kevät/`. Typing `/blog/kev%C3%A4t/` directly into **Discussion identifier** chooses a different discussion.
 
-The standard embed uses the page path to choose a discussion. Page paths start with `/` and exclude the query and fragment. Pages on different sites with the same path can open the same discussion on this service.
-
-If you’re unsure what to enter, paste the webpage address into **Connect your website**. Whether the address ends in `/blog/kevät/` or `/blog/kev%C3%A4t/`, Connect suggests `/blog/kevät/`. Typing `/blog/kev%C3%A4t/` directly into **Discussion identifier** chooses a different discussion.
-
-If a discussion already uses this path, the standard code opens it automatically. Check its title before copying. To choose another conversation, open **I want a different discussion**. If the path is free, open **Choose or prepare a discussion**. You can choose a saved discussion or create one. A new discussion on an occupied path needs a different name. Connect suggests one from your title.
+On the opening screen, select **Choose or prepare a discussion**. You can do this even if you don’t have an address yet. **Browse discussions** lets you choose an existing conversation. **Prepare discussion now** lets you check the title and identifier before saving. If the identifier is taken, Connect keeps your draft. Select **Use this discussion** to keep the existing comments or enter a different identifier to start a separate conversation.
 
 **Discussion selected** shows which conversation the code will open. Choosing a discussion changes the instructions in Connect. You still need to put the code on your page. If Connect can’t confirm your selection later, retry the check or choose another discussion. **Use the page address instead** returns to the standard behavior.
 

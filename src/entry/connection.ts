@@ -49,6 +49,7 @@ export const parsePage = (address: string) => {
   if (!page) return
   const { href, origin, pathname, search, hash } = page
   return {
+    address: address.trim(),
     href,
     origin,
     defaultDiscussionId: discussionIdFromPathname(pathname),
@@ -183,24 +184,24 @@ export const selectionModule = (id: string) => `<script type="module">
 export const embedParts = (origin: string, id?: string) => [
   {
     label: "Stylesheet",
-    where: "In the page’s <head>.",
+    where: "Place inside <head>.",
     html: `<link rel="stylesheet" href="${origin}/css/simple-comment-style.css">`,
   },
   {
-    label: "Comment section",
-    where: "Where you want comments to appear.",
+    label: "Comment box",
+    where: "Place where the comments should appear.",
     html: '<div id="simple-comment"></div>',
   },
   {
     label: "Widget script",
-    where: "After the comment section, near the end of <body>.",
+    where: "Place after the box, near </body>.",
     html: `<script type="module" src="${origin}/js/simple-comment.js"></script>`,
   },
   ...(id
     ? [
         {
           label: "Discussion selection",
-          where: "Immediately after the widget script.",
+          where: "Place immediately after the module.",
           html: selectionModule(id),
         },
       ]

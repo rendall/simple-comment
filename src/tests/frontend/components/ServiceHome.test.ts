@@ -461,12 +461,15 @@ test("drops Test on account change even with a late topic read", async () => {
   expect(urls()).toEqual(["verify", "user/owner", "topic/" + topic, "verify"])
 })
 
-const openConnect = (api: string) => {
+const openConnect = async (api: string) => {
   vi.stubEnv("SIMPLE_COMMENT_API_URL", api)
   history.replaceState(null, "", "/#connect")
   respond(claim())
   respond(profile())
   render(ServiceHome)
+  await fireEvent.click(
+    await screen.findByRole("button", { name: "Just give me the code" })
+  )
 }
 afterEach(() => vi.unstubAllEnvs())
 
@@ -487,24 +490,21 @@ test.each(["*/.netlify/functions", "*/api/v1"])(
   async api => {
     const origin = "https://comments.example.org:4443"
     vi.stubGlobal("location", new URL(origin + "/#connect"))
-    openConnect(api)
-    const field =
-      await screen.findByLabelText<HTMLTextAreaElement>("Embed HTML")
-    expect(field.value).toContain(
-      `href="${origin}/css/simple-comment-style.css"`
-    )
-    expect(field.value).toContain(`src="${origin}/js/simple-comment.js"`)
-    expect(field.value).not.toContain(api.slice(1))
+    await openConnect(api)
+    const field = document.querySelector("pre code")!.textContent
+    expect(field).toContain(`href="${origin}/css/simple-comment-style.css"`)
+    expect(field).toContain(`src="${origin}/js/simple-comment.js"`)
+    expect(field).not.toContain(api.slice(1))
   }
 )
 
 test("a known preview offers test code without an API warning or a production embed", async () => {
   const origin = "https://deploy-preview-4--comments.netlify.app"
   vi.stubGlobal("location", new URL(origin + "/#connect"))
-  openConnect("*/api/v1")
+  await openConnect("*/api/v1")
   await screen.findByText("Get test code")
   expect(screen.queryByText("Check your API address")).toBeNull()
-  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  expect(document.querySelector("pre code")).toBeNull()
 })
 
 test.each([
@@ -513,21 +513,18 @@ test.each([
   "http://example.org",
 ])("does not suggest an automatic production embed from %s", async origin => {
   vi.stubGlobal("location", new URL(origin + "/#connect"))
-  openConnect("*/api/v1")
+  await openConnect("*/api/v1")
   await screen.findByText("Check your API address")
-  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  expect(document.querySelector("pre code")).toBeNull()
 })
 
 test("offers the same three elements as the assistant, with manual copy fallback", async () => {
   const origin = "https://comments.example.org"
-  openConnect(origin + "/.netlify/functions")
+  await openConnect(origin + "/.netlify/functions")
   const expected = `<link rel="stylesheet" href="${origin}/css/simple-comment-style.css">
-
 <div id="simple-comment"></div>
-
 <script type="module" src="${origin}/js/simple-comment.js"></script>`
-  const field = await screen.findByLabelText<HTMLTextAreaElement>("Embed HTML")
-  expect(field.value).toBe(expected)
+  expect(document.querySelector("pre code")?.textContent).toBe(expected)
   const writeText = vi
     .fn()
     .mockResolvedValueOnce(undefined)
@@ -537,12 +534,15 @@ test("offers the same three elements as the assistant, with manual copy fallback
     configurable: true,
   })
   try {
-    const copy = screen.getByText("Copy embed HTML")
+    const copy = screen.getByText("Copy widget code")
     await fireEvent.click(copy)
     expect(writeText).toHaveBeenCalledWith(expected)
-    await screen.findByText("Embed HTML copied.")
+    await screen.findByText("Copied.")
     await fireEvent.click(copy)
-    await screen.findByText(/browser’s Copy command/)
+    await screen.findByText(/using your device’s Copy command/)
+    const field = await screen.findByLabelText<HTMLTextAreaElement>(
+      "Widget code to copy"
+    )
     expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe(
       expected
     )
@@ -557,12 +557,12 @@ test.each([
   "https://localhost:5000/.netlify/functions",
   "https://deploy-preview-4--comments.netlify.app/.netlify/functions",
 ])("guides configuration without guessing an embed from %s", async api => {
-  openConnect(api)
+  await openConnect(api)
   expect(await screen.findByText("Check your API address")).toHaveAttribute(
     "href",
     expect.stringContaining("CONFIGURATION.md")
   )
-  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  expect(document.querySelector("pre code")).toBeNull()
 })
 
 test.each([401, 500])(
