@@ -1,0 +1,6 @@
+export { handler as auth } from "../src/functions/auth"
+export { handler as comment } from "../src/functions/comment"
+export { handler as gauth } from "../src/functions/gauth"
+export { handler as topic } from "../src/functions/topic"
+export { handler as user } from "../src/functions/user"
+export { handler as verify } from "../src/functions/verify"

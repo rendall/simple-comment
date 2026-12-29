@@ -5,10 +5,10 @@
 ## S1 · Reuse the application (behavior)
 
 - [x] C1 [database] Share the index preparation code from scripts/setup-database.ts and the MongoDB service used by src/functions. AC1, AC2, AC5. Verify with setup and handler tests plus a fresh database.
-- [ ] C2 [runtime] Validate runtime settings and preload private terms in standalone/server.ts. AC1, AC2. Run invalid configuration and moderation tests.
-- [ ] C2b [runtime] Prepare indexes before listening and close cleanly in standalone/server.ts. AC1. Repeat startup and probe database readiness.
-- [ ] C3 [http] Dispatch existing handlers and serve only public assets in standalone/http.ts. AC2, AC3. Run focused request, response, path, cookie, origin and static tests.
-- [ ] C4 [home] Adapt ServiceHome.svelte to independent operation. AC3, AC5. Check offline help, version behavior and generated embed in browser and run existing component tests.
+- [x] C2 [runtime] Validate runtime settings and preload private terms in standalone/server.ts. AC1, AC2. Run invalid configuration and moderation tests.
+- [x] C2b [runtime] Prepare indexes before listening and close cleanly in standalone/server.ts. AC1. Repeat startup and probe database readiness.
+- [x] C3 [http] Dispatch existing handlers and serve only public assets in standalone/http.ts. AC2, AC3. Run focused request, response, path, cookie, origin and static tests.
+- [x] C4 [home] Adapt ServiceHome.svelte to independent operation. AC3, AC5. Check offline help, version behavior and generated embed in browser and run existing component tests.
 
 ## S2 · Distribute and exercise S1 (behavior)
 
@@ -18,7 +18,7 @@
 - [ ] C7b [operations] Restart both processes and rebuild the image. AC4. Verify data and sessions.
 - [ ] C7c [operations] Back up and restore separately. AC4. Verify records and private configuration.
 - [ ] C7d [operations] Measure application and database resources separately. AC4. Record conditions and results.
-- [ ] C8 [regression] Compare widget assets to master with automatic routing, verify budgets. AC3. Record sizes and requests.
+- [x] C8 [regression] Compare widget assets to master with automatic routing, verify budgets. AC3. Record sizes and requests.
 - [ ] C8b [regression] Run full local parity against refreshed master. AC5. Record results and gaps.
 
 ## S3 · Handoff (mechanical)

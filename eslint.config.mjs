@@ -12,6 +12,8 @@ export default defineConfig([
       "*.js",
       ".netlify/**",
       "functions/**",
+      "standalone/build/**",
+      ".simple-comment/**",
       "dist/**/*.js",
       "src/policy.ts",
     ],
@@ -69,7 +71,7 @@ export default defineConfig([
 
   // TypeScript rules for repo source files.
   {
-    files: ["src/**/*.ts"],
+    files: ["src/**/*.ts", "standalone/*.ts"],
     plugins: {
       "@typescript-eslint": typescriptEslint,
     },

@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.netlify.functions.json",
+  "include": ["./*.ts"],
+  "compilerOptions": {
+    "rootDir": "..",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  }
+}

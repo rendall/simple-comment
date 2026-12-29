@@ -550,8 +550,8 @@ export const getUserId = (
     const claim = getTokenClaim(event, headers)
     if (claim) return claim.user
     else return null
-  } catch (error) {
-    console.error(error)
+  } catch {
+    // Invalid and expired tokens are ordinary unauthenticated requests.
     return null
   }
 }
@@ -746,11 +746,12 @@ const decode = (x: string | undefined) =>
 export const parseQuery = (body: string): GenericObj =>
   body === ""
     ? {}
-    : body
-        .split("&")
-        .map(i => i.split("=") as [string, string])
-        .map(([key, value]: [string, string]) => [decode(key), decode(value)])
-        .reduce((obj, [key, value]) => ({ ...obj, [key]: value }), {})
+    : Object.fromEntries(
+        body.split("&").map(pair => {
+          const [key, value] = pair.split("=", 2)
+          return [decode(key), decode(value)]
+        })
+      )
 
 /** Remove keys from "obj"  that are not explicitly set in the keys parameter as a way to sanitize user input */
 const narrowType = <T>(obj: GenericObj | User, keys: (keyof T)[]) =>

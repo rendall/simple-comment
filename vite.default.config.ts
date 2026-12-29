@@ -65,7 +65,11 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
   const viteRoot = path.resolve(__dirname, "src/entry")
   const homePage = path.resolve(viteRoot, "index.html")
   const publicDir = path.resolve(__dirname, "src/static")
-  const distDir = path.resolve(__dirname, "dist")
+  // A subsequent Netlify or local build must not change a native deployment.
+  const distDir = path.resolve(
+    __dirname,
+    process.env.VITE_STANDALONE === "true" ? "standalone/build/dist" : "dist"
+  )
   const sourceCssPath = path.resolve(
     __dirname,
     "src/scss/simple-comment-style.scss"

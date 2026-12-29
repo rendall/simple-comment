@@ -83,7 +83,7 @@ export const handler = async (event: NetlifyRequest) => {
     const response = await handleMethod(event.httpMethod)
     return addHeaders(response, headers)
   } catch (error) {
-    if (!isApiError(error)) console.error({ error })
+    if (!isApiError(error)) console.error("Account request failed")
     return addHeaders(toApiError(error, error500InternalServerError), headers)
   }
 }
