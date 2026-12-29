@@ -19,7 +19,11 @@ const other = ["Origin", "https://elsewhere.test"]
 const settings = (mongo: MongoMemoryServer) => ({
   HOST: "127.0.0.1",
   PUBLIC_URL: origin,
-  ALLOW_ORIGIN: publisher,
+  ALLOW_ORIGIN: [
+    publisher,
+    "https://*.preview.example.org",
+    "https://*--review.pages.example.org",
+  ].join(","),
   DB_CONNECTION_STRING: mongo.getUri(),
   JWT_SECRET: randomBytes(32).toString("hex"),
   SIMPLE_COMMENT_MODERATOR_ID: "site-owner",
@@ -118,6 +122,22 @@ test("compiled server preserves the API and session contracts", async t => {
     const denied = await call("OPTIONS", route, 200, other)
     assert.equal(denied.headers["access-control-allow-origin"], undefined)
     assert.equal(denied.headers["access-control-allow-credentials"], undefined)
+  }
+  for (const [site, allowed] of [
+    ["https://pr-42.preview.example.org", true],
+    ["https://pr-42--review.pages.example.org", true],
+    ["https://nested.pr-42.preview.example.org", false],
+    ["https://pr-42.pages.example.org", false],
+  ] as const) {
+    const { headers } = await call("OPTIONS", "topic", 200, ["Origin", site])
+    assert.equal(
+      headers["access-control-allow-origin"],
+      allowed ? site : undefined
+    )
+    assert.equal(
+      headers["access-control-allow-credentials"],
+      allowed ? "true" : undefined
+    )
   }
   const missing = await call("POST", "auth", 401, trusted)
   assert.match(missing.headers["www-authenticate"], /^Basic /)

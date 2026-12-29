@@ -113,8 +113,10 @@ const start = async () => {
   for (const raw of allowOrigin.split(",")) {
     const entry = raw.trim()
     if (entry === "*" || (!entry && !allowOrigin.trim())) continue
-    // Test a representative label through the API's actual wildcard matcher.
-    if (!matchesTrustedOrigin(entry.replace("*", "a"), [entry]))
+    // At most one wildcard can stand for a label or label prefix. Let the
+    // API matcher validate its position and scope against a sample origin.
+    const parts = entry.split("*")
+    if (parts.length > 2 || !matchesTrustedOrigin(parts.join("a"), [entry]))
       throw new StartupError(
         "Invalid ALLOW_ORIGIN. Use comma-separated browser origins without paths or trailing slashes."
       )

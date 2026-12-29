@@ -83,6 +83,8 @@ test("bad settings and unreadable private terms fail before database access with
     ["SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL", privateValue],
     ["PARTITIONED_COOKIES", "yes"],
     ["ALLOW_ORIGIN", "https://*.com"],
+    ["ALLOW_ORIGIN", "https://*.*.example.org"],
+    ["ALLOW_ORIGIN", "https://*--review.*.example.org"],
     ["ALLOW_ORIGIN", "https://blog.example.org/article"],
     ["TOPIC_CREATION_ALLOWED_PAGES", "!blocked"],
     ["RESEND_API_KEY", privateValue, "RESEND_FROM"],
