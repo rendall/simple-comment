@@ -147,19 +147,15 @@ Both services restart unless stopped. Enable Docker at boot. Use `docker compose
 
 ## Backup and restore
 
-Schedule backups according to how much discussion history you can lose. Use encrypted storage with restricted access outside this checkout. Stop all writers for a consistent dump. From the project directory, create a new backup for each run.
+Schedule backups according to how much discussion history you can lose. Use encrypted storage with restricted access outside this checkout. With the bundled database and app running, stop any other writers and run this command from the project directory.
 
 ```sh
-umask 077
-backup=$(mktemp -d ../sc-backup.XXXXXXXX) &&
-  docker compose stop app &&
-  sh standalone/database.sh dump > "$backup/comments.archive.gz" &&
-  gzip -t "$backup/comments.archive.gz" &&
-  tar -czf "$backup/settings.tar.gz" .env .simple-comment
-docker compose up -d --no-build --wait
+sh standalone/backup.sh
 ```
 
-Check the dump and tar commands succeeded before retaining the backup. A valid gzip stream alone cannot prove recovery. Protect the settings archive like an owner password. Back up your exact software version, local customizations, proxy settings and certificates separately.
+The helper creates a private directory under `..` by default. To choose another existing parent directory, use `sh standalone/backup.sh /path/to/backups`. It stops the app, dumps MongoDB, archives the settings, checks both files and writes a `COMPLETE` marker. Ignore directories without this marker. It attempts to restart the app after a successful stop even if the backup fails.
+
+Monitor the exit status. A backup or restart failure returns a nonzero status. If the restart alone failed, the completed backup remains available. Check `docker compose ps` and the logs, fix the cause and run `docker compose up -d --no-build --wait`. Rehearse recovery to check the contents. Protect the settings archive like an owner password. Back up your exact software version, local customizations, proxy settings and certificates separately.
 
 **Rehearse recovery in a fresh directory, with a different Compose project and an empty volume.** Use compatible code and database versions. For example, unpack the source in a sibling directory called `restored`. Leave public traffic disconnected. Adjust the backup path and local port below. Use only a trusted settings archive. Preserve its permissions so the app can still read the terms file inside the private directory.
 

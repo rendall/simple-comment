@@ -21,6 +21,16 @@
 - [x] C8 [regression] Compare widget assets to master with automatic routing, verify budgets. AC3. Record sizes and requests.
 - [x] C8b [regression] Run full local parity against refreshed master. AC5. Record results and gaps.
 
+## Review follow-up
+
+[Technical review of the draft](https://github.com/rendall/simple-comment/pull/605#issuecomment-8188120812) · [CodeQL finding](https://github.com/rendall/simple-comment/pull/605#discussion_r5085935799)
+
+- [x] R1 [operations] Preserve backup and restart results. Exercise stop, dump, archive, restart and combined failures with a Compose stub and verify a successful restore. AC4.
+- [ ] R2 [runtime] Report sanitized index preparation blockers even when an earlier index is missing. Exercise a conflicting index in a disposable database. AC1.
+- [ ] R3 [origins] Validate one wildcard explicitly through the shared matcher. Test both supported forms and multiple wildcards on the compiled server. AC1, AC2.
+- [ ] R4 [regression] Run the compiled standalone suite in the shared full CI path. Verify local parity and obtain independent review of the change. AC5.
+- [ ] R5 [integration] Check the overlap with draft #602 in isolation and record the eventual integration requirements without merging the two drafts. AC3, AC5.
+
 ## S3 · Handoff (mechanical)
 
 - [x] C9 [documentation] Write and cross-link docs/INSTALLATION_SELF_HOSTED.md, including the verified commands, risks and limitations. AC1–AC5. Check references and repeat the walkthrough.
