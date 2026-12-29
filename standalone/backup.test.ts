@@ -44,6 +44,8 @@ esac
     ["dump", 0, 42, 0, 42, false],
     ["corrupt", 0, 0, 0, null, false],
     ["settings", 0, 0, 0, null, false],
+    ["mongo.env", 0, 0, 0, null, false],
+    ["moderation-terms.txt", 0, 0, 0, null, false],
     ["restart", 0, 0, 43, 43, true],
     ["dump and restart", 0, 42, 43, 42, false],
   ] as const) {
@@ -53,6 +55,11 @@ esac
     const env = join(cwd, ".env")
     if (scenario === "settings") rmSync(env, { force: true })
     else writeFileSync(env, "example")
+    for (const name of ["mongo.env", "moderation-terms.txt"]) {
+      const path = join(cwd, ".simple-comment", name)
+      if (scenario === name) rmSync(path, { force: true })
+      else writeFileSync(path, "example")
+    }
     const run = spawnSync("sh", [resolve("standalone/backup.sh"), parent], {
       cwd,
       encoding: "utf8",

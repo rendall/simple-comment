@@ -24,6 +24,7 @@ trap 'exit 1' HUP INT TERM
 sh standalone/database.sh dump > "$backup/comments.archive.gz"
 gzip -t "$backup/comments.archive.gz"
 tar -czf "$backup/settings.tar.gz" .env .simple-comment
-tar -tzf "$backup/settings.tar.gz" >/dev/null
+tar -tzf "$backup/settings.tar.gz" .env .simple-comment/mongo.env \
+  .simple-comment/moderation-terms.txt >/dev/null
 touch "$backup/COMPLETE"
 echo "Backup complete in $backup"
