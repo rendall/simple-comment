@@ -148,16 +148,15 @@ const start = async () => {
     )
   })
   const results = await applyRequiredIndexes(db, requiredDatabaseIndexes)
-  for (const result of results) {
-    if (result.status !== "compatible")
-      throw new StartupError(
-        requirementName(result.requirement) +
-          " — " +
-          result.status +
-          ". " +
-          result.detail
-      )
-  }
+  // One conflict can prevent creation of every missing index. Report the
+  // entire inspection without logging operator-defined index names.
+  const problems = results
+    .filter(({ status }) => status !== "compatible")
+    .map(
+      ({ requirement, status, detail }) =>
+        `${requirementName(requirement)} — ${status}. ${detail}`
+    )
+  if (problems.length) throw new StartupError(problems.join("\n"))
 
   let pending: Promise<boolean> | undefined
   const ready = async () => {

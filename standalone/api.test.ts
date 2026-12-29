@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { spawn } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { once } from "node:events"
 import { request } from "node:http"
@@ -7,6 +7,7 @@ import { createServer } from "node:net"
 import { text } from "node:stream/consumers"
 import { test } from "node:test"
 import { setTimeout as pause } from "node:timers/promises"
+import { MongoClient } from "mongodb"
 import { MongoMemoryServer } from "mongodb-memory-server"
 
 const host = "comments.example.org:8443"
@@ -14,6 +15,37 @@ const origin = "https://" + host
 const publisher = "https://publisher.example.org"
 const trusted = ["Origin", publisher]
 const other = ["Origin", "https://elsewhere.test"]
+
+const settings = (mongo: MongoMemoryServer) => ({
+  HOST: "127.0.0.1",
+  PUBLIC_URL: origin,
+  ALLOW_ORIGIN: publisher,
+  DB_CONNECTION_STRING: mongo.getUri(),
+  JWT_SECRET: randomBytes(32).toString("hex"),
+  SIMPLE_COMMENT_MODERATOR_ID: "site-owner",
+  SIMPLE_COMMENT_MODERATOR_PASSWORD: randomBytes(20).toString("hex"),
+  SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL: "owner@example.com",
+})
+
+test("startup reports the index conflict that blocks earlier missing indexes", async t => {
+  const mongo = await MongoMemoryServer.create({ binary: { version: "8.2.1" } })
+  t.after(() => mongo.stop())
+  const client = new MongoClient(mongo.getUri())
+  t.after(() => client.close())
+  const comments = client.db("simple-comment").collection("comments")
+  const privateName = randomBytes(16).toString("hex")
+  await comments.createIndex({ id: 1 }, { name: privateName })
+
+  const result = spawnSync(process.execPath, ["standalone/build/server.cjs"], {
+    env: settings(mongo),
+    timeout: 20000,
+    encoding: "utf8",
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /comments\.id — conflict\. An existing index/)
+  assert(!result.stderr.includes(privateName))
+  assert.equal(await comments.indexExists("parentId_1"), false)
+})
 
 // Use the compiled app and real database. Bypass the browser fixture's HTTPS
 // proxy so the HTTP parser receives duplicate fields exactly as sent.
@@ -26,17 +58,7 @@ test("compiled server preserves the API and session contracts", async t => {
   await new Promise<void>(resolve => reservation.close(() => resolve()))
   const mongo = await MongoMemoryServer.create({ binary: { version: "8.2.1" } })
   const app = spawn(process.execPath, ["standalone/build/server.cjs"], {
-    env: {
-      HOST: "127.0.0.1",
-      PORT: String(port),
-      PUBLIC_URL: origin,
-      ALLOW_ORIGIN: publisher,
-      DB_CONNECTION_STRING: mongo.getUri(),
-      JWT_SECRET: randomBytes(32).toString("hex"),
-      SIMPLE_COMMENT_MODERATOR_ID: "site-owner",
-      SIMPLE_COMMENT_MODERATOR_PASSWORD: randomBytes(20).toString("hex"),
-      SIMPLE_COMMENT_MODERATOR_CONTACT_EMAIL: "owner@example.com",
-    },
+    env: { ...settings(mongo), PORT: String(port) },
     stdio: "inherit",
   })
   const exited = once(app, "exit")
