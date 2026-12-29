@@ -34,7 +34,7 @@
     "build:standalone": "cross-env SIMPLE_COMMENT_API_URL=*/.netlify/functions VITE_STANDALONE=true yarn run build:frontend && yarn run build:server",
     "build:server": "tsc -p standalone/tsconfig.json && webpack --config standalone/webpack.cjs",
     "start:standalone": "node --env-file=.env standalone/build/server.cjs",
-    "ci:build": "cross-env CI=true NODE_ENV=production TZ=UTC SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build && yarn --silent run perf:assets dist --check-budget && node --test scripts/measure-embed-assets.test.ts scripts/performance/fixture-server.test.ts scripts/build-netlify.test.mjs scripts/installation-assistant.test.mjs scripts/tests/netlify-release.test.mjs scripts/tests/staging.test.mjs standalone/http.test.ts",
+    "ci:build": "cross-env CI=true NODE_ENV=production TZ=UTC SIMPLE_COMMENT_API_URL=/.netlify/functions yarn run build && yarn --silent run perf:assets dist --check-budget && node --test scripts/measure-embed-assets.test.ts scripts/performance/fixture-server.test.ts scripts/build-netlify.test.mjs scripts/installation-assistant.test.mjs scripts/tests/netlify-release.test.mjs scripts/tests/staging.test.mjs && yarn run test:standalone",
     "ci:local": "bash ./scripts/ci-local.sh",
     "fix": "eslint . --fix && prettier . --write",
     "lint": "eslint .",

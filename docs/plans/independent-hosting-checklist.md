@@ -28,7 +28,7 @@
 - [x] R1 [operations] Preserve backup and restart results. Exercise stop, dump, archive, restart and combined failures with a Compose stub and verify a successful restore. AC4.
 - [x] R2 [runtime] Report sanitized index preparation blockers even when an earlier index is missing. Exercise a conflicting index in a disposable database. AC1.
 - [x] R3 [origins] Validate one wildcard explicitly through the shared matcher. Test both supported forms and multiple wildcards on the compiled server. AC1, AC2.
-- [ ] R4 [regression] Run the compiled standalone suite in the shared full CI path. Verify local parity and obtain independent review of the change. AC5.
+- [x] R4 [regression] Run the compiled standalone suite in the shared full CI path. Verify local parity and obtain independent review of the change. AC5.
 - [ ] R5 [integration] Check the overlap with draft #602 in isolation and record the eventual integration requirements without merging the two drafts. AC3, AC5.
 
 ## S3 · Handoff (mechanical)
