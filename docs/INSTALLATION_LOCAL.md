@@ -2,7 +2,7 @@
 
 Use this guide to run a working copy of Simple Comment on your own computer, for experimentation or development.
 
-If you want to add comments to a public website, follow the [installation guide](INSTALLATION.md) instead. You do not need a local installation to deploy Simple Comment on Netlify.
+For a public website, choose the [guided Netlify installation](INSTALLATION.md) or [independent production hosting](INSTALLATION_SELF_HOSTED.md). You do not need a local installation to deploy Simple Comment on Netlify.
 
 ## 1. Get the software
 

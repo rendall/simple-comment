@@ -1,6 +1,6 @@
 # Maintaining your installation
 
-This guide is for installations that already have comments or accounts. For a fresh installation, follow [Installation](INSTALLATION.md).
+This guide covers existing Netlify installations. For Compose or native Node.js, use [Independent hosting](INSTALLATION_SELF_HOSTED.md), including offline updates and local backups. For a fresh installation, follow [Installation](INSTALLATION.md).
 
 ## Keep your installation healthy
 

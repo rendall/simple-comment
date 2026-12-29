@@ -1,6 +1,6 @@
 # Independent hosting checklist
 
-[Plan and acceptance criteria](independent-hosting.md) · [Issue 480](https://github.com/rendall/simple-comment/issues/480)
+[Plan and acceptance criteria](independent-hosting.md) · [Verification and limitations](../SELF_HOSTING_VERIFICATION.md) · [Issue 480](https://github.com/rendall/simple-comment/issues/480)
 
 ## S1 · Reuse the application (behavior)
 
@@ -19,11 +19,11 @@
 - [x] C7c [operations] Back up and restore separately. AC4. Verify records and private configuration.
 - [x] C7d [operations] Measure application and database resources separately. AC4. Record conditions and results.
 - [x] C8 [regression] Compare widget assets to master with automatic routing, verify budgets. AC3. Record sizes and requests.
-- [ ] C8b [regression] Run full local parity against refreshed master. AC5. Record results and gaps.
+- [x] C8b [regression] Run full local parity against refreshed master. AC5. Record results and gaps.
 
 ## S3 · Handoff (mechanical)
 
-- [ ] C9 [documentation] Write and cross-link docs/INSTALLATION_SELF_HOSTED.md, including the verified commands, risks and limitations. AC1–AC5. Check references and repeat the walkthrough.
-- [ ] C10 [review] Obtain independent engineering review of the diff and evidence. Resolve findings and record limitations for #480. AC1–AC5.
+- [x] C9 [documentation] Write and cross-link docs/INSTALLATION_SELF_HOSTED.md, including the verified commands, risks and limitations. AC1–AC5. Check references and repeat the walkthrough.
+- [x] C10 [review] Obtain independent engineering review of the diff and evidence. Resolve findings and record limitations for #480. AC1–AC5.
 - [ ] C11 [acceptance] Maintainer and tech lead to review the draft, current hosted engineering results and required hosted evidence before any integration. AC5.
 - [ ] [governance] Archive the accepted plan and checklist together in docs/archive/. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.

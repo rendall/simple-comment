@@ -48,6 +48,10 @@ Explore the [live demo](https://simplecomment.org/) yourself.
 
 ## Getting started
 
+**Have your own server?** [Run the production service yourself](docs/INSTALLATION_SELF_HOSTED.md) with Docker Compose or Node.js and MongoDB Community. This experimental option runs Service Home, the widget and the API without provider accounts. For a development environment, see [Run Simple Comment locally](docs/INSTALLATION_LOCAL.md).
+
+### Guided Netlify installation
+
 You don't need to be a software developer to install Simple Comment. The [installation guide](docs/INSTALLATION.md) walks you through the recommended setup in your web browser, without installing local development tools or administering a traditional application server.
 
 You will use GitHub to keep your own copy of Simple Comment, Netlify to run your comment service, and MongoDB Atlas to store your comments and user accounts. All three offer free plans for getting started.
@@ -112,7 +116,7 @@ flowchart TD
         Landing["Service landing page<br/>Sign in · Test · Connect · Help"]
     end
     subgraph Server["Your Simple Comment service — server site"]
-        API["HTTP API<br/>Netlify Functions"]
+        API["HTTP API<br/>Node server or Netlify Functions"]
     end
     Widget <-->|HTTPS / JSON| API
     Landing <-->|HTTPS / JSON| API
@@ -120,7 +124,7 @@ flowchart TD
     API -.-> Email["Email provider (optional)"]
 ```
 
-The frontend uses Svelte, TypeScript and CSS. The backend runs on Node.js and Netlify Functions. An [OpenAPI 3 specification](src/schema/simple-comment-openapi3.json) documents the interface between client and server, allowing you to build your own clients and integrations.
+The frontend uses Svelte, TypeScript and CSS. The same Node.js handlers run in the standalone server and Netlify Functions. An [OpenAPI 3 specification](src/schema/simple-comment-openapi3.json) documents the interface between client and server, allowing you to build your own clients and integrations.
 
 ## Documentation
 
@@ -129,6 +133,7 @@ The frontend uses Svelte, TypeScript and CSS. The backend runs on Node.js and Ne
 | I want to…                                 | Guide                                                                       |
 | ------------------------------------------ | --------------------------------------------------------------------------- |
 | Install Simple Comment on the web          | [Installation](docs/INSTALLATION.md)                                        |
+| Run the service on my server               | [Independent hosting](docs/INSTALLATION_SELF_HOSTED.md)                     |
 | Try it on my computer                      | [Local installation](docs/INSTALLATION_LOCAL.md)                            |
 | Provision my hosted database               | [MongoDB Atlas setup](docs/MONGODB_ATLAS.md)                                |
 | Manage or change settings directly         | [Configuration](docs/CONFIGURATION.md)                                      |

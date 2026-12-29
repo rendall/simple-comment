@@ -6,6 +6,8 @@ Use this guide if you are configuring Simple Comment without the Installation As
 
 You do not need to edit the source code to change these settings.
 
+For the standalone production server, use the [independent hosting guide](INSTALLATION_SELF_HOSTED.md). It covers local credentials and moderation terms, automatic API routing, runtime settings and restarts.
+
 ## Where to put settings
 
 ### On Netlify
