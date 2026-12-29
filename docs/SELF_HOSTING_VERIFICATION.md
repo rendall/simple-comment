@@ -8,6 +8,23 @@ The local production stack passed fresh installation, two-site browser use, disc
 
 The branch started from `43d371c`. Production code and tests through `0468fc4` were exercised on Linux x86-64 with four available CPUs, 16 GiB RAM, rootless Docker 29.9.2, Compose 2.40.3, Node 24.23.0, Yarn 1.22.22 and Chromium 156.0.8078.79. The database was MongoDB Community 8.0.40 in Compose and 8.2.1 for native tests. A subsequent refresh of master at `4c9ebae` changed the release roadmap only.
 
+### Follow-up to the technical review
+
+The [review of `3272ead`](https://github.com/rendall/simple-comment/pull/605#issuecomment-8188120812) identified three problems and an ambiguity in wildcard validation. The original measurements below refer to the first rehearsal. The follow-up through `21e8a20` used the same toolchain.
+
+- A failed database dump (exit 42) and a failed settings archive each returned 0 from the old instructions when the restart succeeded. The new `sh standalone/backup.sh` preserves failure and tries to restart after a successful stop. `node --test standalone/backup.test.ts` covers nine cases using a Compose stub, including corrupt output, missing private files and simultaneous dump and restart failures. A real Compose rehearsal restored both users and all three discussion records to an empty volume, then verified the existing session and held reply.
+- A disposable database with no parent index and a conflicting nonunique comment ID index reproduced the misleading startup failure. The compiled server now reports all unresolved requirements. The regression checks that the conflict is visible, the private index name stays out of logs and the missing parent index stays absent.
+- The previous wildcard replacement built a sample hostname for the shared matcher. It did not escape user input. Startup now explicitly rejects a second wildcard. Credentialed preflight checks cover the whole-label and prefix forms, a deeper host and an unmatched prefix.
+- Both full validation paths call `yarn run ci:build`. The updated command passed 66 build checks and all 10 standalone test groups, including the five HTTP groups previously run on their own. A separate engineering review checked failure propagation and parity. Browser and Compose rehearsals remain separate.
+
+### Integrating Connect later
+
+[Draft #602](https://github.com/rendall/simple-comment/pull/602) is separate work. In a disposable combination of `3272ead` and `a3cd5d56`, resolving the Service Home conflict alone left two 404s, Netlify instructions and no loopback embed. The following changes were tested only in disposable copies, including a repeat with `21e8a20` and `a3cd5d56`.
+
+1. Keep the standalone mode and local help when mounting Connect. Pass the mode to the installation and settings components. Use the canonical page origin for standalone embeds, including loopback, and give local instructions for changing `.env` and recreating the app.
+2. Register `website-access` through the shared handler service, with the exact hyphenated route. Extend the HTTP fixture and public asset list to serve the generated `site-classification-<hash>.js` chunk. Keep unrelated files and maps private.
+3. Rerun these checks on the actual integration candidate. Chromium on local HTTPS distinguished recognized and unlisted sites, loaded the classifier, generated a working embed and showed the local settings instructions. An anonymous access check returned 401. On HTTP loopback the code used the correct host and port. The combined build still needs its own packaging and hosted verification.
+
 ## Architecture and provider boundaries
 
 | Area                  | Standalone behavior                                                                                                                                                                                                                                           | Existing hosted behavior                                                                                                  |
@@ -116,7 +133,7 @@ Use Node 24.23.0, Vite 6.4.6 and the repository reporter with gzip level 6. The 
 
 ## Hosted compatibility and outstanding work
 
-- Full local parity against refreshed master passed. The run covered the frozen install, validation routing (8), lint, formatting, type checks, production Netlify builds, budgets and artifact tests (71), environment (10), backend (1,291), frontend unit (401) and components (297).
+- The original full local run against refreshed master passed. It covered the frozen install, validation routing (8), lint, formatting, type checks, production Netlify builds, budgets and artifact tests (71), environment (10), backend (1,291), frontend unit (401) and components (297). See [the draft PR](https://github.com/rendall/simple-comment/pull/605) for the latest engineering run and outstanding hosted evidence.
 - In a separate clean source copy, `node scripts/build-netlify.mjs` with no application settings produced the Installation Assistant and an empty functions directory. A second build with synthetic production-context settings and disposable MongoDB ran setup and produced Home, all six functions and the usual version-check capability. The marker script ran with filtering off. No deploy was made.
 - Extra Netlify CLI browser diagnostic `node scripts/test-widget-sessions.ts` passed the default path on the first run. A custom-prefix run observed two refused first-visit requests instead of the expected one after session restoration. The same assertion failed on clean `43d371c` with the same dependencies. A branch repeat also saw it on the default route. Both writes returned 403. The original assertion remains unchanged. This diagnostic is outside the green CI parity run.
 - Existing build warnings include a dynamic MongoDB driver dependency and a Node punycode deprecation. Separate Markdown checks found the same 25 decorative icon warnings in README, heading punctuation in the guided installation and table formatting in the configuration reference as on the baseline. The new guides and planning documents passed.
