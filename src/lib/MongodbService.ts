@@ -812,7 +812,7 @@ export class MongodbService extends AbstractDbService {
         }
       }
     } catch (e) {
-      console.error(e)
+      console.error("Comment insertion failed")
       return getUserRole(authUser).isAdmin
         ? { ...error500UpdateError, body: toErrorBody(e) }
         : error500UpdateError
@@ -1824,7 +1824,7 @@ export class MongodbService extends AbstractDbService {
     try {
       claim = jwt.verify(token, jwtSecret)
     } catch (error) {
-      console.error(error)
+      console.error("Session verification failed")
       if (error instanceof jwt.TokenExpiredError) {
         return {
           ...error403Forbidden,

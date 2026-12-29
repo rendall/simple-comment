@@ -62,7 +62,7 @@ const mime = new Map([
   [".ico", "image/x-icon"],
 ])
 
-const listen = (server: Server | ReturnType<typeof createTcpServer>) =>
+export const listen = (server: Server | ReturnType<typeof createTcpServer>) =>
   new Promise<number>((resolvePort, reject) => {
     server.once("error", reject)
     server.listen(0, "127.0.0.1", () => {
@@ -71,7 +71,7 @@ const listen = (server: Server | ReturnType<typeof createTcpServer>) =>
     })
   })
 
-const close = (server: Server | ReturnType<typeof createTcpServer>) =>
+export const close = (server: Server | ReturnType<typeof createTcpServer>) =>
   new Promise<void>(resolveClosed => server.close(() => resolveClosed()))
 
 export const startBackend = async (
@@ -216,7 +216,7 @@ const proxyFunction = async (
   }
 }
 
-export const startFixture = async (tmp: string, publicPath = apiPath) => {
+export const createCertificate = async (tmp: string) => {
   const keyPath = join(tmp, "key.pem")
   const certPath = join(tmp, "cert.pem")
   execFileSync(
@@ -252,6 +252,11 @@ export const startFixture = async (tmp: string, publicPath = apiPath) => {
     )
     .digest("base64")
 
+  return { key, cert, certificateSpki }
+}
+
+export const startFixture = async (tmp: string, publicPath = apiPath) => {
+  const { key, cert, certificateSpki } = await createCertificate(tmp)
   const pages = new Map<string, { html: string; policy?: string }>()
   const resources = new Map<string, { body: string; type: string }>()
   const traffic: Array<{

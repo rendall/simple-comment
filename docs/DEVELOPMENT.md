@@ -36,6 +36,8 @@ To run a particular suite on its own:
 - `yarn test:backend` — Runs the backend tests with synthetic environment values supplied during Jest setup from `example.env` and the repository-managed MongoDB test harness (`@shelf/jest-mongodb` and `jest-mongodb-config.js`). No local `.env` file or separately running MongoDB server is required, and no old `MONGOMS_*` workarounds are needed. See [#167](https://github.com/rendall/simple-comment/issues/167) for the deferred replica-set testing discussion.
 - `yarn test:frontend` — Runs frontend unit and component tests. Locale and date tests use `TZ=UTC` for deterministic results.
 
+The full local and GitHub build checks also run `yarn test:standalone`. It builds the standalone production files, starts the compiled server with disposable MongoDB and tests the HTTP and shell helpers. The [browser and Compose rehearsals](SELF_HOSTING_VERIFICATION.md#how-to-repeat-the-checks) run separately.
+
 Before submitting a pull request, commit your changes and refresh the actual base for [local validation](norms/ci-parity.md#local-validation-before-a-pr). Set `remote` to the repository receiving the PR (often `upstream` for forks) and `target` to its destination branch. Fetch the full branch ref to avoid selecting a same-named tag.
 
 ```sh

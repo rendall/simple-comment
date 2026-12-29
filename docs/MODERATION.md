@@ -162,6 +162,8 @@ The same private terms apply when someone signs up, joins as a new guest or chan
 
 If a phrase often signals trouble in your discussions, you can have Simple Comment hold those comments for review. There’s no default list. You choose [which terms to include](#sources-for-moderation-terms).
 
+For Compose and native Node.js, follow [private moderation terms](INSTALLATION_SELF_HOSTED.md#private-moderation-terms).
+
 Here’s how to set up a list for a service hosted on Netlify.
 
 1. **Create** a plain text file on your computer.

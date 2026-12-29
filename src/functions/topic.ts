@@ -25,16 +25,10 @@ import {
   error405MethodNotAllowed,
   success200OK,
 } from "./../lib/messages"
-import { MongodbService } from "../lib/MongodbService"
-import { getBackendEnv } from "../lib/env"
+import { getHandlerService } from "../lib/handler-service"
 import { parseTopicQuery, type TopicPage } from "../lib/topic-query"
 
-const { dbConnectionString, databaseName } = getBackendEnv()
-
-const service: MongodbService = new MongodbService(
-  dbConnectionString,
-  databaseName
-)
+const service = getHandlerService()
 
 const getAllowHeaders = (event: NetlifyRequest) => ({
   "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",

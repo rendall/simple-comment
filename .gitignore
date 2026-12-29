@@ -28,3 +28,6 @@ scripts/beep.*
 /moderation-terms.txt
 
 /scripts/markdown-validation/node_modules/
+/standalone/build/
+/.simple-comment/
+*.archive.gz

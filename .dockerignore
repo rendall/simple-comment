@@ -1,0 +1,21 @@
+# Only build inputs. Never send live settings, local artifacts or private terms.
+**
+!package.json
+!yarn.lock
+!tsconfig.*.json
+!svelte.config.js
+!vite*.config.ts
+!webpack.netlify.functions.cjs
+!releases/latest.json
+!scripts/prepare-indexes.ts
+!scripts/database-indexes.ts
+!standalone/*.ts
+!standalone/tsconfig.json
+!standalone/webpack.cjs
+!src/**
+src/tests/
+src/static/cypress/
+**/.env*
+**/moderation-terms.txt
+**/*.pem
+**/*.key

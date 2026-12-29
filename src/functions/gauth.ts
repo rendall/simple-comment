@@ -1,6 +1,6 @@
 /** Create a guest account and issue its session. */
 import type { NetlifyRequest } from "../lib/backend-utilities"
-import { MongodbService } from "../lib/MongodbService"
+import { getHandlerService } from "../lib/handler-service"
 import {
   error400BadRequest,
   error500InternalServerError,
@@ -18,15 +18,9 @@ import {
   addHeaders,
   toDefinedHeaders,
 } from "../lib/backend-utilities"
-import { getBackendEnv } from "../lib/env"
 import { issueSessionCookie } from "../lib/session-cookie"
 
-const { dbConnectionString, databaseName } = getBackendEnv()
-
-const service: MongodbService = new MongodbService(
-  dbConnectionString,
-  databaseName
-)
+const service = getHandlerService()
 
 const allowedMethods = "POST, OPTIONS"
 

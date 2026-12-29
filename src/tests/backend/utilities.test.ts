@@ -213,6 +213,12 @@ describe("parseQuery()", () => {
     expect(parseQuery(query)).toEqual(expected)
   })
 
+  it("keeps the last decoded field and encoded equals sign", () => {
+    expect(parseQuery("name=first&na%6De=last%3Dvalue")).toEqual({
+      name: "last=value",
+    })
+  })
+
   it("should handle empty strings", () => {
     const query = ""
     const expected = {}

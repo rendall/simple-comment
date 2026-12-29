@@ -342,6 +342,20 @@ export const isAllowedReferer = (url: string, allowedPatterns: string[]) =>
     ].filter(pattern => pattern.length > 0)
   )
 
+export const parseTopicPages = (pages: string) => {
+  try {
+    const patterns = pages.split(",").map(entry => entry.trim())
+    for (const pattern of patterns) {
+      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern)) return
+      picomatch.makeRe(pattern, { strictBrackets: true })
+      normalizeAllowedOrigin(pattern)
+    }
+    return patterns
+  } catch {
+    return undefined
+  }
+}
+
 // A browser may reduce a nested URL to its origin. Never infer a path from "/".
 export const isTopicPageAllowed = (
   referer: string | undefined,
@@ -350,13 +364,8 @@ export const isTopicPageAllowed = (
   if (pages === undefined) return true
   if (!referer) return false
   try {
-    const patterns = pages.split(",").map(entry => entry.trim())
-    for (const pattern of patterns) {
-      if (!pattern || pattern.startsWith("!") || /\s/.test(pattern))
-        return false
-      picomatch.makeRe(pattern, { strictBrackets: true })
-      normalizeAllowedOrigin(pattern)
-    }
+    const patterns = parseTopicPages(pages)
+    if (!patterns) return false
     const root = new URL(referer).pathname === "/"
     const eligible = root
       ? patterns.filter(
@@ -541,8 +550,8 @@ export const getUserId = (
     const claim = getTokenClaim(event, headers)
     if (claim) return claim.user
     else return null
-  } catch (error) {
-    console.error(error)
+  } catch {
+    // Invalid and expired tokens are ordinary unauthenticated requests.
     return null
   }
 }
@@ -737,11 +746,12 @@ const decode = (x: string | undefined) =>
 export const parseQuery = (body: string): GenericObj =>
   body === ""
     ? {}
-    : body
-        .split("&")
-        .map(i => i.split("=") as [string, string])
-        .map(([key, value]: [string, string]) => [decode(key), decode(value)])
-        .reduce((obj, [key, value]) => ({ ...obj, [key]: value }), {})
+    : Object.fromEntries(
+        body.split("&").map(pair => {
+          const [key, value] = pair.split("=", 2)
+          return [decode(key), decode(value)]
+        })
+      )
 
 /** Remove keys from "obj"  that are not explicitly set in the keys parameter as a way to sanitize user input */
 const narrowType = <T>(obj: GenericObj | User, keys: (keyof T)[]) =>

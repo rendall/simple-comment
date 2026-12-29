@@ -1,5 +1,7 @@
 # Install Simple Comment
 
+This is the guided Netlify installation. To run the production server and database on your own infrastructure, see [Independent hosting](INSTALLATION_SELF_HOSTED.md). For development, see [Run Simple Comment locally](INSTALLATION_LOCAL.md).
+
 Add a comment section to your website and keep the comments and accounts in a database you control. You can set up the service in your browser. To put the discussion on a page, you’ll need permission to add HTML and scripts to that website.
 
 [Try the demo](https://simplecomment.org/) · [Deploy](#1-deploy) · [Configure](#2-configure) · [Database](#3-database) · [Connect](#4-connect)

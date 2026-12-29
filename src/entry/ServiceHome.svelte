@@ -26,6 +26,7 @@
     trustedProjectSlug,
   } from "../deployment-pages/installation-assistant/settings.js"
 
+  const standalone = import.meta.env.VITE_STANDALONE === "true"
   const docs = "https://github.com/rendall/simple-comment/blob/master/docs"
   const configuration = docs + "/CONFIGURATION.md"
   const installation = docs + "/INSTALLATION.md"
@@ -35,14 +36,16 @@
     const suffix = "/.netlify/functions"
     const automatic = api.startsWith("*/")
     if (!automatic && !api.endsWith(suffix)) return ""
-    const server = normalizeOrigin(
+    // The standalone server accepts only its configured public authority,
+    // including loopback and private network hosts.
+    const server = standalone ? location.origin : normalizeOrigin(
       automatic ? location.origin : api.slice(0, -suffix.length)
     )
     if (!server) return ""
     const host = new URL(server).hostname.replace(/\.$/, "")
-    if (!host.includes(".") || /(^|\.)localhost\.?$|^127\./.test(host))
+    if (!standalone && (!host.includes(".") || /(^|\.)localhost\.?$|^127\./.test(host)))
       return ""
-    if (host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
+    if (!standalone && host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
     return `<link rel="stylesheet" href="${server}/css/simple-comment-style.css">
 
 <div id="simple-comment"></div>
@@ -399,8 +402,8 @@
                 <li>Write <code>**bold text**</code> or start a line with <code>&gt; </code> to quote someone. Use <code>- </code> for a list.</li>
                 <li>Post, reply, then edit your comment. Reload to check the saved text. Delete your own test comments when you’re done.</li>
               </ol>
-              <p>To <a href={docs + "/MODERATION.md#try-it-yourself"}>check automatic holds</a>, post a link such as <code>https://example.org</code>. The checks apply to everyone, including you. When your comment shows <strong>Awaiting moderation</strong>, choose <strong>Moderate</strong>, then <strong>Approve</strong> to publish it.</p>
-              <p>To check a visitor’s experience, <a href={installation + "#add-comments-to-your-website"}>try a guest session on your website</a>.</p>
+              <p>To <a href={standalone ? "#help" : docs + "/MODERATION.md#try-it-yourself"}>check automatic holds</a>, post a link such as <code>https://example.org</code>. The checks apply to everyone, including you. When your comment shows <strong>Awaiting moderation</strong>, choose <strong>Moderate</strong>, then <strong>Approve</strong> to publish it.</p>
+              <p>To check a visitor’s experience, <a href={standalone ? "#connect" : installation + "#add-comments-to-your-website"}>try a guest session on your website</a>.</p>
             </details>
             <div class="simple-comment">
               {#key viewerRevision}
@@ -450,16 +453,28 @@
               </p>
               <p><a href={configuration}>Check your API address</a></p>
             {/if}
-            <p>
-              Before posting, check the <a
-                href={configuration + "#allowed-origins-and-new-discussions"}
-                >allowed origins and page addresses</a
-              >
-              and
-              <a href={configuration + "#partitioned-sessions"}
-                >session settings</a
-              > for your website.
-            </p>
+            {#if standalone}
+              <p>In <code>.env</code>, add your website’s exact origin to <code>ALLOW_ORIGIN</code>. Check the <a href="#help">session settings</a> and apply changes with <code>docker compose up -d --no-deps --force-recreate --wait app</code> or restart your native service.</p>
+            {:else}
+              <p>
+                Before posting, check the <a
+                  href={configuration + "#allowed-origins-and-new-discussions"}
+                  >allowed origins and page addresses</a
+                >
+                and
+                <a href={configuration + "#partitioned-sessions"}
+                  >session settings</a
+                > for your website.
+              </p>
+            {/if}
+          {:else if page.hash === "#help" && standalone}
+            <p>For installation, backups and recovery, open <code>docs/INSTALLATION_SELF_HOSTED.md</code> in your copy of Simple Comment. Automatic version checks are off.</p>
+            <h2>Connect a website</h2>
+            <p>Use <a href="#connect">Connect your website</a> for the embed. List trusted sites in <code>ALLOW_ORIGIN</code>, separated by commas. Include the scheme and any non-default port. Omit paths and trailing slashes.</p>
+            <p>For a separate site on another domain, use HTTPS and set <code>PARTITIONED_COOKIES=true</code>. Each site has its own sign-in. Browser support varies.</p>
+            <h2>Review comments</h2>
+            <p>Links and private terms hold comments for review, including your own. Use <a href="#review">Review comments</a> to approve them. See <code>docs/MODERATION.md</code> for the moderation controls.</p>
+            <p>After changing configuration or private terms in Compose, run <code>docker compose up -d --no-deps --force-recreate --wait app</code>.</p>
           {:else if page.hash === "#help"}
             <p>Find instructions for your Simple Comment service on GitHub.</p>
             <h2>Manage discussions</h2>
@@ -497,13 +512,18 @@
 </main>
 
 <footer>
-  <a href={installation}>Installation guide</a>
-  <a href={troubleshooting}>Troubleshooting</a>
-  <a href="https://simplecomment.org/"
-    >Simple Comment website <Launch size={16} /></a
-  >
+  {#if standalone}
+    <span>Self-hosted Simple Comment</span>
+    {#if administrator && established}<a href="#help">Installation and help</a>{/if}
+  {:else}
+    <a href={installation}>Installation guide</a>
+    <a href={troubleshooting}>Troubleshooting</a>
+    <a href="https://simplecomment.org/"
+      >Simple Comment website <Launch size={16} /></a
+    >
+  {/if}
   <ReleaseUpdates
-    canCheck={administrator && established && !logoutFailed}
+    canCheck={!standalone && administrator && established && !logoutFailed}
     section={page?.hash ?? ""}
   />
 </footer>

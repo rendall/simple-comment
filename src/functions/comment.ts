@@ -2,7 +2,7 @@ import type { HeldPage } from "../lib/held-comments"
 import { parseHeldQuery } from "../lib/held-query"
 import type { NetlifyRequest } from "../lib/backend-utilities"
 import type { Success, Error, Comment } from "../lib/simple-comment-types"
-import { MongodbService } from "../lib/MongodbService"
+import { getHandlerService } from "../lib/handler-service"
 import { getNotificationService } from "../lib/getNotificationService"
 import {
   error400BadRequest,
@@ -20,15 +20,8 @@ import {
   toApiError,
   toDefinedHeaders,
 } from "../lib/backend-utilities"
-import { getBackendEnv } from "../lib/env"
 
-const { dbConnectionString, databaseName } = getBackendEnv()
-
-const service: MongodbService = new MongodbService(
-  dbConnectionString,
-  databaseName,
-  getNotificationService()
-)
+const service = getHandlerService(getNotificationService)
 
 const getAllowHeaders = (event: NetlifyRequest) => ({
   "Access-Control-Allow-Methods": "POST,GET,OPTIONS,PUT,DELETE",

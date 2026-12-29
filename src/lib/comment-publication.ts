@@ -30,6 +30,12 @@ export type PublicationDecision =
 
 let moderationTerms: readonly string[] | undefined
 
+// A long-lived server supplies its validated list once, before serving traffic.
+// Function deployments keep their existing lazy, bundled-file lookup.
+export const initializeModerationTerms = (terms: readonly string[]) => {
+  moderationTerms = terms
+}
+
 export const containsModerationTerm = (text: string) => {
   if (!moderationTerms) {
     try {
