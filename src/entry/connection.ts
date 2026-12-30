@@ -64,10 +64,16 @@ export type ConnectionSession = { baseline?: Map<string, number> }
 export type ConnectionState =
   | { phase: "starting" | "error" | "denied" }
   | {
-      phase: "waiting" | "checking" | "unavailable" | "missing"
+      phase: "waiting" | "checking" | "unavailable"
       origins: string[]
     }
-  | { phase: "found"; origins: string[]; page: Webpage }
+  | { phase: "troubleshooting"; origins: string[]; unavailable: boolean }
+  | {
+      phase: "found"
+      origins: string[]
+      page: Webpage
+      firstConnection: boolean
+    }
 
 // One operation at a time. A manual check supersedes an older automatic
 // request so a negative result always describes a read made after the click.
@@ -77,6 +83,7 @@ export const watchConnection = (
   onAccessLost: () => void
 ) => {
   let confirming = false
+  let troubleshooting = false
   let origins: string[] = []
   let current: AbortController | undefined
   let timer: ReturnType<typeof setTimeout>
@@ -116,15 +123,18 @@ export const watchConnection = (
         const page = await lookup(signal, { id, index })
         if (signal.aborted) return
         stop()
-        show({ phase: "found", page, origins })
+        // The snapshot includes only discussions with a connected webpage.
+        const firstConnection =
+          session.baseline.size === 0 && next.sizes.size === 1
+        show({ phase: "found", page, origins, firstConnection })
         return
       }
-      if (manual) {
-        stop()
-        show({ phase: "missing", origins })
-        return
-      }
-      show({ phase: "waiting", origins })
+      if (manual) troubleshooting = true
+      show(
+        troubleshooting
+          ? { phase: "troubleshooting", origins, unavailable: false }
+          : { phase: "waiting", origins }
+      )
     } catch (error) {
       if (signal.aborted) return
       if (error instanceof Response && [401, 403].includes(error.status)) {
@@ -132,6 +142,10 @@ export const watchConnection = (
         session.baseline = undefined
         show({ phase: "denied" })
         onAccessLost()
+        return
+      }
+      if (troubleshooting) {
+        show({ phase: "troubleshooting", origins, unavailable: true })
         return
       }
       show(

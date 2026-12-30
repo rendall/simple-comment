@@ -14,6 +14,8 @@ const comments = db.collection("comments")
 const service = new MongodbService("unused", "unused")
 const owner = getBackendEnv().moderatorId
 const site = "https://blog.example.org"
+const privateChild = "https://*.mythic-beasts.com"
+const longestPattern = "https://*--" + "a".repeat(60) + ".example.org"
 const api = "https://service.example.org"
 const origin = { Origin: site }
 const root = {
@@ -57,6 +59,9 @@ beforeAll(async () => {
       api,
       "*",
       "https://*.example.com",
+      privateChild,
+      longestPattern,
+      longestPattern.replace("*--", "*--a"),
       "https://*.netlify.app",
       "invalid",
     ].join(","),
@@ -122,7 +127,7 @@ test("only a real read with a valid report appends once, even if the title chang
   expect((await topic(event("topic/spring"))).statusCode).toBe(200)
   expect(await saved()).not.toHaveProperty("webpages")
   expect(JSON.parse((await check()).body as string)).toEqual({
-    origins: [api, site, "https://*.example.com"],
+    origins: [api, site, "https://*.example.com", privateChild, longestPattern],
     counts: [],
   })
   commands.length = 0
@@ -235,6 +240,16 @@ test("discard unusable reports without changing the public discussion read", asy
   expect((await saved())?.webpages).toEqual([
     { url: sub + "/", title: sub + "/" },
     { url: api + "/", title: "🌷".repeat(256) },
+  ])
+})
+
+test("a private suffix at one child does not hide an otherwise trusted wildcard", async () => {
+  for (const label of ["x", "blog"]) {
+    const Origin = privateChild.replace("*", label)
+    await report({ url: Origin + "/", title: label }, { headers: { Origin } })
+  }
+  expect((await saved())?.webpages).toEqual([
+    { url: "https://blog.mythic-beasts.com/", title: "blog" },
   ])
 })
 

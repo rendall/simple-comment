@@ -541,6 +541,7 @@ test("offers the same three elements as the assistant, with manual copy fallback
   const writeText = vi
     .fn()
     .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce(undefined)
     .mockRejectedValueOnce(new Error("denied"))
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText },
@@ -548,8 +549,11 @@ test("offers the same three elements as the assistant, with manual copy fallback
   })
   try {
     const copy = screen.getByText("Copy HTML")
+    const shortcut = screen.getByRole("button", { name: "Copy embed code" })
+    await fireEvent.click(shortcut)
+    expect(writeText).toHaveBeenNthCalledWith(1, expected)
     await fireEvent.click(copy)
-    expect(writeText).toHaveBeenCalledWith(expected)
+    expect(writeText).toHaveBeenNthCalledWith(2, expected)
     await screen.findByText("HTML copied.")
     await fireEvent.click(copy)
     await screen.findByText(/browser’s Copy command/)
@@ -934,6 +938,6 @@ test("returning to Connect preserves the comparison across a transient verificat
   })
   respond({ url: "https://example.org/article/", title: "During the outage" })
   await fireEvent.click(screen.getByText("Try again"))
-  await screen.findByText("Found it!")
+  await screen.findByText("You're connected!")
   expect(screen.getByText("During the outage")).toBeVisible()
 })
