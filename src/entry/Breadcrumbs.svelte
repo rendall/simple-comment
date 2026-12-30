@@ -7,7 +7,7 @@
   {#if parent}
     <span aria-hidden="true">›</span>
     {#if parent === "review"}
-      <a href="#review">Back to Review comments</a>
+      <a href="#review">Back to Moderate comments</a>
     {:else}
       <a href="#discussions">Discussions</a>
     {/if}

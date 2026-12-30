@@ -108,7 +108,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-test("filters and pages held comments, ignoring superseded reads", async () => {
+test("orders and pages both kinds of held comments, ignoring superseded reads", async () => {
   const delayed = Promise.withResolvers<HeldPage>()
   const hidden = { ...second, isManuallyHeld: true, heldReason: "Off topic." }
   load
@@ -119,13 +119,19 @@ test("filters and pages held comments, ignoring superseded reads", async () => {
     .mockResolvedValueOnce(page([hidden], "more"))
     .mockResolvedValueOnce(page([first, hidden]))
   show()
-  expect(screen.getByLabelText("Show")).toHaveDisplayValue("Both states")
+  expect(screen.queryByLabelText("Show")).toBeNull()
+  expect(screen.getAllByRole("combobox")).toHaveLength(1)
   expect(screen.getByLabelText("Order")).toHaveDisplayValue("Oldest posted")
   expect(load).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ held: "all", order: "oldest" })
   )
   expect(screen.getByText(/Loading comments/)).toBeInTheDocument()
-  await select("Show", "manual")
+  await select("Order", "newest")
+  expect(load).toHaveBeenLastCalledWith({
+    held: "all",
+    order: "newest",
+    after: undefined,
+  })
   await screen.findByText("Another held comment")
   delayed.resolve(page([first]))
   await tick()
@@ -135,20 +141,23 @@ test("filters and pages held comments, ignoring superseded reads", async () => {
   expect(
     button("Publish").querySelector('svg[aria-hidden="true"]')
   ).toBeTruthy()
-  await select("Order", "newest")
+  await fireEvent.click(button("Refresh"))
+  await screen.findByText("Another held comment")
   await fireEvent.click(button("Next page"))
   expect(load).toHaveBeenLastCalledWith(
-    expect.objectContaining({ held: "manual", order: "newest", after: "more" })
+    expect.objectContaining({ held: "all", order: "newest", after: "more" })
   )
   expect(
     await screen.findByText(/no comments left on this page/i)
   ).toBeVisible()
   await fireEvent.click(button("Previous page"))
   expect(await screen.findByText("Another held comment")).toBeVisible()
-  await select("Show", "all")
-  expect(load).toHaveBeenLastCalledWith(
-    expect.objectContaining({ held: "all", order: "newest" })
-  )
+  await select("Order", "oldest")
+  expect(load).toHaveBeenLastCalledWith({
+    held: "all",
+    order: "oldest",
+    after: undefined,
+  })
   expect(await screen.findByText("A discussion")).toBeVisible()
   expect(screen.getAllByText("A. Writer")).toHaveLength(2)
 })
@@ -313,7 +322,7 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   })
   const { rerender } = show()
   await screen.findByText("A discussion")
-  await select("Show", "automatic")
+  await select("Order", "newest")
   await fireEvent.click(
     await screen.findByRole("button", { name: "Next page" })
   )
@@ -329,7 +338,7 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   )
   expect(bar).toContainElement(button("Next review item"))
   expect(
-    within(bar).getByRole("link", { name: "Back to Review comments" })
+    within(bar).getByRole("link", { name: "Back to Moderate comments" })
   ).toHaveAttribute("href", "#review")
   const selectedRow = document.getElementById("first")!
   expect(selectedRow).toHaveAttribute("aria-current", "true")
@@ -343,8 +352,8 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   expect(location.hash).toEqual("#review/topic-one/first")
   await fireEvent.click(button("Next review item"))
   expect(load).toHaveBeenLastCalledWith({
-    held: "automatic",
-    order: "oldest",
+    held: "all",
+    order: "newest",
     limit: 1,
     after: heldCursor(selected),
   })
@@ -363,17 +372,17 @@ test("opens a nested item, keeps it after approval, advances by cursor and resto
   await screen.findByText(/no more comments/i)
   expect(location.hash).toEqual("#review/topic-two/second")
   await fireEvent.click(
-    screen.getByRole("link", { name: /Back to Review comments/ })
+    screen.getByRole("link", { name: /Back to Moderate comments/ })
   )
   await waitFor(() => expect(location.hash).toBe("#review"))
   await rerender({ hash: location.hash })
   expect(load).toHaveBeenLastCalledWith({
-    held: "automatic",
-    order: "oldest",
+    held: "all",
+    order: "newest",
     after: "next-page",
   })
   expect(await screen.findByText("Another discussion")).toBeVisible()
-  expect(screen.getByLabelText("Show")).toHaveValue("automatic")
+  expect(screen.getByLabelText("Order")).toHaveValue("newest")
   expect(screen.getByRole("article")).toHaveFocus()
   expect(window.scrollTo).toHaveBeenLastCalledWith(0, 300)
 })
@@ -486,7 +495,7 @@ test("shows both states on entry and restores queue focus after publishing", asy
   approve.mockReturnValueOnce(pending.promise)
   show()
   const submit = await screen.findByRole("button", { name: "Publish" })
-  expect(screen.getByLabelText("Show")).toHaveValue("all")
+  expect(screen.queryByLabelText("Show")).toBeNull()
   expect(button("Approve")).toBeEnabled()
   await fireEvent.click(submit)
   expect(button("Publishing…")).toBeDisabled()

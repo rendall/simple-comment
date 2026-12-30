@@ -53,26 +53,28 @@
   const separateApi = !!embed && !api.startsWith("*/") && new URL(api).origin !== location.origin
 
   const moderation = [
-    { hash: "#review", title: "Review comments", icon: ListChecked, description: "Approve or publish comments, or read them in context." },
-    { hash: "#discussions", title: "Discussions", icon: Forum, description: "Find a discussion and moderate its replies." },
+    { hash: "#review", title: "Moderate comments", icon: ListChecked },
+    { hash: "#discussions", title: "View discussions", icon: Forum },
   ]
   const administration = [
-    { hash: "#test", title: "Test your installation", icon: Chat, description: "Try a real comment and check that it saves." },
-    { hash: "#connect", title: "Connect your website", icon: Code, description: "Add comments to a webpage." },
-    { hash: "#help", title: "Help and documentation", icon: Help, description: "Find guides for running your service." },
+    { hash: "#help", title: "Help and documentation", icon: Help },
+    { hash: "#connect", title: "Connect your website", icon: Code },
+    { hash: "#test", title: "Test your installation", icon: Chat },
   ]
   const destination = (route: string) =>
     moderation.find(item => route === item.hash || route.startsWith(item.hash + "/")) ??
     administration.find(item => item.hash === route)
   let hash = location.hash
   let panel: HTMLElement
+  let homeNav: HTMLElement | undefined
   const navigate = async () => {
     const previous = destination(hash)
     hash = location.hash
     await tick()
     // Leave nested focus intact. Direct links have no saved row on return.
     if (previous && previous === destination(hash) && document.activeElement !== document.body) return
-    panel.querySelector("h1")?.focus()
+    const target = homeNav ?? panel.querySelector("h1")
+    target?.focus()
   }
 
   let username = ""
@@ -268,13 +270,15 @@
 <main class:wide={authorized && !!page} class:workspace={authorized && workspace}>
   {#if established && !logoutFailed && !loginError && !signingIn}
     <section class="account" aria-label="Your account">
+      <div class="account-row">
+        {#if authorized && $currentUser}
+          <span>Username <strong>@{$currentUser.id}</strong></span>
+        {/if}
+        <button class="sign-out" disabled={$sessionState === "verifying"} on:click={signOut}>Sign out</button>
+      </div>
       {#if authorized && $currentUser}
-        <span>Username <strong>@{$currentUser.id}</strong></span>
-        <span>Role <strong>{role}</strong></span>
-      {/if}
-      <button class="sign-out" disabled={$sessionState === "verifying"} on:click={signOut}>Sign out</button>
-      {#if authorized && $currentUser}
-        <div class="public-name">
+        <div>Role <strong>{role}</strong></div>
+        <div class="account-row public-name">
           {#if owner && nameEdit}
             <form on:submit|preventDefault={saveName}>
               <label for="owner-display-name">Public display name</label>
@@ -308,7 +312,9 @@
     </section>
   {/if}
   <section class="panel" bind:this={panel}>
-    {#if !(established && authorized && workspace)}
+    {#if established && authorized && !page}
+      <h1 id="home-heading" class="visually-hidden">Service home</h1>
+    {:else if !(established && authorized && workspace)}
       {#if authorized && page}<Breadcrumbs />{/if}
       <h1 tabindex="-1">{authorized && page ? (page.hash === "#connect" ? "Connect a webpage" : page.title) : "Your comment service"}</h1>
     {/if}
@@ -351,15 +357,11 @@
             {#if requested}
               <p role="alert">You need an administrator or owner account to access this page.</p>
             {/if}
-            <nav aria-label="Service home">
+            <nav aria-labelledby="home-heading" tabindex="-1" bind:this={homeNav}>
               {#each destinations as item}
                 <a href={item.hash} aria-label={item.title}>
                   <span><svelte:component this={item.icon} size={24} /></span>
-                  <span class="destination">
-                    <strong>{item.title}</strong>
-                    <small>{administrator && item.hash === "#discussions"
-                      ? "Find, create and moderate discussions." : item.description}</small>
-                  </span>
+                  <strong class="destination">{item.title}</strong>
                   <ArrowRight size={20} />
                 </a>
               {/each}
@@ -600,10 +602,17 @@
   .wide {
     width: min(100% - 2rem, 43rem);
   }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   nav {
     display: grid;
     gap: 0.75rem;
-    margin-block: 1.5rem 1rem;
   }
   nav a {
     display: grid;
@@ -634,31 +643,26 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .destination small {
-    display: block;
-    margin-top: 0.22rem;
-    color: #486580;
-    font-size: 0.925rem;
-    line-height: 1.4;
-  }
-  .account,
-  .public-name {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    column-gap: 1rem;
-  }
   .account {
     margin-bottom: 1rem;
     color: #486580;
     font-size: 0.9375rem;
     overflow-wrap: anywhere;
   }
+  .account-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .account-row > button {
+    flex: none;
+    margin-inline-start: auto;
+  }
   .account strong {
     color: #233d56;
   }
-  .public-name,
   .public-name form {
+    margin-top: 0.5rem;
     width: 100%;
   }
   .public-name input {
@@ -720,10 +724,6 @@
       gap: 0.65rem;
       padding: 0.75rem;
     }
-  }
-  .sign-out,
-  .public-name > button {
-    margin-left: auto;
   }
   .account button:not(.action) {
     color: #125fae;
