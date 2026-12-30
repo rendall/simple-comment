@@ -1,6 +1,6 @@
 # Check a webpage address while listening
 
-[Issue #610](https://github.com/rendall/simple-comment/issues/610) · Combined plan and checklist · Proposed for Rendall’s approval
+[Issue #610](https://github.com/rendall/simple-comment/issues/610) · Combined plan and checklist · Approved by Rendall on 30 December 2026 after review with Nora
 
 ## Goal and scope
 
@@ -19,8 +19,8 @@ This bounded enhancement replaces the empty manual outcome in [the original plan
 
 ### Behavior · Check the entered origin
 
-- [ ] C1 `[origins]` A2. Extract the pure matcher from `src/lib/backend-utilities.ts` unchanged. Run existing trusted-origin and session tests. Stop for review if enforcement must change.
-- [ ] C2 `[snapshot]` A2. In `connectionOrigins`, shorten the sample wildcard label. Reproduce the omitted valid 63-character label and verify it appears while invalid grants remain excluded.
+- [x] C1 `[origins]` A2. Extract the pure matcher from `src/lib/backend-utilities.ts` unchanged. Run existing trusted-origin and session tests. Stop for review if enforcement must change.
+- [x] C2 `[snapshot]` A2. In `connectionOrigins`, shorten the sample wildcard label. Reproduce the omitted valid 63-character label and verify it appears while invalid grants remain excluded.
 - [ ] C3 `[form]` A1–A2. In `src/entry/Connect.svelte`, validate absolute HTTP(S) addresses, reject credentials, reuse C1 on demand and show the issue’s wording. Test editing, keyboard use and announcements. Compare both callers for own, exact, www, scheme, port, international, single-label and prefix wildcards, private suffixes and bare `*`.
 
 ### Behavior · Keep listening
@@ -34,5 +34,9 @@ This bounded enhancement replaces the empty manual outcome in [the original plan
 - [ ] C7 `[verification]` A1–A4. Compare matched builds for widget bytes, budgets, initial request count and Service Home loading cost. Run full local CI against the refreshed target, obtain independent engineering review and record hosted CI, evidence and gaps in the draft PR.
 - [ ] C8 `[acceptance]` A4. Coordinate shared changes first. Provide a working preview for Rendall and Nora. Keep production untouched and the PR unmerged pending acceptance. Record staging and release evidence under [release readiness](../norms/implementation.md#release-readiness-before-merging-into-master).
 - [ ] `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+
+## Evidence
+
+- C1–C2. The new snapshot assertion failed before the sample label change. After extraction and correction, all 239 connection, utility and session-origin tests passed, including the 63-character boundary and exclusion of longer labels.
 
 — Linnea, Technical Director

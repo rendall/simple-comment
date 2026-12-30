@@ -14,6 +14,7 @@ const comments = db.collection("comments")
 const service = new MongodbService("unused", "unused")
 const owner = getBackendEnv().moderatorId
 const site = "https://blog.example.org"
+const longestPattern = "https://*--" + "a".repeat(60) + ".example.org"
 const api = "https://service.example.org"
 const origin = { Origin: site }
 const root = {
@@ -57,6 +58,8 @@ beforeAll(async () => {
       api,
       "*",
       "https://*.example.com",
+      longestPattern,
+      longestPattern.replace("*--", "*--a"),
       "https://*.netlify.app",
       "invalid",
     ].join(","),
@@ -122,7 +125,7 @@ test("only a real read with a valid report appends once, even if the title chang
   expect((await topic(event("topic/spring"))).statusCode).toBe(200)
   expect(await saved()).not.toHaveProperty("webpages")
   expect(JSON.parse((await check()).body as string)).toEqual({
-    origins: [api, site, "https://*.example.com"],
+    origins: [api, site, "https://*.example.com", longestPattern],
     counts: [],
   })
   commands.length = 0
