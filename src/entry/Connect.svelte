@@ -74,7 +74,7 @@
   <div class="example">
     <img src="/img/empty-discussion.webp" width="1080" height="1166" alt="An empty Simple Comment section with a Your comment box and Login, Signup and Guest tabs." />
     {#if owner}
-      <div class="status" class:found={state.phase === "found"} class:missing={state.phase === "troubleshooting"}>
+      <div class="status" class:found={state.phase === "found"} class:expanded={state.phase === "troubleshooting"}>
         <div bind:this={result} role="status" aria-atomic="true" tabindex="-1">
           {#if state.phase === "found"}
             <strong><span class="light"></span>{state.firstConnection ? "You're connected!" : "Found it!"}</strong>
@@ -88,10 +88,7 @@
               <p>You now have a comment section of your own.</p>
               <p>Tell everyone!</p>
             {/if}
-          {:else if state.phase === "troubleshooting"}
-            <strong>We haven’t heard from your website yet.</strong>
-            <p>Let’s figure out what’s going on.</p>
-          {:else if state.phase === "unavailable"}
+          {:else if state.phase === "unavailable" || (state.phase === "troubleshooting" && state.unavailable)}
             <strong>We couldn’t check just now.</strong>
             <p>We’ll keep trying.</p>
           {:else if state.phase === "checking"}
@@ -104,9 +101,6 @@
           <a class="primary" href="#home">Done</a>
         {:else if state.phase === "troubleshooting"}
           <WebpageAddress origins={state.origins} />
-          {#if state.unavailable}
-            <p role="status">We couldn’t check just now. We’ll keep trying.</p>
-          {/if}
         {:else}
           <button type="button" on:click={watch.confirm} disabled={state.phase === "checking"}>I added the code</button>
         {/if}
@@ -157,7 +151,7 @@
   button:disabled { opacity: .7; cursor: progress; }
   .primary { color: white; background: #136ac2; border-color: #136ac2; }
   .primary:hover { background: #0e559d; }
-  .example { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.1rem; align-items: center; }
+  .example { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.1rem; align-items: start; }
   img { width: 100%; max-width: 17rem; height: auto; box-sizing: border-box; border: 1px solid #ccdeed; border-radius: .65rem; padding: .7rem; }
   .status { padding: 1.2rem; background: #fff9eb; border-radius: .8rem; overflow-wrap: anywhere; }
   strong { display: flex; align-items: baseline; gap: .66rem; font-size: 1.13rem; line-height: 1.35; }
@@ -165,7 +159,8 @@
   .found { background: #ebf8f2; }
   .found strong { color: #106443; font-size: 1.35rem; }
   .found .light { background: #178456; box-shadow: 0 0 0 4px #ccebdc; }
-  .missing { background: #eef6ff; }
+  .expanded { padding: 0; }
+  .expanded > [role="status"] { padding: 1.2rem; }
   .status p { margin: .4rem 0 0; }
   .status .congratulations { margin-top: .9rem; font-weight: 700; }
   bdi { display:block; font-weight: 500; margin: .7rem 0 .2rem; }

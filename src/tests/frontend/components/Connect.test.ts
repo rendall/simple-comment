@@ -162,9 +162,8 @@ test("keeps one four-second poll through an explicit empty check", async () => {
   const before = request.mock.calls.length
   await confirm()
   await ready()
-  expect(
-    screen.getByText("We haven’t heard from your website yet.")
-  ).toBeVisible()
+  expect(screen.getByText(/Waiting to hear/)).toBeVisible()
+  expect(screen.queryByText(/haven’t heard/)).toBeNull()
   expect(screen.getByText("Let’s figure out what’s going on.")).toBeVisible()
   expect(screen.queryByText("I added the code")).toBeNull()
   await vi.advanceTimersByTimeAsync(120000)
@@ -189,7 +188,8 @@ test("a manual request supersedes a pending poll, survives tab changes and ignor
   pending.resolve(Response.json({ origins, counts: [{ id: "old", count: 1 }] }))
   manual.reject(new Error("Cancelled"))
   await ready()
-  expect(screen.getByText(/haven’t heard/)).toBeVisible()
+  expect(screen.getByText(/Waiting to hear/)).toBeVisible()
+  expect(screen.getByRole("heading", { name: /figure out/ })).toHaveFocus()
   expect(request).toHaveBeenCalledTimes(4)
 })
 
@@ -275,7 +275,8 @@ const troubleshoot = async (before = 0, entries = origins) => {
   await confirm()
   await ready()
   const field = screen.getByRole("textbox", { name: "Webpage address" })
-  expect(field).toHaveFocus()
+  expect(screen.getByRole("heading", { name: /figure out/ })).toHaveFocus()
+  expect(field).not.toHaveFocus()
   const type = (value: string) => fireEvent.input(field, { target: { value } })
   const check = async (value: string) => {
     await type(value)
@@ -314,14 +315,15 @@ test("checks just the origin locally, clears feedback on edit and never treats p
   expect(amber).toHaveTextContent(
     "https://www.example.org doesn’t have permission to connect to this Simple Comment installation yet."
   )
-  expect(amber).toHaveTextContent("We’ll keep listening for your webpage.")
+  expect(amber).not.toHaveTextContent(/keep listening/)
+  expect(screen.getByText(/Waiting to hear/)).toBeVisible()
   expect(amber).not.toHaveTextContent("private")
   await type("https://example.org")
   expect(amber).toBeEmptyDOMElement()
   await check("https://EXAMPLE.org:443/春/?private#secret")
-  expect(amber).toHaveTextContent(
-    "This domain has permission to connect. We’ll keep listening for your webpage."
-  )
+  expect(amber).toHaveTextContent("This domain has permission to connect.")
+  expect(amber).not.toHaveTextContent(/keep listening/)
+  expect(screen.getByText(/Waiting to hear/)).toBeVisible()
   expect(screen.queryByText("Done")).toBeNull()
   expect(request.mock.calls.map(([url]) => url)).toEqual([
     "/connection",
@@ -362,8 +364,39 @@ test("uses the same exact, wildcard and suffix rules as reporting, including por
   }
 })
 
+test("the waiting status stays quiet through edits, validation and ordinary polls", async () => {
+  const { field, check } = await troubleshoot()
+  const waiting = screen.getByText("Waiting to hear from your webpage…")
+  const status = waiting.closest('[role="status"]')!
+  const changed = vi.fn()
+  const observer = new MutationObserver(changed)
+  observer.observe(status, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+  })
+  try {
+    next()
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(screen.getByRole("heading", { name: /figure out/ })).toHaveFocus()
+    field.focus()
+    for (const address of ["invalid", "https://other.invalid", origins[0]]) {
+      await check(address)
+      next()
+      await vi.advanceTimersByTimeAsync(4000)
+      expect(waiting).toBeVisible()
+      expect(field).toHaveFocus()
+      expect(field).toHaveValue(address)
+    }
+    expect(changed).not.toHaveBeenCalled()
+  } finally {
+    observer.disconnect()
+  }
+})
+
 test("empty polls and service failures keep typing, focus and amber intact, then honor a changed list", async () => {
   const { field, type, check } = await troubleshoot()
+  field.focus()
   await type("https://mid")
   next()
   next()
@@ -382,10 +415,12 @@ test("empty polls and service failures keep typing, focus and amber intact, then
   request.mockRejectedValueOnce(new Error("network"))
   await vi.advanceTimersByTimeAsync(4000)
   expect(screen.getByText(/couldn’t check just now/)).toBeVisible()
+  expect(screen.queryByText(/Waiting to hear/)).toBeNull()
   next()
   next()
   await vi.advanceTimersByTimeAsync(8000)
   expect(screen.queryByText(/couldn’t check just now/)).toBeNull()
+  expect(screen.getByText(/Waiting to hear/)).toBeVisible()
   expect(changed).not.toHaveBeenCalled()
   observer.disconnect()
   expect(field).toHaveFocus()
@@ -441,6 +476,7 @@ test.each(["typing", "invalid", "amber", "allowed", "checking"])(
       screen.getByRole("link", { name: /site.example.com/ })
     ).toHaveAttribute("href", page.url)
     expect(screen.queryByText(/Almost there/)).toBeNull()
+    expect(screen.queryByText(/Waiting to hear/)).toBeNull()
     expect(field).not.toBeInTheDocument()
   }
 )
@@ -460,6 +496,7 @@ test.each([401, 403, "exit"])(
     window.dispatchEvent(new Event("focus"))
     expect(request).toHaveBeenCalledTimes(reason === "exit" ? 2 : 3)
     expect(onAccessLost).toHaveBeenCalledTimes(reason === "exit" ? 0 : 1)
+    expect(screen.queryByText(/Waiting to hear/)).toBeNull()
     expect(field).not.toBeInTheDocument()
     expect(screen.queryByText(/Almost there/)).toBeNull()
   }

@@ -1,8 +1,11 @@
 <script lang="ts">
   import { onMount, tick } from "svelte"
+  import Checkmark from "carbon-icons-svelte/lib/Checkmark.svelte"
+  import WarningAltFilled from "carbon-icons-svelte/lib/WarningAltFilled.svelte"
 
   export let origins: string[]
 
+  let introduction: HTMLHeadingElement
   let field: HTMLInputElement
   let message: HTMLDivElement
   let feedback: { loading: true } | "invalid" | "error" | {
@@ -11,7 +14,13 @@
   } | undefined
   $: loading = typeof feedback === "object" && "loading" in feedback
 
-  onMount(() => field.focus())
+  onMount(() => {
+    // Replace focus lost with the manual check button. Leave the keyboard closed.
+    if (document.activeElement === document.body) {
+      introduction.focus({ preventScroll: true })
+      introduction.scrollIntoView?.({ block: "nearest" })
+    }
+  })
 
   const check = async () => {
     const value = field.value.trim()
@@ -51,6 +60,7 @@
 </script>
 
 <form novalidate autocomplete="off" on:submit|preventDefault={submit}>
+  <h2 tabindex="-1" bind:this={introduction}>Let’s figure out what’s going on.</h2>
   <p id="address-question">What’s the address of the webpage where you added the code?</p>
   <label for="webpage-address">Webpage address</label>
   <input id="webpage-address" bind:this={field} type="url" dir="ltr"
@@ -68,12 +78,11 @@
       <p>Checking the address…</p>
     {:else if feedback}
       {#if feedback.matches(feedback.url, origins)}
-        <p>This domain has permission to connect. We’ll keep listening for your webpage.</p>
+        <p class="allowed"><Checkmark size={20} />This domain has permission to connect.</p>
       {:else}
         <div class="amber">
-          <strong><span aria-hidden="true">🟠</span> Almost there!</strong>
+          <strong><WarningAltFilled size={20} fill="#995200" />Almost there!</strong>
           <p><bdi dir="ltr">{feedback.url.origin}</bdi> doesn’t have permission to connect to this Simple Comment installation yet.</p>
-          <p>We’ll keep listening for your webpage.</p>
         </div>
       {/if}
     {/if}
@@ -81,6 +90,8 @@
 </form>
 
 <style>
+  form { background: #eef6ff; padding: 1.2rem; border-top: 1px solid #d5e4f2; border-radius: 0 0 .8rem .8rem; }
+  h2 { font-size: 1.13rem; line-height: 1.35; margin: 0; }
   p { margin: .85rem 0 0; }
   label, bdi { font-weight: 600; }
   label { display: block; margin: 1rem 0 .35rem; }
@@ -90,6 +101,9 @@
   button:hover { background: #f5faff; }
   button[aria-disabled="true"] { opacity: .7; cursor: progress; }
   .invalid { color: #972b27; }
+  .allowed, .amber strong { display: flex; align-items: flex-start; gap: .5rem; }
+  #address-feedback :global(svg) { flex-shrink: 0; margin-top: .13rem; }
+  .allowed { color: #164c7d; font-weight: 500; }
   .amber { background: #fff7e2; color: #62400a; padding: 1rem; border-radius: .6rem; margin-top: 1rem; }
   .amber strong { font-size: 1.13rem; }
   .amber p { margin-top: .5rem; }
