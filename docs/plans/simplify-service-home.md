@@ -1,6 +1,6 @@
 # Simplify Service Home and the moderation queue
 
-Combined plan and checklist · Proposed for Rendall’s approval · [Service Home #530](https://github.com/rendall/simple-comment/issues/530) · [Moderation #537](https://github.com/rendall/simple-comment/issues/537)
+Combined plan and checklist · Approved by Rendall · [Service Home #530](https://github.com/rendall/simple-comment/issues/530) · [Moderation #537](https://github.com/rendall/simple-comment/issues/537)
 
 ## Goal and scope
 
@@ -19,13 +19,13 @@ Base this separate draft on [#611](https://github.com/rendall/simple-comment/pul
 
 ### Behavior · Identify the account and navigate
 
-- [ ] C1 `[account]` A1. Arrange the account rows in `src/entry/ServiceHome.svelte`. Extend `ServiceHome.test.ts` for visibility and owner-only editing. Check save, cancel, errors, focus and sign-out in C6.
-- [ ] C2 `[navigation]` A2. Update the destination lists, markup and dashboard heading in `ServiceHome.svelte`, the queue heading in `ReviewComments.svelte` and the return link in `Breadcrumbs.svelte`. Test exact order, accessible names, restricted routes and `navigate` focus on return. Keep the signed-out heading visible.
+- [x] C1 `[account]` A1. Arrange the account rows in `src/entry/ServiceHome.svelte`. Extend `ServiceHome.test.ts` for visibility and owner-only editing. Check save, cancel, errors, focus and sign-out in C6.
+- [x] C2 `[navigation]` A2. Update the destination lists, markup and dashboard heading in `ServiceHome.svelte`, the queue heading in `ReviewComments.svelte` and the return link in `Breadcrumbs.svelte`. Test exact order, accessible names, restricted routes and `navigate` focus on return. Keep the signed-out heading visible.
 
 ### Behavior · Moderate both kinds of holds
 
-- [ ] C3 `[queue]` A3. Remove filter state, choices and filter-specific empty text from `ReviewComments.svelte`. Simplify `restart` to reset pagination on order changes. Pass `held: "all"` through `getHeldComments` in both `loadPage` and `next`. Verify with C4 and C6.
-- [ ] C4 `[tests]` A2–A3. Update `ReviewComments.test.ts` and `cypress/e2e/generic/review-comments.cy.js`. Assert combined requests, both actions, stale responses, changed-text conflicts, empty pages and context return. Exercise the delayed-request race by switching order instead of filtering.
+- [x] C3 `[queue]` A3. Remove filter state, choices and filter-specific empty text from `ReviewComments.svelte`. Simplify `restart` to reset pagination on order changes. Pass `held: "all"` through `getHeldComments` in both `loadPage` and `next`. Verify with C4 and C6.
+- [x] C4 `[tests]` A2–A3. Update `ReviewComments.test.ts` and `cypress/e2e/generic/review-comments.cy.js`. Assert combined requests, both actions, stale responses, changed-text conflicts, empty pages and context return. Exercise the delayed-request race by switching order instead of filtering.
 
 ### Mechanical · Reconcile the guides and verify the candidate
 
