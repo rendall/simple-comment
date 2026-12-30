@@ -21,8 +21,8 @@ const buildDiscussion = () => ({
 
 describe("Explicit logout", () => {
   it("logs out an authenticated user through DELETE /auth", () => {
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion(),

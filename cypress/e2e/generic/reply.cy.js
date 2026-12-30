@@ -53,8 +53,8 @@ const buildPostedReply = () => ({
 
 describe("Reply baseline", () => {
   it("submits a deterministic reply to the parent comment id", () => {
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion(),

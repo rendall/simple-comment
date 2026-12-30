@@ -110,7 +110,7 @@ describe("Simple Comment right-to-left rendering", () => {
   }
 
   it("properly renders Hebrew", () => {
-    cy.intercept("GET", ".netlify/functions/topic/*", req => {
+    cy.intercept("POST", ".netlify/functions/topic/*", req => {
       req.reply({
         statusCode: 200,
         ok: true,
@@ -124,7 +124,7 @@ describe("Simple Comment right-to-left rendering", () => {
   })
 
   it("properly renders Arabic", () => {
-    cy.intercept("GET", ".netlify/functions/topic/*", req => {
+    cy.intercept("POST", ".netlify/functions/topic/*", req => {
       req.reply({
         statusCode: 200,
         ok: true,
@@ -139,7 +139,7 @@ describe("Simple Comment right-to-left rendering", () => {
   })
 
   it("properly renders LTR", () => {
-    cy.intercept("GET", ".netlify/functions/topic/*", req => {
+    cy.intercept("POST", ".netlify/functions/topic/*", req => {
       req.reply({
         statusCode: 200,
         ok: true,

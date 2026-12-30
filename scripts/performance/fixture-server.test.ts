@@ -24,3 +24,25 @@ test("the browser fixture serves the production widget fonts", async t => {
     assert.deepEqual(bytes, await readFile("dist" + path), path)
   }
 })
+
+test("only discussion reads accept a widget report", async t => {
+  const server = await startFixtureServer("dist")
+  t.after(() => server.close())
+  const { topicPath } = Object.values(server.fixtures)[0]
+  const url = server.origin + topicPath
+  const report = {
+    method: "POST",
+    body: JSON.stringify({ url: server.origin + "/", title: "Test" }),
+  }
+  const response = await fetch(url, report)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), await (await fetch(url)).json())
+  assert.equal(
+    (await fetch(server.origin + "/.netlify/functions/topic", report)).status,
+    404
+  )
+  assert.equal(
+    (await fetch(server.origin + "/js/simple-comment.js", report)).status,
+    404
+  )
+})

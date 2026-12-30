@@ -159,7 +159,7 @@ describe("Manual comment holds", () => {
         body: account,
       })
     }
-    cy.intercept("GET", `${functions}/topic/%2F`, req => {
+    cy.intercept("POST", `${functions}/topic/%2F`, req => {
       const canReview = viewer.isModerator || viewer.id === author.id
       const hidden = {
         id: publishedId,

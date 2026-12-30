@@ -40,7 +40,7 @@ const assertDraft = () =>
 describe("Comment submission during the initial session check", () => {
   beforeEach(() => {
     serveWidget()
-    cy.intercept("GET", `${api}/topic/%2F`, {
+    cy.intercept("POST", `${api}/topic/%2F`, {
       statusCode: 200,
       body: {
         id: rootId,

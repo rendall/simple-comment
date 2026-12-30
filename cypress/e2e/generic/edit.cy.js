@@ -37,8 +37,8 @@ const buildDiscussion = () => ({
 
 describe("Comment edit", () => {
   it("updates an owned recent comment through PUT /comment/:id", () => {
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion(),

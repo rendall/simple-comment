@@ -26,8 +26,8 @@ const buildDiscussion = () => ({
 
 describe("Returning-user auto login", () => {
   it("restores the authenticated session on load for a stored user", () => {
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion(),

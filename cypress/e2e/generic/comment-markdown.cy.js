@@ -17,7 +17,7 @@ const comment = (id, text) => ({
 })
 
 const showDiscussion = (replies, isLocked = false) => {
-  cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
+  cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
     req.reply({
       statusCode: 200,
       body: {

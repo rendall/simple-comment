@@ -62,7 +62,7 @@ describe("Production widget initialization", () => {
       statusCode: 401,
     }).as("verify")
     const roots = new Map()
-    cy.intercept("GET", `${api}/topic/*`, req => {
+    cy.intercept("POST", `${api}/topic/*`, req => {
       const discussionId = decodeURIComponent(
         new URL(req.url).pathname.split("/").pop()
       )
@@ -130,6 +130,14 @@ describe("Production widget initialization", () => {
       const id = new URL(address, Cypress.config("baseUrl")).pathname
       visit(placeholder + entry, "", address, "Another title")
       cy.location("pathname").should("equal", id)
+      cy.get("@topic")
+        .its("request.body")
+        .should(body => {
+          expect(JSON.parse(body)).to.deep.equal({
+            url: Cypress.config("baseUrl") + id,
+            title: "Another title",
+          })
+        })
       expectWidget("#simple-comment", id)
       expectRequests(id)
     })
@@ -196,7 +204,7 @@ describe("Production widget initialization", () => {
     const chosen = "/a+b&title=50%"
     const title = "Chosen title +&=50%"
     cy.intercept(
-      { method: "GET", url: topicPath(chosen), times: 1 },
+      { method: "POST", url: topicPath(chosen), times: 1 },
       { statusCode: 404, body: `Topic '${chosen}' not found` }
     ).as("missing")
     cy.intercept("POST", `${api}/topic`, {
@@ -216,7 +224,12 @@ describe("Production widget initialization", () => {
         "mounted:interactive",
         "load:complete",
       ])
-    cy.wait("@missing")
+    cy.wait("@missing").then(({ request }) => {
+      expect(JSON.parse(request.body)).to.deep.equal({
+        url: Cypress.config("baseUrl") + "/",
+        title: "Host page",
+      })
+    })
     cy.wait("@create").then(({ request }) => {
       expect([...new URLSearchParams(request.body)]).to.deep.equal([
         ["discussionId", chosen],

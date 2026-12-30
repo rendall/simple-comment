@@ -14,7 +14,7 @@ const form = "form.comment-form"
 
 const interceptRootPost = (discussionId, alias) => {
   let rootId
-  cy.intercept("GET", `${api}/topic/${discussionId}`, req => {
+  cy.intercept("POST", `${api}/topic/${discussionId}`, req => {
     req.on("response", ({ statusCode, body }) => {
       if (statusCode === 200) rootId = body.id
     })

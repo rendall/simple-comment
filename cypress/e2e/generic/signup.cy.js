@@ -11,7 +11,7 @@ describe("Signup Functionality", () => {
     cy.intercept("GET", "/.netlify/functions/verify", req => {
       req.reply({ statusCode: 401 })
     })
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", {
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", {
       body: { id: "VWvscAzMyN19HcHO", discussionId: "/", replies: [] },
     })
     cy.visit("/")

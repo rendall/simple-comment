@@ -1,3 +1,4 @@
+import type { Webpage } from "./lib/webpage"
 import { isDiscussionId } from "./lib/discussion-id"
 import { getApiBase } from "./lib/api-base"
 import { ApiNetworkError } from "./lib/public-error"
@@ -253,13 +254,26 @@ export const deleteComment = (commentId: CommentId, reason?: string) =>
 // TOPIC & DISCUSSION
 // A discussion is a topic with all comments attached
 
-export const getOneDiscussion = async (discussionId: string) => {
+export const getOneDiscussion = async (
+  discussionId: string,
+  page?: Webpage
+) => {
   if (!isDiscussionId(discussionId))
     throw new Error("Invalid discussion identifier")
+  const path = `/topic/${encodeURIComponent(discussionId)}`
+  // A string body is CORS-safelisted. Automatic routing rejects redirects.
+  // An explicit redirect may still serve the original GET, without the page.
   const response = await apiRequest(
-    `/topic/${encodeURIComponent(discussionId)}`
+    path,
+    page
+      ? { method: "POST", body: JSON.stringify(page), redirect: "manual" }
+      : undefined
   )
-  return resolveBody<Discussion>(response)
+  return resolveBody<Discussion>(
+    page && response.type === "opaqueredirect"
+      ? await apiRequest(path)
+      : response
+  )
 }
 
 /** Fetch all topics

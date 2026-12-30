@@ -38,7 +38,7 @@ const serveUncached = request =>
   })
 
 const mockDiscussion = (id, replies) =>
-  cy.intercept("GET", `**/.netlify/functions/topic/${id}`, {
+  cy.intercept("POST", `**/.netlify/functions/topic/${id}`, {
     statusCode: 200,
     body: discussion(id, replies),
   })
@@ -73,7 +73,7 @@ describe("Deferred Markdown downloads in the production widget", () => {
         requests += 1
         serveUncached(request)
       })
-      cy.intercept("GET", `**/.netlify/functions/topic/${id}`, request =>
+      cy.intercept("POST", `**/.netlify/functions/topic/${id}`, request =>
         topic.pending.then(() =>
           request.reply({ statusCode: 200, body: discussion(id, replies) })
         )
