@@ -90,7 +90,7 @@
 </form>
 
 <style>
-  form { background: #eef6ff; padding: 1.2rem; border-top: 1px solid #d5e4f2; border-radius: 0 0 .8rem .8rem; }
+  form { background: #eef6ff; padding: 1.2rem; border-radius: .8rem; }
   h2 { font-size: 1.13rem; line-height: 1.35; margin: 0; }
   p { margin: .85rem 0 0; }
   label, bdi { font-weight: 600; }
