@@ -76,8 +76,8 @@
       </div>
     </div>
     <figure>
-      <img src="/img/empty-discussion.webp" width="1080" height="1166" alt="An empty Simple Comment section with a Your comment box and Login, Signup and Guest tabs." />
       <figcaption>Publish your webpage and reload it. You should see something like this.</figcaption>
+      <img src="/img/empty-discussion.webp" width="1080" height="1166" alt="An empty Simple Comment section with a Your comment box and Login, Signup and Guest tabs." />
     </figure>
   </div>
   <div class="copy">
@@ -125,9 +125,13 @@
   ul { list-style: none; padding: 0.65rem 1rem; border-inline-start: 3px solid #accef0; background: #f5faff; margin: .75rem 0 1.4rem; }
   li { overflow-wrap: anywhere; font-size: 1rem; }
   li + li { margin-top: 0.18rem; }
-  .setup { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 1.75rem; align-items: start; }
+  .setup { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); column-gap: 1.75rem; }
+  @media (width > 39rem) {
+    .instructions, figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-items: start; }
+  }
   .instructions p, figure { margin: 0; }
-  .snippet { position: relative; margin-top: .8rem; }
+  .snippet, img { margin-top: .8rem; }
+  .snippet { position: relative; }
   button.shortcut {
     position: absolute;
     top: .25rem;
@@ -142,6 +146,7 @@
   textarea {
     field-sizing: content;
     width: 100%;
+    margin: 0;
     box-sizing: border-box;
     display: block;
     padding: .85rem 2.85rem .85rem .85rem;
@@ -177,7 +182,7 @@
   .primary { color: white; background: #136ac2; border-color: #136ac2; }
   .primary:hover { background: #0e559d; }
   img { display: block; margin-inline: auto; width: 100%; max-width: 17rem; height: auto; box-sizing: border-box; border: 1px solid #ccdeed; border-radius: .65rem; padding: .7rem; }
-  figcaption { margin-top: .65rem; font-size: .96rem; color: #315574; }
+  figcaption { font-size: .96rem; color: #315574; }
   .status { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
   .status button, .status .primary { justify-self: start; }
   .signal { padding: 1.1rem 1.2rem; background: #fff9eb; border-radius: .8rem; }
