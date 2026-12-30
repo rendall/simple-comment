@@ -934,6 +934,6 @@ test("returning to Connect preserves the comparison across a transient verificat
   })
   respond({ url: "https://example.org/article/", title: "During the outage" })
   await fireEvent.click(screen.getByText("Try again"))
-  await screen.findByText("Found it!")
+  await screen.findByText("You're connected!")
   expect(screen.getByText("During the outage")).toBeVisible()
 })

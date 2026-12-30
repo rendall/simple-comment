@@ -74,6 +74,62 @@ test("withholds the snippet until a good baseline and respects existing administ
   expect(request).toHaveBeenCalledTimes(2)
 })
 
+test("celebrates the first connected discussion even if a root existed before its first visit", async () => {
+  next()
+  open()
+  await ready()
+  // Manual and installation-test discussions have no entries until a page connects.
+  next()
+  await vi.advanceTimersByTimeAsync(4000)
+  expect(screen.getByText(/Waiting to hear/)).toBeVisible()
+  next(1)
+  request.mockResolvedValueOnce(Response.json(page))
+  await vi.advanceTimersByTimeAsync(4000)
+  const result = screen
+    .getByText("You're connected!")
+    .closest('[role="status"]')
+  expect(result).toHaveTextContent("🎉 Congratulations!")
+  expect(result).toHaveTextContent(
+    "You've connected your first webpage to Simple Comment."
+  )
+  expect(result).toHaveTextContent(page.title)
+  expect(
+    screen.getByRole("link", { name: /site.example.com/ })
+  ).toHaveAttribute("href", page.url)
+  expect(result).toHaveTextContent(
+    "You now have a comment section of your own."
+  )
+  expect(result).toHaveTextContent("Tell everyone!")
+  expect(screen.getByText("Done")).toHaveAttribute("href", "#home")
+  expect(screen.queryByText("Found it!")).toBeNull()
+  await vi.advanceTimersByTimeAsync(8000)
+  expect(request).toHaveBeenCalledTimes(4)
+})
+
+test.each([0, 1])(
+  "keeps ordinary success when connected discussions go from %i to two",
+  async before => {
+    next(before)
+    open()
+    await ready()
+    request.mockResolvedValueOnce(
+      Response.json({
+        origins,
+        counts: [
+          { id: "root", count: 1 },
+          { id: "another", count: 1 },
+        ],
+      })
+    )
+    request.mockResolvedValueOnce(Response.json(page))
+    await confirm()
+    await ready()
+    expect(screen.getByText("Found it!")).toBeVisible()
+    expect(screen.queryByText(/Congratulations/)).toBeNull()
+    expect(screen.getByText(page.title)).toBeVisible()
+  }
+)
+
 test("a second page is detected on return without interpreting title markup or escaped slashes", async () => {
   next(1)
   open()
@@ -161,7 +217,7 @@ test("manual failure, malformed snapshot or unsafe link cannot report success or
   request.mockResolvedValueOnce(Response.json(page))
   await confirm()
   await ready()
-  expect(screen.getByText("Found it!")).toBeVisible()
+  expect(screen.getByText("You're connected!")).toBeVisible()
 })
 
 test("exiting or losing authorization stops requests and clears private information", async () => {

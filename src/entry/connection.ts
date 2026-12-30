@@ -67,7 +67,12 @@ export type ConnectionState =
       phase: "waiting" | "checking" | "unavailable" | "missing"
       origins: string[]
     }
-  | { phase: "found"; origins: string[]; page: Webpage }
+  | {
+      phase: "found"
+      origins: string[]
+      page: Webpage
+      firstConnection: boolean
+    }
 
 // One operation at a time. A manual check supersedes an older automatic
 // request so a negative result always describes a read made after the click.
@@ -116,7 +121,10 @@ export const watchConnection = (
         const page = await lookup(signal, { id, index })
         if (signal.aborted) return
         stop()
-        show({ phase: "found", page, origins })
+        // The snapshot includes only discussions with a connected webpage.
+        const firstConnection =
+          session.baseline.size === 0 && next.sizes.size === 1
+        show({ phase: "found", page, origins, firstConnection })
         return
       }
       if (manual) {

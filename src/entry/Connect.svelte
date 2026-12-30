@@ -76,9 +76,17 @@
       <div class="status" class:found={state.phase === "found"} class:missing={state.phase === "missing"}>
         <div bind:this={result} role="status" aria-atomic="true" tabindex="-1">
           {#if state.phase === "found"}
-            <strong><span class="light"></span>Found it!</strong>
+            <strong><span class="light"></span>{state.firstConnection ? "You're connected!" : "Found it!"}</strong>
+            {#if state.firstConnection}
+              <p class="congratulations"><span aria-hidden="true">🎉</span> Congratulations!</p>
+              <p>You've connected your first webpage to Simple Comment.</p>
+            {/if}
             <bdi>{state.page.title}</bdi>
             <a class="address" href={state.page.url} target="_blank" rel="noopener noreferrer" dir="ltr">{displayAddress(state.page.url)} <Launch size={16}/></a>
+            {#if state.firstConnection}
+              <p>You now have a comment section of your own.</p>
+              <p>Tell everyone!</p>
+            {/if}
           {:else if state.phase === "missing"}
             <strong>We haven’t heard from your website yet.</strong>
             <p>Let’s figure out what’s going on.</p>
@@ -153,6 +161,7 @@
   .found .light { background: #178456; box-shadow: 0 0 0 4px #ccebdc; }
   .missing { background: #eef6ff; }
   .status p { margin: .4rem 0 0; }
+  .status .congratulations { margin-top: .9rem; font-weight: 700; }
   bdi { display:block; font-weight: 500; margin: .7rem 0 .2rem; }
   .address { color: #115c9f; text-underline-offset: .15em; font-size: .96rem; }
   .status button, .status .primary { margin-top: 1rem; }
