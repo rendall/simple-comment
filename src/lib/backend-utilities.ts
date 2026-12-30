@@ -33,6 +33,7 @@ import {
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
+import { pageTitle, webpageOrigin, type Webpage } from "./webpage"
 import { isDiscussionId } from "./discussion-id"
 import {
   error400BadRequest,
@@ -627,18 +628,14 @@ export const getRequestProvenance = (
     : "untrusted"
 }
 
-// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
-export const getTopicCreationSource = (
-  event: ProvenanceRequest,
-  headers: Headers
-): "untrusted" | "restricted" | "allowed" => {
-  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+// Distinguish an absent Referer (undefined) from conflicting evidence (null).
+const consistentReferer = (event: ProvenanceRequest, headers: Headers) => {
   const referer = readProvenanceHeader(
     headers,
     event.multiValueHeaders,
     "referer"
   )
-  if (referer === null) return "untrusted"
+  if (referer === null) return null
   if (referer !== undefined) {
     const source = refererOrigin(referer)
     const origin = readProvenanceHeader(
@@ -646,11 +643,58 @@ export const getTopicCreationSource = (
       event.multiValueHeaders,
       "origin"
     )
-    if (!source || (origin && source !== origin)) return "untrusted"
+    if (!source || (origin && source !== origin)) return null
   }
+  return referer
+}
+
+// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
+export const getTopicCreationSource = (
+  event: ProvenanceRequest,
+  headers: Headers
+): "untrusted" | "restricted" | "allowed" => {
+  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+  const referer = consistentReferer(event, headers)
+  if (referer === null) return "untrusted"
   return isTopicPageAllowed(referer, topicCreationAllowedPages)
     ? "allowed"
     : "restricted"
+}
+
+// A wildcard may describe a bounded host pattern, never a public CORS grant.
+export const connectionOrigins = (event: ProvenanceRequest) => {
+  const own = httpOrigin(event.rawUrl)
+  const entries = getAllowedOrigins().filter(entry =>
+    matchesTrustedOrigin(entry.replace("*", "example"), [entry])
+  )
+  return Array.from(new Set(own ? [own, ...entries] : entries))
+}
+
+export const getWebpageReport = (
+  event: NetlifyRequest,
+  headers: Headers
+): Webpage | undefined => {
+  const { body, multiValueHeaders } = event
+  if (!body || body.length > 8192 || event.isBase64Encoded) return
+  const origin = readProvenanceHeader(headers, multiValueHeaders, "origin")
+  // Even same-site fetch metadata cannot substitute for an unambiguous Origin.
+  // Referer page patterns limit creation only. Never use a report to create.
+  if (
+    !origin ||
+    !matchesTrustedOrigin(origin, [
+      httpOrigin(event.rawUrl) ?? "",
+      ...getAllowedOrigins(),
+    ]) ||
+    consistentReferer(event, headers) === null
+  )
+    return
+  try {
+    const { url, title } = JSON.parse(body)
+    if (typeof title === "string" && webpageOrigin(url) === origin)
+      return { url, title: pageTitle(title.trim() || url) }
+  } catch {
+    // Invalid metadata must not interfere with an otherwise permitted read.
+  }
 }
 
 export const getCookieWriteError = (

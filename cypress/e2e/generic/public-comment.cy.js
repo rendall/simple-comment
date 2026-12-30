@@ -37,8 +37,8 @@ describe("Guest comment baseline", () => {
   it("submits a deterministic top-level guest comment to the permanent root ID", () => {
     let verifyCount = 0
 
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion([]),

@@ -46,8 +46,8 @@ const buildPostedReply = () => ({
 
 describe("Authenticated reply", () => {
   beforeEach(() => {
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion(),
@@ -81,7 +81,7 @@ describe("Authenticated reply", () => {
         Date.parse(parent.dateCreated) + i * 1000
       ).toISOString(),
     }))
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", {
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", {
       body: discussion,
     })
     cy.visit("/")

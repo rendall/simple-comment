@@ -1,3 +1,10 @@
+import {
+  acceptsWebpage,
+  appendWebpage,
+  connectionCounts,
+  connectionPage,
+} from "./connections"
+import type { Webpage, PageSelection, ConnectionSnapshot } from "./webpage"
 import { isDiscussionId } from "./discussion-id"
 import { isDeepStrictEqual } from "node:util"
 import type {
@@ -69,6 +76,7 @@ import {
   error403ForbiddenToModify,
   error403UserNotAuthorized,
   error404CommentNotFound,
+  error404NotFound,
   error404TopicNotFound,
   error404UserUnknown,
   error409DuplicateComment,
@@ -130,12 +138,27 @@ const collation = { locale: "simple" }
 
 const findRoot = (
   comments: Collection<Comment | Discussion>,
-  discussionId: string
+  discussionId: string,
+  page?: Webpage
 ) =>
-  comments.findOne<WithId<Discussion>>(
+  comments.findOne<{ id: string; acceptsPage?: boolean }>(
     { discussionId, parentId: { $exists: false } },
-    { collation }
+    {
+      collation,
+      projection: {
+        id: 1,
+        ...(page && { acceptsPage: acceptsWebpage(page.url) }),
+      },
+    }
   )
+
+const topicProjection = {
+  id: 1,
+  discussionId: 1,
+  isLocked: 1,
+  title: 1,
+  dateCreated: 1,
+}
 
 const duplicateKey = (
   error: unknown,
@@ -1474,7 +1497,8 @@ export class MongodbService extends AbstractDbService {
    **/
   topicGET = async (
     discussionId: string,
-    authUserId?: UserId
+    authUserId?: UserId,
+    page?: Webpage
   ): Promise<Success<Discussion> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
 
@@ -1488,7 +1512,7 @@ export class MongodbService extends AbstractDbService {
       await this.getDb()
     ).collection("comments")
 
-    const discussion = await findRoot(comments, discussionId)
+    const discussion = await findRoot(comments, discussionId, page)
 
     if (!discussion) {
       return {
@@ -1501,6 +1525,7 @@ export class MongodbService extends AbstractDbService {
       {
         $match: { id },
       },
+      { $unset: "webpages" },
       {
         $addFields: { isAdminSafe },
       },
@@ -1658,7 +1683,35 @@ export class MongodbService extends AbstractDbService {
       ? toVisibleReplies(comment.replies, viewer)
       : undefined
 
+    if (page && discussion.acceptsPage) {
+      try {
+        await appendWebpage(await this.getDb(), comment.id, discussionId, page)
+      } catch {
+        // A failed introduction must not affect reading or log private URLs.
+        console.warn("Could not save a webpage connection.")
+      }
+    }
+
     return { ...success200OK, body: comment }
+  }
+
+  connectionGET = async (
+    authUserId: UserId | undefined,
+    origins: string[],
+    selection?: PageSelection
+  ): Promise<Success<ConnectionSnapshot | Webpage> | Error> => {
+    const user = await this.findActiveUser(authUserId)
+    if (!user) return error401UserNotAuthenticated
+    if (!getUserRole(user).isOwner) return error403UserNotAuthorized
+    const db = await this.getDb()
+    if (selection) {
+      const page = await connectionPage(db, selection)
+      return page ? { ...success200OK, body: page } : error404NotFound
+    }
+    return {
+      ...success200OK,
+      body: { origins, counts: await connectionCounts(db) },
+    }
   }
 
   private canListTopics = async (authUserId?: UserId) =>
@@ -1672,7 +1725,7 @@ export class MongodbService extends AbstractDbService {
     const db = await this.getDb()
     const topics = await db
       .collection("comments")
-      .find<WithId<Topic>>({ parentId: null })
+      .find<WithId<Topic>>({ parentId: null }, { projection: topicProjection })
       .toArray()
     return { ...success200OK, body: topics }
   }
@@ -1723,14 +1776,14 @@ export class MongodbService extends AbstractDbService {
     const { title, isLocked } = topic
     try {
       const result = await comments.findOneAndUpdate(
-        { id: foundTopic.id },
+        { id: foundTopic.id, parentId: { $exists: false } },
         {
           $set: {
             ...(title !== undefined && { title }),
             ...(isLocked !== undefined && { isLocked }),
           },
         },
-        { collation, returnDocument: "after" }
+        { collation, returnDocument: "after", projection: topicProjection }
       )
       if (!result.ok) return error500UpdateError
       if (!result.value || isComment(result.value)) return error404TopicNotFound

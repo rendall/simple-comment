@@ -33,8 +33,8 @@ describe("Imperative embed mount", () => {
       body: { message: "Unauthenticated" },
     }).as("verifyUser")
 
-    cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", `/.netlify/functions/topic/${discussionId}`, req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion(),

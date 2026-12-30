@@ -1,3 +1,4 @@
+import type { ConnectionSnapshot, Webpage } from "../../lib/webpage"
 import * as fs from "fs"
 import type {
   AdminSafeUser,
@@ -116,7 +117,7 @@ describe("Ensures API specs match controller service", () => {
       required: true,
       schema: discussionId,
     })
-    for (const operation of [topic.get, topic.put, topic.delete]) {
+    for (const operation of [topic.get, topic.post, topic.put, topic.delete]) {
       expect(operation).toMatchObject({
         parameters: [{ $ref: "#/components/parameters/discussionId" }],
         responses: { 400: {}, 401: {}, 404: {} },
@@ -328,6 +329,12 @@ describe("Ensures API specs match controller service", () => {
       throw "Error: not implemented"
     }
 
+    connectionGET = async (): Promise<
+      Success<ConnectionSnapshot | Webpage> | Error
+    > => {
+      throw "Error: not implemented"
+    }
+
     topicListGET = async (
       _authUser?: UserId
     ): Promise<Success<Discussion[]> | Error> => {
@@ -403,6 +410,8 @@ describe("Ensures API specs match controller service", () => {
     ["/topic", "get", "topicListGET"],
     ["/topic", "post", "topicPOST"],
     ["/topic/{discussionId}", "get", "topicGET"],
+    ["/topic/{discussionId}", "post", "topicGET"],
+    ["/connection", "get", "connectionGET"],
     ["/topic/{discussionId}", "put", "topicPUT"],
     ["/topic/{discussionId}", "delete", "topicDELETE"],
     ["/comment", "get", "commentListGET"],

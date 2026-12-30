@@ -518,6 +518,94 @@
             "BearerAuth": []
           }
         ]
+      },
+      "post": {
+        "summary": "Load a discussion and introduce its webpage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/discussionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List comments for {discussionId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Discussion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid discussionId or malformed percent encoding.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "An active account is required for this request.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "{discussionId} is not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Untrusted request with a session cookie."
+          }
+        },
+        "security": [
+          {},
+          {
+            "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The embedded widget sends the serialized origin and pathname with the document title. Only a permitted read can associate a trusted page. The response is the ordinary discussion without connection details. This operation never creates a discussion.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "maxLength": 8192
+              },
+              "example": "{\"url\":\"https://example.org/spring/\",\"title\":\"Spring Festival\"}"
+            }
+          }
+        }
       }
     },
     "/comment/{commentId}": {
@@ -1968,6 +2056,78 @@
           }
         }
       }
+    },
+    "/connection": {
+      "get": {
+        "summary": "Check for newly introduced webpages",
+        "description": "Same-origin Service Home. Only an active owner may obtain the snapshot or an individual entry. Omit both parameters for a snapshot. Supply both to obtain one webpage. Responses are private and never cached.",
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Permanent discussion ID.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "index",
+            "in": "query",
+            "description": "Zero-based index in this discussion’s append-only list.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connection snapshot or selected webpage.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConnectionSnapshot"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Webpage"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection."
+          },
+          "401": {
+            "description": "Active account required."
+          },
+          "403": {
+            "description": "Owner access required."
+          },
+          "404": {
+            "description": "No such entry."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2290,6 +2450,50 @@
         "minLength": 1,
         "description": "Exact public identifier of a discussion. Use a name made of lowercase ASCII letters, digits and hyphens or a path starting with / without a query, fragment, backslash or control characters. Case, trailing slashes, spaces and percent escapes are significant.",
         "example": "/blog/Spring%20Festival"
+      },
+      "Webpage": {
+        "type": "object",
+        "required": ["url", "title"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 256
+          }
+        }
+      },
+      "ConnectionSnapshot": {
+        "type": "object",
+        "required": ["origins", "counts"],
+        "properties": {
+          "origins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "count"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 32
+                }
+              }
+            }
+          }
+        }
       }
     },
     "parameters": {

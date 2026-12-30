@@ -52,6 +52,32 @@ Administrators and the owner may also create directly through `POST /topic`. The
 
 With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit discussion identifier nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [policy](POLICY.md) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
+### Introducing a webpage
+
+The embedded widget uses `POST /topic/{discussionId}` in place of its discussion GET. It sends a JSON string as `text/plain` with no custom headers. For example, a page could introduce itself with the following body.
+
+```json
+{
+  "url": "https://blog.example.org/spring/",
+  "title": "Spring Festival"
+}
+```
+
+The URL contains the serialized HTTP(S) origin and pathname. The widget omits credentials, query and fragment. The discussion ID in the route still follows the ordinary rules, including explicit selection. Only a permitted, successful discussion read can append a page. An unknown discussion still returns 404. First-visit creation remains a separate `POST /topic` with its existing policy. A subsequent successful read can introduce the new page. Without permission to create a missing discussion, there is nothing to confirm.
+
+The server requires a single trusted Origin matching the URL. A conflicting Referer prevents association. Page rules governing creation still use actual request headers. Invalid or oversized reports are ignored and the normal read and cookie protections still apply. The response has the same public shape as GET. Neither a URL nor a title grants any privilege.
+
+A discussion retains up to 32 distinct URLs in `webpages`. Each entry keeps only the canonical URL (at most 2,048 serialized bytes) and the first reported title (up to 256 Unicode characters, with an address fallback). A new page never overwrites the discussion title. Repeat visits leave the stored entry alone. At capacity, existing pages remain and additional pages can still display comments.
+
+## `/connection`
+
+Only the active owner can read these private, uncached responses. Serve Service Home and this endpoint on the same origin. Publisher origins have no CORS access to this endpoint.
+
+- `GET /connection` returns `origins` and `counts`. Each count has a permanent discussion `id` and the number of saved webpages, excluding discussions with none.
+- `GET /connection?id=VWvscAzMyN19HcHO&index=0` returns one saved URL and title. Supply both the permanent ID and a zero-based index. An invalid selection returns 400 and a missing entry returns 404. Missing sessions return 401 and non-owners receive 403.
+
+Service Home takes a baseline before showing the snippet. An increase from N entries means index N is new, even if the discussion already existed. A manually created discussion alone, a repeat visit, and the Service Home installation test cannot trigger confirmation. The panel checks every four seconds while visible and waiting, on return and on request. With simultaneous introductions it can show any new page. The owner should check the link. A report indicates that the service returned a discussion, without establishing ownership or verifying the browser’s rendering.
+
 ## `/user`
 
 Use `POST /user` to register a regular account. Anonymous registration follows the site policy. Use [`POST /gauth`](#gauth) to create a guest account. Profile reads expose private fields only to an active account with the applicable access.

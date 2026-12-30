@@ -158,9 +158,9 @@ On **Service home**, choose **Test your installation**.
 
 ### Add comments to your website
 
-Return to **Service home → Connect your website**. Select **Copy embed HTML**. You can come back here whenever you need another copy.
+Return to **Service home → Connect your website**. Check that your website is listed and select **Copy HTML**. Keep this tab open while you publish your page. You can come back here whenever you need another copy.
 
-![Connect your website showing the three elements and Copy embed HTML](images/installation/service-copy.jpg)
+![Connect a webpage showing allowed domains, the HTML and the waiting message](images/installation/service-copy.jpg)
 
 <details>
 <summary>If you still have the Installation Assistant open</summary>
@@ -211,7 +211,10 @@ Before launching a public discussion, check that visitors can reach the comment 
 
 1. Publish your website page and open it in a browser where you’re signed out of Netlify.
 2. Look for the comment section on the page. The new page has its own discussion, so you won’t see the owner’s test comment here.
-3. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
+3. Return to **Connect a webpage**. For a newly connected page, **Found it!** shows its title and address. Follow the link to check the page, then choose **Done**. If the panel is still waiting, choose **I added the code** to check immediately.
+4. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
+
+You only need to copy the HTML once for a shared template. The widget tells your comment service the page title and address, leaving out the query and fragment. The owner can confirm a new page without posting. Opening a page that was already connected before this visit to Service Home doesn’t trigger a new confirmation. If you have disabled first-visit creation, the page needs an existing discussion.
 
 ![An example visitor’s saved comment under My first article on a separate website](images/installation/website-discussion.jpg)
 

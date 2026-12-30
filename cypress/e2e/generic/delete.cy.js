@@ -84,7 +84,7 @@ describe("Comment delete", () => {
         verify.pending.then(() => req.reply(sessionClaim(userId)))
       )
       const topic = "/.netlify/functions/topic/%2F"
-      cy.intercept({ method: "GET", pathname: topic }, req => {
+      cy.intercept({ method: "POST", pathname: topic }, req => {
         if (deleted) {
           req.alias = "afterDelete"
           return req.reply(buildDiscussion([]))
@@ -156,8 +156,8 @@ describe("Comment delete", () => {
 
   it("deletes an owned comment through DELETE /comment/:id", () => {
     let deleted = false
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
-      expect(req.method).to.equal("GET")
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
+      expect(req.method).to.equal("POST")
       req.reply({
         statusCode: 200,
         body: buildDiscussion(deleted ? [] : [leafComment]),
@@ -213,7 +213,7 @@ describe("Comment delete", () => {
     }
     let replyDeleted = false
 
-    cy.intercept("GET", "/.netlify/functions/topic/%2F", req => {
+    cy.intercept("POST", "/.netlify/functions/topic/%2F", req => {
       req.reply({
         statusCode: 200,
         body: buildDiscussion([

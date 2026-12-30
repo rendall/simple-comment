@@ -38,7 +38,7 @@ const loadEmbed = () => {
     statusCode: 200,
     body: { ...reviewer, email: "reviewer@example.test" },
   })
-  cy.intercept("GET", `/.netlify/functions/topic/${discussionId}`, {
+  cy.intercept("POST", `/.netlify/functions/topic/${discussionId}`, {
     statusCode: 200,
     body: {
       id: discussionId,

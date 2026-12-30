@@ -254,7 +254,7 @@ export const startFixtureServer = async (
     })
   )
   const server = createServer((request, response) => {
-    if (request.method !== "GET" || !request.url?.startsWith("/")) {
+    if (!request.url?.startsWith("/")) {
       send(response, 404, "text/plain", "Unexpected fixture request")
       return
     }
@@ -262,6 +262,12 @@ export const startFixtureServer = async (
     const page = pages.get(pathname)
     const topic = topics.get(pathname)
     const asset = assets.get(pathname)
+    // A widget introduction replaces the topic GET. Only the exact fixture
+    // topic accepts POST and the fixture remains read-only.
+    if (request.method !== "GET" && !(topic && request.method === "POST")) {
+      send(response, 404, "text/plain", "Unexpected fixture request")
+      return
+    }
     if (page) send(response, 200, "text/html; charset=utf-8", page)
     else if (pathname === verifyPath)
       send(response, 401, "application/json", verification, true)

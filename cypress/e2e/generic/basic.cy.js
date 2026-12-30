@@ -30,8 +30,8 @@ const stubDiscussionBootstrap = (discussionId, commentText) => {
     body: { message: "Unauthenticated" },
   }).as("verifyUser")
 
-  cy.intercept("GET", "/.netlify/functions/topic/*", req => {
-    expect(req.method).to.equal("GET")
+  cy.intercept("POST", "/.netlify/functions/topic/*", req => {
+    expect(req.method).to.equal("POST")
     expect(new URL(req.url).pathname).to.equal(
       "/.netlify/functions/topic/" + encodeURIComponent(discussionId)
     )

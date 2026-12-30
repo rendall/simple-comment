@@ -67,6 +67,21 @@ test.each(destinations)(
     )
     await check(api.getAllTopics(), "/topic")
     await check(api.getOneDiscussion("example"), "/topic/example")
+    const page = { url: "https://example.org/a%2Fb/", title: "春 🌷" }
+    await check(api.getOneDiscussion("/春/", page), "/topic/%2F%E6%98%A5%2F", {
+      method: "POST",
+      body: JSON.stringify(page),
+      redirect: automatic ? "error" : "manual",
+    })
+    if (!automatic) {
+      request.mockResolvedValueOnce({ type: "opaqueredirect" } as Response)
+      await api.getOneDiscussion("example", page)
+      expect(request).toHaveBeenCalledTimes(2)
+      expect(request).toHaveBeenLastCalledWith(url + "/topic/example", {
+        credentials: "include",
+      })
+      request.mockClear()
+    }
     await check(api.createNewTopic("example", "Example"), "/topic", {
       method: "POST",
       body: "discussionId=example&title=Example&isLocked=false",

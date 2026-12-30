@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Webpage } from "../lib/webpage"
   import { getPublicErrorMessage } from "../lib/public-error"
   import ActionIcon from "./ActionIcon.svelte"
   import CommentList from "./CommentList.svelte"
@@ -17,6 +18,7 @@
   import { discussionViewer, discussionWriteFailed } from "../lib/discussion-viewer"
   import { onDestroy, setContext, tick } from "svelte"
 
+  export let webpage: Webpage | undefined = undefined
   export let discussionId: string
   export let title: string = ""
   export let currentUser: User | undefined
@@ -73,7 +75,9 @@
     const isCurrent = () => load === latestLoad && viewer === getViewerRevision()
     discussionReadPending = true
     try {
-      const response = await getOneDiscussion(discussionId)
+      const response = webpage
+        ? await getOneDiscussion(discussionId, webpage)
+        : await getOneDiscussion(discussionId)
       if (!isCurrent()) return
       if (isResponseOk(response)) {
         const topic = response.body as Discussion

@@ -20,7 +20,7 @@ describe("Readable server errors", () => {
 
   it("shows a safe discussion error instead of inviting the first comment", () => {
     cy.intercept("GET", `${api}/verify`, { statusCode: 401 })
-    cy.intercept("GET", `${api}/topic/%2F`, {
+    cy.intercept("POST", `${api}/topic/%2F`, {
       statusCode: 503,
       body: { message: "Private details", stack: "Private stack" },
     })
@@ -35,7 +35,7 @@ describe("Readable server errors", () => {
 
   it("keeps login guidance readable after an empty response and a known text error", () => {
     cy.intercept("GET", `${api}/verify`, { statusCode: 401 })
-    cy.intercept("GET", `${api}/topic/%2F`, {
+    cy.intercept("POST", `${api}/topic/%2F`, {
       body: { id: topic, discussionId: "/", replies: [] },
     })
     cy.intercept("POST", `${api}/auth`, {
@@ -69,7 +69,7 @@ describe("Readable server errors", () => {
       cy.intercept("GET", `${api}/user/${user.id}`, { body: user }).as(
         "getSelf"
       )
-      cy.intercept("GET", `${api}/topic/%2F`, {
+      cy.intercept("POST", `${api}/topic/%2F`, {
         body: { id: topic, discussionId: "/", replies: [original] },
       }).as("getTopic")
       let attempts = 0
