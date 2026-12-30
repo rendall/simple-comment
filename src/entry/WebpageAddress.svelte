@@ -1,13 +1,15 @@
 <script lang="ts">
-  import { onMount } from "svelte"
+  import { onMount, tick } from "svelte"
 
   export let origins: string[]
 
   let field: HTMLInputElement
+  let message: HTMLDivElement
   let feedback: { loading: true } | "invalid" | "error" | {
     url: URL
     matches: typeof import("../lib/trusted-origin").matchesOrigin
   } | undefined
+  $: loading = typeof feedback === "object" && "loading" in feedback
 
   onMount(() => field.focus())
 
@@ -37,9 +39,18 @@
       if (feedback === attempt) feedback = "error"
     }
   }
+
+  const submit = async () => {
+    if (loading) return
+    await check()
+    await tick()
+    // Reveal the result on a small screen only in response to a submission.
+    if (feedback && !loading && field?.form?.contains(document.activeElement))
+      message?.scrollIntoView?.({ block: "nearest" })
+  }
 </script>
 
-<form novalidate autocomplete="off" on:submit|preventDefault={check}>
+<form novalidate autocomplete="off" on:submit|preventDefault={submit}>
   <p id="address-question">What’s the address of the webpage where you added the code?</p>
   <label for="webpage-address">Webpage address</label>
   <input id="webpage-address" bind:this={field} type="url" dir="ltr"
@@ -47,8 +58,8 @@
     aria-invalid={feedback === "invalid"}
     aria-describedby="address-question address-feedback"
     on:input={() => feedback = undefined} />
-  <button type="submit" disabled={typeof feedback === "object" && "loading" in feedback}>Check address</button>
-  <div id="address-feedback" role="status" aria-atomic="true">
+  <button type="submit" aria-disabled={loading}>Check address</button>
+  <div id="address-feedback" bind:this={message} role="status" aria-atomic="true">
     {#if feedback === "invalid"}
       <p class="invalid">Enter a full webpage address starting with https:// or http://, without a username or password.</p>
     {:else if feedback === "error"}
@@ -77,7 +88,7 @@
   input { width: 100%; color: #233d56; padding: .6rem .7rem; }
   button { margin-top: .75rem; color: #125fae; font-weight: 500; padding: .6rem 1rem; cursor: pointer; }
   button:hover { background: #f5faff; }
-  button:disabled { opacity: .7; cursor: progress; }
+  button[aria-disabled="true"] { opacity: .7; cursor: progress; }
   .invalid { color: #972b27; }
   .amber { background: #fff7e2; color: #62400a; padding: 1rem; border-radius: .6rem; margin-top: 1rem; }
   .amber strong { font-size: 1.13rem; }
