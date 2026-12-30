@@ -24,8 +24,8 @@ No new collection, writes, dependency, page fetch, polling or per-row requests. 
 ### Behavior · Read the owner’s page of discussions
 
 - [x] C1 `[query]` A2–A3. Extend the existing handler and owner check in `connection.ts` and `MongodbService.connectionGET`. In `topic-query.ts` project webpage titles and addresses for this read only. Test permissions, projections, pagination and database commands in `connection.test.ts`.
-- [ ] C2 `[client]` A2–A3. Route the same-origin owner’s `getTopicPage` call through the new view. Exercise role and origin selection, response validation and access loss with client and component tests.
-- [ ] C3 `[listing]` A1–A2. Render and style each webpage in `Discussions.svelte`. Reuse the Connect address formatter. Check links and row order in `Discussions.test.ts` and in C5.
+- [x] C2 `[client]` A2–A3. Route the same-origin owner’s `getTopicPage` call through the new view. Exercise role and origin selection, response validation and access loss with client and component tests.
+- [x] C3 `[listing]` A1–A2. Render and style each webpage in `Discussions.svelte`. Reuse the Connect address formatter. Check links and row order in `Discussions.test.ts` and in C5.
 
 ### Mechanical · Reconcile guidance and verify the result
 

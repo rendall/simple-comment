@@ -5,6 +5,9 @@
   import { getPublicErrorMessage } from "../lib/public-error"
   import { decodeDiscussionId } from "../lib/discussion-id"
   import { getTopicPage, type TopicPage, type TopicSort } from "./topic-browser"
+  import { pageTitle } from "../lib/webpage"
+  import { displayAddress } from "./connection"
+  import Launch from "carbon-icons-svelte/lib/Launch.svelte"
   import More from "carbon-icons-svelte/lib/OverflowMenuHorizontal.svelte"
   import Breadcrumbs from "./Breadcrumbs.svelte"
   import Conversation from "./Conversation.svelte"
@@ -38,6 +41,8 @@
   $: canCreate = currentUser.isAdmin &&
     (currentUser.privilege === Privilege.Admin || currentUser.privilege === Privilege.Owner)
 
+  $: owner = currentUser.privilege === Privilege.Owner && currentUser.isOwner === true
+
   const accessLost = () => {
     generation++
     search = ""
@@ -60,7 +65,7 @@
     const read = ++generation
     const current = () => read === generation && viewerRevision === getViewerRevision()
     try {
-      const data = await getTopicPage(next)
+      const data = await getTopicPage(owner ? { ...next, includeWebpages: true } : next)
       if (current()) results = data
     } catch (error) {
       if (!current()) return
@@ -174,18 +179,37 @@
       {#if results.items.length}
         <ul>
           {#each results.items as topic (topic.id)}
+            {@const title = topic.title || "Untitled discussion"}
+            {@const pages = owner && topic.webpages?.length ? topic.webpages : undefined}
+            {#snippet metadata()}
+              {#if topic.isLocked}<span class="lock">Locked</span>{/if}
+              <span class="metadata">
+                <span class:active={topic.commentCount > 0}>{topic.commentCount} {topic.commentCount === 1 ? "comment" : "comments"}</span>
+                · <time datetime={topic.dateCreated}>{date.format(new Date(topic.dateCreated))}</time>
+              </span>
+            {/snippet}
             <li>
-              <a href={href(topic.discussionId)} on:click={event => savePosition(topic.discussionId, event.currentTarget)}>
-                <span>
-                  <strong dir="auto">{topic.title || "Untitled discussion"}</strong>
+              <div class:connected={pages}>
+                <a class="topic" href={href(topic.discussionId)}
+                  aria-label={pages ? `${title} (${topic.discussionId})` : undefined}
+                  on:click={event => savePosition(topic.discussionId, event.currentTarget)}>
+                  <span>
+                    <strong dir="auto">{title}</strong>
+                    {#if !pages}<code>{topic.discussionId}</code>{/if}
+                  </span>
+                  {#if !pages}{@render metadata()}{/if}
+                </a>
+                {#if pages}
+                  {#each pages as page}
+                    <div class="webpage">
+                      {#if page.title && page.title !== pageTitle(page.url)}<bdi>{page.title}</bdi>{/if}
+                      <a href={page.url} target="_blank" rel="noopener noreferrer" dir="ltr">{displayAddress(page.url).replace(/^https:\/\//, "")} <Launch size={15} /></a>
+                    </div>
+                  {/each}
                   <code>{topic.discussionId}</code>
-                </span>
-                {#if topic.isLocked}<span class="lock">Locked</span>{/if}
-                <span class="metadata">
-                  <span class:active={topic.commentCount > 0}>{topic.commentCount} {topic.commentCount === 1 ? "comment" : "comments"}</span>
-                  · <time datetime={topic.dateCreated}>{date.format(new Date(topic.dateCreated))}</time>
-                </span>
-              </a>
+                  {@render metadata()}
+                {/if}
+              </div>
               {#if canCreate}
                 <button class="manage" aria-expanded={managing === topic.id}
                   aria-label={`Manage ${topic.title || "Untitled discussion"} (${topic.discussionId})`}
@@ -245,7 +269,7 @@
 
 <style>
   form, .tools { margin: 0 0 1rem; }
-  .listing-heading, .confirmation, .search, .tools, .tools label, nav, li a {
+  .listing-heading, .confirmation, .search, .tools, .tools label, nav, .topic {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -292,9 +316,21 @@
     font-size: 1rem;
   }
   li:last-child { border-bottom: 1px solid #d5e5f4; }
-  li a { padding: 0.8rem 0.35rem; text-decoration: none; }
-  li a:hover strong { text-decoration: underline; }
-  li a > span:first-child { flex: 1 1 16rem; min-width: 0; }
+  .topic { padding: 0.8rem 0.35rem; text-decoration: none; }
+  .topic:hover strong { text-decoration: underline; }
+  .topic > span:first-child { flex: 1 1 16rem; min-width: 0; }
+  .connected { padding: 0 0.35rem 0.8rem; }
+  .connected .topic { padding: 0.8rem 0 0.35rem; }
+  .connected + .manage { align-self: start; margin-top: 0.25rem; }
+  .webpage {
+    margin: 0.25rem 0 0.65rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 3px solid #c6e1f7;
+    font-size: 0.97rem;
+  }
+  .webpage bdi { display: block; font-weight: 500; }
+  .webpage a { text-underline-offset: 0.15em; }
+  .connected code { margin-bottom: 0.25rem; }
   code { display: block; font-size: 0.925rem; overflow-wrap: anywhere; white-space: pre-wrap; }
   code, .metadata, small { color: #4a637c; }
   .metadata { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
