@@ -319,9 +319,9 @@
   .topic { padding: 0.8rem 0.35rem; text-decoration: none; }
   .topic:hover strong { text-decoration: underline; }
   .topic > span:first-child { flex: 1 1 16rem; min-width: 0; }
-  .connected { padding: 0 0.35rem 0.8rem; }
-  .connected .topic { padding: 0.8rem 0 0.35rem; }
-  .connected + .manage { align-self: start; margin-top: 0.25rem; }
+  .connected { grid-area: 1 / 1 / 2 / -1; padding: 0 0.35rem 0.8rem; }
+  .connected .topic { margin-inline-end: 2.75rem; padding: 0.8rem 0 0.35rem; }
+  .connected + .manage { grid-area: 1 / 2; align-self: start; margin-top: 0.25rem; }
   .webpage {
     margin: 0.25rem 0 0.65rem;
     padding-inline-start: 0.75rem;
@@ -329,7 +329,13 @@
     font-size: 0.97rem;
   }
   .webpage bdi { display: block; font-weight: 500; }
-  .webpage a { text-underline-offset: 0.15em; }
+  .webpage a {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: baseline;
+    gap: 0.2rem;
+    text-underline-offset: 0.15em;
+  }
   .connected code { margin-bottom: 0.25rem; }
   code { display: block; font-size: 0.925rem; overflow-wrap: anywhere; white-space: pre-wrap; }
   code, .metadata, small { color: #4a637c; }

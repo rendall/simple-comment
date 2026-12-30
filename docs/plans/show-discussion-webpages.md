@@ -30,7 +30,7 @@ No new collection, writes, dependency, page fetch, polling or per-row requests. 
 ### Mechanical · Reconcile guidance and verify the result
 
 - [x] C4 `[docs]` A2–A3. Describe the request and response in OpenAPI and the API and discussion guides. Check those descriptions against handler results and the public exclusion tests.
-- [ ] C5 `[browser]` A1–A3. Exercise the built UI on desktop and mobile, including return focus, independent links, owner and non-owner views, and captured list requests. Check payload and widget sizes.
+- [x] C5 `[browser]` A1–A3. Exercise the built UI on desktop and mobile, including return focus, independent links, owner and non-owner views, and captured list requests. Check payload and widget sizes.
 - [ ] C6 `[checks]` A1–A4. Run full validation against the refreshed target, obtain independent review and record the results and any gaps in the draft PR.
 - [ ] C7 `[acceptance]` A4. Coordinate hosting with Rendall before making shared changes. Leave staging acceptance and the release decision to the maintainer.
 - [ ] `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
