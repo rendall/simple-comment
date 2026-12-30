@@ -235,6 +235,89 @@ test("an older result cannot replace a newer sort or its error", async () => {
   expect(await screen.findByText("similar")).toBeVisible()
 })
 const admin = { ...moderator, privilege: 2, isAdmin: true }
+const owner = { ...admin, privilege: 3, isOwner: true }
+const webpages = [
+  { title: "Lukupiiri · 春", url: "https://example.org/%E6%98%A5/%2F/" },
+  { title: "<i>Book list</i>", url: "http://example.org:8080/books" },
+]
+
+test("shows each saved page between the owner’s discussion title and its identifier", async () => {
+  list.mockResolvedValue({
+    items: [
+      { ...summary, webpages },
+      { ...first.items[1], webpages: [] },
+    ],
+    hasMore: false,
+  })
+  const { rerender } = open("#discussions", owner)
+  const title = await screen.findByText("Book reviews")
+  const row = title.closest("li")!
+  expect(list).toHaveBeenCalledTimes(1)
+  expect(list).toHaveBeenCalledWith(
+    expect.objectContaining({ includeWebpages: true })
+  )
+  expect(row).toHaveTextContent(
+    /Book reviews.*Lukupiiri · 春.*example.org\/春\/%2F\/.*<i>Book list<\/i>.*http:\/\/example.org:8080\/books.*books.*2 comments/
+  )
+  expect(row.querySelector("i")).toBeNull()
+  const links = row.querySelectorAll("a")
+  expect(links).toHaveLength(3)
+  expect(links[0]).toHaveAttribute("href", "#discussions/books")
+  webpages.forEach(({ url }, i) => {
+    const link = links[i + 1]
+    expect(link).toHaveAttribute("href", url)
+    expect(link).toHaveAttribute("target", "_blank")
+    expect(link).toHaveAttribute("rel", "noopener noreferrer")
+    expect(link.parentElement!.closest("a")).toBeNull()
+  })
+  expect(
+    screen.getByText("untitled").closest("li")!.querySelectorAll("a")
+  ).toHaveLength(1)
+  await fireEvent.click(links[0])
+  await rerender({ hash: "#discussions/books" })
+  await screen.findByText("No comments yet.")
+  await rerender({ hash: "#discussions" })
+  expect(screen.getByText("Book reviews").closest("a")).toHaveFocus()
+  expect(list).toHaveBeenCalledTimes(1)
+})
+
+test("keeps a long fallback address once and names an untitled discussion by its identifier", async () => {
+  const url = "https://example.org/" + "a".repeat(300)
+  list.mockResolvedValue({
+    items: [
+      { ...summary, title: "", webpages: [{ url, title: url.slice(0, 256) }] },
+    ],
+    hasMore: false,
+  })
+  open("#discussions", owner)
+  const discussion = await screen.findByRole("link", {
+    name: "Untitled discussion (books)",
+  })
+  expect(discussion).toHaveAttribute("href", "#discussions/books")
+  expect(screen.queryByText(url.slice(0, 256))).toBeNull()
+  expect(screen.getByText(url.slice(8)).closest("a")).toHaveAttribute(
+    "href",
+    url
+  )
+})
+
+test.each([admin, moderator])(
+  "does not display page details to non-owners ($privilege)",
+  async viewer => {
+    list.mockResolvedValue({
+      items: [{ ...summary, webpages }],
+      hasMore: false,
+    })
+    open("#discussions", viewer)
+    await screen.findByText("Book reviews")
+    expect(list.mock.calls[0][0]).not.toHaveProperty("includeWebpages", true)
+    expect(screen.queryByText(webpages[0].title)).toBeNull()
+    expect(
+      screen.getAllByRole("link").some(a => a.hasAttribute("target"))
+    ).toBe(false)
+  }
+)
+
 const button = (name: string | RegExp) => screen.getByRole("button", { name })
 
 test("preserves an exact pathname through search, setup, Back and direct reload", async () => {

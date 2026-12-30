@@ -1,6 +1,7 @@
 import type { Db } from "mongodb"
 import type { NetlifyRequest } from "./backend-utilities"
 import type { Topic } from "./simple-comment-types"
+import type { Webpage } from "./webpage"
 import { error400BadRequest } from "./messages"
 
 export type TopicSort = "newest" | "oldest" | "title"
@@ -13,6 +14,8 @@ export type TopicQuery = {
 export type TopicSummary = Omit<Topic, "dateCreated"> & {
   dateCreated: string
   commentCount: number
+  // Only the owner’s private /connection response includes these.
+  webpages?: Webpage[]
 }
 export type TopicPage = { items: TopicSummary[]; hasMore: boolean }
 
@@ -50,11 +53,15 @@ export const parseTopicQuery = ({
   return { q: q.trim(), sort, page: Number(page), limit: Number(limit) }
 }
 
-type StoredTopic = Omit<Topic, "isLocked"> & { isLocked?: boolean | string }
+type StoredTopic = Omit<Topic, "isLocked"> & {
+  isLocked?: boolean | string
+  webpages?: Webpage[]
+}
 
 export const topicPageCursor = (
   db: Db,
-  { q, sort, page, limit }: TopicQuery
+  { q, sort, page, limit }: TopicQuery,
+  includeWebpages = false
 ) => {
   const literal = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
   return db.collection("comments").find<StoredTopic>(
@@ -71,6 +78,7 @@ export const topicPageCursor = (
         title: 1,
         dateCreated: 1,
         isLocked: 1,
+        ...(includeWebpages && { "webpages.url": 1, "webpages.title": 1 }),
       },
       sort:
         sort === "title"
@@ -131,16 +139,17 @@ const countComments = async (db: Db, ids: string[]) => {
 
 export const readTopicPage = async (
   db: Db,
-  query: TopicQuery
+  query: TopicQuery,
+  { includeWebpages = false } = {}
 ): Promise<TopicPage> => {
-  const rows = await topicPageCursor(db, query).toArray()
+  const rows = await topicPageCursor(db, query, includeWebpages).toArray()
   const page = rows.slice(0, query.limit)
   const counts = await countComments(
     db,
     page.map(row => row.id)
   )
   const items = page.map(
-    ({ id, discussionId, title, isLocked, dateCreated }) => {
+    ({ id, discussionId, title, isLocked, dateCreated, webpages }) => {
       const commentCount = counts.get(id)
       if (commentCount === undefined)
         throw new Error("Missing discussion count")
@@ -152,6 +161,7 @@ export const readTopicPage = async (
         isLocked: isLocked === true || isLocked === "true",
         dateCreated: dateCreated.toISOString(),
         commentCount,
+        ...(includeWebpages && { webpages: webpages ?? [] }),
       }
     }
   )

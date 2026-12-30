@@ -1698,12 +1698,17 @@ export class MongodbService extends AbstractDbService {
   connectionGET = async (
     authUserId: UserId | undefined,
     origins: string[],
-    selection?: PageSelection
-  ): Promise<Success<ConnectionSnapshot | Webpage> | Error> => {
+    selection?: PageSelection | TopicQuery
+  ): Promise<Success<ConnectionSnapshot | Webpage | TopicPage> | Error> => {
     const user = await this.findActiveUser(authUserId)
     if (!user) return error401UserNotAuthenticated
     if (!getUserRole(user).isOwner) return error403UserNotAuthorized
     const db = await this.getDb()
+    if (selection && "sort" in selection)
+      return {
+        ...success200OK,
+        body: await readTopicPage(db, selection, { includeWebpages: true }),
+      }
     if (selection) {
       const page = await connectionPage(db, selection)
       return page ? { ...success200OK, body: page } : error404NotFound

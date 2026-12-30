@@ -1,6 +1,10 @@
 # Browse discussion summaries
 
-Service Home calls `GET /topic?view=summary`. The unqualified `GET /topic` still returns the original array. The summary view uses the same access policy. When `canPublicReadDiscussion` is false, an active account is required. Responses are private and marked `no-store`.
+In Service Home, choose **View discussions**. When you sign in as the owner on the same origin as the API, each discussion lists its saved webpages beneath its title. Select a webpage address to open it in a new tab. Select the discussion title to read the conversation. These are the addresses and titles the widget first reported. A saved address can remain after a page moves or stops displaying comments.
+
+Service Home calls [`GET /connection?view=summary`](API.md#connection) for this private view. It takes the parameters below and includes a `webpages` array on each discussion. Each entry contains a `title` and `url`. A discussion with no saved webpages has an empty array. Search still matches discussion titles and identifiers only.
+
+Other roles and installations with a separate API origin use `GET /topic?view=summary`. Neither topic list includes saved webpages. The unqualified `GET /topic` still returns the original array. The summary view uses the same access policy. When `canPublicReadDiscussion` is false, an active account is required. Responses are private and marked `no-store`.
 
 | Parameter | Meaning                                                                                                                                                                                |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

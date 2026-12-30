@@ -48,6 +48,7 @@ beforeAll(async () => {
       { id: owner },
       { id: "admin", privilege: Privilege.Admin },
       { id: "reader" },
+      { id: "mod", privilege: Privilege.Moderator },
       { id: "former", dateDeleted: new Date() },
     ])
   client.on("commandStarted", ({ commandName }) => commands.push(commandName))
@@ -154,6 +155,12 @@ test("private fields never escape in ordinary responses", async () => {
   const responses = [
     await topic(event("topic")),
     await topic(event("topic", { queryStringParameters: { view: "summary" } })),
+    await topic(
+      event("topic", {
+        headers: auth(owner),
+        queryStringParameters: { view: "summary" },
+      })
+    ),
     await topic(event("topic/spring")),
     await report(),
     await topic(
@@ -164,7 +171,9 @@ test("private fields never escape in ordinary responses", async () => {
       })
     ),
   ]
-  expect(responses.map(r => r.statusCode)).toEqual([200, 200, 200, 200, 204])
+  expect(responses.map(r => r.statusCode)).toEqual([
+    200, 200, 200, 200, 200, 204,
+  ])
   for (const { body } of responses) {
     expect(body).not.toContain("webpages")
     expect(body).not.toContain(page.url)
@@ -305,11 +314,75 @@ test("capacity is atomic and full roots bypass updates", async () => {
   expect(commands).toEqual(["find", "aggregate"])
 })
 
-test("private status and selected page require a current owner every time", async () => {
-  for (const query of [{}, detail]) {
+test("owner summaries keep the existing page and count query with only the saved titles and URLs", async () => {
+  const other = { url: site + "/%2F/", title: "Another page" }
+  await comments.updateOne(
+    { id: root.id },
+    { $set: { webpages: [{ ...page, extra: "not shared" }, other] } }
+  )
+  await comments.insertMany([
+    {
+      ...root,
+      id: "unconnected",
+      discussionId: "unconnected",
+      title: "A different title",
+    },
+    { id: "reply", parentId: root.id, isApproved: true },
+  ])
+  const query = { view: "summary", sort: "title", limit: "1" }
+  const first = await check(owner, query)
+  expect(JSON.parse(first.body as string)).toMatchObject({
+    items: [{ id: "unconnected", webpages: [], commentCount: 0 }],
+    hasMore: true,
+  })
+  commands.length = 0
+  const result = await check(
+    owner,
+    { ...query, page: "2" },
+    { headers: { ...origin, ...auth(owner) } }
+  )
+  expect(commands).toEqual(["find", "find", "aggregate"])
+  expect(result.statusCode).toBe(200)
+  expect(result.headers["Cache-Control"]).toBe("private, no-store")
+  expect(result.headers).not.toHaveProperty("Access-Control-Allow-Origin")
+  expect(JSON.parse(result.body as string)).toEqual({
+    items: [
+      {
+        ...root,
+        dateCreated: root.dateCreated.toISOString(),
+        commentCount: 1,
+        webpages: [page, other],
+      },
+    ],
+    hasMore: false,
+  })
+  const filtered = await check(owner, { ...query, q: "absent" })
+  expect(JSON.parse(filtered.body as string)).toEqual({
+    items: [],
+    hasMore: false,
+  })
+  for (const params of [
+    { ...query, ...detail },
+    { ...query, limit: "51" },
+    { view: "other" },
+  ]) {
+    expect((await check(owner, params)).statusCode).toBe(400)
+  }
+  expect(
+    (
+      await check(owner, query, {
+        multiValueQueryStringParameters: { view: ["summary", "summary"] },
+      })
+    ).statusCode
+  ).toBe(400)
+})
+
+test("private reads require a current owner every time", async () => {
+  for (const query of [{}, detail, { view: "summary" }]) {
     for (const [id, status] of [
       ["", 401],
       ["admin", 403],
+      ["mod", 403],
       ["reader", 403],
       ["former", 401],
     ] as const) {
@@ -333,4 +406,5 @@ test("private status and selected page require a current owner every time", asyn
     .collection("users")
     .updateOne({ id: owner }, { $set: { dateDeleted: new Date() } })
   expect((await check()).statusCode).toBe(401)
+  expect((await check(owner, { view: "summary" })).statusCode).toBe(401)
 })

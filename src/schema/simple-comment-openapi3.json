@@ -2059,8 +2059,8 @@
     },
     "/connection": {
       "get": {
-        "summary": "Check for newly introduced webpages",
-        "description": "Same-origin Service Home. Only an active owner may obtain the snapshot or an individual entry. Omit both parameters for a snapshot. Supply both to obtain one webpage. Responses are private and never cached.",
+        "summary": "Read private webpage connections",
+        "description": "Same-origin Service Home. Requires an active owner. Omit parameters for the connection snapshot. Supply id and index for one saved webpage, or view=summary with discussion paging parameters for a page of discussions with saved webpages. Do not mix these selections. Responses are private and never cached.",
         "security": [
           {
             "CookieAuth": []
@@ -2091,11 +2091,56 @@
               "minimum": 0,
               "maximum": 31
             }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["summary"]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["newest", "oldest", "title"],
+              "default": "newest"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Connection snapshot or selected webpage.",
+            "description": "Connection snapshot, selected webpage or private discussion summaries.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2105,6 +2150,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/Webpage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OwnerTopicPage"
                     }
                   ]
                 }
@@ -2112,7 +2160,7 @@
             }
           },
           "400": {
-            "description": "Invalid selection."
+            "description": "Invalid selection or summary query."
           },
           "401": {
             "description": "Active account required."
@@ -2494,6 +2542,35 @@
             }
           }
         }
+      },
+      "OwnerTopicPage": {
+        "description": "The same paged summaries as the topic browser with all saved pages in insertion order. An empty array indicates no saved webpage.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TopicPage"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["webpages"],
+                  "properties": {
+                    "webpages": {
+                      "type": "array",
+                      "maxItems": 32,
+                      "items": {
+                        "$ref": "#/components/schemas/Webpage"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "parameters": {
