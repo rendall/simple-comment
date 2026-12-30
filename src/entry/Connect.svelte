@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte"
   import Copy from "carbon-icons-svelte/lib/Copy.svelte"
   import Launch from "carbon-icons-svelte/lib/Launch.svelte"
+  import WebpageAddress from "./WebpageAddress.svelte"
   import { displayAddress, watchConnection, type ConnectionSession, type ConnectionState } from "./connection"
 
   export let owner: boolean
@@ -29,9 +30,9 @@
   onMount(() => {
     if (!owner) return
     watch = watchConnection(session, async next => {
-      const wasChecking = state.phase === "checking"
+      const wasChecking = state.phase === "checking" || state.phase === "troubleshooting"
       state = next
-      if (next.phase === "found" || next.phase === "missing") {
+      if (next.phase === "found") {
         await tick()
         if (wasChecking) result?.focus()
         result?.scrollIntoView?.({ block: "nearest" })
@@ -73,7 +74,7 @@
   <div class="example">
     <img src="/img/empty-discussion.webp" width="1080" height="1166" alt="An empty Simple Comment section with a Your comment box and Login, Signup and Guest tabs." />
     {#if owner}
-      <div class="status" class:found={state.phase === "found"} class:missing={state.phase === "missing"}>
+      <div class="status" class:found={state.phase === "found"} class:missing={state.phase === "troubleshooting"}>
         <div bind:this={result} role="status" aria-atomic="true" tabindex="-1">
           {#if state.phase === "found"}
             <strong><span class="light"></span>{state.firstConnection ? "You're connected!" : "Found it!"}</strong>
@@ -87,7 +88,7 @@
               <p>You now have a comment section of your own.</p>
               <p>Tell everyone!</p>
             {/if}
-          {:else if state.phase === "missing"}
+          {:else if state.phase === "troubleshooting"}
             <strong>We haven’t heard from your website yet.</strong>
             <p>Let’s figure out what’s going on.</p>
           {:else if state.phase === "unavailable"}
@@ -101,7 +102,12 @@
         </div>
         {#if state.phase === "found"}
           <a class="primary" href="#home">Done</a>
-        {:else if state.phase !== "missing"}
+        {:else if state.phase === "troubleshooting"}
+          <WebpageAddress origins={state.origins} />
+          {#if state.unavailable}
+            <p role="status">We couldn’t check just now. We’ll keep trying.</p>
+          {/if}
+        {:else}
           <button type="button" on:click={watch.confirm} disabled={state.phase === "checking"}>I added the code</button>
         {/if}
       </div>

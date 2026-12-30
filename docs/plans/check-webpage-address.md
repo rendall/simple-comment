@@ -21,11 +21,11 @@ This bounded enhancement replaces the empty manual outcome in [the original plan
 
 - [x] C1 `[origins]` A2. Extract the pure matcher from `src/lib/backend-utilities.ts` unchanged. Run existing trusted-origin and session tests. Stop for review if enforcement must change.
 - [x] C2 `[snapshot]` A2. In `connectionOrigins`, shorten the sample wildcard label. Reproduce the omitted valid 63-character label and verify it appears while invalid grants remain excluded.
-- [ ] C3 `[form]` A1–A2. In `src/entry/Connect.svelte`, validate absolute HTTP(S) addresses, reject credentials, reuse C1 on demand and show the issue’s wording. Test editing, keyboard use and announcements. Compare both callers for own, exact, www, scheme, port, international, single-label and prefix wildcards, private suffixes and bare `*`.
+- [x] C3 `[form]` A1–A2. In `src/entry/Connect.svelte`, validate absolute HTTP(S) addresses, reject credentials, reuse C1 on demand and show the issue’s wording. Test editing, keyboard use and announcements. Compare both callers for own, exact, www, scheme, port, international, single-label and prefix wildcards, private suffixes and bare `*`.
 
 ### Behavior · Keep listening
 
-- [ ] C4 `[watcher]` A1–A3. Replace the terminal miss in `src/entry/connection.ts` (`watchConnection`). Keep C3 mounted during empty polls and transient failures. Test manual hits and misses, retries, stale results, focus, visibility, cleanup and both success variants.
+- [x] C4 `[watcher]` A1–A3. Replace the terminal miss in `src/entry/connection.ts` (`watchConnection`). Keep C3 mounted during empty polls and transient failures. Test manual hits and misses, retries, stale results, focus, visibility, cleanup and both success variants.
 - [ ] C5 `[browser]` A1–A3. Verify desktop and mobile over separate HTTPS origins. Check the happy path and invalid, amber and authorized outcomes. Observe several polls while typing and in amber. Connect a fresh page signed out during entry and again from amber in another tab. Verify automatic green on return, real details, stopped polling and no address disclosure in network traffic.
 
 ### Mechanical · Review and handoff
@@ -38,5 +38,6 @@ This bounded enhancement replaces the empty manual outcome in [the original plan
 ## Evidence
 
 - C1–C2. The new snapshot assertion failed before the sample label change. After extraction and correction, all 239 connection, utility and session-origin tests passed, including the 63-character boundary and exclusion of longer labels.
+- C3–C4. The new cadence assertion failed on the previous terminal outcome. Both component suites passed (79 tests). Covered origin matching, feedback and keyboard form submission, unchanged live regions, retry, return and cancellation, first and subsequent connections. See C5 for browser verification.
 
 — Linnea, Technical Director
