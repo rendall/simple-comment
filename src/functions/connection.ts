@@ -6,6 +6,7 @@ import {
   toDefinedHeaders,
   type NetlifyRequest,
 } from "../lib/backend-utilities"
+import { parseTopicQuery } from "../lib/topic-query"
 import { pageSelection } from "../lib/connections"
 import { getBackendEnv } from "../lib/env"
 import {
@@ -31,7 +32,9 @@ export const handler = async (event: NetlifyRequest) => {
     const response = await service.connectionGET(
       user,
       connectionOrigins(event),
-      pageSelection(event)
+      event.queryStringParameters?.view === "summary"
+        ? parseTopicQuery(event)
+        : pageSelection(event)
     )
     return addHeaders(response, headers)
   } catch (error) {

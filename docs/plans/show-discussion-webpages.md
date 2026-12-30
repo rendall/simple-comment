@@ -23,13 +23,13 @@ No new collection, writes, dependency, page fetch, polling or per-row requests. 
 
 ### Behavior · Read the owner’s page of discussions
 
-- [ ] C1 `[query]` A2–A3. Extend the existing handler and owner check in `connection.ts` and `MongodbService.connectionGET`. In `topic-query.ts` project webpage titles and addresses for this read only. Test permissions, projections, pagination and database commands in `connection.test.ts`.
+- [x] C1 `[query]` A2–A3. Extend the existing handler and owner check in `connection.ts` and `MongodbService.connectionGET`. In `topic-query.ts` project webpage titles and addresses for this read only. Test permissions, projections, pagination and database commands in `connection.test.ts`.
 - [ ] C2 `[client]` A2–A3. Route the same-origin owner’s `getTopicPage` call through the new view. Exercise role and origin selection, response validation and access loss with client and component tests.
 - [ ] C3 `[listing]` A1–A2. Render and style each webpage in `Discussions.svelte`. Reuse the Connect address formatter. Check links and row order in `Discussions.test.ts` and in C5.
 
 ### Mechanical · Reconcile guidance and verify the result
 
-- [ ] C4 `[docs]` A2–A3. Describe the request and response in OpenAPI and the API and discussion guides. Check those descriptions against handler results and the public exclusion tests.
+- [x] C4 `[docs]` A2–A3. Describe the request and response in OpenAPI and the API and discussion guides. Check those descriptions against handler results and the public exclusion tests.
 - [ ] C5 `[browser]` A1–A3. Exercise the built UI on desktop and mobile, including return focus, independent links, owner and non-owner views, and captured list requests. Check payload and widget sizes.
 - [ ] C6 `[checks]` A1–A4. Run full validation against the refreshed target, obtain independent review and record the results and any gaps in the draft PR.
 - [ ] C7 `[acceptance]` A4. Coordinate hosting with Rendall before making shared changes. Leave staging acceptance and the release decision to the maintainer.

@@ -183,8 +183,8 @@ export abstract class AbstractDbService {
   abstract connectionGET: (
     authUserId: UserId | undefined,
     origins: string[],
-    selection?: PageSelection
-  ) => Promise<Success<ConnectionSnapshot | Webpage> | Error>
+    selection?: PageSelection | TopicQuery
+  ) => Promise<Success<ConnectionSnapshot | Webpage | TopicPage> | Error>
 
   /**
    * Read a list of all discussions

@@ -32,7 +32,7 @@ Choose a name made of lowercase ASCII letters, digits and hyphens, or a path sta
 | `/blog/Spring Festival`   | `GET /topic/%2Fblog%2FSpring%20Festival`   |
 | `/blog/Spring%20Festival` | `GET /topic/%2Fblog%2FSpring%2520Festival` |
 
-An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary` for sorting, pagination and search by title or public `discussionId`. Both lists include both IDs. Only the summary view includes `commentCount`, the total number of published comments and replies at every depth.
+An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. `GET /topic?view=summary` provides [discussion summaries](topic-browser.md) with sorting, pagination and search by title or public `discussionId`. Neither topic list exposes saved webpages. Service Home uses the [private summary view](#connection) to show them to the owner. Both lists include both IDs. Only the summary view includes `commentCount`, the total number of published comments and replies at every depth.
 
 Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. Sending either identifier in the body returns 400.
 
@@ -74,6 +74,7 @@ A discussion retains up to 32 distinct URLs in `webpages`. Each entry keeps only
 Only the active owner can read these private, uncached responses. Serve Service Home and this endpoint on the same origin. Publisher origins have no CORS access to this endpoint.
 
 - `GET /connection` returns `origins` and `counts`. Each count has a permanent discussion `id` and the number of saved webpages, excluding discussions with none.
+- `GET /connection?view=summary` accepts the same [paging, search and sort parameters](topic-browser.md) as the topic summary. It adds `webpages` to each item, in the order the installation saved them. A discussion with no saved pages returns `webpages: []`. Do not combine this view with `id` or `index`.
 - `GET /connection?id=VWvscAzMyN19HcHO&index=0` returns one saved URL and title. Supply both the permanent ID and a zero-based index. An invalid selection returns 400 and a missing entry returns 404. Missing sessions return 401 and non-owners receive 403.
 
 Service Home takes a baseline before showing the snippet. An increase from N entries means index N is new, even if the discussion already existed. A manually created discussion alone, a repeat visit, and the Service Home installation test cannot trigger confirmation. The panel checks every four seconds while visible and waiting, on return and on request. With simultaneous introductions it can show any new page. The owner should check the link. A report indicates that the service returned a discussion, without establishing ownership or verifying the browser’s rendering.
