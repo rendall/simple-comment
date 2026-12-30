@@ -5,6 +5,7 @@ import {
   getAllowOriginHeaders,
   getTopicCreationSource,
   getNewTopicInfo,
+  getWebpageReport,
   getDiscussionRoute,
   getUpdateTopicInfo,
   getUserId,
@@ -21,7 +22,6 @@ import type {
 import {
   error400BadRequest,
   error500InternalServerError,
-  error404TopicNotFound,
   error405MethodNotAllowed,
   success200OK,
 } from "./../lib/messages"
@@ -45,7 +45,7 @@ const getAllowHeaders = (event: NetlifyRequest) => ({
 export const handler = async (event: NetlifyRequest) => {
   const headers = {
     ...getAllowHeaders(event),
-    ...(event.httpMethod === "GET" && { "Cache-Control": "private, no-store" }),
+    "Cache-Control": "private, no-store",
   }
 
   const eventHeaders = toDefinedHeaders(event.headers)
@@ -71,11 +71,10 @@ export const handler = async (event: NetlifyRequest) => {
       }
       case "POST": {
         if (targetId)
-          return new Promise<Error>(resolve =>
-            resolve({
-              ...error404TopicNotFound,
-              body: `${event.path} is not valid`,
-            })
+          return service.topicGET(
+            targetId,
+            authUserId,
+            getWebpageReport(event, eventHeaders)
           )
         if (!isDefined(event.body)) return Promise.resolve(error400BadRequest)
         const manual = event.queryStringParameters?.manual

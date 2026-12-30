@@ -1,3 +1,4 @@
+import type { ConnectionSnapshot, PageSelection, Webpage } from "./webpage"
 import type { HeldPage } from "./held-comments"
 import type { HeldSelection } from "./held-query"
 import type {
@@ -175,8 +176,15 @@ export abstract class AbstractDbService {
    **/
   abstract topicGET: (
     discussionId: string,
-    authUser?: UserId
+    authUser?: UserId,
+    webpage?: Webpage
   ) => Promise<Success<Discussion> | Error>
+
+  abstract connectionGET: (
+    authUserId: UserId | undefined,
+    origins: string[],
+    selection?: PageSelection
+  ) => Promise<Success<ConnectionSnapshot | Webpage> | Error>
 
   /**
    * Read a list of all discussions

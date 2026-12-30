@@ -1,6 +1,8 @@
 # Connect a webpage
 
-Proposed for maintainer approval · [#607](https://github.com/rendall/simple-comment/issues/607) · Base `master` at `4c9ebae`
+Authorized by Rendall on 30 December 2026 · [#607](https://github.com/rendall/simple-comment/issues/607) · Base `master` at `4c9ebae`
+
+Rendall authorized autonomous execution of this plan and waived the separate checklist for this assignment. Engineering verification, independent review, shared deployment coordination and product acceptance remain in force.
 
 ## Goal and intent
 
@@ -54,7 +56,7 @@ Check promptly on return to the tab. **I added the code** requests a fresh check
 
 On Node 24.23.0 with the CI production settings and the repository asset reporter, the base widget JavaScript weighs 207,485 bytes raw and 67,149 gzip. Initial JS and CSS total 224,328 / 70,016 bytes, leaving 3,672 / 3,984 bytes under the budgets. Including deferred assets the total is 325,304 / 111,281 bytes. The automatic hosted routing build adds one byte to both initial figures.
 
-Measure the smallest widget change first after approvals, before building the rest. Repeat matched production measurements on the final candidate. Preserve independent bundles, deferred Markdown, one initial widget JavaScript request and all [budgets](../PERFORMANCE_POLICY.md). No extra visitor request, preflight, polling or repeat database write. Bring any material cost or contract compromise back to Rendall before proceeding.
+Measure the smallest widget change first, before building the rest. Repeat matched production measurements on the final candidate. Preserve independent bundles, deferred Markdown, one initial widget JavaScript request and all [budgets](../PERFORMANCE_POLICY.md). No extra visitor request, preflight, polling or repeat database write. Bring any material cost or contract compromise back to Rendall before proceeding.
 
 ## A7 · Validation and acceptance
 
