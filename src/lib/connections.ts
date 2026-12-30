@@ -76,10 +76,8 @@ export const connectionCounts = (db: Db) =>
 
 export const connectionPage = async (db: Db, { id, index }: PageSelection) => {
   const projection = { _id: 0, page: { $arrayElemAt: ["$webpages", index] } }
-  const root = await db
-    .collection("comments")
-    .findOne<{
-      page?: Webpage
-    }>({ ...connected, id }, { projection, collation: { locale: "simple" }, readPreference: "primary" })
+  const root = await db.collection("comments").findOne<{
+    page?: Webpage
+  }>({ ...connected, id }, { projection, collation: { locale: "simple" }, readPreference: "primary" })
   return root?.page
 }
