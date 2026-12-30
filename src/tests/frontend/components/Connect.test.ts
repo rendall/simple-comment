@@ -36,6 +36,24 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
+test.each([
+  [origins.slice(0, 1), "this domain:"],
+  [origins, "these domains:"],
+] as const)(
+  "introduces the allowed list %j with %s",
+  async (allowed, phrase) => {
+    request.mockResolvedValueOnce(
+      Response.json({ origins: allowed, counts: [] })
+    )
+    open()
+    await ready()
+    expect(
+      screen.getByText(`You can add Simple Comment to webpages on ${phrase}`)
+    ).toBeVisible()
+    expect(screen.getAllByRole("listitem")).toHaveLength(allowed.length)
+  }
+)
+
 test("withholds the snippet until a good baseline and respects existing administrator copy access", async () => {
   request.mockRejectedValueOnce(new Error("network"))
   const view = open()

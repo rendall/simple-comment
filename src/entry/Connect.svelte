@@ -54,7 +54,7 @@
   <button type="button" on:click={watch.retry}>Try again</button>
 {:else}
   {#if "origins" in state}
-    <p>You can add Simple Comment to webpages on the following domains.</p>
+    <p>You can add Simple Comment to webpages on {state.origins.length === 1 ? "this domain" : "these domains"}:</p>
     <ul>
       {#each state.origins as origin}
         <li dir="ltr">{origin}</li>
