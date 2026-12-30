@@ -609,9 +609,13 @@ export const getTopicCreationSource = (
 // A wildcard may describe a bounded host pattern, never a public CORS grant.
 export const connectionOrigins = (event: ProvenanceRequest) => {
   const own = httpOrigin(event.rawUrl)
-  // Use the shortest possible label so a valid 63-character host label still fits.
-  const entries = getAllowedOrigins().filter(entry =>
-    matchesTrustedOrigin(entry.replace("*", "x"), [entry])
+  // A probe can itself be a private suffix. Also try a one-character
+  // prefix for patterns that would otherwise exceed the DNS label limit.
+  const entries = getAllowedOrigins().filter(
+    entry =>
+      matchesTrustedOrigin(entry.replace("*", "example"), [entry]) ||
+      (entry.includes("*") &&
+        matchesTrustedOrigin(entry.replace("*", "x"), [entry]))
   )
   return Array.from(new Set(own ? [own, ...entries] : entries))
 }
