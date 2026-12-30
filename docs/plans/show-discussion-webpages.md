@@ -1,6 +1,6 @@
 # Show saved webpages in Discussions
 
-Follow-up to [#613](https://github.com/rendall/simple-comment/pull/613) at `645af24`. Keep that draft independently reviewable.
+Rendall approved the private summary view and delegated the checklist and verification on 31 December 2026. Follow-up to [#613](https://github.com/rendall/simple-comment/pull/613) at `645af24`. Keep that draft independently reviewable.
 
 ## Goal and scope
 
@@ -18,5 +18,21 @@ No new collection, writes, dependency, page fetch, polling or per-row requests. 
 - **A2** Verify the private response requires an active owner, has no publisher CORS access and is never cached. Check missing and expired sessions, non-owner roles, viewer changes and stale results. Prove ordinary topic responses never include saved entries, even for an owner. Render titles as text and reject unsafe URLs.
 - **A3** Verify one list request, no extra per-row database reads or writes, bounded results, unchanged counts, search, ordering, pagination and existing connection checks. Measure response growth and verify visitor assets against the base.
 - **A4** Run the repository checks, record independent review and any limitations in the draft PR. Coordinate hosted verification with Rendall and leave product acceptance, integration and release separate. Archive the plan and checklist together after acceptance.
+
+## Executable checklist
+
+### Behavior · Read the owner’s page of discussions
+
+- [ ] C1 `[query]` A2–A3. Extend the existing handler and owner check in `connection.ts` and `MongodbService.connectionGET`. In `topic-query.ts` project webpage titles and addresses for this read only. Test permissions, projections, pagination and database commands in `connection.test.ts`.
+- [ ] C2 `[client]` A2–A3. Route the same-origin owner’s `getTopicPage` call through the new view. Exercise role and origin selection, response validation and access loss with client and component tests.
+- [ ] C3 `[listing]` A1–A2. Render and style each webpage in `Discussions.svelte`. Reuse the Connect address formatter. Check links and row order in `Discussions.test.ts` and in C5.
+
+### Mechanical · Reconcile guidance and verify the result
+
+- [ ] C4 `[docs]` A2–A3. Describe the request and response in OpenAPI and the API and discussion guides. Check those descriptions against handler results and the public exclusion tests.
+- [ ] C5 `[browser]` A1–A3. Exercise the built UI on desktop and mobile, including return focus, independent links, owner and non-owner views, and captured list requests. Check payload and widget sizes.
+- [ ] C6 `[checks]` A1–A4. Run full validation against the refreshed target, obtain independent review and record the results and any gaps in the draft PR.
+- [ ] C7 `[acceptance]` A4. Coordinate hosting with Rendall before making shared changes. Leave staging acceptance and the release decision to the maintainer.
+- [ ] `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
 
 — Linnea, Technical Director
