@@ -30,7 +30,7 @@ This bounded enhancement replaces the empty manual outcome in [the original plan
 
 ### Mechanical · Review and handoff
 
-- [ ] C6 `[docs]` A1–A3. Check `docs/INSTALLATION.md` against the working flow and align the guidance through amber.
+- [x] C6 `[docs]` A1–A3. Check `docs/INSTALLATION.md` against the working flow and align the guidance through amber.
 - [ ] C7 `[verification]` A1–A4. Compare matched builds for widget bytes, budgets, initial request count and Service Home loading cost. Run full local CI against the refreshed target, obtain independent engineering review and record hosted CI, evidence and gaps in the draft PR.
 - [ ] C8 `[acceptance]` A4. Coordinate shared changes first. Provide a working preview for Rendall and Nora. Keep production untouched and the PR unmerged pending acceptance. Record staging and release evidence under [release readiness](../norms/implementation.md#release-readiness-before-merging-into-master).
 - [ ] `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
@@ -40,5 +40,6 @@ This bounded enhancement replaces the empty manual outcome in [the original plan
 - C1–C2. The new snapshot assertion failed before the sample label change. After extraction and correction, all 239 initial connection, utility and session-origin tests passed, including the 63-character boundary and exclusion of longer labels.
 - Independent review identified a private-suffix collision with a single sample. Kept the original sample and added the short fallback. All 240 focused backend tests passed, including a real private child under an otherwise valid wildcard.
 - C3–C4. The new cadence assertion failed on the previous terminal outcome. Both component suites passed (79 tests). Covered origin matching, feedback and form submission, unchanged live regions, retry, return and cancellation, first and subsequent connections. See C5 for browser verification.
+- C6. Checked the installation guide against both success messages and the browser flow through the amber result. The guide now distinguishes address permission from confirmation.
 
 — Linnea, Technical Director

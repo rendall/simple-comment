@@ -211,8 +211,12 @@ Before launching a public discussion, check that visitors can reach the comment 
 
 1. Publish your website page and open it in a browser where you’re signed out of Netlify.
 2. Look for the comment section on the page. The new page has its own discussion, so you won’t see the owner’s test comment here.
-3. Return to **Connect a webpage**. For a newly connected page, **Found it!** shows its title and address. Follow the link to check the page, then choose **Done**. If the panel is still waiting, choose **I added the code** to check immediately.
+3. Return to **Connect a webpage**. Look for **You're connected!** on your first connection or **Found it!** on later ones. Follow the link to check the page, then choose **Done**.
 4. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
+
+If the panel is still waiting, choose **I added the code** to check immediately. If no new page has connected, paste the webpage address and choose **Check address**. This check stays in your browser. **Almost there!** means the address you entered doesn’t have permission to connect. Check the spelling and whether your address includes `www`. You can edit it and check again.
+
+Permission alone doesn’t confirm a connection. Leave **Connect a webpage** open while you work. Visit the published page in another tab and return. A new connection will show up automatically, even while you’re checking an address.
 
 You only need to copy the HTML once for a shared template. The widget tells your comment service the page title and address, leaving out the query and fragment. The owner can confirm a new page without posting. Opening a page that was already connected before this visit to Service Home doesn’t trigger a new confirmation. If you have disabled first-visit creation, the page needs an existing discussion.
 
