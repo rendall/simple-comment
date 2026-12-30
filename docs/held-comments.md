@@ -1,6 +1,6 @@
 # Held comments
 
-Service Home opens **Review comments** with **Both states** and **Oldest posted** selected. Its first request is `GET /.netlify/functions/comment?held=all&order=oldest`. Supply the usual session cookie or Bearer credential. The server verifies the active account and its current moderator, administrator or owner permission on each request. Responses use `Cache-Control: private, no-store`.
+In Service Home, **Moderate comments** lists automatic holds and manually unpublished comments together. The default order is **Oldest posted**. Its first request is `GET /.netlify/functions/comment?held=all&order=oldest`. Supply the usual session cookie or Bearer credential. The server verifies the active account and its current moderator, administrator or owner permission on each request. Responses use `Cache-Control: private, no-store`.
 
 ## Query
 
