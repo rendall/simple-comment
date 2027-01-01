@@ -1,0 +1,66 @@
+# Connect through configuration and topics · executable checklist
+
+[#615](https://github.com/rendall/simple-comment/issues/615) · [Approved plan and acceptance criteria A1–A6](rework-connect-api.md) · [2 January amendments](https://github.com/rendall/simple-comment/issues/615#issuecomment-8291990306)
+
+**Awaiting Rendall’s checklist approval.** Work in slice order on `rework-connect-api`. Reuse existing tests, record evidence with each completed item and leave unverified work open. Keep #612 and #621 separate.
+
+## 1 · Establish the comparison and review rule · mechanical
+
+S01–S02 establish A6’s delivery conditions.
+
+- [ ] S01 `[source]` **A6** Record clean status, refreshed master against `4c9ebae`, draft stack through `9e55669` and matched build inputs. Confirm ordinary GET on master and identify the draft-only routes to exclude.
+- [ ] S02 `[governance]` **A6** Add the approved API review principle to `AGENTS.md`. Check it against the authorization and planning rules, including private operations, version impact and the existing approval sequence.
+
+## 2 · Keep privileged reads private · behavior
+
+B01–B05 and T01 establish access and projection before storing webpage data.
+
+- [ ] B01 `[authorization]` **A1** Classify private requests before publisher CORS in `src/functions/topic.ts` and `configuration.ts`. Check every private read through `findActiveUser` in `src/lib/MongodbService.ts` and `getUserRole` in `src/lib/backend-utilities.ts`. Verify with T01.
+- [ ] B02 `[configuration]` **A1–A2** Build the owner response in `configuration.ts` using `getBackendEnv` in `src/lib/env.ts` and #611’s origin rules. Test defaults, disabled and invalid settings, effective origins, unsupported keys and a secret requested through `fields`. Verify with T01.
+- [ ] B03 `[query]` **A4** Parse `fields` against each resource’s allowed names in configuration, `parseTopicQuery` in `src/lib/topic-query.ts` and topic detail. Test A4’s selection errors, defaults, mixed permissions and unchanged page envelope.
+- [ ] B04 `[database]` **A4–A5** Apply selection and the private filter in `topicPageCursor` and `readTopicPage` in `topic-query.ts`. Check filtered reads use the primary. In `topic-browser.test.ts`, verify filtering before paging, stable ties, search and count aggregation only when needed.
+- [ ] B05 `[database]` **A1, A4** Project safe fields in `MongodbService.topicGET`, `topicListGET` and `topicPUT`. Verify selected detail skips unrequested reply traversal and preserves visibility when requested. Test ordinary and embedded responses for leaks with seeded pages.
+- [ ] T01 `[access]` **A1–A2, A4–A5** Run the plan’s access matrix against configuration, list, filter-only and detail requests, including zero matches. Verify status, headers, preflight, cache isolation, publisher requests with owner cookies and unchanged ordinary CORS.
+
+## 3 · Report the webpage only at creation · behavior
+
+B06–B07 and T02 use slice 2’s disclosure protections.
+
+- [ ] B06 `[server]` **A3** Parse the optional pair in `backend-utilities.ts`’s `getNewTopicInfo`. Validate it separately from creation permission in `src/functions/topic.ts`. Attach it in `MongodbService.topicPOST`’s existing insert. Extend origin and manual-topic tests on disposable MongoDB for A3’s denial, omission and race cases. Verify one winning pair and no later writes.
+- [ ] B07 `[widget]` **A3** Route `currentWebpage` from `src/lib/webpage.ts` through `src/simple-comment.ts` and `DiscussionDisplay.svelte`’s `creatingStateHandler` to `apiClient.createNewTopic`. Verify the specific 404, 201 and 409 flows, redirect protection, explicit and automatic IDs and read-only repeat visits with routing and widget tests.
+- [ ] T02 `[boundary]` **A3** Exercise both client and handler with international origin-plus-path values of 2,047, 2,048 and 2,049 serialized bytes. Check exact eligible URLs, privacy exclusions, escaped separators and title limits. Above the limit verify no truncated link, no confirmation and successful commenting.
+
+## 4 · Recognize the intended page · behavior
+
+C01–C05 and T03–T05 use slices 2–3. Adapt #608 and #611’s components and tests to the approved resources. Run the browser checks with production builds on separate local HTTPS sites at desktop and mobile widths.
+
+- [ ] C01 `[detection]` **A1, A4–A5** Adapt `watchConnection` in `src/entry/connection.ts` to A5’s single-page baseline and detail check. Test 26 tied records, deletion on page one, concurrent arrivals, mismatched detail, blocked redirects, lost access and stale results in `Connect.test.ts`.
+- [ ] C02 `[home]` **A2, A5** Restore #611’s layout and accessible statuses in `ServiceHome.svelte` and `Connect.svelte`. Test copy fallback, manual checks, local troubleshooting without autofocus, stable layout, outage recovery and a single quiet watcher that pauses while hidden.
+- [ ] C03 `[greeting]` **A5–A6** Preserve the inaugural greeting in `Connect.svelte` in a distinct commit. Test both greetings. Manual, installation-test and API-only creations without reports must neither trigger success nor prevent the first celebration.
+- [ ] C04 `[refresh]` **A2, A5** Fetch configuration in `watchConnection` on opening and once per hidden-tab return. Reassess unchanged checked input in `WebpageAddress.svelte`’s `check`. Test editing during refresh, disabled disclosure, retry and late responses. Verify with T04.
+- [ ] C05 `[dismissal]` **A5** Offer **That’s a different webpage** beside the primary **Done** action in `Connect.svelte`. Keep dismissed permanent IDs in the current `ConnectionSession` in `connection.ts`. Resume immediately from the original baseline and boundary. Verify with T05 and test cleanup on exit or identity loss.
+- [ ] T03 `[installation]` **A2–A5** On a fresh installation, copy the actual HTML to a new international page. Visit signed out and verify rendering. Return to the inaugural greeting with the exact title and link without answering questions. Confirm **Done** ends the session. Check prepared and shared discussions still render without fresh confirmation.
+- [ ] T04 `[refresh]` **A2, A5** From amber, change allowed origins in the isolated fixture while hidden. Verify reassessment on return preserves input, focus and progress without declaring success. Repeat with a fresh connection while away and delayed configuration. Expect immediate green and no stale overwrite.
+- [ ] T05 `[recovery]` **A5** Show A, connect B while A remains visible, then dismiss A. Verify B appears without another visit. Dismiss B and observe one watcher continuing without either result repeating. Confirm no server writes or browser storage and an empty dismissal set on reopening.
+
+## 5 · Preserve Service Home and its listing · behavior
+
+H01–H02 follow slice 4 so the original UI work stays reviewable.
+
+- [ ] H01 `[home]` **A6** Replay #613’s `6f3911c` through `645af24` separately. Check the resulting range against #613 and rerun account, navigation and moderation tests including queue position restoration.
+- [ ] H02 `[listing]` **A4, A6** Adapt #614’s `getTopicPage` in `src/entry/topic-browser.ts` and `Discussions.svelte`. Verify one request per page, ordering, counts, zero or multiple links, safe navigation, mobile wrapping and public fallback in list and browser tests.
+
+## 6 · Verify the candidate and close out · mechanical
+
+D01–D02 and V01–V06 cover the complete change.
+
+- [ ] D01 `[contract]` **A1–A6** Reconcile `src/schema/simple-comment-openapi3.json`, `docs/API.md` and `src/tests/backend/api.test.ts`. Check examples, response shapes and client/server obligations. Verify draft routes are absent from built handlers, clients, specification and current guides.
+- [ ] D02 `[guidance]` **A2–A6** Update installation, configuration and discussion guides. Explain refresh, dismissal and how a discussion can work without a fresh confirmation. Check links and avoid promising historical lookup or existing-topic discovery.
+- [ ] V01 `[performance]` **A3, A6** Compare matched master, #614 and candidate builds against all [asset budgets](../../scripts/embed-asset-budgets.json). Record raw/gzip sizes, startup and request traces. Verify one initial widget script, no Home code and no extra visitor requests.
+- [ ] V02 `[database]` **A4–A6** Measure normal polls and detection on small and large indexed fixtures, including few saved pages behind many recent API-only discussions. Record bytes, latency, commands and documents examined. Check configuration stays outside the timer. Escalate material costs before adding infrastructure.
+- [ ] V03 `[engineering]` **A6** Compare the candidate with the draft stack. Run [target-relative CI](../norms/ci-parity.md) and obtain independent engineering review. Resolve findings and reverify affected behavior.
+- [ ] V04 `[review]` **A6** Open one replacement integration PR linking prior reviews and evidence. Verify its diff and checks against master. Keep existing PRs unchanged.
+- [ ] V05 `[acceptance]` **A6** Coordinate hosted security checks and staging with Rendall before shared changes. Record the tested tree, deployment, results and product decision under [release readiness](../norms/implementation.md#release-readiness-before-merging-into-master). Keep integration and release separately authorized.
+- [ ] V06 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+
+— Linnea, Technical Director
