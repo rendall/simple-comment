@@ -20,7 +20,7 @@ Post a link and approve it yourself. Automatic checks apply to everyone, includi
 - **On your website**, choose a discussion where a short test is welcome and [sign in as the owner](#on-your-website).
 - **If you haven’t connected your website yet**, [sign in to your comment service](INSTALLATION.md#try-your-comment-service) and choose **Test your installation** in Service Home. Follow steps 1, 3 and 5 here. Once your website is connected, repeat the whole exercise in a discussion there to see what your visitors see.
 
-**Even the installation test is a real discussion.** By default anyone can read published comments. Posting can trigger [email notifications](NOTIFICATIONS.md), even while a comment is held. Use only harmless text.
+**Even the installation test is a real discussion.** Anyone can read published comments. Posting can trigger [email notifications](NOTIFICATIONS.md), even while a comment is held. Use only harmless text.
 
 1. Enter `https://example.com` on its own and select **Add comment**. Look for **Awaiting moderation** and the **Reason** “This comment contains a link and requires review.”
 
@@ -327,7 +327,7 @@ Use an isolated installation, a separate database and a test page that signed-ou
 Open the same discussion in three separate browsers or browser profiles. Ordinary tabs can share a sign-in.
 
 - **Owner** — Sign in on the website and in Service Home.
-- **Author** — Use an ordinary account or, if allowed, choose **Guest** and keep that session open.
+- **Author** — Use a registered account or choose **Guest** and keep that session open.
 - **Reader** — Stay signed out.
 
 To check the editing window too, pause for more than two hours after the first three posts. Otherwise finish in one sitting.

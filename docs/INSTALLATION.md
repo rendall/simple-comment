@@ -2,17 +2,19 @@
 
 Add a comment section to your website and keep the comments and accounts in a database you control. You can set up the service in your browser. To put the discussion on a page, you’ll need permission to add HTML and scripts to that website.
 
+Anyone can read published comments without signing in. Visitors can join the conversation as guests or register an account.
+
 [Try the demo](https://simplecomment.org/) · [Deploy](#1-deploy) · [Configure](#2-configure) · [Database](#3-database) · [Connect](#4-connect)
 
 ## Before you begin
 
 You can create your accounts as you go. Have a password manager handy and decide which website should display comments. You can try the service on its own first.
 
-| Service | What you’ll use it for |
-| --- | --- |
-| [GitHub](https://github.com/) | Keep your own copy of Simple Comment, called a fork. |
-| [Netlify](https://app.netlify.com/) | Run your comment service at a permanent web address. |
-| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store discussions, comments and user accounts. |
+| Service                                        | What you’ll use it for                               |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| [GitHub](https://github.com/)                  | Keep your own copy of Simple Comment, called a fork. |
+| [Netlify](https://app.netlify.com/)            | Run your comment service at a permanent web address. |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | Store discussions, comments and user accounts.       |
 
 Simple Comment is free and open source. These services offer free plans with [Netlify usage allowances](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [Atlas limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/). You can start on those plans. If Atlas asks for payment, [check for a free cluster](MONGODB_ATLAS.md#only-paid-plans-or-a-payment-request) before continuing.
 
@@ -60,10 +62,12 @@ If the Assistant doesn’t appear, [check your first deployment](TROUBLESHOOTING
 
 ### Your websites
 
-| Field | What to enter |
-| --- | --- |
-| **Server site** | The permanent address of your new comment service. Check the suggested address or enter your own, such as `https://my-comments.netlify.app`. |
+| Field            | What to enter                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Server site**  | The permanent address of your new comment service. Check the suggested address or enter your own, such as `https://my-comments.netlify.app`.                         |
 | **Client sites** | Each website you control where you’ll display comments, such as `https://www.example.org`. Enter one address per row. Leave this blank to try the server site alone. |
+
+If you add comments to a members-only page, anyone can still read published comments through your comment service.
 
 Use the HTTPS address up to the end of the site name. For `https://www.example.org/news/article`, enter `https://www.example.org`. Include `www` if visitors see it. If visitors use both versions, add both. The server site is already allowed.
 
@@ -83,11 +87,11 @@ Keep the suggested **Database name** of `simple-comment-db`. You will use this n
 
 When you come back, leave **Help me complete my Atlas connection string** selected.
 
-| Field | What to enter |
-| --- | --- |
-| **Database name** | The exact database name you granted access to in Atlas, usually `simple-comment-db`. |
-| **Database username** | Your dedicated Atlas database user, usually `simple-comment-user`. |
-| **Database password** | The original password saved for that user. Paste it exactly, including any punctuation. |
+| Field                            | What to enter                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Database name**                | The exact database name you granted access to in Atlas, usually `simple-comment-db`.                |
+| **Database username**            | Your dedicated Atlas database user, usually `simple-comment-user`.                                  |
+| **Database password**            | The original password saved for that user. Paste it exactly, including any punctuation.             |
 | **Connection string from Atlas** | The address copied from **Connect → Drivers**. Leave placeholders such as `<db_password>` in place. |
 
 ![Guided Database step with the suggested names, separate password and Atlas address fields, and a complete-string alternative](images/installation/assistant-database.jpg)
@@ -125,11 +129,11 @@ If Netlify reports conflicting settings, check that you’re in the right projec
 
 For each of the following settings, expand it, select **Options → Edit**, check **Contains secret values**, then select **Save variable**.
 
-| Setting | What it protects |
-| --- | --- |
-| `DB_CONNECTION_STRING` | Access to your database |
-| `JWT_SECRET` | The key used to verify sign-ins |
-| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | Your owner password |
+| Setting                             | What it protects                |
+| ----------------------------------- | ------------------------------- |
+| `DB_CONNECTION_STRING`              | Access to your database         |
+| `JWT_SECRET`                        | The key used to verify sign-ins |
+| `SIMPLE_COMMENT_MODERATOR_PASSWORD` | Your owner password             |
 
 Check for closed padlocks on those three settings. Once protected, Netlify hides the full saved production values. Keep your own private copies. [How Netlify handles secrets](https://docs.netlify.com/build/environment-variables/secrets-controller/#configure-environment-variable-secrets)
 
@@ -151,7 +155,7 @@ On **Service home**, choose **Test your installation**.
 
 ![Service home showing Test your installation and Connect your website](images/installation/service-home.jpg)
 
-1. Post a short message such as “Hello, world!” This is a real discussion. By default anyone can read it, and posts may trigger notifications. Keep private information out of it.
+1. Post a short message such as “Hello, world!” This is a real discussion. Anyone can read published comments. Posts may trigger notifications. Keep private information out of it.
 2. Reload the page. Look for your comment under **Simple Comment Moderator**, the default display name for the owner. If it’s still there, your service can save and retrieve comments.
 
 ![The owner’s Hello, world! comment still visible after reloading the test discussion](images/installation/service-test.jpg)
@@ -211,19 +215,19 @@ Before launching a public discussion, check that visitors can reach the comment 
 
 1. Publish your website page and open it in a browser where you’re signed out of Netlify.
 2. Look for the comment section on the page. The new page has its own discussion, so you won’t see the owner’s test comment here.
-3. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
+3. Post a comment as a guest or with a registered account. Reload the page and check that your comment is still there.
 
 ![An example visitor’s saved comment under My first article on a separate website](images/installation/website-discussion.jpg)
 
 Check the browsers your visitors use, especially for unrelated sites. If the test discussion works but your page doesn’t, [check the website integration](TROUBLESHOOTING.md#the-service-works-but-your-website-does-not).
 
-## You're ready!
+## You're ready
 
 You can reuse the same snippet on other pages to give each one its own discussion. Bookmark your service address for managing discussions and reviewing comments.
 
 ## Make Simple Comment your own
 
-- [Moderation](MODERATION.md) and [participation policy](POLICY.md) — manage comments and decide who can post.
+- Find out [who can read and comment](POLICY.md). Learn how to [moderate discussions](MODERATION.md).
 - [Styling](STYLING.md) and [email notifications](NOTIFICATIONS.md) — tailor the experience to your website.
 - [Installation security](INSTALLATION_SECURITY.md) and [maintenance](MAINTENANCE.md) — protect accounts, back up your data and update the service.
 - [Configuration](CONFIGURATION.md), [local installation](INSTALLATION_LOCAL.md) and [development](DEVELOPMENT.md) — change settings or work on your own computer.

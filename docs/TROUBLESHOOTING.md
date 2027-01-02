@@ -2,15 +2,15 @@
 
 Start with the last step that worked. Keep the Assistant tab open until you have a private copy of your settings. Check that you are using your own GitHub fork, Netlify project and database.
 
-| What you see | Where to start |
-| --- | --- |
-| Your fork in GitHub | [Publish the Assistant](INSTALLATION.md#deploy-on-netlify) |
-| The Assistant’s owner form | [Configure the owner and websites](INSTALLATION.md#2-configure) |
-| Atlas wants payment or offers only paid choices | [Find your existing Free cluster](MONGODB_ATLAS.md#only-paid-plans-or-a-payment-request) |
-| A cluster, but no database | [Grant access to the database name](MONGODB_ATLAS.md#create-a-database-user). The configured deployment prepares it. |
-| A failed deploy or the Assistant still appears | [Check the deploy log and settings](#netlify-deployment-fails) |
-| A working sign-in page | [Post a test comment and reload](INSTALLATION.md#try-your-comment-service) |
-| Saved test comments, but no comments on your own page | [Check the website integration](#the-service-works-but-your-website-does-not) |
+| What you see                                          | Where to start                                                                                                       |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Your fork in GitHub                                   | [Publish the Assistant](INSTALLATION.md#deploy-on-netlify)                                                           |
+| The Assistant’s owner form                            | [Configure the owner and websites](INSTALLATION.md#2-configure)                                                      |
+| Atlas wants payment or offers only paid choices       | [Find your existing Free cluster](MONGODB_ATLAS.md#only-paid-plans-or-a-payment-request)                             |
+| A cluster, but no database                            | [Grant access to the database name](MONGODB_ATLAS.md#create-a-database-user). The configured deployment prepares it. |
+| A failed deploy or the Assistant still appears        | [Check the deploy log and settings](#netlify-deployment-fails)                                                       |
+| A working sign-in page                                | [Post a test comment and reload](INSTALLATION.md#try-your-comment-service)                                           |
+| Saved test comments, but no comments on your own page | [Check the website integration](#the-service-works-but-your-website-does-not)                                        |
 
 For a working service, keep a [recoverable backup](MAINTENANCE.md#back-up-your-data) before changing any data or indexes. For a development installation, see [local troubleshooting](#running-on-your-own-computer).
 
@@ -65,12 +65,12 @@ In the Network tab, compare the verification request’s scheme, host, port and 
 **Network failure in automatic mode.** Check connectivity and the exact route, including the trailing slash. A generic browser error alone cannot identify a redirect. Check the host logs for a 3xx response. Serve the route directly or rewrite it internally, including nested moderation paths. The browser will refuse even same-origin API redirects in this mode. Changing `ALLOW_ORIGIN` cannot reroute traffic.
 
 - **CORS error:** verify that the exact origin of your website (scheme, hostname and port) matches an entry in `ALLOW_ORIGIN`, and that your widget uses the intended API address. Check the settings for [your chosen arrangement](INSTALLATION.md#add-comments-to-your-website). Redeploy and use the matching widget files.
-- **HTTP 403 on a write while signed in:** the API may have rejected the requesting origin or the user's permission. Verify the origin and cookie-write settings and read the response before changing participation policies. CORS permission and authorization to write are different checks. A literal `*` and page patterns do not grant cookie-authenticated write access.
-- **A new page cannot start a discussion.** Check `canFirstVisitCreateTopic` and the origin of the request. If `TOPIC_CREATION_ALLOWED_PAGES` is set, inspect the browser’s actual `Referer`. An empty list denies creation and an origin alone cannot match a path. Avoid broadening session trust to solve a page restriction. See [Allowed origins and new discussions](CONFIGURATION.md#allowed-origins-and-new-discussions).
+- **HTTP 403 on a write while signed in:** Read the response and check the request origin, the session cookie and the permissions of the signed-in account. CORS permission and authorization to write are different checks. A literal `*` and page patterns do not grant cookie-authenticated write access.
+- **A new page cannot start a discussion.** Check that the request comes from the service itself or a website listed in `ALLOW_ORIGIN`. If `TOPIC_CREATION_ALLOWED_PAGES` is set, inspect the browser’s actual `Referer`. An empty list denies creation and an origin alone cannot match a path. Avoid broadening session trust to solve a page restriction. See [Allowed origins and new discussions](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 ### Signing in does not work or does not persist
 
-If the API returns `403` with `Session cookie changes require a trusted origin`, check the API URL and the exact origin of the page starting sign-in or logout. A cross-origin embed needs an exact or bounded match in `ALLOW_ORIGIN`. A `403` that says guest accounts are forbidden points to the site policy for new guests. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions) · [Participation policy](POLICY.md)
+If the API returns `403` with `Session cookie changes require a trusted origin`, check the API URL and the exact origin of the page starting sign-in or logout. A cross-origin embed needs an exact or bounded match in `ALLOW_ORIGIN`. If a `403` says guest accounts are forbidden, the service rejected the new guest account. Check that the widget is using the intended API. [Origin configuration](CONFIGURATION.md#allowed-origins-and-new-discussions) · [Guest sign-in responses](API.md#gauth)
 
 If guest sign-in returns `405` after an upgrade, check the request method in the Network tab. An older widget can still send `GET /gauth`. Publish the widget files that match the updated API, which expects `POST /gauth`. [Upgrade guide](MAINTENANCE.md#update-your-installation)
 

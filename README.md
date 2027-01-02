@@ -30,7 +30,7 @@ Simple Comment is:
 
 - **Under your control.** Your installation stores comments and accounts in a MongoDB database you control. You decide how to host and operate your comment service.
 - **Easy to install and run.** Set up Simple Comment in your web browser. The recommended deployment uses serverless functions and a hosted database, so there is no traditional application server to maintain.
-- **Adaptable.** Choose who can participate and how discussions are moderated, customize the appearance of your comment section, or build your own client against the documented API.
+- **Adaptable.** Set up a list of words and phrases that trigger moderation, customize the appearance of your comment section, or build your own client against the documented API.
 - **Built to grow.** Scale your hosting and database resources to meet the needs of your audience, whether you are establishing a new community or serving an existing one. Simple Comment can support a personal project or form part of a commercial service, without requiring you to adopt a different commenting platform simply because your audience grows.
 - **Free as in freedom.** You can inspect, modify, run and share the software under its open-source license, including for commercial purposes.
 - **Free as in beer.** Simple Comment costs nothing to use. Start with the recommended providers' free plans if they meet your needs, and pay for additional hosting and database resources as needed.
@@ -97,7 +97,7 @@ Your Simple Comment installation serves both your readers and you as the website
 
 Readers participate through a lightweight comment widget embedded in your website (the client site). The widget communicates with your Simple Comment service (the server site), which handles discussions, accounts and moderation.
 
-Sign in to your server site as the owner or an administrator to test your installation, copy the embed for your website or get help. The test discussion follows the usual comment rules and is publicly readable by default.
+Sign in to your server site as the owner or an administrator to test your installation, copy the embed for your website or get help. Anyone can read published comments in the test discussion.
 
 Your database stores comments and accounts. An optional email provider sends notifications.
 
@@ -139,13 +139,13 @@ The frontend uses Svelte, TypeScript and CSS. The backend runs on Node.js and Ne
 
 ### Customize and moderate
 
-| I want to…                           | Guide                                               |
-| ------------------------------------ | --------------------------------------------------- |
-| Manage what is published             | [Moderation](docs/MODERATION.md)                    |
-| Decide who can read and participate  | [Participation and access policies](docs/POLICY.md) |
-| Change how the comment section looks | [Styling](docs/STYLING.md)                          |
-| Receive email alerts about comments  | [Email notifications](docs/NOTIFICATIONS.md)        |
-| Learn the supported Markdown syntax  | [Comment formatting](docs/FORMATTING.md)            |
+| I want to…                           | Guide                                        |
+| ------------------------------------ | -------------------------------------------- |
+| Manage what is published             | [Moderation](docs/MODERATION.md)             |
+| Understand who can read and comment  | [Readers and commenters](docs/POLICY.md)     |
+| Change how the comment section looks | [Styling](docs/STYLING.md)                   |
+| Receive email alerts about comments  | [Email notifications](docs/NOTIFICATIONS.md) |
+| Learn the supported Markdown syntax  | [Comment formatting](docs/FORMATTING.md)     |
 
 ### Develop and contribute
 
@@ -193,33 +193,32 @@ Simple Comment is one of many approaches to website commenting. Our [alternative
 
 For a closer look at what Simple Comment offers, here is the complete feature catalogue.
 
-|                                               | Feature                             | What it offers                                                                                          |
-| :-------------------------------------------: | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-|        ![](docs/images/icons/plug.svg)        | Flexible integration                | Connect authorized websites using a stylesheet link, discussion placeholder and JavaScript module.      |
-|  ![](docs/images/icons/messages-square.svg)   | Threaded discussions                | Nested replies, comment editing and deletion.                                                           |
-|       ![](docs/images/icons/shield.svg)       | Privacy-conscious design            | Independent installations store comments and accounts in a database controlled by the operator.         |
-|       ![](docs/images/icons/house.svg)        | Self-hosted                         | Run your own independent installation with your own hosting and database accounts.                      |
-|      ![](docs/images/icons/database.svg)      | Data ownership                      | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
-|  ![](docs/images/icons/cloud-lightning.svg)   | Serverless architecture             | No traditional application server to maintain.                                                          |
-|       ![](docs/images/icons/wallet.svg)       | Flexible hosting costs              | Start with free plans or choose paid hosting and database resources to accommodate a larger audience.   |
-|  ![](docs/images/icons/cloud-lightning.svg)   | Scalable architecture               | Scale hosting and database capacity to suit your audience without changing commenting platforms.        |
-|      ![](docs/images/icons/code-xml.svg)      | Open source (AGPLv3)                | Inspect, modify and freely use the software.                                                            |
-|     ![](docs/images/icons/lock-open.svg)      | Data portability                    | Export and restore your data independently of Simple Comment; adapt the open-source software as needed. |
-| ![](docs/images/icons/sliders-horizontal.svg) | Configurable participation policies | Decide who can read, register and participate.                                                          |
-|    ![](docs/images/icons/shield-check.svg)    | Human moderation                    | Manually review, hide, approve and remove comments directly in discussions.                             |
-|        ![](docs/images/icons/link.svg)        | Link moderation                     | Hold comments containing links for review, including your own.                                          |
-|       ![](docs/images/icons/funnel.svg)       | Custom moderation filters           | Check everyone’s comments against your private list of words or phrases and hold matches.               |
-|     ![](docs/images/icons/user-round.svg)     | Guest participation                 | Optionally let readers comment without registering.                                                     |
-|       ![](docs/images/icons/users.svg)        | Registered accounts                 | Give regular contributors a persistent identity and control over their own comments.                    |
-|      ![](docs/images/icons/contact.svg)       | User account management             | Let users manage their profiles and, subject to policy, delete their own accounts.                      |
-|      ![](docs/images/icons/feather.svg)       | Lightweight frontend                | Minimize the overhead imposed on your host website.                                                     |
-|     ![](docs/images/icons/file-json.svg)      | OpenAPI 3 specification             | Use the documented HTTP API to develop alternative clients and compatible implementations.              |
-|      ![](docs/images/icons/palette.svg)       | Customizable software               | Adapt the appearance, functionality and behavior to suit your website.                                  |
-|      ![](docs/images/icons/pilcrow.svg)       | Markdown formatting                 | Format comments with emphasis, lists, quotations, inline code, visible links and Unicode emoji.         |
-|        ![](docs/images/icons/mail.svg)        | Email notifications                 | Optionally receive notifications about new comments and edits through Resend or SendGrid.               |
-|     ![](docs/images/icons/smartphone.svg)     | Responsive layout                   | Accommodate mobile and desktop readers.                                                                 |
-|        ![](docs/images/icons/plug.svg)        | Installation Assistant              | Browser-based guidance for preparing your installation settings and embed elements.                     |
-|       ![](docs/images/icons/shield.svg)       | Cross-site sessions                 | Opt-in partitioned sessions for unrelated websites, subject to browser support.                         |
+|                                                          | Feature                   | What it offers                                                                                          |
+| :------------------------------------------------------: | ------------------------- | ------------------------------------------------------------------------------------------------------- |
+|      <img src="docs/images/icons/plug.svg" alt="">       | Flexible integration      | Connect authorized websites using a stylesheet link, discussion placeholder and JavaScript module.      |
+| <img src="docs/images/icons/messages-square.svg" alt=""> | Threaded discussions      | Nested replies, comment editing and deletion.                                                           |
+|     <img src="docs/images/icons/shield.svg" alt="">      | Privacy-conscious design  | Independent installations store comments and accounts in a database controlled by the operator.         |
+|      <img src="docs/images/icons/house.svg" alt="">      | Self-hosted               | Run your own independent installation with your own hosting and database accounts.                      |
+|    <img src="docs/images/icons/database.svg" alt="">     | Data ownership            | Direct access to your user and comment data, with the freedom to query, export, back up and migrate it. |
+| <img src="docs/images/icons/cloud-lightning.svg" alt=""> | Serverless architecture   | No traditional application server to maintain.                                                          |
+|     <img src="docs/images/icons/wallet.svg" alt="">      | Flexible hosting costs    | Start with free plans or choose paid hosting and database resources to accommodate a larger audience.   |
+| <img src="docs/images/icons/cloud-lightning.svg" alt=""> | Scalable architecture     | Scale hosting and database capacity to suit your audience without changing commenting platforms.        |
+|    <img src="docs/images/icons/code-xml.svg" alt="">     | Open source (AGPLv3)      | Inspect, modify and freely use the software.                                                            |
+|    <img src="docs/images/icons/lock-open.svg" alt="">    | Data portability          | Export and restore your data independently of Simple Comment; adapt the open-source software as needed. |
+|  <img src="docs/images/icons/shield-check.svg" alt="">   | Human moderation          | Manually review, hide, approve and remove comments directly in discussions.                             |
+|      <img src="docs/images/icons/link.svg" alt="">       | Link moderation           | Hold comments containing links for review, including your own.                                          |
+|     <img src="docs/images/icons/funnel.svg" alt="">      | Custom moderation filters | Check everyone’s comments against your private list of words or phrases and hold matches.               |
+|   <img src="docs/images/icons/user-round.svg" alt="">    | Guest participation       | Readers can comment as guests without registering.                                                      |
+|      <img src="docs/images/icons/users.svg" alt="">      | Registered accounts       | Readers can register to keep the same identity and manage their comments across devices.                |
+|     <img src="docs/images/icons/contact.svg" alt="">     | User account management   | Users can manage their profiles. Readers with registered accounts can delete them through the API.      |
+|     <img src="docs/images/icons/feather.svg" alt="">     | Lightweight frontend      | Minimize the overhead imposed on your host website.                                                     |
+|    <img src="docs/images/icons/file-json.svg" alt="">    | OpenAPI 3 specification   | Use the documented HTTP API to develop alternative clients and compatible implementations.              |
+|     <img src="docs/images/icons/palette.svg" alt="">     | Customizable software     | Adapt the appearance, functionality and behavior to suit your website.                                  |
+|     <img src="docs/images/icons/pilcrow.svg" alt="">     | Markdown formatting       | Format comments with emphasis, lists, quotations, inline code, visible links and Unicode emoji.         |
+|      <img src="docs/images/icons/mail.svg" alt="">       | Email notifications       | Optionally receive notifications about new comments and edits through Resend or SendGrid.               |
+|   <img src="docs/images/icons/smartphone.svg" alt="">    | Responsive layout         | Accommodate mobile and desktop readers.                                                                 |
+|      <img src="docs/images/icons/plug.svg" alt="">       | Installation Assistant    | Browser-based guidance for preparing your installation settings and embed elements.                     |
+|     <img src="docs/images/icons/shield.svg" alt="">      | Cross-site sessions       | Opt-in partitioned sessions for unrelated websites, subject to browser support.                         |
 
 ## License
 

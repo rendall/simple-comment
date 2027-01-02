@@ -34,7 +34,7 @@ Choose a name made of lowercase ASCII letters, digits and hyphens, or a path sta
 
 An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary` for sorting, pagination and search by title or public `discussionId`. Both lists include both IDs. Only the summary view includes `commentCount`, the total number of published comments and replies at every depth.
 
-Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. Sending either identifier in the body returns 400.
+Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. Service Home shows **Locked** next to discussions with `isLocked` set to `true`. Sending either identifier in the body returns 400.
 
 ### Create a discussion
 
@@ -50,11 +50,11 @@ Use `POST /topic?manual=true` with a nonblank title to prepare an unlocked discu
 
 Administrators and the owner may also create directly through `POST /topic`. The first-visit form defaults to an empty title and an unlocked discussion. When `canFirstVisitCreateTopic` is disabled, anonymous callers receive 401 and authenticated non-administrators receive 403.
 
-With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit discussion identifier nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [policy](POLICY.md) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
+With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit discussion identifier nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [first visits](POLICY.md#first-visits) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
 
 ## `/user`
 
-Use `POST /user` to register a regular account. Anonymous registration follows the site policy. Use [`POST /gauth`](#gauth) to create a guest account. Profile reads expose private fields only to an active account with the applicable access.
+Use `POST /user` to register a regular account. Visitors can register without signing in first. Use [`POST /gauth`](#gauth) to create a guest account. Profile reads expose private fields only to an active account with the applicable access.
 
 A display name that matches the site's private moderation terms returns `400` with the plain-text message `Please choose another display name.` This applies to signup and to a rename submitted through `PUT /user/{userId}`. A rejected rename preserves the existing profile. [Private moderation terms](MODERATION.md#configure-the-private-terms-list)
 
@@ -96,4 +96,4 @@ Verifies a JWT supplied in the active session cookie or as an HTTP Bearer token.
 - `403` means the Bearer token has expired.
 - `500` means a service error such as a failed account lookup.
 
-After deletion, protected requests return `401` for the former session. Public operations continue according to the site's anonymous participation policy.
+After deletion, protected requests return `401` for the former session. Anyone can still read published comments without signing in.

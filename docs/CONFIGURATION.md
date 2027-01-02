@@ -124,12 +124,12 @@ If the signing key is exposed or you need to invalidate tokens signed with it, r
 
 ### Website and API
 
-| Variable                 | Value and example                                                                                                                                                            | Availability                 | Sensitivity   |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
-| `ALLOW_ORIGIN` | Required. Exact origins and optional bounded hostname wildcards. | Functions | Configuration |
-| `TOPIC_CREATION_ALLOWED_PAGES` | Optional. Additional page limits for automatic discussion creation. | Functions | Configuration |
-| `PARTITIONED_COOKIES`    | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`.                                                         | Functions                    | Configuration |
-| `SIMPLE_COMMENT_API_URL` | Required [API address](#choose-an-api-address) for the widget and Service Home. Omit the trailing slash. | Builds; local frontend build | Public        |
+| Variable                       | Value and example                                                                                                    | Availability                 | Sensitivity   |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
+| `ALLOW_ORIGIN`                 | Required. Exact origins and optional bounded hostname wildcards.                                                     | Functions                    | Configuration |
+| `TOPIC_CREATION_ALLOWED_PAGES` | Optional. Additional page limits for automatic discussion creation.                                                  | Functions                    | Configuration |
+| `PARTITIONED_COOKIES`          | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`. | Functions                    | Configuration |
+| `SIMPLE_COMMENT_API_URL`       | Required [API address](#choose-an-api-address) for the widget and Service Home. Omit the trailing slash.             | Builds; local frontend build | Public        |
 
 The **server site** runs your comment service. A **client site** displays its discussions. One website can fulfill both roles.
 
@@ -137,11 +137,11 @@ The **server site** runs your comment service. A **client site** displays its di
 
 The Installation Assistant supplies `SIMPLE_COMMENT_API_URL=*/.netlify/functions` for new Netlify installations. Set the address before building. Without it, Service Home and the widget cannot contact the API. If you use a proxy or a separate API host, change that line before importing your settings.
 
-| Value | Where requests go |
-| --- | --- |
-| `*/.netlify/functions` | Each deployment serves its own API. The widget uses the final origin of its entry module. Service Home independently uses its page origin. |
-| `/.netlify/functions` | The site displaying the page serves or proxies the API. A script loaded from another site still calls the page’s site. |
-| `https://comments.example.com/.netlify/functions` | Both applications call this exact API base, even if a CDN or mirror serves the script. |
+| Value                                             | Where requests go                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `*/.netlify/functions`                            | Each deployment serves its own API. The widget uses the final origin of its entry module. Service Home independently uses its page origin. |
+| `/.netlify/functions`                             | The site displaying the page serves or proxies the API. A script loaded from another site still calls the page’s site.                     |
+| `https://comments.example.com/.netlify/functions` | Both applications call this exact API base, even if a CDN or mirror serves the script.                                                     |
 
 **Existing installations** keep their API address on upgrade. To switch to automatic routing, save the current value of `SIMPLE_COMMENT_API_URL`, [change only that setting](#add-or-change-individual-settings) to `*/.netlify/functions` and [redeploy](#apply-your-changes). To roll back, restore the previous value and any asset links you changed, then redeploy and check the destination again.
 
@@ -179,7 +179,7 @@ Once your configured service is published, follow [Add comments to your website]
 
 #### Allowed origins and new discussions
 
-**Start with your websites.** For a blog at `https://blog.example.org`, this single setting lets visitors start discussions on nested articles under the default [participation policy](POLICY.md).
+**Start with your websites.** For a blog at `https://blog.example.org`, this setting lets the widget start discussions on the blog’s pages, including nested articles.
 
 ```dotenv
 ALLOW_ORIGIN=https://blog.example.org
@@ -198,7 +198,7 @@ ALLOW_ORIGIN=https://blog.example.org,https://*.preview.example.org
 - The wildcard covers one nonempty label such as `pr-42`. It excludes the parent, deeper hosts, other schemes and other ports. Labels are 1–63 ASCII letters, digits or internal hyphens, with at most 253 hostname characters.
 - A prefix rule such as `https://*--review.preview.example.org` requires a valid nonempty label prefix followed by `--review` within the same label. No other wildcard positions are supported.
 - Wildcards require a registrable domain under a known public suffix. Public suffixes themselves, unknown suffixes and known private hosting namespaces are excluded. Use exact reviewed Netlify URLs. A name ending in `--your-site.netlify.app` alone does not establish ownership. Review delegated subdomains and remove stale grants.
-- A literal `*` permits public, noncredentialed CORS only. It never authorizes session changes, cookie writes or first visits. In mixed lists an explicit match now takes priority over `*` regardless of order. Avoid mixing them unless public access is intentional. Browser cookie rules still apply. See [Partitioned sessions](#partitioned-sessions).
+- A literal `*` permits public, noncredentialed CORS only. It never authorizes session changes, cookie writes or first visits. In mixed lists an explicit match now takes priority over `*` regardless of order. Avoid mixing them unless you want other websites to read public responses from the browser. Browser cookie rules still apply. See [Partitioned sessions](#partitioned-sessions).
 
 **Optionally limit automatic creation.** Omit `TOPIC_CREATION_ALLOWED_PAGES` to allow first visits throughout authorized sites. To limit creation to articles and news on the blog, add this setting.
 
@@ -208,7 +208,7 @@ TOPIC_CREATION_ALLOWED_PAGES=blog.example.org/articles/**,blog.example.org/news/
 
 A referring URL can contain commas in its path or query, as in `https://blog.example.org/articles/one,two?tags=a,b`. In `TOPIC_CREATION_ALLOWED_PAGES`, every comma separates patterns, so a pattern cannot unambiguously specify a literal comma. A broader pattern such as `blog.example.org/articles/**` covers this URL if you intend to allow the whole section. Query parameters are ignored during page matching. `ALLOW_ORIGIN` remains a comma-separated list of origins.
 
-The list applies across all sites, including the server itself. Other sites and pages retain ordinary access to existing discussions. This setting grants no session or site permissions. A defined empty, whitespace-only or malformed list blocks automatic creation. To reserve creation for administrators, set `canFirstVisitCreateTopic` to `false` in [the policy](POLICY.md).
+The list controls where discussions start automatically. It does not change who can read published comments or grant permission to sign in. It applies across all sites, including the server itself. A defined empty, whitespace-only or malformed list blocks automatic creation. Owners and administrators can still [prepare discussions in Service Home](create-discussion.md).
 
 Page rules match the browser’s `Referer` after the trust check. Matching ignores the scheme, `www.`, query and directory index. For example, `www.example.org/blog/index.html` and `example.org/blog` normalize alike. A missing referrer fails a configured restriction. An origin alone can satisfy a host-only rule, never a path rule, even `/**`. Browsers often omit paths across origins. Test with your [referrer policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy). Referrers cannot prove identity or establish that a topic ID belongs to a page.
 
