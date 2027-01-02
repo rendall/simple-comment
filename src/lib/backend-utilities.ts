@@ -611,12 +611,15 @@ export const effectiveAllowedOrigins = (event: ProvenanceRequest) => {
   const own = httpOrigin(event.rawUrl)
   // A probe can itself be a private suffix. Also try a one-character
   // prefix for patterns that would otherwise exceed the DNS label limit.
-  const entries = getAllowedOrigins().filter(
-    entry =>
-      matchesTrustedOrigin(entry.replace("*", "example"), [entry]) ||
-      (entry.includes("*") &&
-        matchesTrustedOrigin(entry.replace("*", "x"), [entry]))
-  )
+  const entries = getAllowedOrigins().filter(entry => {
+    const parts = entry.split("*")
+    if (parts.length === 1) return !!parseOrigin(entry)
+    if (parts.length !== 2) return false
+    return (
+      matchesTrustedOrigin(parts.join("example"), [entry]) ||
+      matchesTrustedOrigin(parts.join("x"), [entry])
+    )
+  })
   return Array.from(new Set(own ? [own, ...entries] : entries))
 }
 

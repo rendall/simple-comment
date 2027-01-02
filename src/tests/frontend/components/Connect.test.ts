@@ -118,7 +118,7 @@ test("celebrates the first connected root even with manual, test or API-only dis
   )
   expect(result).toHaveTextContent(page.title)
   expect(
-    screen.getByRole("link", { name: /site.example.com/ })
+    screen.getByRole("link", { name: /site\.example\.com/ })
   ).toHaveAttribute("href", page.url)
   expect(result).toHaveTextContent(
     "You now have a comment section of your own."
@@ -466,7 +466,7 @@ test.each(["typing", "invalid", "amber", "allowed", "checking"])(
     ).toBeVisible()
     expect(screen.getByText(page.title)).toBeVisible()
     expect(
-      screen.getByRole("link", { name: /site.example.com/ })
+      screen.getByRole("link", { name: /site\.example\.com/ })
     ).toHaveAttribute("href", page.url)
     expect(screen.queryByText(/Almost there/)).toBeNull()
     expect(screen.queryByText(/Waiting to hear/)).toBeNull()

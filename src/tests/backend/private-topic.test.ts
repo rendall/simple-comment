@@ -13,6 +13,7 @@ const owner = getBackendEnv().moderatorId
 const site = "https://blog.example.org:8443"
 const api = "https://service.example.org"
 const pattern = "https://*.example.com"
+const longPattern = "https://*--" + "a".repeat(60) + ".example.org"
 const secret = "unrelated-setting"
 const saved = { url: site + encodeURI("/春/🌷/"), title: "Kevät · 春 🌷" }
 const commands: string[] = []
@@ -29,6 +30,9 @@ const load = (partitioned = false, disclosure?: string) => {
       api,
       "*",
       pattern,
+      longPattern,
+      "https://*.*.example.com",
+      "https://**.example.org",
       "https://*.netlify.app",
       "invalid",
     ].join(","),
@@ -194,7 +198,7 @@ test("configuration only discloses effective origins, and can be disabled indepe
       expect(response.statusCode).toBe(allowed ? 200 : 403)
       expect(JSON.parse(response.body as string)).toEqual(
         allowed
-          ? { allowedOrigins: [api, site, pattern] }
+          ? { allowedOrigins: [api, site, pattern, longPattern] }
           : { code: "configuration_read_disabled" }
       )
     }
