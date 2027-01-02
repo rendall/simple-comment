@@ -65,13 +65,11 @@ beforeEach(async () => {
     },
     { id: guest, privilege: Privilege.Moderator },
   ])
-  await db
-    .collection("comments")
-    .insertOne({
-      ...topic,
-      dateCreated: posted,
-      webpages: [{ url: "https://private.example.org/", title: "Private" }],
-    })
+  await db.collection("comments").insertOne({
+    ...topic,
+    dateCreated: posted,
+    webpages: [{ url: "https://private.example.org/", title: "Private" }],
+  })
 })
 afterAll(async () => {
   await db.dropDatabase()
