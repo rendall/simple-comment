@@ -12,6 +12,8 @@
 
   import ListChecked from "carbon-icons-svelte/lib/ListChecked.svelte"
   import Forum from "carbon-icons-svelte/lib/Forum.svelte"
+  import Connect from "./Connect.svelte"
+  import type { ConnectionSession } from "./connection"
   import Breadcrumbs from "./Breadcrumbs.svelte"
   import ReviewComments from "./ReviewComments.svelte"
   import Discussions from "./Discussions.svelte"
@@ -21,10 +23,7 @@
   import Help from "carbon-icons-svelte/lib/Help.svelte"
   import ArrowRight from "carbon-icons-svelte/lib/ArrowRight.svelte"
 
-  import {
-    normalizeOrigin,
-    trustedProjectSlug,
-  } from "../deployment-pages/installation-assistant/settings.js"
+  import { normalizeOrigin } from "../deployment-pages/installation-assistant/settings.js"
 
   const docs = "https://github.com/rendall/simple-comment/blob/master/docs"
   const configuration = docs + "/CONFIGURATION.md"
@@ -39,32 +38,19 @@
       automatic ? location.origin : api.slice(0, -suffix.length)
     )
     if (!server) return ""
-    const host = new URL(server).hostname.replace(/\.$/, "")
+    const host = new URL(server).hostname
     if (!host.includes(".") || /(^|\.)localhost\.?$|^127\./.test(host))
       return ""
-    if (host.endsWith(".netlify.app") && !trustedProjectSlug(host)) return ""
+    if (host.endsWith(".")) return ""
     return `<link rel="stylesheet" href="${server}/css/simple-comment-style.css">
 
 <div id="simple-comment"></div>
 
 <script type="module" src="${server}/js/simple-comment.js">\x3c/script>`
   }
-  const embed = embedFor(process.env.SIMPLE_COMMENT_API_URL)
-
-  let embedField: HTMLTextAreaElement
-  let copyStatus = ""
-  const copyEmbed = async () => {
-    const field = embedField
-    try {
-      await navigator.clipboard.writeText(embed)
-      if (field === embedField) copyStatus = "Embed HTML copied."
-    } catch {
-      if (field !== embedField) return
-      field.focus()
-      field.select()
-      copyStatus = "Use your browser’s Copy command to copy the selected HTML."
-    }
-  }
+  const api = process.env.SIMPLE_COMMENT_API_URL ?? ""
+  const embed = embedFor(api)
+  const separateApi = !!embed && !api.startsWith("*/") && new URL(api).origin !== location.origin
 
   const moderation = [
     { hash: "#review", title: "Review comments", icon: ListChecked, description: "Approve or publish comments, or read them in context." },
@@ -72,7 +58,7 @@
   ]
   const administration = [
     { hash: "#test", title: "Test your installation", icon: Chat, description: "Try a real comment and check that it saves." },
-    { hash: "#connect", title: "Connect your website", icon: Code, description: "Get the embed and check website settings." },
+    { hash: "#connect", title: "Connect your website", icon: Code, description: "Add comments to a webpage." },
     { hash: "#help", title: "Help and documentation", icon: Help, description: "Find guides for running your service." },
   ]
   const destination = (route: string) =>
@@ -81,7 +67,6 @@
   let hash = location.hash
   let panel: HTMLElement
   const navigate = async () => {
-    copyStatus = ""
     const previous = destination(hash)
     hash = location.hash
     await tick()
@@ -144,6 +129,12 @@
   $: requested = destination(hash)
   $: page = destinations.find(item => item === requested)
   $: workspace = page === moderation[0] || page === moderation[1]
+
+  // Keep the comparison and dismissals across a transient verification error. An
+  // expired session, another viewer or leaving Connect starts over.
+  let connection: ConnectionSession = {}
+  $: if (hash !== "#connect" || !expiresAt || $sessionState === "loggingOut" ||
+    $sessionState === "loggedOut" || (established && !owner)) connection = {}
 
   // A routine check keeps the verified viewer until expiry or a new result.
   const recheck = async () => {
@@ -212,6 +203,7 @@
 
   onMount(() => {
     let identity = ""
+    let connectionOwner = ""
     let timer: ReturnType<typeof setTimeout>
     const watchExpiry = () => {
       const remaining = expiresAt - Date.now()
@@ -226,10 +218,13 @@
     }
     const unsubscribe = currentUser.subscribe(user => {
       const next = user ? [user.id, user.privilege, user.isAdmin, user.isModerator].join(":") : ""
+      if (user && user.id !== connectionOwner) {
+        connection = {}
+        connectionOwner = user.id
+      }
       if (identity !== next) {
         viewerRevision++
         nameEdit = undefined
-        copyStatus = ""
         identity = next
         password = ""
       }
@@ -320,7 +315,7 @@
   <section class="panel" bind:this={panel}>
     {#if !(established && authorized && workspace)}
       {#if authorized && page}<Breadcrumbs />{/if}
-      <h1 tabindex="-1">{authorized && page ? page.title : "Your comment service"}</h1>
+      <h1 tabindex="-1">{authorized && page ? (page.hash === "#connect" ? "Connect a webpage" : page.title) : "Your comment service"}</h1>
     {/if}
     {#if $sessionState === "loggedOut" || loginError || signingIn}
       <p>Sign in as a moderator, administrator or owner.</p>
@@ -416,50 +411,19 @@
             </div>
           {:else if page.hash === "#connect"}
             {#if embed}
-              <p>
-                Add these three elements to each page where you want comments.
-              </p>
-              <ol>
-                <li>
-                  Put the stylesheet link in the page’s <code>&lt;head&gt;</code
-                  >.
-                </li>
-                <li>
-                  Place the <code>&lt;div&gt;</code> where you want comments to appear.
-                </li>
-                <li>Put the script after the <code>&lt;div&gt;</code>.</li>
-              </ol>
-              <textarea
-                bind:this={embedField}
-                aria-label="Embed HTML"
-                readonly
-                rows="7"
-                value={embed}
-              ></textarea>
-              <button type="button" class="action copy" on:click={copyEmbed}
-                >Copy embed HTML</button
-              >
-              <p role="status">{copyStatus}</p>
+              {#key viewerRevision}
+                {#if owner && separateApi}
+                  <p>For automatic confirmation, open Service Home at your comment service’s API host.</p>
+                {/if}
+                <Connect owner={owner && !separateApi} {embed} session={connection} onAccessLost={recheck} />
+              {/key}
             {:else}
               <p>
-                Open Connect on the permanent HTTPS service address to copy
-                an embed with automatic routing. For separate asset and API
-                hosts, use the public asset URLs in the embed and set
-                <code>SIMPLE_COMMENT_API_URL</code> to the full API address
-                before rebuilding.
+                Open Connect at your comment service’s HTTPS address.
+                If you host your assets and API separately, check the public asset URLs and configured API address.
               </p>
               <p><a href={configuration}>Check your API address</a></p>
             {/if}
-            <p>
-              Before posting, check the <a
-                href={configuration + "#allowed-origins-and-new-discussions"}
-                >allowed origins and page addresses</a
-              >
-              and
-              <a href={configuration + "#partitioned-sessions"}
-                >session settings</a
-              > for your website.
-            </p>
           {:else if page.hash === "#help"}
             <p>Find instructions for your Simple Comment service on GitHub.</p>
             <h2>Manage discussions</h2>
@@ -630,26 +594,6 @@
   }
   li {
     margin-block: 0.4rem;
-  }
-  textarea {
-    field-sizing: content;
-    min-height: 10rem;
-    max-height: 24rem;
-    box-sizing: border-box;
-    display: block;
-    width: 100%;
-    padding: 0.875rem;
-    color: #233d56;
-    background: #f5faff;
-    border: 1px solid #b2cde7;
-    border-radius: 0.5rem;
-    font:
-      0.9375rem/1.5 "SimpleComment input",
-      monospace;
-    resize: vertical;
-  }
-  .copy {
-    margin-top: 1rem;
   }
   .notice {
     padding: 0.875rem 1rem;
