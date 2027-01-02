@@ -393,3 +393,40 @@ test("filter before paging, break ties by permanent id and skip counts until sel
     true
   )
 })
+
+test("only filtered newest order overrides the collection's tie collation", async () => {
+  const local = client.db(db.databaseName + "-locale")
+  try {
+    const roots = await local.createCollection("comments", {
+      collation: { locale: "en", strength: 2 },
+    })
+    await roots.insertMany(
+      ["B", "a"].map(id => ({
+        id,
+        discussionId: "/" + id,
+        dateCreated: created,
+        webpages: [{ url: "https://site.test/" + id, title: id }],
+      }))
+    )
+    await local
+      .collection("users")
+      .insertOne({ id: getBackendEnv().moderatorId })
+    jest.spyOn(service, "getDb").mockResolvedValue(local)
+    for (const sort of ["newest", "oldest"]) {
+      expect((await page({ sort, fields: "id" })).items).toEqual([
+        { id: "a" },
+        { id: "B" },
+      ])
+    }
+    const result = await get(
+      { ...summary, hasWebpages: "true", fields: "id" },
+      getBackendEnv().moderatorId
+    )
+    expect(JSON.parse(result.body as string).items).toEqual([
+      { id: "B" },
+      { id: "a" },
+    ])
+  } finally {
+    await local.dropDatabase()
+  }
+})

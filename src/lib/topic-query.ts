@@ -156,8 +156,9 @@ export const topicPageCursor = (
                 _id: 1,
               },
       ...(hasWebpages && { readPreference: "primary" }),
-      collation:
-        sort === "title" ? { locale: "en", strength: 2 } : { locale: "simple" },
+      ...(sort === "title" && { collation: { locale: "en", strength: 2 } }),
+      ...(hasWebpages &&
+        sort === "newest" && { collation: { locale: "simple" } }),
       skip: (page - 1) * limit,
       limit: limit + 1,
     }
