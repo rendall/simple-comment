@@ -35,7 +35,7 @@ const session = () => {
   })
   cy.intercept("GET", api + "/user/" + reviewer.id, { body: reviewer })
 }
-describe("Review comments in Service Home", () => {
+describe("Moderate comments in Service Home", () => {
   it("uses the keyboard and returns from a selected nested comment on mobile", () => {
     cy.viewport(375, 812)
     session()
@@ -75,7 +75,9 @@ describe("Review comments in Service Home", () => {
     }).as("approve")
     cy.visit("/#review")
     cy.wait("@held")
-    cy.contains("label", "Show").find("select").should("have.value", "all")
+    cy.get("h1").should("have.text", "Moderate comments")
+    cy.contains("label", "Show").should("not.exist")
+    cy.contains("label", "Order").find("select").should("have.value", "oldest")
     cy.get("article").should("contain", "A moderated discussion")
     cy.document().then(doc =>
       expect(doc.documentElement.scrollWidth).to.be.at.most(375)
@@ -92,7 +94,7 @@ describe("Review comments in Service Home", () => {
       .should("have.css", "position", "sticky")
       .within(() => {
         cy.get("h1").should("have.text", "A moderated discussion")
-        cy.contains("a", "Back to Review comments").should("be.visible")
+        cy.contains("a", "Back to Moderate comments").should("be.visible")
         cy.contains("button", "Next review item").should("be.visible")
       })
     cy.go("back")

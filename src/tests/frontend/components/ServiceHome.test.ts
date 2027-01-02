@@ -79,8 +79,9 @@ test("verifies before opening the home, with no discussion requests", async () =
   expect(screen.queryByLabelText("Password")).toBeNull()
   await waitFor(() => expect(screen.getByText("@owner")).toBeVisible())
   expect(
-    screen.getByText("Find, create and moderate discussions.")
-  ).toBeVisible()
+    screen.getByRole("heading", { level: 1, name: "Service home" })
+  ).toBeInTheDocument()
+  expect(screen.queryByText("Your comment service")).toBeNull()
   expect(releaseRequest).toHaveBeenCalledTimes(1)
   expect(urls()).toEqual(["verify", "user/owner"])
 })
@@ -107,7 +108,23 @@ test.each([
       within(account).queryAllByRole("button", { name: "Edit display name" })
     ).toHaveLength(level === 3 ? 1 : 0)
     const nav = screen.getByRole("navigation", { name: "Service home" })
-    expect(within(nav).getAllByRole("link")).toHaveLength(count)
+    const names = [
+      "Moderate comments",
+      "View discussions",
+      "Help and documentation",
+      "Connect your website",
+      "Test your installation",
+    ].slice(0, count)
+    const links = within(nav).getAllByRole("link")
+    expect(links.map(link => link.textContent?.trim())).toEqual(names)
+    links.forEach((link, index) =>
+      expect(link).toHaveAccessibleName(names[index])
+    )
+    expect(
+      within(account)
+        .getAllByRole("strong")
+        .map(value => value.textContent)
+    ).toEqual(["@operator", role, "Alex Morgan"])
   }
 )
 
@@ -608,6 +625,18 @@ test.each([401, 500])(
   }
 )
 
+test("returning home focuses the visible destinations", async () => {
+  history.replaceState(null, "", "/#help")
+  respond(claim())
+  respond(profile())
+  render(ServiceHome)
+  await fireEvent.click(
+    await screen.findByRole("link", { name: "Service home" })
+  )
+  const nav = await screen.findByRole("navigation", { name: "Service home" })
+  await waitFor(() => expect(nav).toHaveFocus())
+})
+
 test.each(["#test", "#connect", "#help"])(
   "moderator can only enter review and browsing from %s",
   async hash => {
@@ -619,15 +648,11 @@ test.each(["#test", "#connect", "#help"])(
       "administrator or owner"
     )
     expect(
-      screen.getByRole("link", { name: "Review comments" })
+      screen.getByRole("link", { name: "Moderate comments" })
     ).toHaveAttribute("href", "#review")
     expect(
-      screen.queryByText("Find, create and moderate discussions.")
-    ).toBeNull()
-    expect(screen.getByRole("link", { name: "Discussions" })).toHaveAttribute(
-      "href",
-      "#discussions"
-    )
+      screen.getByRole("link", { name: "View discussions" })
+    ).toHaveAttribute("href", "#discussions")
     expect(
       screen.queryByRole("link", { name: "Test your installation" })
     ).toBeNull()
@@ -678,7 +703,7 @@ test("moderators enter the combined review queue and lose held text when demoted
   verification.resolve(Response.json(claim("mod")))
   await screen.findByRole("alert")
   expect(screen.queryByText("Private material for review")).toBeNull()
-  expect(screen.queryByRole("link", { name: "Review comments" })).toBeNull()
+  expect(screen.queryByRole("link", { name: "Moderate comments" })).toBeNull()
 })
 
 test("moderator browsing has no create entry and cleanup discards a late response", async () => {
@@ -795,7 +820,7 @@ test("keeps Moderate expanded after the same moderator returns to a discussion",
     "A discussion"
   )
   expect(
-    screen.getByRole("link", { name: "Back to Review comments" })
+    screen.getByRole("link", { name: "Back to Moderate comments" })
   ).toHaveAttribute("href", "#review")
   expect(screen.queryByRole("button", { name: "Next review item" })).toBeNull()
   trigger.focus()
@@ -901,7 +926,7 @@ test("returning after local expiry clears the viewer before verification complet
 
 test.each([
   ["#discussions", "Discussions"],
-  ["#review", "Review comments"],
+  ["#review", "Moderate comments"],
   ["#connect", "Connect a webpage"],
   ["#test", "Test your installation"],
 ])(
