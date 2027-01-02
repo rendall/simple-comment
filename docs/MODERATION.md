@@ -327,7 +327,7 @@ Use an isolated installation, a separate database and a test page that signed-ou
 Open the same discussion in three separate browsers or browser profiles. Ordinary tabs can share a sign-in.
 
 - **Owner** — Sign in on the website and in Service Home.
-- **Author** — Use an ordinary account or, if allowed, choose **Guest** and keep that session open.
+- **Author** — Use an ordinary account or choose **Guest** and keep that session open.
 - **Reader** — Stay signed out.
 
 To check the editing window too, pause for more than two hours after the first three posts. Otherwise finish in one sitting.

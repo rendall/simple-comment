@@ -24,4 +24,4 @@ Load the page and check that it opens the prepared discussion. Repeat the check 
 
 Service Home sends an intentional creation request to [the topic API](API.md#topic) with `manual=true`. The server verifies the active administrator or owner. Moderators can review discussions without receiving creation privileges.
 
-If [first-visit topic creation](POLICY.md#first-visits) is disabled, an administrator or owner can still prepare a discussion. Reading, registration and commenting follow their own policies. Preparing a discussion does not associate it with a webpage or change who can comment.
+If [first-visit topic creation](POLICY.md#first-visits) is disabled, an administrator or owner can still prepare a discussion. Published discussions stay public to readers as [who can read and comment](POLICY.md) describes. Preparing a discussion does not associate it with a webpage or change who can comment.

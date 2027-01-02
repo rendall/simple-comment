@@ -466,7 +466,7 @@
             <ul class="guides">
               <li><a href={docs + "/MODERATION.md"}>Review and moderate comments</a></li>
               <li><a href={docs + "/NOTIFICATIONS.md"}>Set up email notifications</a></li>
-              <li><a href={docs + "/POLICY.md"}>Choose who can read and comment</a></li>
+              <li><a href={docs + "/POLICY.md"}>Who can read and comment</a></li>
               <li><a href={docs + "/STYLING.md"}>Adapt the widget’s appearance</a></li>
               <li><a href={docs + "/FORMATTING.md"}>Format comments with Markdown</a></li>
             </ul>
