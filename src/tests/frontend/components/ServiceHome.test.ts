@@ -706,6 +706,78 @@ test("moderators enter the combined review queue and lose held text when demoted
   expect(screen.queryByRole("link", { name: "Moderate comments" })).toBeNull()
 })
 
+test("owner browsing requests one private page and clears saved links on sign-out", async () => {
+  history.replaceState(null, "", "/#discussions")
+  respond(claim())
+  respond(profile())
+  respond({
+    items: [
+      {
+        id: "root",
+        discussionId: "spring",
+        title: "Spring Festival",
+        isLocked: false,
+        dateCreated: new Date().toISOString(),
+        commentCount: 12,
+        webpages: [
+          { title: "Programme", url: "https://example.org/blog/spring/" },
+        ],
+      },
+    ],
+    hasMore: false,
+  })
+  respond("Signed out", 202)
+  render(ServiceHome)
+  expect(await screen.findByText("Programme")).toBeVisible()
+  expect(urls()).toEqual([
+    "verify",
+    "user/owner",
+    "topic?view=summary&sort=newest&page=1&limit=25&fields=id%2CdiscussionId%2Ctitle%2CisLocked%2CdateCreated%2CcommentCount%2Cwebpages",
+  ])
+  await fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
+  await screen.findByLabelText("Username")
+  expect(screen.queryByText("Programme")).toBeNull()
+  expect(screen.queryByText("example.org/blog/spring/")).toBeNull()
+})
+
+test("a malformed saved address never becomes a link", async () => {
+  history.replaceState(null, "", "/#discussions")
+  respond(claim())
+  respond(profile())
+  respond({
+    items: [
+      {
+        id: "root",
+        discussionId: "spring",
+        title: "Spring Festival",
+        isLocked: false,
+        dateCreated: new Date().toISOString(),
+        commentCount: 12,
+        webpages: [{ title: "Untrusted", url: "javascript:alert(1)" }],
+      },
+    ],
+    hasMore: false,
+  })
+  render(ServiceHome)
+  expect(await screen.findByRole("alert")).toBeVisible()
+  expect(screen.queryByText("Untrusted")).toBeNull()
+  expect(document.querySelector('a[href^="javascript:"]')).toBeNull()
+})
+
+test("a separate API origin keeps owner browsing on the ordinary summary view", async () => {
+  history.replaceState(null, "", "/#discussions")
+  vi.spyOn(apiBase, "getApiBase").mockReturnValue({
+    url: "https://other.example.org/.netlify/functions",
+    automatic: false,
+  })
+  respond(claim())
+  respond(profile())
+  respond({ items: [], hasMore: false })
+  render(ServiceHome)
+  expect(await screen.findByText("There are no discussions yet.")).toBeVisible()
+  expect(urls()[2]).toContain("topic?view=summary")
+})
+
 test("moderator browsing has no create entry and cleanup discards a late response", async () => {
   history.replaceState(null, "", "/#discussions")
   respond(claim("mod"))

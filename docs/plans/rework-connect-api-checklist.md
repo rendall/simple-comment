@@ -47,8 +47,8 @@ C01–C05 and T03–T05 use slices 2–3. Adapt #608 and #611’s components and
 
 H01–H02 follow slice 4 so the original UI work stays reviewable.
 
-- [ ] H01 `[home]` **A6** Replay #613’s `6f3911c` through `645af24` separately. Check the resulting range against #613 and rerun account, navigation and moderation tests including queue position restoration.
-- [ ] H02 `[listing]` **A4, A6** Adapt #614’s `getTopicPage` in `src/entry/topic-browser.ts` and `Discussions.svelte`. Verify one request per page, ordering, counts, zero or multiple links, safe navigation, mobile wrapping and public fallback in list and browser tests.
+- [x] H01 `[home]` **A6** Replay #613’s `6f3911c` through `645af24` separately. Check the resulting range against #613 and rerun account, navigation and moderation tests including queue position restoration.
+- [x] H02 `[listing]` **A4, A6** Adapt #614’s `getTopicPage` in `src/entry/topic-browser.ts` and `Discussions.svelte`. Verify one request per page, ordering, counts, zero or multiple links, safe navigation, mobile wrapping and public fallback in list and browser tests.
 
 ## 6 · Verify the candidate and close out · mechanical
 
@@ -72,5 +72,7 @@ D01–D02 and V01–V06 cover the complete change.
 - **C01 C02 C04 C05** Connect and Service Home components passed 90 checks before the greeting commit. Covered races on return and dismissal, authorization loss, hidden tabs, manual checks and unchanged focus. Integrated browser verification remains in T03–T05.
 - **C03** The Connect and Service Home component suites passed 93 checks including the inaugural greeting and subsequent detections.
 - **T03 T04 T05** Chrome 151 at 1400×1000 and 390×844, local HTTPS with production assets and disposable MongoDB. Copied actual HTML, saw GET 404 → POST 201 → GET 200 for a signed-out visitor at /春/🌷/, exact title and URL, then Done. Repeat, shared and prepared pages produced no association. Tested two browser contexts with simulated visibility events because the headless shell keeps tabs visible. A changed origin preserved focus and input. Detection preceded a delayed configuration response with no overwrite. Dismissing A found B without revisiting. After dismissing B neither repeated. No extra storage or writes. The example and status stayed in position. Publisher private read blocked.
+- **H01** Replayed #613 as three consecutive commits. Range comparison showed only changed surrounding guide text. Rechecked account editing, role visibility, combined queue, navigation and position restoration in the component suites.
+- **H02** All 140 Connect, ServiceHome, Discussions and ReviewComments cases plus 5 topic client tests passed. Verified one selected owner summary request and saved links, without overflow at both browser widths. Existing public summaries remain the fallback.
 
 — Linnea, Technical Director
