@@ -2,7 +2,9 @@
   import { onMount, tick } from "svelte"
   import Checkmark from "carbon-icons-svelte/lib/Checkmark.svelte"
   import WarningAltFilled from "carbon-icons-svelte/lib/WarningAltFilled.svelte"
+  import type { AddressDraft } from "./connection"
 
+  export let draft: AddressDraft
   export let origins: string[] | undefined
 
   let introduction: HTMLHeadingElement
@@ -15,6 +17,8 @@
   $: loading = typeof feedback === "object" && "loading" in feedback
 
   onMount(() => {
+    // Recompute any submitted address locally after a session check interrupted the form.
+    if (draft.checked) void check()
     // Replace focus lost with the manual check button. Leave the keyboard closed.
     if (document.activeElement === document.body) {
       introduction.focus({ preventScroll: true })
@@ -51,6 +55,7 @@
 
   const submit = async () => {
     if (loading) return
+    draft.checked = true
     await check()
     await tick()
     // Reveal the result on a small screen only in response to a submission.
@@ -63,11 +68,14 @@
   <h2 tabindex="-1" bind:this={introduction}>Let’s figure out what’s going on.</h2>
   <p id="address-question">What’s the address of the webpage where you added the code?</p>
   <label for="webpage-address">Webpage address</label>
-  <input id="webpage-address" bind:this={field} type="url" dir="ltr"
+  <input id="webpage-address" bind:this={field} bind:value={draft.value} type="url" dir="ltr"
     autocapitalize="none" spellcheck="false" placeholder="https://www.example.org/"
     aria-invalid={feedback === "invalid"}
     aria-describedby="address-question address-feedback"
-    on:input={() => feedback = undefined} />
+    on:input={() => {
+      draft.checked = false
+      feedback = undefined
+    }} />
   <button type="submit" aria-disabled={loading}>Check address</button>
   <div id="address-feedback" bind:this={message} role="status" aria-atomic="true">
     {#if feedback === "invalid"}

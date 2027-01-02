@@ -96,7 +96,10 @@ export const displayAddress = (url: string) =>
     }
   })
 
+export type AddressDraft = { value: string; checked: boolean }
+
 export type ConnectionSession = {
+  draft?: AddressDraft
   baseline?: { ids: Set<string>; boundary?: Row }
   dismissed?: Set<string>
 }
@@ -111,7 +114,7 @@ export type ConnectionState =
         | "checking"
         | "unavailable"
     }
-  | { phase: "troubleshooting"; unavailable: boolean }
+  | { phase: "troubleshooting"; unavailable: boolean; draft: AddressDraft }
   | { phase: "found"; page: Webpage; firstConnection: boolean }
 
 // The timer owns only the summary and any follow-up detail. Configuration
@@ -123,7 +126,6 @@ export const watchConnection = (
   onAccessLost: () => void
 ) => {
   let confirming = false
-  let troubleshooting = false
   let current: AbortController | undefined
   let refreshing: AbortController | undefined
   let timer: ReturnType<typeof setTimeout>
@@ -152,6 +154,7 @@ export const watchConnection = (
     stop()
     session.baseline = undefined
     session.dismissed = undefined
+    session.draft = undefined
     configure("loading")
     show({ phase: "denied" })
     onAccessLost()
@@ -170,6 +173,17 @@ export const watchConnection = (
     } finally {
       if (!signal.aborted) refreshing = undefined
     }
+  }
+
+  const listening = (phase: "waiting" | "unavailable" | "error") => {
+    const { draft } = session
+    if (draft)
+      show({
+        phase: "troubleshooting",
+        draft,
+        unavailable: phase !== "waiting",
+      })
+    else show({ phase })
   }
 
   // A manual check supersedes an older automatic request. Preserve its
@@ -202,25 +216,18 @@ export const watchConnection = (
         const page = await lookup(signal, candidate)
         if (signal.aborted) return
         found = candidate.id
+        session.draft = undefined
         refreshing?.abort()
         // The filtered page counts connected roots before any dismissals.
         const firstConnection = ids.size === 0 && items.length === 1
         show({ phase: "found", page, firstConnection })
         return
       }
-      if (manual) troubleshooting = true
-      show(
-        troubleshooting
-          ? { phase: "troubleshooting", unavailable: false }
-          : { phase: "waiting" }
-      )
+      if (manual) session.draft = { value: "", checked: false }
+      listening("waiting")
     } catch (error) {
       if (signal.aborted || accessLost(error)) return
-      show(
-        troubleshooting
-          ? { phase: "troubleshooting", unavailable: true }
-          : { phase: session.baseline ? "unavailable" : "error" }
-      )
+      listening(session.baseline ? "unavailable" : "error")
     } finally {
       if (!signal.aborted) {
         current = undefined
@@ -235,7 +242,6 @@ export const watchConnection = (
     session.dismissed ??= new Set()
     session.dismissed.add(found)
     found = undefined
-    troubleshooting = false
     show({ phase: "waiting" })
     // Complete a configuration read that success may have interrupted.
     if (refreshing?.signal.aborted) void refresh()

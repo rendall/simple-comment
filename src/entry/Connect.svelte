@@ -130,7 +130,7 @@
         {:else if config === "loading"}
           <p role="status">Loading allowed domains…</p>
         {:else}
-          <WebpageAddress origins={config === "error" ? undefined : config} />
+          <WebpageAddress draft={state.draft} origins={config === "error" ? undefined : config} />
         {/if}
       {:else}
         <button type="button" on:click={watch.confirm} disabled={state.phase === "checking"}>I added the code</button>

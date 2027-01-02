@@ -1064,3 +1064,60 @@ test.each(["owner", "second"])(
     expect(screen.getByText("During the outage")).toBeVisible()
   }
 )
+
+test.each(["checked", "edited", "another owner", "forbidden", "expired"])(
+  "Connect restores a private address only in the same session after verification fails (%s)",
+  async scenario => {
+    vi.stubGlobal("location", new URL("https://service.example.org/#connect"))
+    openConnect("*/.netlify/functions")
+    const manual = await screen.findByText("I added the code")
+    respond({ items: [], hasMore: false })
+    await fireEvent.click(manual)
+    const field = await screen.findByLabelText("Webpage address")
+    const address = "https://new.example.org/春/🌷/?private#secret"
+    await fireEvent.input(field, { target: { value: address } })
+    await fireEvent.submit(field.closest("form")!)
+    await screen.findByText("Almost there!")
+    const edited = address + "-edited"
+    if (scenario === "edited")
+      await fireEvent.input(field, { target: { value: edited } })
+    window.dispatchEvent(new Event("pagehide"))
+    request.mockImplementation(async url => {
+      if (scenario === "forbidden" && String(url).endsWith("/verify"))
+        return Response.json("Forbidden", { status: 403 })
+      throw new TypeError("network")
+    })
+    window.dispatchEvent(new Event("pageshow"))
+    await screen.findByText(/couldn’t verify your session/)
+    const retry = screen.getByText("Try again")
+    expect(screen.queryByLabelText("Webpage address")).toBeNull()
+    if (scenario === "expired")
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + 3601000)
+    const viewer = scenario === "another owner" ? "second" : "owner"
+    respond(claim(viewer))
+    respond(profile(3, viewer))
+    respond({ allowedOrigins: ["https://new.example.org"] })
+    respond({ items: [], hasMore: false })
+    await fireEvent.click(retry)
+    if (scenario === "checked" || scenario === "edited") {
+      const restored = await screen.findByLabelText("Webpage address")
+      await vi.dynamicImportSettled()
+      expect(restored).toHaveValue(scenario === "checked" ? address : edited)
+      expect(screen.getByRole("heading", { name: /figure out/ })).toHaveFocus()
+      expect(restored).not.toHaveFocus()
+      if (scenario === "checked")
+        await screen.findByText(/This domain has permission/)
+      else expect(screen.queryByText(/Almost there|has permission/)).toBeNull()
+    } else {
+      const add = await screen.findByText("I added the code")
+      respond({ items: [], hasMore: false })
+      await fireEvent.click(add)
+      expect(await screen.findByLabelText("Webpage address")).toHaveValue("")
+    }
+    expect(screen.getByText(/Waiting to hear/)).toBeVisible()
+    expect(JSON.stringify(request.mock.calls)).not.toContain("private")
+    expect(JSON.stringify([localStorage, sessionStorage])).not.toContain(
+      "private"
+    )
+  }
+)

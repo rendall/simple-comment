@@ -132,17 +132,19 @@
   $: page = destinations.find(item => item === requested)
   $: workspace = page === moderation[0] || page === moderation[1]
 
-  // Keep the comparison and dismissals across a transient verification error. An
-  // expired session, another viewer or leaving Connect starts over.
+  // Keep Connect in memory only for this owner through a temporary verification failure.
   let connection: ConnectionSession = {}
   $: if (hash !== "#connect" || !expiresAt || $sessionState === "loggingOut" ||
-    $sessionState === "loggedOut" || (established && !owner)) connection = {}
+    $sessionState === "loggedOut" || (established && !owner) ||
+    ($sessionState === "error" && readServerError($authRuntimeSnapshot.error).status === 403)) connection = {}
 
   // A routine check keeps the verified viewer until expiry or a new result.
   const recheck = async () => {
     if (logoutFailed || $sessionState === "loggingOut") return
     loginError = false
     pendingCheck = false
+    // Verification errors can leave the expiry timer suspended until retry.
+    if (expiresAt <= Date.now()) connection = {}
     const result = await auth.reverify()
     if (result === "busy") pendingCheck = true
   }
