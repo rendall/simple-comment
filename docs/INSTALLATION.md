@@ -16,6 +16,8 @@ You can create your accounts as you go. Have a password manager handy and decide
 
 Simple Comment is free and open source. These services offer free plans with [Netlify usage allowances](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [Atlas limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/). You can start on those plans. If Atlas asks for payment, [check for a free cluster](MONGODB_ATLAS.md#only-paid-plans-or-a-payment-request) before continuing.
 
+**Discussions are public.** Anyone can read published comments on your website, including people who haven’t signed in. Visitors can join the conversation as guests or register an account. You moderate the discussion with the tools in Service Home; see [who can read and comment](POLICY.md).
+
 **You’ll publish twice.** The first deployment puts the Installation Assistant at your service address. After you save its settings in Netlify, the second deployment replaces the Assistant with your running comment service.
 
 Already have a working service? Go straight to [adding comments to a website](#add-comments-to-your-website). To change an existing installation, [edit just the settings you need](CONFIGURATION.md#on-netlify). Keep your existing credentials and data.
@@ -211,7 +213,7 @@ Before launching a public discussion, check that visitors can reach the comment 
 
 1. Publish your website page and open it in a browser where you’re signed out of Netlify.
 2. Look for the comment section on the page. The new page has its own discussion, so you won’t see the owner’s test comment here.
-3. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
+3. Sign in or post as a guest. Reload the page and check that the new comment is still there.
 
 ![An example visitor’s saved comment under My first article on a separate website](images/installation/website-discussion.jpg)
 
@@ -223,7 +225,7 @@ You can reuse the same snippet on other pages to give each one its own discussio
 
 ## Make Simple Comment your own
 
-- [Moderation](MODERATION.md) and [participation policy](POLICY.md) — manage comments and decide who can post.
+- [Moderation](MODERATION.md) and [who can read and comment](POLICY.md) — manage comments and understand who can take part.
 - [Styling](STYLING.md) and [email notifications](NOTIFICATIONS.md) — tailor the experience to your website.
 - [Installation security](INSTALLATION_SECURITY.md) and [maintenance](MAINTENANCE.md) — protect accounts, back up your data and update the service.
 - [Configuration](CONFIGURATION.md), [local installation](INSTALLATION_LOCAL.md) and [development](DEVELOPMENT.md) — change settings or work on your own computer.
