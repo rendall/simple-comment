@@ -49,17 +49,20 @@ Your website may ask you to sign in separately, even if you’ve signed in to Se
 
 To look across all your discussions, open the address of your [Simple Comment service](INSTALLATION.md#try-your-comment-service) and sign in as the owner.
 
-- **Find a published comment.** Open **Discussions**, search for part of the discussion’s title or identifier and open the result. Select **Moderate** under the comment, just as on your website.
-- **See what needs review.** Open **Review comments** and set **Show** to **Awaiting moderation**. Read the author’s text, including any Markdown, and the reason for the hold. If you’re ready to make it public, select **Approve** right there.
-- **Revisit a comment you took down.** In **Review comments**, set **Show** to **Unpublished**. Read the latest text alongside your reason. Select **Publish** if you’re ready to restore it.
+To find a published comment, choose **View discussions**. Search for part of the discussion’s title or identifier and open the result. Select **Moderate** under the comment, just as on your website.
 
-<img src="images/moderation/review.png" width="390" alt="Review comments with Show set to Both states and Order set to Oldest posted. Each comment has Open in context and either Publish or Approve.">
+Choose **Moderate comments** to see all held comments together. Read the latest text, including any Markdown, and the reason shown with each comment.
+
+- **Awaiting moderation** means an automatic check held the comment. Select **Approve** if you’re ready to make it public.
+- **Unpublished** means a moderator took the comment down. Select **Publish** if you’re ready to restore it.
+
+<img src="images/moderation/review.png" width="390" alt="Moderate comments in oldest-first order. Sam’s unpublished comment has a Publish button. The festival link is awaiting moderation and has an Approve button. Both offer Open in context.">
 
 _Wait for Sam to take out the number before choosing **Publish**. Check the festival timetable link before choosing **Approve**._
 
-To see what the author was replying to, choose **Open in context**. The discussion opens with the comment highlighted and the full **Moderate** menu available. **Next review item** takes you to the next comment in your chosen order, even in another discussion. **Back to Review comments** returns you to your page and filters.
+To see what the author was replying to, choose **Open in context**. The discussion opens with the comment highlighted and the full **Moderate** menu available. **Next review item** takes you to the next comment in your chosen order, even in another discussion. **Back to Moderate comments** returns you to your place in the list.
 
-The list starts at **Both states**, with up to 25 comments per page. To see the latest posts first, change **Order** from **Oldest posted** to **Newest posted**. Editing a comment doesn’t change its place in that order.
+The list shows up to 25 comments per page. To see the latest posts first, change **Order** from **Oldest posted** to **Newest posted**. Editing a comment doesn’t change its place in that order.
 
 ## Choose an action
 
@@ -98,7 +101,7 @@ Sam has offered to give two people a lift to the festival but has included a nei
 
 When the author returns to the discussion, they can read your reason, choose **… → Edit**, revise the text and select **Save changes**. To revise one of your own comments as owner, use **Moderate → Edit**.
 
-The comment stays **Unpublished** with your reason intact. In **Review comments**, set **Show** to **Unpublished** and select **Refresh** to read the latest version. You can **Publish** the revision, leave it unpublished or choose **Open in context → Moderate → Remove** to remove it permanently.
+The comment stays **Unpublished** with your reason intact. In **Moderate comments**, select **Refresh** and look for the comment marked **Unpublished** to read the latest version. You can **Publish** the revision, leave it unpublished or choose **Open in context → Moderate → Remove** to remove it permanently.
 
 If the author changes the comment while you’re deciding, read the new text before trying to publish it again.
 
@@ -156,7 +159,7 @@ A comment can have both a link reason and a word or phrase reason. The reason do
 
 ### Display names
 
-The same private terms apply when someone signs up, joins as a new guest or changes their display name. A matching name gets the message “Please choose another display name.” There’s no name to approve in **Review comments**. An unsuccessful change leaves the previous name in place. Returning guests can still use their saved names.
+The same private terms apply when someone signs up, joins as a new guest or changes their display name. A matching name gets the message “Please choose another display name.” There’s no name to approve in **Moderate comments**. An unsuccessful change leaves the previous name in place. Returning guests can still use their saved names.
 
 ## Configure the private terms list
 
@@ -314,7 +317,7 @@ Sign in as the owner. Post these as two separate comments in the same discussion
 | `I brought a blue mug.`      | The comment appears immediately.                                                                       |
 | `I brought a violet teacup.` | **Awaiting moderation** with the reason “This comment contains a word or phrase that requires review.” |
 
-In a signed-out window, reload the page. Only the blue mug comment should be visible. As owner, find the teacup comment in **Service Home → Review comments** and select **Approve**. Reload the signed-out window. Both should now appear. Delete your test posts when you’re done.
+In a signed-out window, reload the page. Only the blue mug comment should be visible. As owner, find the teacup comment in **Service Home → Moderate comments** and select **Approve**. Reload the signed-out window. Both should now appear. Delete your test posts when you’re done.
 
 If the phrase went straight through, [check which service and list are active](#my-test-comment-went-straight-through).
 
@@ -336,13 +339,13 @@ To check the editing window too, pause for more than two hours after the first t
 
 1. **Author** — Post the two [sample sentences](#test-your-terms-on-your-website) above and a third comment containing only `https://example.com`. Check that the teacup comment is held for a word or phrase and the address for a link.
 2. **Reader** — Reload. Of the three comments, only the blue mug should appear.
-3. **Owner** — In **Review comments**, check both reasons. Select **Approve** on the link alone.
+3. **Owner** — In **Moderate comments**, check both reasons. Select **Approve** on the link alone.
 4. **Author** — Reload. On the teacup comment, choose **… → Edit**. Replace the whole sentence with `I brought a white cup.` and select **Save changes**. The hold should disappear.
 5. **Reader** — Reload. You should see the blue mug, the link and the white cup.
 
 #### Check a revision that still needs your decision
 
-1. **Owner** — Reload the website. On the link, choose **Moderate → Unpublish**, enter `Please replace the link with the festival opening time.` and select **Unpublish comment**. Open **Review comments**, set **Show** to **Unpublished** and leave this version open.
+1. **Owner** — Reload the website. On the link, choose **Moderate → Unpublish**, enter `Please replace the link with the festival opening time.` and select **Unpublish comment**. Open **Moderate comments**, find the link marked **Unpublished** and leave this version open.
 2. **Reader** — Reload. Check for **Unpublished** without the link or the reason, even though there are no replies yet.
 3. **Author** — Reload. Read the owner’s reason, then use **… → Edit** to replace the link with `The festival opens at noon.` Select **Save changes**. Reload and check that **Unpublished** and the reason remain.
 4. **Reader** — Reload. The revised text and the reason should still be private.
@@ -368,18 +371,20 @@ Finally, [check the public files](#how-the-private-file-reaches-the-service) for
 
 1. Look for **Moderate** beside **Reply** on a published comment. If a form is open, copy your draft before selecting **Cancel**. From the review list, choose **Open in context**.
 2. Check the username after `@` against the [owner username](INSTALLATION.md#your-owner-account) for this service. A matching display name gives no special access. If you’re using a different account, [sign in as owner](#on-your-website) in another browser.
-3. Open the same discussion in **Service Home → Discussions**. If **Moderate** works only there, check [website sign-in](TROUBLESHOOTING.md#signing-in-does-not-work-or-does-not-persist) and the [service connection](#is-my-website-using-the-right-service).
+3. Open the same discussion in **Service Home → View discussions**. If **Moderate** works only there, check [website sign-in](TROUBLESHOOTING.md#signing-in-does-not-work-or-does-not-persist) and the [service connection](#is-my-website-using-the-right-service).
 
-### I can’t find a comment in Review comments
+<a id="i-cant-find-a-comment-in-review-comments"></a>
 
-1. Set **Show** to **Both states** and select **Refresh**. Use **Next page** if available. A recent edit can be far down the list because the original posting date determines its position.
-2. Look in **Discussions**. Published, removed and deleted comments leave the review list. An author’s edit may have cleared an automatic hold.
+### I can’t find a comment in Moderate comments
+
+1. Select **Refresh** to check both kinds of held comments. Use **Next page** if available. A recent edit can be far down the list because the original posting date determines its position.
+2. Choose **View discussions** in Service Home. Published, removed and deleted comments leave the review list. An author’s edit may have cleared an automatic hold.
 3. If the list says **Discussion unavailable**, you can still read the held text there. **Open in context** needs an available discussion.
 
 ### Approve or Publish didn’t work
 
 1. If the comment changed, your earlier decision didn’t publish the revision. Read the updated text and decide again.
-2. If you’re unsure what happened, select **Refresh** in **Review comments** and reload the discussion. If the comment is public, you’re done. If it’s still held, read it again before retrying.
+2. If you’re unsure what happened, select **Refresh** in **Moderate comments** and reload the discussion. If the comment is public, you’re done. If it’s still held, read it again before retrying.
 3. If you’ve lost access, [check your sign-in](TROUBLESHOOTING.md#signing-in-does-not-work-or-does-not-persist). If other actions fail too, [check whether the website can post](TROUBLESHOOTING.md#the-widget-cannot-load-a-discussion-or-cannot-post).
 
 ### My test comment went straight through
@@ -428,7 +433,7 @@ If there’s no validation message, check the first build error. A missing token
 
 **Held comment.** Read the full comment and all the reasons for the hold. A web address can trigger a hold even without `https://`. For a word or phrase, look inside longer words and check the [formatted text](#formatting-and-automatic-holds). Choose **Approve** if you’re comfortable publishing the whole comment.
 
-**Rejected display name.** The person sees “Please choose another display name.” There’s no entry in **Review comments** and no **Reason** to inspect. Check whether a short term appears within the name.
+**Rejected display name.** The person sees “Please choose another display name.” There’s no entry in **Moderate comments** and no **Reason** to inspect. Check whether a short term appears within the name.
 
 If a term catches too much, [replace it with a more specific phrase](#change-or-turn-off-the-list). Review existing holds individually. A person whose name was rejected can try again once the new list is live.
 
