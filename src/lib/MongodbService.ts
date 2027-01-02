@@ -1532,6 +1532,8 @@ export class MongodbService extends AbstractDbService {
         keys.map(key => {
           if (key === "webpages") return [key, discussion.webpages ?? []]
           if (key === "replies") return [key, replies ?? []]
+          if (key === "title") return [key, discussion.title ?? ""]
+          if (key === "isLocked") return [key, discussion.isLocked ?? false]
           return [key, discussion[key]]
         })
       )

@@ -276,6 +276,26 @@ test("private selection returns only URL and title and skips reply and count tra
     hasMore: false,
   })
 })
+test("selected detail always includes requested fields on a sparse root", async () => {
+  const comments = db.collection("comments")
+  const { insertedId } = await comments.insertOne({
+    id: "sparse-id",
+    discussionId: "sparse",
+    dateCreated: new Date(),
+  })
+  try {
+    for (const [fields, expected] of Object.entries({
+      title: "",
+      isLocked: false,
+      webpages: [],
+    })) {
+      const result = await call("topic/sparse", { fields })
+      expect(JSON.parse(result.body as string)).toEqual({ [fields]: expected })
+    }
+  } finally {
+    await comments.deleteOne({ _id: insertedId })
+  }
+})
 test("ordinary reads keep publisher CORS, including with an owner cookie, without exposing saved pages", async () => {
   for (const [path, query] of [
     ["topic", {}],
