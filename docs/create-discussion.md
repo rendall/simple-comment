@@ -8,6 +8,8 @@ The new discussion opens with **Copy identifier** and **Use on website**. You ca
 
 ## Connect the webpage
 
+A prepared discussion already exists. Opening the page won’t trigger a new connection message in Service Home. Check that the intended discussion appears on your published page.
+
 Paste the standard embed from **Connect your website** into your HTML. Immediately after its module script, add the module from **Use on website**. Use the exact identifier shown for the saved discussion. For example, a second discussion named **Spring Festival 2027** might use this module.
 
 ```html

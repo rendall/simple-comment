@@ -55,7 +55,7 @@ H01–H02 follow slice 4 so the original UI work stays reviewable.
 D01–D02 and V01–V06 cover the complete change.
 
 - [x] D01 `[contract]` **A1–A6** Reconcile `src/schema/simple-comment-openapi3.json`, `docs/API.md` and `src/tests/backend/api.test.ts`. Check examples, response shapes and client/server obligations. Verify draft routes are absent from built handlers, clients, specification and current guides.
-- [ ] D02 `[guidance]` **A2–A6** Update installation, configuration and discussion guides. Explain refresh, dismissal and how a discussion can work without a fresh confirmation. Check links and avoid promising historical lookup or existing-topic discovery.
+- [x] D02 `[guidance]` **A2–A6** Update installation, configuration and discussion guides. Explain refresh, dismissal and how a discussion can work without a fresh confirmation. Check links and avoid promising historical lookup or existing-topic discovery.
 - [ ] V01 `[performance]` **A3, A6** Compare matched master, #614 and candidate builds against all [asset budgets](../../scripts/embed-asset-budgets.json). Record raw/gzip sizes, startup and request traces. Verify one initial widget script, no Home code and no extra visitor requests.
 - [ ] V02 `[database]` **A4–A6** Measure normal polls and detection on small and large indexed fixtures, including few saved pages behind many recent API-only discussions. Record bytes, latency, commands and documents examined. Check configuration stays outside the timer. Escalate material costs before adding infrastructure.
 - [ ] V03 `[engineering]` **A6** Compare the candidate with the draft stack. Run [target-relative CI](../norms/ci-parity.md) and obtain independent engineering review. Resolve findings and reverify affected behavior.
@@ -75,5 +75,6 @@ D01–D02 and V01–V06 cover the complete change.
 - **H01** Replayed #613 as three consecutive commits. Range comparison showed only changed surrounding guide text. Rechecked account editing, role visibility, combined queue, navigation and position restoration in the component suites.
 - **H02** All 140 Connect, ServiceHome, Discussions and ReviewComments cases plus 5 topic client tests passed. Verified one selected owner summary request and saved links, without overflow at both browser widths. Existing public summaries remain the fallback.
 - **D01** Checked the OpenAPI examples through the parser and the private shapes in 43 contract and access tests. No draft endpoint in builds, clients or current guides. Review corrected the selected-field fallback and removed a stricter URI annotation for literal percent paths.
+- **D02** Replaced the earlier illustration with a capture of the compiled Connect panel on a local example installation. Checked 27 relative links and all 11 changed Markdown files.
 
 — Linnea, Technical Director

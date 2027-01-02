@@ -158,9 +158,9 @@ On **Service home**, choose **Test your installation**.
 
 ### Add comments to your website
 
-Return to **Service home → Connect your website**. Select **Copy embed HTML**. You can come back here whenever you need another copy.
+Return to **Service home → Connect your website**. Select **Copy HTML** and leave this tab open while you set up your webpage. If you use the same template for many articles, you can add the code to the template once. Each new page can start its own discussion on the first visit.
 
-![Connect your website showing the three elements and Copy embed HTML](images/installation/service-copy.jpg)
+![Connect a webpage showing allowed domains, the HTML beside an example comment box, Copy HTML and the waiting indicator](images/installation/service-copy.jpg)
 
 <details>
 <summary>If you still have the Installation Assistant open</summary>
@@ -210,10 +210,15 @@ Your comment service supplies the scripts, styles and fonts. If you skipped **Cl
 Before launching a public discussion, check that visitors can reach the comment service. Some Netlify teams start new projects privately. When you’re ready for public access, use **Make public** for the production service if needed. You can keep previews private. [Netlify project visibility](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)
 
 1. Publish your website page and open it in a browser where you’re signed out of Netlify.
-2. Look for the comment section on the page. The new page has its own discussion, so you won’t see the owner’s test comment here.
-3. Sign in or post as a guest if allowed. Reload the page and check that the new comment is still there.
+2. Look for the comment section. You can check the connection even if nobody has posted a comment yet.
+3. Return to **Connect a webpage**. When the visit starts a new discussion, look for your page title and address. If they match, select **Done**. If another webpage appeared first, select **That’s a different webpage**. Simple Comment will keep listening.
+4. Sign in on your webpage or post as a guest if allowed. Reload it and check that the new comment is still there.
 
 ![An example visitor’s saved comment under My first article on a separate website](images/installation/website-discussion.jpg)
+
+**Still waiting?** Select **I added the code**. If asked, paste your webpage address and select **Check address**. This checks permission in your browser. The service keeps listening. If you update your allowed domains in another tab, return here to refresh the check. If the list is private, ask your administrator to check the domain.
+
+The confirmation is for a new discussion that reports its webpage while you’re waiting. A discussion that already exists, including one you prepared or shared across pages, can work without a new confirmation. Very long addresses may also be left out. Check the comment section on the page itself.
 
 Check the browsers your visitors use, especially for unrelated sites. If the test discussion works but your page doesn’t, [check the website integration](TROUBLESHOOTING.md#the-service-works-but-your-website-does-not).
 
