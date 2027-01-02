@@ -2,7 +2,7 @@
 
 Technical plan for [#615](https://github.com/rendall/simple-comment/issues/615) · Approved by Rendall on 2 January 2027
 
-Approval covers the [independently reviewed plan](https://github.com/rendall/simple-comment/blob/7eedcbb8ed3d56571cd61add835a6113372afa70/docs/plans/rework-connect-api.md), both limits and the branch strategy, with [Nora’s amendments](https://github.com/rendall/simple-comment/issues/615#issuecomment-8291990306) incorporated below. Implementation awaits separate [checklist](rework-connect-api-checklist.md) approval.
+Approval covers the [independently reviewed plan](https://github.com/rendall/simple-comment/blob/7eedcbb8ed3d56571cd61add835a6113372afa70/docs/plans/rework-connect-api.md), both limits and the branch strategy, with [Nora’s amendments](https://github.com/rendall/simple-comment/issues/615#issuecomment-8291990306) incorporated below. Rendall separately approved the [executable checklist](rework-connect-api-checklist.md) on 2 January 2027.
 
 ## Goal and scope
 

@@ -35,6 +35,8 @@ Judge risk by consequences, regardless of patch size. Use separate approvals for
 
 For planned work, follow the [approval sequence](docs/norms/plan.md#approval-sequence) and [checklist conventions](docs/norms/checklist.md). Once approved, follow the [implementation conventions](docs/norms/implementation.md) without seeking approval for individual edits. Active plans live in [docs/plans](docs/plans/). [Archived plans](docs/archive/) are historical records.
 
+For a substantive API change, explain the missing capability and whether an existing resource can provide it. Assess independent clients and servers, authorization, privacy, performance and versioning. Obtain explicit maintainer approval before implementation through the sequence above. This also applies to private operations used by Service Home.
+
 ## Judgment and scope
 
 Challenge proposals that conflict with requirements, introduce unnecessary complexity or create material risk. Explain the concrete consequence and recommend a safer approach with its trade-offs. Obtain explicit maintainer approval for any permitted exception and record the rationale. Never waive a non-negotiable safeguard.

@@ -2,14 +2,14 @@
 
 [#615](https://github.com/rendall/simple-comment/issues/615) · [Approved plan and acceptance criteria A1–A6](rework-connect-api.md) · [2 January amendments](https://github.com/rendall/simple-comment/issues/615#issuecomment-8291990306)
 
-**Awaiting Rendall’s checklist approval.** Work in slice order on `rework-connect-api`. Reuse existing tests, record evidence with each completed item and leave unverified work open. Keep #612 and #621 separate.
+**Approved separately by Rendall on 2 January 2027** at [06d128c](https://github.com/rendall/simple-comment/commit/06d128c6c2d430c9c4584ed9d6b2933086cd3d05). Work in slice order on `rework-connect-api`. Reuse existing tests, record evidence with each completed item and leave unverified work open. Keep #612 and #621 separate.
 
 ## 1 · Establish the comparison and review rule · mechanical
 
 S01–S02 establish A6’s delivery conditions.
 
-- [ ] S01 `[source]` **A6** Record clean status, refreshed master against `4c9ebae`, draft stack through `9e55669` and matched build inputs. Confirm ordinary GET on master and identify the draft-only routes to exclude.
-- [ ] S02 `[governance]` **A6** Add the approved API review principle to `AGENTS.md`. Check it against the authorization and planning rules, including private operations, version impact and the existing approval sequence.
+- [x] S01 `[source]` **A6** Record clean status, refreshed master against `4c9ebae`, draft stack through `9e55669` and matched build inputs. Confirm ordinary GET on master and identify the draft-only routes to exclude.
+- [x] S02 `[governance]` **A6** Add the approved API review principle to `AGENTS.md`. Check it against the authorization and planning rules, including private operations, version impact and the existing approval sequence.
 
 ## 2 · Keep privileged reads private · behavior
 
@@ -62,5 +62,9 @@ D01–D02 and V01–V06 cover the complete change.
 - [ ] V04 `[review]` **A6** Open one replacement integration PR linking prior reviews and evidence. Verify its diff and checks against master. Keep existing PRs unchanged.
 - [ ] V05 `[acceptance]` **A6** Coordinate hosted security checks and staging with Rendall before shared changes. Record the tested tree, deployment, results and product decision under [release readiness](../norms/implementation.md#release-readiness-before-merging-into-master). Keep integration and release separately authorized.
 - [ ] V06 `[governance]` Archive the accepted plan and checklist together in `docs/archive/`. Preserve decisions, evidence and deferrals. Repair affected links and mark this item complete in the archived copy.
+
+## Evidence
+
+- **S01 S02** Clean start at 06d128c. Fetched master 4c9ebae and checked draft 9e55669. Same manifest, lockfile, Vite and webpack inputs. Keep master’s GET. Exclude the draft connection handler and POST read. Reviewed the API rule against A6 and the existing separate approval sequence.
 
 — Linnea, Technical Director
