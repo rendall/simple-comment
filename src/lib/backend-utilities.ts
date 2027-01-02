@@ -1,7 +1,11 @@
 /** Server-side utilities.  Using any of these in the front end will lead to darkness and despair. */
 import type { APIGatewayEvent } from "aws-lambda"
 import crypto from "crypto"
-import { parse as parseDomain } from "tldts"
+import {
+  matchesOrigin,
+  matchesTrustedOrigin,
+  parseOrigin,
+} from "./trusted-origin"
 import * as jwt from "jsonwebtoken"
 import * as picomatch from "picomatch"
 import type {
@@ -245,66 +249,7 @@ export const getAllowedOrigins = () =>
     .map(origin => origin.trim())
     .filter(origin => origin.length > 0)
 
-const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
-
-// Require a serialized origin. URL alone also accepts paths, credentials and rewrites.
-const parseOrigin = (value: string) => {
-  try {
-    const url = new URL(value)
-    if (
-      !/^https?:$/.test(url.protocol) ||
-      url.origin !== value ||
-      url.port === "0"
-    )
-      return
-    const name = url.hostname.replace(/\.$/, "")
-    if (
-      name.length > 253 ||
-      (!name.startsWith("[") &&
-        !name.split(".").every(label => dnsLabel.test(label)))
-    )
-      return
-    return url
-  } catch {
-    return undefined
-  }
-}
-
-const matchesOrigin = (url: URL, entries: string[]) => {
-  if (entries.includes(url.origin)) return true
-  const dot = url.hostname.indexOf(".")
-  if (dot < 1 || url.hostname.endsWith(".")) return false
-  const label = url.hostname.slice(0, dot)
-  const parent = url.hostname.slice(dot + 1)
-  // Compare the entire literal tail, including the port, before consulting suffix data.
-  const tail = url.host.slice(dot)
-  const start = url.protocol + "//*"
-  const matches = entries.some(entry => {
-    if (!entry.startsWith(start) || !entry.endsWith(tail)) return false
-    const ending = entry.slice(start.length, -tail.length)
-    return (
-      ending === "" ||
-      (ending.startsWith("--") &&
-        dnsLabel.test(ending.slice(2)) &&
-        label.endsWith(ending) &&
-        dnsLabel.test(label.slice(0, -ending.length)))
-    )
-  })
-  if (!matches) return false
-  const base = parseDomain(parent, { allowPrivateDomains: true })
-  const candidate = parseDomain(url.hostname, { allowPrivateDomains: true })
-  return Boolean(
-    base.isIcann &&
-    candidate.isIcann &&
-    base.domain &&
-    base.domain === candidate.domain
-  )
-}
-
-export const matchesTrustedOrigin = (origin: string, entries: string[]) => {
-  const url = parseOrigin(origin)
-  return !!url && matchesOrigin(url, entries)
-}
+export { matchesTrustedOrigin }
 
 /** Normalize a url for allowedReferer test
  * - strips hash and query parameters
@@ -651,6 +596,50 @@ export const getTopicCreationSource = (
   return isTopicPageAllowed(referer, topicCreationAllowedPages)
     ? "allowed"
     : "restricted"
+}
+
+// A wildcard may describe a bounded host pattern, never a public CORS grant.
+export const effectiveAllowedOrigins = (event: ProvenanceRequest) => {
+  const own = httpOrigin(event.rawUrl)
+  // A probe can itself be a private suffix. Also try a one-character
+  // prefix for patterns that would otherwise exceed the DNS label limit.
+  const entries = getAllowedOrigins().filter(
+    entry =>
+      matchesTrustedOrigin(entry.replace("*", "example"), [entry]) ||
+      (entry.includes("*") &&
+        matchesTrustedOrigin(entry.replace("*", "x"), [entry]))
+  )
+  return Array.from(new Set(own ? [own, ...entries] : entries))
+}
+
+export const privateReadHeaders = {
+  "Cache-Control": "private, no-store",
+  Vary: "Origin",
+}
+
+// Publisher trust permits widget use, never administrative reads. Cookie
+// requests require affirmative evidence. Check every source, even on GET.
+export const permitsPrivateRead = (event: NetlifyRequest, headers: Headers) => {
+  const read = (key: string) =>
+    readProvenanceHeader(headers, event.multiValueHeaders, key)
+  const origin = read("origin")
+  const referer = read("referer")
+  const site = read("sec-fetch-site")
+  const own = httpOrigin(event.rawUrl)
+  if (site !== undefined && site !== "same-origin") return false
+  if (origin !== undefined && (!own || origin !== own)) return false
+  if (
+    referer !== undefined &&
+    (!own || !referer || refererOrigin(referer) !== own)
+  )
+    return false
+  if (site || origin || referer) return true
+  // A native client can use Bearer credentials without browser evidence.
+  return (
+    read("cookie") === undefined &&
+    read("sec-fetch-mode") === undefined &&
+    hasBearerScheme(headers)
+  )
 }
 
 export const getCookieWriteError = (

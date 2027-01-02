@@ -20,7 +20,13 @@ import type {
   GuestSession,
   TokenClaim,
 } from "./simple-comment-types"
-import type { TopicPage, TopicQuery } from "./topic-query"
+import type {
+  TopicPage,
+  TopicQuery,
+  TopicSummary,
+  SelectedDiscussion,
+  DetailField,
+} from "./topic-query"
 
 export abstract class AbstractDbService {
   /**
@@ -175,8 +181,9 @@ export abstract class AbstractDbService {
    **/
   abstract topicGET: (
     discussionId: string,
-    authUser?: UserId
-  ) => Promise<Success<Discussion> | Error>
+    authUser?: UserId,
+    fields?: DetailField[]
+  ) => Promise<Success<SelectedDiscussion> | Error>
 
   /**
    * Read a list of all discussions
@@ -191,7 +198,7 @@ export abstract class AbstractDbService {
   abstract topicPageGET: (
     query: TopicQuery,
     authUserId?: UserId
-  ) => Promise<Success<TopicPage> | Error>
+  ) => Promise<Success<TopicPage<Partial<TopicSummary>>> | Error>
 
   abstract topicPUT: (
     discussionId: string,

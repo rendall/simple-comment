@@ -65,7 +65,13 @@ beforeEach(async () => {
     },
     { id: guest, privilege: Privilege.Moderator },
   ])
-  await db.collection("comments").insertOne({ ...topic, dateCreated: posted })
+  await db
+    .collection("comments")
+    .insertOne({
+      ...topic,
+      dateCreated: posted,
+      webpages: [{ url: "https://private.example.org/", title: "Private" }],
+    })
 })
 afterAll(async () => {
   await db.dropDatabase()
@@ -128,6 +134,7 @@ test("classifies only live holds, resolves a nested reply through a deleted ance
     { ...held("deleted"), dateDeleted: posted },
   ])
   const automatic = await list({ held: "automatic" })
+  expect(JSON.stringify(automatic)).not.toContain("private.example.org")
   expect(automatic).toEqual({
     items: [
       {

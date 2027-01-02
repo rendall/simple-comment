@@ -15,12 +15,12 @@ S01–S02 establish A6’s delivery conditions.
 
 B01–B05 and T01 establish access and projection before storing webpage data.
 
-- [ ] B01 `[authorization]` **A1** Classify private requests before publisher CORS in `src/functions/topic.ts` and `configuration.ts`. Check every private read through `findActiveUser` in `src/lib/MongodbService.ts` and `getUserRole` in `src/lib/backend-utilities.ts`. Verify with T01.
-- [ ] B02 `[configuration]` **A1–A2** Build the owner response in `configuration.ts` using `getBackendEnv` in `src/lib/env.ts` and #611’s origin rules. Test defaults, disabled and invalid settings, effective origins, unsupported keys and a secret requested through `fields`. Verify with T01.
-- [ ] B03 `[query]` **A4** Parse `fields` against each resource’s allowed names in configuration, `parseTopicQuery` in `src/lib/topic-query.ts` and topic detail. Test A4’s selection errors, defaults, mixed permissions and unchanged page envelope.
-- [ ] B04 `[database]` **A4–A5** Apply selection and the private filter in `topicPageCursor` and `readTopicPage` in `topic-query.ts`. Check filtered reads use the primary. In `topic-browser.test.ts`, verify filtering before paging, stable ties, search and count aggregation only when needed.
-- [ ] B05 `[database]` **A1, A4** Project safe fields in `MongodbService.topicGET`, `topicListGET` and `topicPUT`. Verify selected detail skips unrequested reply traversal and preserves visibility when requested. Test ordinary and embedded responses for leaks with seeded pages.
-- [ ] T01 `[access]` **A1–A2, A4–A5** Run the plan’s access matrix against configuration, list, filter-only and detail requests, including zero matches. Verify status, headers, preflight, cache isolation, publisher requests with owner cookies and unchanged ordinary CORS.
+- [x] B01 `[authorization]` **A1** Classify private requests before publisher CORS in `src/functions/topic.ts` and `configuration.ts`. Check every private read through `findActiveUser` in `src/lib/MongodbService.ts` and `getUserRole` in `src/lib/backend-utilities.ts`. Verify with T01.
+- [x] B02 `[configuration]` **A1–A2** Build the owner response in `configuration.ts` using `getBackendEnv` in `src/lib/env.ts` and #611’s origin rules. Test defaults, disabled and invalid settings, effective origins, unsupported keys and a secret requested through `fields`. Verify with T01.
+- [x] B03 `[query]` **A4** Parse `fields` against each resource’s allowed names in configuration, `parseTopicQuery` in `src/lib/topic-query.ts` and topic detail. Test A4’s selection errors, defaults, mixed permissions and unchanged page envelope.
+- [x] B04 `[database]` **A4–A5** Apply selection and the private filter in `topicPageCursor` and `readTopicPage` in `topic-query.ts`. Check filtered reads use the primary. In `topic-browser.test.ts`, verify filtering before paging, stable ties, search and count aggregation only when needed.
+- [x] B05 `[database]` **A1, A4** Project safe fields in `MongodbService.topicGET`, `topicListGET` and `topicPUT`. Verify selected detail skips unrequested reply traversal and preserves visibility when requested. Test ordinary and embedded responses for leaks with seeded pages.
+- [x] T01 `[access]` **A1–A2, A4–A5** Run the plan’s access matrix against configuration, list, filter-only and detail requests, including zero matches. Verify status, headers, preflight, cache isolation, publisher requests with owner cookies and unchanged ordinary CORS.
 
 ## 3 · Report the webpage only at creation · behavior
 
@@ -66,5 +66,6 @@ D01–D02 and V01–V06 cover the complete change.
 ## Evidence
 
 - **S01 S02** Clean start at 06d128c. Fetched master 4c9ebae and checked draft 9e55669. Same manifest, lockfile, Vite and webpack inputs. Keep master’s GET. Exclude the draft connection handler and POST read. Reviewed the API rule against A6 and the existing separate approval sequence.
+- **B01 B02 B03 B04 B05 T01** The private-topic, topic-browser and held-comments suites passed with isolated MongoDB 7.0.24. Both cookie modes, mixed selections, filtered reads, stored metadata and ordinary responses covered. Verified primary lookup, skipped traversal and publisher CORS. Local 8.2.1 requires unavailable CPU topology files. Keep the pinned hosted run.
 
 — Linnea, Technical Director
