@@ -36,7 +36,7 @@ C01–C05 and T03–T05 use slices 2–3. Adapt #608 and #611’s components and
 
 - [x] C01 `[detection]` **A1, A4–A5** Adapt `watchConnection` in `src/entry/connection.ts` to A5’s single-page baseline and detail check. Test 26 tied records, deletion on page one, concurrent arrivals, mismatched detail, blocked redirects, lost access and stale results in `Connect.test.ts`.
 - [x] C02 `[home]` **A2, A5** Restore #611’s layout and accessible statuses in `ServiceHome.svelte` and `Connect.svelte`. Test copy fallback, manual checks, local troubleshooting without autofocus, stable layout, outage recovery and a single quiet watcher that pauses while hidden.
-- [ ] C03 `[greeting]` **A5–A6** Preserve the inaugural greeting in `Connect.svelte` in a distinct commit. Test both greetings. Manual, installation-test and API-only creations without reports must neither trigger success nor prevent the first celebration.
+- [x] C03 `[greeting]` **A5–A6** Preserve the inaugural greeting in `Connect.svelte` in a distinct commit. Test both greetings. Manual, installation-test and API-only creations without reports must neither trigger success nor prevent the first celebration.
 - [x] C04 `[refresh]` **A2, A5** Fetch configuration in `watchConnection` on opening and once per hidden-tab return. Reassess unchanged checked input in `WebpageAddress.svelte`’s `check`. Test editing during refresh, disabled disclosure, retry and late responses. Verify with T04.
 - [x] C05 `[dismissal]` **A5** Offer **That’s a different webpage** beside the primary **Done** action in `Connect.svelte`. Keep dismissed permanent IDs in the current `ConnectionSession` in `connection.ts`. Resume immediately from the original baseline and boundary. Verify with T05 and test cleanup on exit or identity loss.
 - [ ] T03 `[installation]` **A2–A5** On a fresh installation, copy the actual HTML to a new international page. Visit signed out and verify rendering. Return to the inaugural greeting with the exact title and link without answering questions. Confirm **Done** ends the session. Check prepared and shared discussions still render without fresh confirmation.
@@ -70,5 +70,6 @@ D01–D02 and V01–V06 cover the complete change.
 - **B06** The manual-topic and topic-origin suites passed. Concurrent creation yielded one 201 and one 409, preserving the original title and one reported page. API and manual creation, conflicting evidence and permission failures were exercised.
 - **B07 T02** Widget review passed 93 unit and 131 component checks. Client and server covered 2,047, 2,048 and 2,049 serialized bytes. An oversized URL left the discussion usable with no partial link. A loopback redirect probe verified no report forwarding for 301, 302, 303, 307 and 308.
 - **C01 C02 C04 C05** Connect and Service Home components passed 90 checks before the greeting commit. Covered races on return and dismissal, authorization loss, hidden tabs, manual checks and unchanged focus. Integrated browser verification remains in T03–T05.
+- **C03** The Connect and Service Home component suites passed 93 checks including the inaugural greeting and subsequent detections.
 
 — Linnea, Technical Director

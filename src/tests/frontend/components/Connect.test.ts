@@ -98,6 +98,54 @@ test("withholds the snippet until a good baseline and respects existing administ
   expect(config).toHaveBeenCalledOnce()
 })
 
+test("celebrates the first connected root even with manual, test or API-only discussions", async () => {
+  next()
+  open()
+  await ready()
+  // Roots without a webpage never appear in the filtered summaries.
+  next()
+  await vi.advanceTimersByTimeAsync(4000)
+  expect(screen.getByText(/Waiting to hear/)).toBeVisible()
+  next(1)
+  detailed(1)
+  await vi.advanceTimersByTimeAsync(4000)
+  const result = screen
+    .getByText("You're connected!")
+    .closest('[role="status"]')
+  expect(result).toHaveTextContent("🎉 Congratulations!")
+  expect(result).toHaveTextContent(
+    "You've connected your first webpage to Simple Comment."
+  )
+  expect(result).toHaveTextContent(page.title)
+  expect(
+    screen.getByRole("link", { name: /site.example.com/ })
+  ).toHaveAttribute("href", page.url)
+  expect(result).toHaveTextContent(
+    "You now have a comment section of your own."
+  )
+  expect(result).toHaveTextContent("Tell everyone!")
+  expect(screen.getByText("Done")).toHaveAttribute("href", "#home")
+  expect(screen.queryByText("Found it!")).toBeNull()
+  await vi.advanceTimersByTimeAsync(8000)
+  expect(request).toHaveBeenCalledTimes(4)
+})
+
+test.each([0, 1])(
+  "keeps ordinary success when connected discussions go from %i to two",
+  async before => {
+    next(before)
+    open()
+    await ready()
+    next(2)
+    detailed(2)
+    await confirm()
+    await ready()
+    expect(screen.getByText("Found it!")).toBeVisible()
+    expect(screen.queryByText(/Congratulations/)).toBeNull()
+    expect(screen.getByText(page.title)).toBeVisible()
+  }
+)
+
 test("a second page is detected on return without interpreting title markup or escaped slashes", async () => {
   next(1)
   open()
@@ -184,7 +232,7 @@ test("manual failure, malformed snapshot or unsafe link cannot report success or
   detailed(1)
   await confirm()
   await ready()
-  expect(screen.getByText("Found it!")).toBeVisible()
+  expect(screen.getByText("You're connected!")).toBeVisible()
 })
 
 test("exiting or losing authorization stops requests and clears private information", async () => {
@@ -413,7 +461,9 @@ test.each(["typing", "invalid", "amber", "allowed", "checking"])(
     await vi.advanceTimersByTimeAsync(16000)
     expect(request.mock.calls[4][0]).toBe(lookup(count + 1))
     expect(request).toHaveBeenCalledTimes(5)
-    expect(screen.getByText("Found it!")).toBeVisible()
+    expect(
+      screen.getByText(count ? "Found it!" : "You're connected!")
+    ).toBeVisible()
     expect(screen.getByText(page.title)).toBeVisible()
     expect(
       screen.getByRole("link", { name: /site.example.com/ })

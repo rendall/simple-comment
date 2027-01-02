@@ -963,7 +963,7 @@ test.each(["owner", "second"])(
       expect(screen.queryByText("During the outage")).toBeNull()
       return
     }
-    await screen.findByText("Found it!")
+    await screen.findByText("You're connected!")
     expect(screen.getByText("During the outage")).toBeVisible()
   }
 )

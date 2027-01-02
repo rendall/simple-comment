@@ -112,7 +112,7 @@ export type ConnectionState =
         | "unavailable"
     }
   | { phase: "troubleshooting"; unavailable: boolean }
-  | { phase: "found"; page: Webpage }
+  | { phase: "found"; page: Webpage; firstConnection: boolean }
 
 // The timer owns only the summary and any follow-up detail. Configuration
 // may still be loading when a page is found or the HTML is ready to copy.
@@ -203,7 +203,9 @@ export const watchConnection = (
         if (signal.aborted) return
         found = candidate.id
         refreshing?.abort()
-        show({ phase: "found", page })
+        // The filtered page counts connected roots before any dismissals.
+        const firstConnection = ids.size === 0 && items.length === 1
+        show({ phase: "found", page, firstConnection })
         return
       }
       if (manual) troubleshooting = true
