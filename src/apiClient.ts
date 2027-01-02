@@ -1,3 +1,4 @@
+import type { Webpage } from "./lib/webpage"
 import { isDiscussionId } from "./lib/discussion-id"
 import { getApiBase } from "./lib/api-base"
 import { ApiNetworkError } from "./lib/public-error"
@@ -273,11 +274,19 @@ export const getAllTopics = () =>
 export const createNewTopic = (
   discussionId: string,
   title: string,
-  isLocked = false
+  isLocked = false,
+  webpage?: Webpage
 ) =>
   apiRequest("/topic", {
     method: "POST",
-    body: objToQuery({ discussionId, title, isLocked }),
+    // A redirect from an explicit API base must never forward page metadata.
+    ...(webpage && { redirect: "error" as const }),
+    body: objToQuery({
+      discussionId,
+      title,
+      isLocked,
+      ...(webpage && { webpageUrl: webpage.url, webpageTitle: webpage.title }),
+    }),
   }).then(res => resolveBody(res))
 
 // UTILITY

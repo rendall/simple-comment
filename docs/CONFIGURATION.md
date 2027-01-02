@@ -124,12 +124,13 @@ If the signing key is exposed or you need to invalidate tokens signed with it, r
 
 ### Website and API
 
-| Variable                 | Value and example                                                                                                                                                            | Availability                 | Sensitivity   |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
-| `ALLOW_ORIGIN` | Required. Exact origins and optional bounded hostname wildcards. | Functions | Configuration |
-| `TOPIC_CREATION_ALLOWED_PAGES` | Optional. Additional page limits for automatic discussion creation. | Functions | Configuration |
-| `PARTITIONED_COOKIES`    | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`.                                                         | Functions                    | Configuration |
-| `SIMPLE_COMMENT_API_URL` | Required [API address](#choose-an-api-address) for the widget and Service Home. Omit the trailing slash. | Builds; local frontend build | Public        |
+| Variable                       | Value and example                                                                                                    | Availability                 | Sensitivity   |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
+| `ALLOW_ORIGIN`                 | Required. Exact origins and optional bounded hostname wildcards.                                                     | Functions                    | Configuration |
+| `ALLOW_CONFIGURATION_READ`     | Optional. Allow the owner to read the domain list. Defaults to `true`.                                               | Functions                    | Configuration |
+| `TOPIC_CREATION_ALLOWED_PAGES` | Optional. Additional page limits for automatic discussion creation.                                                  | Functions                    | Configuration |
+| `PARTITIONED_COOKIES`          | Set to `true` to issue partitioned session cookies. Default `false`. Required values when set are `true` or `false`. | Functions                    | Configuration |
+| `SIMPLE_COMMENT_API_URL`       | Required [API address](#choose-an-api-address) for the widget and Service Home. Omit the trailing slash.             | Builds; local frontend build | Public        |
 
 The **server site** runs your comment service. A **client site** displays its discussions. One website can fulfill both roles.
 
@@ -137,11 +138,11 @@ The **server site** runs your comment service. A **client site** displays its di
 
 The Installation Assistant supplies `SIMPLE_COMMENT_API_URL=*/.netlify/functions` for new Netlify installations. Set the address before building. Without it, Service Home and the widget cannot contact the API. If you use a proxy or a separate API host, change that line before importing your settings.
 
-| Value | Where requests go |
-| --- | --- |
-| `*/.netlify/functions` | Each deployment serves its own API. The widget uses the final origin of its entry module. Service Home independently uses its page origin. |
-| `/.netlify/functions` | The site displaying the page serves or proxies the API. A script loaded from another site still calls the page’s site. |
-| `https://comments.example.com/.netlify/functions` | Both applications call this exact API base, even if a CDN or mirror serves the script. |
+| Value                                             | Where requests go                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `*/.netlify/functions`                            | Each deployment serves its own API. The widget uses the final origin of its entry module. Service Home independently uses its page origin. |
+| `/.netlify/functions`                             | The site displaying the page serves or proxies the API. A script loaded from another site still calls the page’s site.                     |
+| `https://comments.example.com/.netlify/functions` | Both applications call this exact API base, even if a CDN or mirror serves the script.                                                     |
 
 **Existing installations** keep their API address on upgrade. To switch to automatic routing, save the current value of `SIMPLE_COMMENT_API_URL`, [change only that setting](#add-or-change-individual-settings) to `*/.netlify/functions` and [redeploy](#apply-your-changes). To roll back, restore the previous value and any asset links you changed, then redeploy and check the destination again.
 
@@ -199,6 +200,8 @@ ALLOW_ORIGIN=https://blog.example.org,https://*.preview.example.org
 - A prefix rule such as `https://*--review.preview.example.org` requires a valid nonempty label prefix followed by `--review` within the same label. No other wildcard positions are supported.
 - Wildcards require a registrable domain under a known public suffix. Public suffixes themselves, unknown suffixes and known private hosting namespaces are excluded. Use exact reviewed Netlify URLs. A name ending in `--your-site.netlify.app` alone does not establish ownership. Review delegated subdomains and remove stale grants.
 - A literal `*` permits public, noncredentialed CORS only. It never authorizes session changes, cookie writes or first visits. In mixed lists an explicit match now takes priority over `*` regardless of order. Avoid mixing them unless public access is intentional. Browser cookie rules still apply. See [Partitioned sessions](#partitioned-sessions).
+
+**Control access to the domain list.** By default, the signed-in owner can see the effective allowed domains in **Connect your website**. Set `ALLOW_CONFIGURATION_READ=false` to withhold this list. An invalid value also disables disclosure. The setting affects only [reading configuration](API.md#configuration). It leaves website permissions, discussion creation and connection detection unchanged.
 
 **Optionally limit automatic creation.** Omit `TOPIC_CREATION_ALLOWED_PAGES` to allow first visits throughout authorized sites. To limit creation to articles and news on the blog, add this setting.
 

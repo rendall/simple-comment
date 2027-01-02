@@ -1,3 +1,4 @@
+import { currentWebpage } from "./lib/webpage"
 import { mount } from "svelte"
 import { prepareApi } from "./lib/api-base"
 import SimpleComment from "./components/SimpleComment.svelte"
@@ -73,7 +74,11 @@ const loadSimpleComment = (setupOptions: Options) => {
     if (!prepareApi(target, import.meta.url)) return
     simpleComment = mount(SimpleComment, {
       target,
-      props: { discussionId: next.discussionId, title: next.title },
+      props: {
+        discussionId: next.discussionId,
+        title: next.title,
+        webpage: currentWebpage(),
+      },
     })
   } catch (error) {
     mounted.delete(target)

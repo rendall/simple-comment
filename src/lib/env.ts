@@ -41,6 +41,7 @@ type BackendEnv = Readonly<{
   databaseName: string
   jwtSecret: string
   allowOrigin: string
+  allowConfigurationRead: boolean
   topicCreationAllowedPages?: string
   moderatorId: string
   moderatorPassword: string
@@ -69,6 +70,9 @@ export const getBackendEnv = (source?: NodeJS.ProcessEnv) => {
     databaseName: getRequiredEnv(env, "DATABASE_NAME"),
     jwtSecret: getRequiredEnv(env, "JWT_SECRET"),
     allowOrigin: getRequiredEnv(env, "ALLOW_ORIGIN"),
+    allowConfigurationRead:
+      env.ALLOW_CONFIGURATION_READ === undefined ||
+      env.ALLOW_CONFIGURATION_READ === "true",
     topicCreationAllowedPages: env.TOPIC_CREATION_ALLOWED_PAGES,
     moderatorId: getRequiredEnv(env, "SIMPLE_COMMENT_MODERATOR_ID"),
     moderatorPassword: getRequiredEnv(env, "SIMPLE_COMMENT_MODERATOR_PASSWORD"),

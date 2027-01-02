@@ -6,7 +6,6 @@
   import {
     heldCursor,
     type HeldComment,
-    type HeldFilter,
     type HeldOrder,
     type HeldPage,
   } from "../lib/held-comments"
@@ -26,15 +25,9 @@
   export let hash: string
   export let onAccessLost: () => void
 
-  const empty = {
-    automatic: "No comments are awaiting moderation.",
-    manual: "No comments are manually unpublished.",
-    all: "No comments are awaiting moderation or unpublished.",
-  }
   const routeFor = (item: HeldComment) =>
     `#review/${encodeURIComponent(item.topic?.discussionId ?? "_")}/${encodeURIComponent(item.id)}`
 
-  let held: HeldFilter = "all"
   let order: HeldOrder = "oldest"
   let cursors: (string | undefined)[] = [undefined]
   let page: HeldPage | undefined
@@ -96,7 +89,7 @@
     status = error = actionId = ""
     try {
       const result = await getHeldComments({
-        held, order, after: cursors[cursors.length - 1],
+        held: "all", order, after: cursors[cursors.length - 1],
       })
       if (!owns(operation)) return
       page = result
@@ -118,8 +111,7 @@
     }
   }
 
-  const restart = (filter: HeldFilter, sort: HeldOrder) => {
-    held = filter
+  const restart = (sort: HeldOrder) => {
     order = sort
     cursors = [undefined]
     position = undefined
@@ -174,7 +166,7 @@
       // The selected row may already have left the queue. Its ordering keys
       // still identify the first unread successor even at a page boundary.
       const result = await getHeldComments({
-        held, order, after: heldCursor(selected), limit: 1,
+        held: "all", order, after: heldCursor(selected), limit: 1,
       })
       if (!owns(operation)) return
       phase = "ready"
@@ -221,24 +213,16 @@
 
 {#if hash === "#review" || phase === "denied"}
   <Breadcrumbs />
-  <h1 tabindex="-1">Review comments</h1>
+  <h1 tabindex="-1">Moderate comments</h1>
 {/if}
 {#if phase === "denied"}
   <p role="alert">Moderator access could not be verified.</p>
 {:else if hash === "#review"}
   <div class="queue" bind:this={queue} tabindex="-1">
     <div class="controls">
-      <label>Show
-        <select value={held} disabled={phase === "approving"}
-          on:change={e => restart(e.currentTarget.value as HeldFilter, order)}>
-          <option value="automatic">Awaiting moderation</option>
-          <option value="manual">Unpublished</option>
-          <option value="all">Both states</option>
-        </select>
-      </label>
       <label>Order
         <select value={order} disabled={phase === "approving"}
-          on:change={e => restart(held, e.currentTarget.value as HeldOrder)}>
+          on:change={e => restart(e.currentTarget.value as HeldOrder)}>
           <option value="oldest">Oldest posted</option>
           <option value="newest">Newest posted</option>
         </select>
@@ -257,7 +241,7 @@
         <p role="status">
           {cursors.length > 1 || page.nextCursor
             ? "There are no comments left on this page."
-            : empty[held]}
+            : "No comments are awaiting moderation or unpublished."}
         </p>
       {:else}
         <p class="count">Page {cursors.length} · {page.items.length}
@@ -341,6 +325,7 @@
   .controls, .actions { margin-block: 1rem; }
   .controls label {
     flex: 1 1 11rem;
+    max-width: 20rem;
     min-width: 0;
     font-weight: 600;
     font-size: 0.95rem;

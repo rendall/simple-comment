@@ -93,6 +93,15 @@ test("preserves HTTP rejection and never treats malformed data as an empty page"
     })),
     { ...page, items: [{ ...sample, dateCreated: "invalid" }] },
     { ...page, items: [{ ...sample, isLocked: "false" }] },
+    {
+      ...page,
+      items: [
+        {
+          ...sample,
+          webpages: [{ title: "Private", url: "https://example.org/" }],
+        },
+      ],
+    },
   ]) {
     request.mockResolvedValueOnce(Response.json(malformed))
     await expect(getTopicPage()).rejects.toThrow("Invalid topic summary page")

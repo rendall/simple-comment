@@ -1,3 +1,4 @@
+import { getBackendEnv } from "../../lib/env"
 import { Collection, type Document, MongoClient } from "mongodb"
 import type { NetlifyRequest } from "../../lib/backend-utilities"
 import { getAuthToken } from "../../lib/crypt"
@@ -29,6 +30,7 @@ beforeAll(async () => {
     .collection("users")
     .insertMany([
       { id: "reader" },
+      { id: getBackendEnv().moderatorId },
       { id: "removed", dateDeleted: created },
       { id: "moderator", privilege: Privilege.Moderator },
     ])
@@ -327,4 +329,104 @@ test("skips empty pages and fails the read when counting fails", async () => {
     throw new Error("count unavailable")
   })
   expect((await get(summary)).statusCode).toBe(500)
+})
+
+test("filter before paging, break ties by permanent id and skip counts until selected", async () => {
+  const webpages = [{ title: "Hello", url: "https://example.org/" }]
+  await comments.insertMany([
+    { id: "later", discussionId: "new", dateCreated: new Date(), webpages: [] },
+    {
+      id: "lost",
+      discussionId: "old",
+      dateCreated: new Date(),
+      dateDeleted: created,
+      webpages,
+    },
+    {
+      id: "hidden",
+      parentId: "B",
+      dateCreated: new Date(),
+      webpages,
+      isApproved: false,
+    },
+    {
+      id: "public",
+      parentId: "B",
+      dateCreated: new Date(),
+      isApproved: true,
+      text: "A reply",
+    },
+    { id: "a", discussionId: "a", dateCreated: created, webpages },
+    { id: "B", discussionId: "z", dateCreated: created, webpages },
+  ])
+  const owner = getBackendEnv().moderatorId
+  const filter = { ...summary, hasWebpages: "true", fields: "id", limit: "1" }
+  const first = await get(filter, owner)
+  expect(JSON.parse(first.body as string)).toEqual({
+    items: [{ id: "B" }],
+    hasMore: true,
+  })
+  const second = await get({ ...filter, page: "2" }, owner)
+  expect(JSON.parse(second.body as string)).toEqual({
+    items: [{ id: "a" }],
+    hasMore: false,
+  })
+  expect(aggregations).toHaveLength(0)
+  expect(await page({ q: "z", fields: "commentCount" })).toEqual({
+    items: [{ commentCount: 1 }],
+    hasMore: false,
+  })
+  expect(aggregations).toHaveLength(1)
+  const detail = await get({ fields: "replies" }, undefined, {
+    path: "/.netlify/functions/topic/z",
+  })
+  expect(JSON.parse(detail.body as string)).toEqual({
+    replies: [expect.objectContaining({ id: "public" })],
+  })
+  const selected = await get({ fields: "webpages,replies" }, owner, {
+    path: "/.netlify/functions/topic/z",
+  })
+  const body = JSON.parse(selected.body as string)
+  expect(body.webpages).toEqual(webpages)
+  expect(body.replies).toHaveLength(2)
+  expect(body.replies.every((reply: object) => !("webpages" in reply))).toBe(
+    true
+  )
+})
+
+test("only filtered newest order overrides the collection's tie collation", async () => {
+  const local = client.db(db.databaseName + "-locale")
+  try {
+    const roots = await local.createCollection("comments", {
+      collation: { locale: "en", strength: 2 },
+    })
+    await roots.insertMany(
+      ["B", "a"].map(id => ({
+        id,
+        discussionId: "/" + id,
+        dateCreated: created,
+        webpages: [{ url: "https://site.test/" + id, title: id }],
+      }))
+    )
+    await local
+      .collection("users")
+      .insertOne({ id: getBackendEnv().moderatorId })
+    jest.spyOn(service, "getDb").mockResolvedValue(local)
+    for (const sort of ["newest", "oldest"]) {
+      expect((await page({ sort, fields: "id" })).items).toEqual([
+        { id: "a" },
+        { id: "B" },
+      ])
+    }
+    const result = await get(
+      { ...summary, hasWebpages: "true", fields: "id" },
+      getBackendEnv().moderatorId
+    )
+    expect(JSON.parse(result.body as string).items).toEqual([
+      { id: "B" },
+      { id: "a" },
+    ])
+  } finally {
+    await local.dropDatabase()
+  }
 })

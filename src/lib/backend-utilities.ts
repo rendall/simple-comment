@@ -1,7 +1,11 @@
 /** Server-side utilities.  Using any of these in the front end will lead to darkness and despair. */
 import type { APIGatewayEvent } from "aws-lambda"
 import crypto from "crypto"
-import { parse as parseDomain } from "tldts"
+import {
+  matchesOrigin,
+  matchesTrustedOrigin,
+  parseOrigin,
+} from "./trusted-origin"
 import * as jwt from "jsonwebtoken"
 import * as picomatch from "picomatch"
 import type {
@@ -33,6 +37,7 @@ import {
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
+import { pageTitle, webpageOrigin, type Webpage } from "./webpage"
 import { isDiscussionId } from "./discussion-id"
 import {
   error400BadRequest,
@@ -245,66 +250,7 @@ export const getAllowedOrigins = () =>
     .map(origin => origin.trim())
     .filter(origin => origin.length > 0)
 
-const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
-
-// Require a serialized origin. URL alone also accepts paths, credentials and rewrites.
-const parseOrigin = (value: string) => {
-  try {
-    const url = new URL(value)
-    if (
-      !/^https?:$/.test(url.protocol) ||
-      url.origin !== value ||
-      url.port === "0"
-    )
-      return
-    const name = url.hostname.replace(/\.$/, "")
-    if (
-      name.length > 253 ||
-      (!name.startsWith("[") &&
-        !name.split(".").every(label => dnsLabel.test(label)))
-    )
-      return
-    return url
-  } catch {
-    return undefined
-  }
-}
-
-const matchesOrigin = (url: URL, entries: string[]) => {
-  if (entries.includes(url.origin)) return true
-  const dot = url.hostname.indexOf(".")
-  if (dot < 1 || url.hostname.endsWith(".")) return false
-  const label = url.hostname.slice(0, dot)
-  const parent = url.hostname.slice(dot + 1)
-  // Compare the entire literal tail, including the port, before consulting suffix data.
-  const tail = url.host.slice(dot)
-  const start = url.protocol + "//*"
-  const matches = entries.some(entry => {
-    if (!entry.startsWith(start) || !entry.endsWith(tail)) return false
-    const ending = entry.slice(start.length, -tail.length)
-    return (
-      ending === "" ||
-      (ending.startsWith("--") &&
-        dnsLabel.test(ending.slice(2)) &&
-        label.endsWith(ending) &&
-        dnsLabel.test(label.slice(0, -ending.length)))
-    )
-  })
-  if (!matches) return false
-  const base = parseDomain(parent, { allowPrivateDomains: true })
-  const candidate = parseDomain(url.hostname, { allowPrivateDomains: true })
-  return Boolean(
-    base.isIcann &&
-    candidate.isIcann &&
-    base.domain &&
-    base.domain === candidate.domain
-  )
-}
-
-export const matchesTrustedOrigin = (origin: string, entries: string[]) => {
-  const url = parseOrigin(origin)
-  return !!url && matchesOrigin(url, entries)
-}
+export { matchesTrustedOrigin }
 
 /** Normalize a url for allowedReferer test
  * - strips hash and query parameters
@@ -627,18 +573,14 @@ export const getRequestProvenance = (
     : "untrusted"
 }
 
-// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
-export const getTopicCreationSource = (
-  event: ProvenanceRequest,
-  headers: Headers
-): "untrusted" | "restricted" | "allowed" => {
-  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+// Distinguish an absent Referer (undefined) from conflicting evidence (null).
+const consistentReferer = (event: ProvenanceRequest, headers: Headers) => {
   const referer = readProvenanceHeader(
     headers,
     event.multiValueHeaders,
     "referer"
   )
-  if (referer === null) return "untrusted"
+  if (referer === null) return null
   if (referer !== undefined) {
     const source = refererOrigin(referer)
     const origin = readProvenanceHeader(
@@ -646,11 +588,69 @@ export const getTopicCreationSource = (
       event.multiValueHeaders,
       "origin"
     )
-    if (!source || (origin && source !== origin)) return "untrusted"
+    if (!source || (origin && source !== origin)) return null
   }
+  return referer
+}
+
+// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
+export const getTopicCreationSource = (
+  event: ProvenanceRequest,
+  headers: Headers
+): "untrusted" | "restricted" | "allowed" => {
+  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+  const referer = consistentReferer(event, headers)
+  if (referer === null) return "untrusted"
   return isTopicPageAllowed(referer, topicCreationAllowedPages)
     ? "allowed"
     : "restricted"
+}
+
+// A wildcard may describe a bounded host pattern, never a public CORS grant.
+export const effectiveAllowedOrigins = (event: ProvenanceRequest) => {
+  const own = httpOrigin(event.rawUrl)
+  // A probe can itself be a private suffix. Also try a one-character
+  // prefix for patterns that would otherwise exceed the DNS label limit.
+  const entries = getAllowedOrigins().filter(entry => {
+    const parts = entry.split("*")
+    if (parts.length === 1) return !!parseOrigin(entry)
+    if (parts.length !== 2) return false
+    return (
+      matchesTrustedOrigin(parts.join("example"), [entry]) ||
+      matchesTrustedOrigin(parts.join("x"), [entry])
+    )
+  })
+  return Array.from(new Set(own ? [own, ...entries] : entries))
+}
+
+export const privateReadHeaders = {
+  "Cache-Control": "private, no-store",
+  Vary: "Origin",
+}
+
+// Publisher trust permits widget use, never administrative reads. Cookie
+// requests require affirmative evidence. Check every source, even on GET.
+export const permitsPrivateRead = (event: NetlifyRequest, headers: Headers) => {
+  const read = (key: string) =>
+    readProvenanceHeader(headers, event.multiValueHeaders, key)
+  const origin = read("origin")
+  const referer = read("referer")
+  const site = read("sec-fetch-site")
+  const own = httpOrigin(event.rawUrl)
+  if (site !== undefined && site !== "same-origin") return false
+  if (origin !== undefined && (!own || origin !== own)) return false
+  if (
+    referer !== undefined &&
+    (!own || !referer || refererOrigin(referer) !== own)
+  )
+    return false
+  if (site || origin || referer) return true
+  // A native client can use Bearer credentials without browser evidence.
+  return (
+    read("cookie") === undefined &&
+    read("sec-fetch-mode") === undefined &&
+    hasBearerScheme(headers)
+  )
 }
 
 export const getCookieWriteError = (
@@ -792,8 +792,36 @@ const topicFields = (body: string) => {
   return fields
 }
 
-export const getNewTopicInfo = (body: string): NewTopic =>
-  toTopic(topicFields(body))
+export const getNewTopicInfo = (
+  body: string,
+  publisher?: ProvenanceRequest & Pick<NetlifyRequest, "headers">
+): NewTopic & { webpage?: Webpage } => {
+  const fields = topicFields(body)
+  const topic = toTopic(fields)
+  const url = fields.get("webpageUrl")
+  const title = fields.get("webpageTitle")
+  if (!publisher || !url || title === undefined) return topic
+
+  // Creation policy is independent. A report needs a single matching
+  // trusted Origin even when a privileged caller can create without one.
+  const headers = toDefinedHeaders(publisher.headers)
+  const origin = readProvenanceHeader(
+    headers,
+    publisher.multiValueHeaders,
+    "origin"
+  )
+  if (
+    !origin ||
+    webpageOrigin(url) !== origin ||
+    !matchesTrustedOrigin(origin, [
+      httpOrigin(publisher.rawUrl) ?? "",
+      ...getAllowedOrigins(),
+    ]) ||
+    consistentReferer(publisher, headers) === null
+  )
+    return topic
+  return { ...topic, webpage: { url, title: pageTitle(title.trim() || url) } }
+}
 
 export const toTopic = (fields: Map<string, string>): NewTopic => {
   const discussionId = fields.get("discussionId")

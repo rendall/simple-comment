@@ -1,3 +1,4 @@
+import type { Webpage } from "./webpage"
 import { isDiscussionId } from "./discussion-id"
 import { isDeepStrictEqual } from "node:util"
 import type {
@@ -28,7 +29,15 @@ import type { HeldPage } from "./held-comments"
 import { readHeldPage, type HeldSelection } from "./held-query"
 import type { Collection, Db, WithId } from "mongodb"
 import { MongoClient, MongoServerError } from "mongodb"
-import { readTopicPage, type TopicPage, type TopicQuery } from "./topic-query"
+import {
+  readTopicPage,
+  topicProjection,
+  type TopicPage,
+  type TopicQuery,
+  type TopicSummary,
+  type DetailField,
+  type SelectedDiscussion,
+} from "./topic-query"
 import { AbstractDbService } from "./AbstractDbService"
 import {
   adminOnlyModifiableUserProperties,
@@ -115,6 +124,11 @@ const {
 type AccountReservation = Pick<User, "_id" | "id"> & { dateDeleted: Date }
 type StoredAccount = User | AccountReservation
 
+const ownerError = (user: User | null) => {
+  if (!user) return error401UserNotAuthenticated
+  if (!getUserRole(user).isOwner) return error403UserNotAuthorized
+}
+
 const activeAccountFilter = { dateDeleted: { $exists: false } }
 
 const isAccountReservation = (
@@ -130,11 +144,16 @@ const collation = { locale: "simple" }
 
 const findRoot = (
   comments: Collection<Comment | Discussion>,
-  discussionId: string
+  discussionId: string,
+  fields?: DetailField[]
 ) =>
-  comments.findOne<WithId<Discussion>>(
+  comments.findOne<Discussion & Pick<SelectedDiscussion, "webpages">>(
     { discussionId, parentId: { $exists: false } },
-    { collation }
+    {
+      collation,
+      projection: { _id: 0, id: 1, ...(fields && topicProjection(fields)) },
+      ...(fields?.includes("webpages") && { readPreference: "primary" }),
+    }
   )
 
 const duplicateKey = (
@@ -322,6 +341,9 @@ export class MongodbService extends AbstractDbService {
     )
     return user?.id === id ? user : null
   }
+
+  ownerReadError = async (id?: UserId) =>
+    ownerError(await this.findActiveUser(id))
 
   constructor(
     connectionString: string,
@@ -1422,7 +1444,7 @@ export class MongodbService extends AbstractDbService {
    * returns Success 201
    **/
   topicPOST = async (
-    newTopic: NewTopic,
+    newTopic: NewTopic & { webpage?: Webpage },
     authUserId?: UserId,
     source?: ReturnType<typeof getTopicCreationSource> | "manual"
   ): Promise<Success | Error> => {
@@ -1447,6 +1469,8 @@ export class MongodbService extends AbstractDbService {
       discussionId,
       title,
       isLocked: source === "manual" ? false : isLocked,
+      ...(source !== "manual" &&
+        newTopic.webpage && { webpages: [newTopic.webpage] }),
       dateCreated: new Date(),
     }
     const comments = (await this.getDb()).collection<Discussion | Comment>(
@@ -1474,9 +1498,14 @@ export class MongodbService extends AbstractDbService {
    **/
   topicGET = async (
     discussionId: string,
-    authUserId?: UserId
-  ): Promise<Success<Discussion> | Error> => {
+    authUserId?: UserId,
+    fields?: DetailField[]
+  ): Promise<Success<SelectedDiscussion> | Error> => {
     const authUser = await this.findActiveUser(authUserId)
+    if (fields?.includes("webpages")) {
+      const denied = ownerError(authUser)
+      if (denied) return denied
+    }
 
     if (!authUser && !policy.canPublicReadDiscussion) {
       return error401UserNotAuthenticated
@@ -1488,7 +1517,7 @@ export class MongodbService extends AbstractDbService {
       await this.getDb()
     ).collection("comments")
 
-    const discussion = await findRoot(comments, discussionId)
+    const discussion = await findRoot(comments, discussionId, fields)
 
     if (!discussion) {
       return {
@@ -1497,10 +1526,25 @@ export class MongodbService extends AbstractDbService {
       }
     }
 
+    // A selected root never needs the reply graph unless explicitly requested.
+    const selected = (keys: DetailField[], replies?: Comment[]) =>
+      Object.fromEntries(
+        keys.map(key => {
+          if (key === "webpages") return [key, discussion.webpages ?? []]
+          if (key === "replies") return [key, replies ?? []]
+          if (key === "title") return [key, discussion.title ?? ""]
+          if (key === "isLocked") return [key, discussion.isLocked ?? false]
+          return [key, discussion[key]]
+        })
+      )
+    if (fields && !fields.includes("replies"))
+      return { ...success200OK, body: selected(fields) }
+
     const fullTopicPipeline = (id: CommentId, isAdminSafe: boolean) => [
       {
         $match: { id },
       },
+      { $unset: "webpages" },
       {
         $addFields: { isAdminSafe },
       },
@@ -1658,7 +1702,10 @@ export class MongodbService extends AbstractDbService {
       ? toVisibleReplies(comment.replies, viewer)
       : undefined
 
-    return { ...success200OK, body: comment }
+    return {
+      ...success200OK,
+      body: fields ? selected(fields, comment.replies) : comment,
+    }
   }
 
   private canListTopics = async (authUserId?: UserId) =>
@@ -1672,7 +1719,9 @@ export class MongodbService extends AbstractDbService {
     const db = await this.getDb()
     const topics = await db
       .collection("comments")
-      .find<WithId<Topic>>({ parentId: null })
+      .find<
+        WithId<Topic>
+      >({ parentId: null }, { projection: topicProjection() })
       .toArray()
     return { ...success200OK, body: topics }
   }
@@ -1680,8 +1729,11 @@ export class MongodbService extends AbstractDbService {
   topicPageGET = async (
     query: TopicQuery,
     authUserId?: UserId
-  ): Promise<Success<TopicPage> | Error> => {
-    if (!(await this.canListTopics(authUserId)))
+  ): Promise<Success<TopicPage<Partial<TopicSummary>>> | Error> => {
+    if (query.hasWebpages || query.fields?.includes("webpages")) {
+      const denied = await this.ownerReadError(authUserId)
+      if (denied) return denied
+    } else if (!(await this.canListTopics(authUserId)))
       return error401UserNotAuthenticated
     return {
       ...success200OK,
@@ -1730,7 +1782,7 @@ export class MongodbService extends AbstractDbService {
             ...(isLocked !== undefined && { isLocked }),
           },
         },
-        { collation, returnDocument: "after" }
+        { collation, returnDocument: "after", projection: topicProjection() }
       )
       if (!result.ok) return error500UpdateError
       if (!result.value || isComment(result.value)) return error404TopicNotFound

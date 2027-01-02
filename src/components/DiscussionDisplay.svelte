@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Webpage } from "../lib/webpage"
   import { getPublicErrorMessage } from "../lib/public-error"
   import ActionIcon from "./ActionIcon.svelte"
   import CommentList from "./CommentList.svelte"
@@ -17,6 +18,7 @@
   import { discussionViewer, discussionWriteFailed } from "../lib/discussion-viewer"
   import { onDestroy, setContext, tick } from "svelte"
 
+  export let webpage: Webpage | undefined = undefined
   export let discussionId: string
   export let title: string = ""
   export let currentUser: User | undefined
@@ -111,7 +113,7 @@
 
   const creatingStateHandler = async () => {
     try {
-      const response = await createNewTopic(discussionId, title)
+      const response = await createNewTopic(discussionId, title, false, webpage)
       if (!isResponseOk(response)) throw response
     } catch (error) {
       const { status, body } = (error ?? {}) as { status?: unknown; body?: unknown }

@@ -79,8 +79,9 @@ test("verifies before opening the home, with no discussion requests", async () =
   expect(screen.queryByLabelText("Password")).toBeNull()
   await waitFor(() => expect(screen.getByText("@owner")).toBeVisible())
   expect(
-    screen.getByText("Find, create and moderate discussions.")
-  ).toBeVisible()
+    screen.getByRole("heading", { level: 1, name: "Service home" })
+  ).toBeInTheDocument()
+  expect(screen.queryByText("Your comment service")).toBeNull()
   expect(releaseRequest).toHaveBeenCalledTimes(1)
   expect(urls()).toEqual(["verify", "user/owner"])
 })
@@ -107,7 +108,23 @@ test.each([
       within(account).queryAllByRole("button", { name: "Edit display name" })
     ).toHaveLength(level === 3 ? 1 : 0)
     const nav = screen.getByRole("navigation", { name: "Service home" })
-    expect(within(nav).getAllByRole("link")).toHaveLength(count)
+    const names = [
+      "Moderate comments",
+      "View discussions",
+      "Help and documentation",
+      "Connect your website",
+      "Test your installation",
+    ].slice(0, count)
+    const links = within(nav).getAllByRole("link")
+    expect(links.map(link => link.textContent?.trim())).toEqual(names)
+    links.forEach((link, index) =>
+      expect(link).toHaveAccessibleName(names[index])
+    )
+    expect(
+      within(account)
+        .getAllByRole("strong")
+        .map(value => value.textContent)
+    ).toEqual(["@operator", role, "Alex Morgan"])
   }
 )
 
@@ -466,6 +483,8 @@ const openConnect = (api: string) => {
   history.replaceState(null, "", "/#connect")
   respond(claim())
   respond(profile())
+  respond({ allowedOrigins: ["https://example.org"] })
+  respond({ items: [], hasMore: false })
   render(ServiceHome)
 }
 afterEach(() => vi.unstubAllEnvs())
@@ -499,7 +518,6 @@ test.each(["*/.netlify/functions", "*/api/v1"])(
 )
 
 test.each([
-  "https://deploy-preview-4--comments.netlify.app",
   "https://deploy-preview-4--comments.netlify.app.",
   "https://localhost:5000",
   "http://example.org",
@@ -510,8 +528,26 @@ test.each([
   expect(screen.queryByLabelText("Embed HTML")).toBeNull()
 })
 
+test("uses the current preview for testing without a provider gate", async () => {
+  const origin = "https://deploy-preview-4--comments.netlify.app"
+  vi.stubGlobal("location", new URL(origin + "/#connect"))
+  openConnect("*/.netlify/functions")
+  expect(
+    (await screen.findByLabelText<HTMLTextAreaElement>("Embed HTML")).value
+  ).toContain(origin + "/js/simple-comment.js")
+  expect(screen.getByText("Copy HTML")).toBeVisible()
+})
+
+test("keeps static copy available when the API is on a different origin", async () => {
+  openConnect("https://separate.example.org/.netlify/functions")
+  await screen.findByText("Copy HTML")
+  expect(screen.queryByText("I added the code")).toBeNull()
+  expect(urls()).toEqual(["verify", "user/owner"])
+})
+
 test("offers the same three elements as the assistant, with manual copy fallback", async () => {
   const origin = "https://comments.example.org"
+  vi.stubGlobal("location", new URL(origin + "/#connect"))
   openConnect(origin + "/.netlify/functions")
   const expected = `<link rel="stylesheet" href="${origin}/css/simple-comment-style.css">
 
@@ -523,39 +559,47 @@ test("offers the same three elements as the assistant, with manual copy fallback
   const writeText = vi
     .fn()
     .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce(undefined)
     .mockRejectedValueOnce(new Error("denied"))
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText },
     configurable: true,
   })
   try {
-    const copy = screen.getByText("Copy embed HTML")
+    const copy = screen.getByText("Copy HTML")
+    const shortcut = screen.getByRole("button", { name: "Copy embed code" })
+    await fireEvent.click(shortcut)
+    expect(writeText).toHaveBeenNthCalledWith(1, expected)
     await fireEvent.click(copy)
-    expect(writeText).toHaveBeenCalledWith(expected)
-    await screen.findByText("Embed HTML copied.")
+    expect(writeText).toHaveBeenNthCalledWith(2, expected)
+    await screen.findByText("HTML copied.")
     await fireEvent.click(copy)
     await screen.findByText(/browser’s Copy command/)
     expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe(
       expected
     )
-    expect(urls()).toEqual(["verify", "user/owner"])
+    expect(urls()).toEqual([
+      "verify",
+      "user/owner",
+      "configuration?fields=allowedOrigins",
+      "topic?view=summary&hasWebpages=true&sort=newest&limit=25&fields=id,discussionId,dateCreated",
+    ])
   } finally {
     Reflect.deleteProperty(navigator, "clipboard")
   }
 })
 
-test.each([
-  "/.netlify/functions",
-  "https://localhost:5000/.netlify/functions",
-  "https://deploy-preview-4--comments.netlify.app/.netlify/functions",
-])("guides configuration without guessing an embed from %s", async api => {
-  openConnect(api)
-  expect(await screen.findByText("Check your API address")).toHaveAttribute(
-    "href",
-    expect.stringContaining("CONFIGURATION.md")
-  )
-  expect(screen.queryByLabelText("Embed HTML")).toBeNull()
-})
+test.each(["/.netlify/functions", "https://localhost:5000/.netlify/functions"])(
+  "guides configuration without guessing an embed from %s",
+  async api => {
+    openConnect(api)
+    expect(await screen.findByText("Check your API address")).toHaveAttribute(
+      "href",
+      expect.stringContaining("CONFIGURATION.md")
+    )
+    expect(screen.queryByLabelText("Embed HTML")).toBeNull()
+  }
+)
 
 test.each([401, 500])(
   "keeps help available on verification status %s",
@@ -581,6 +625,18 @@ test.each([401, 500])(
   }
 )
 
+test("returning home focuses the visible destinations", async () => {
+  history.replaceState(null, "", "/#help")
+  respond(claim())
+  respond(profile())
+  render(ServiceHome)
+  await fireEvent.click(
+    await screen.findByRole("link", { name: "Service home" })
+  )
+  const nav = await screen.findByRole("navigation", { name: "Service home" })
+  await waitFor(() => expect(nav).toHaveFocus())
+})
+
 test.each(["#test", "#connect", "#help"])(
   "moderator can only enter review and browsing from %s",
   async hash => {
@@ -592,15 +648,11 @@ test.each(["#test", "#connect", "#help"])(
       "administrator or owner"
     )
     expect(
-      screen.getByRole("link", { name: "Review comments" })
+      screen.getByRole("link", { name: "Moderate comments" })
     ).toHaveAttribute("href", "#review")
     expect(
-      screen.queryByText("Find, create and moderate discussions.")
-    ).toBeNull()
-    expect(screen.getByRole("link", { name: "Discussions" })).toHaveAttribute(
-      "href",
-      "#discussions"
-    )
+      screen.getByRole("link", { name: "View discussions" })
+    ).toHaveAttribute("href", "#discussions")
     expect(
       screen.queryByRole("link", { name: "Test your installation" })
     ).toBeNull()
@@ -651,7 +703,79 @@ test("moderators enter the combined review queue and lose held text when demoted
   verification.resolve(Response.json(claim("mod")))
   await screen.findByRole("alert")
   expect(screen.queryByText("Private material for review")).toBeNull()
-  expect(screen.queryByRole("link", { name: "Review comments" })).toBeNull()
+  expect(screen.queryByRole("link", { name: "Moderate comments" })).toBeNull()
+})
+
+test("owner browsing requests one private page and clears saved links on sign-out", async () => {
+  history.replaceState(null, "", "/#discussions")
+  respond(claim())
+  respond(profile())
+  respond({
+    items: [
+      {
+        id: "root",
+        discussionId: "spring",
+        title: "Spring Festival",
+        isLocked: false,
+        dateCreated: new Date().toISOString(),
+        commentCount: 12,
+        webpages: [
+          { title: "Programme", url: "https://example.org/blog/spring/" },
+        ],
+      },
+    ],
+    hasMore: false,
+  })
+  respond("Signed out", 202)
+  render(ServiceHome)
+  expect(await screen.findByText("Programme")).toBeVisible()
+  expect(urls()).toEqual([
+    "verify",
+    "user/owner",
+    "topic?view=summary&sort=newest&page=1&limit=25&fields=id%2CdiscussionId%2Ctitle%2CisLocked%2CdateCreated%2CcommentCount%2Cwebpages",
+  ])
+  await fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
+  await screen.findByLabelText("Username")
+  expect(screen.queryByText("Programme")).toBeNull()
+  expect(screen.queryByText("example.org/blog/spring/")).toBeNull()
+})
+
+test("a malformed saved address never becomes a link", async () => {
+  history.replaceState(null, "", "/#discussions")
+  respond(claim())
+  respond(profile())
+  respond({
+    items: [
+      {
+        id: "root",
+        discussionId: "spring",
+        title: "Spring Festival",
+        isLocked: false,
+        dateCreated: new Date().toISOString(),
+        commentCount: 12,
+        webpages: [{ title: "Untrusted", url: "javascript:alert(1)" }],
+      },
+    ],
+    hasMore: false,
+  })
+  render(ServiceHome)
+  expect(await screen.findByRole("alert")).toBeVisible()
+  expect(screen.queryByText("Untrusted")).toBeNull()
+  expect(document.querySelector('a[href^="javascript:"]')).toBeNull()
+})
+
+test("a separate API origin keeps owner browsing on the ordinary summary view", async () => {
+  history.replaceState(null, "", "/#discussions")
+  vi.spyOn(apiBase, "getApiBase").mockReturnValue({
+    url: "https://other.example.org/.netlify/functions",
+    automatic: false,
+  })
+  respond(claim())
+  respond(profile())
+  respond({ items: [], hasMore: false })
+  render(ServiceHome)
+  expect(await screen.findByText("There are no discussions yet.")).toBeVisible()
+  expect(urls()[2]).toContain("topic?view=summary")
 })
 
 test("moderator browsing has no create entry and cleanup discards a late response", async () => {
@@ -768,7 +892,7 @@ test("keeps Moderate expanded after the same moderator returns to a discussion",
     "A discussion"
   )
   expect(
-    screen.getByRole("link", { name: "Back to Review comments" })
+    screen.getByRole("link", { name: "Back to Moderate comments" })
   ).toHaveAttribute("href", "#review")
   expect(screen.queryByRole("button", { name: "Next review item" })).toBeNull()
   trigger.focus()
@@ -874,8 +998,8 @@ test("returning after local expiry clears the viewer before verification complet
 
 test.each([
   ["#discussions", "Discussions"],
-  ["#review", "Review comments"],
-  ["#connect", "Connect your website"],
+  ["#review", "Moderate comments"],
+  ["#connect", "Connect a webpage"],
   ["#test", "Test your installation"],
 ])(
   "uses a single section heading and home breadcrumb on %s",
@@ -896,6 +1020,104 @@ test.each([
     expect(screen.getByRole("link", { name: "Service home" })).toHaveAttribute(
       "href",
       "#home"
+    )
+  }
+)
+
+test.each(["owner", "second"])(
+  "Connect resumes only its original owner's comparison after verification recovers as %s",
+  async viewer => {
+    vi.stubGlobal("location", new URL("https://service.example.org/#connect"))
+    openConnect("*/.netlify/functions")
+    await screen.findByText("I added the code")
+    window.dispatchEvent(new Event("pagehide"))
+    request.mockRejectedValue(new TypeError("network"))
+    window.dispatchEvent(new Event("pageshow"))
+    await screen.findByText("Try again")
+    expect(screen.queryByText("https://example.org")).toBeNull()
+    respond(claim(viewer))
+    respond(profile(3, viewer))
+    respond({ allowedOrigins: ["https://example.org"] })
+    respond({
+      items: [
+        {
+          id: "first",
+          discussionId: "/article/",
+          dateCreated: new Date().toISOString(),
+        },
+      ],
+      hasMore: false,
+    })
+    respond({
+      id: "first",
+      webpages: [
+        { url: "https://example.org/article/", title: "During the outage" },
+      ],
+    })
+    await fireEvent.click(screen.getByText("Try again"))
+    if (viewer !== "owner") {
+      await screen.findByText(/Waiting to hear/)
+      expect(screen.queryByText("During the outage")).toBeNull()
+      return
+    }
+    await screen.findByText("You're connected!")
+    expect(screen.getByText("During the outage")).toBeVisible()
+  }
+)
+
+test.each(["checked", "edited", "another owner", "forbidden", "expired"])(
+  "Connect restores a private address only in the same session after verification fails (%s)",
+  async scenario => {
+    vi.stubGlobal("location", new URL("https://service.example.org/#connect"))
+    openConnect("*/.netlify/functions")
+    const manual = await screen.findByText("I added the code")
+    respond({ items: [], hasMore: false })
+    await fireEvent.click(manual)
+    const field = await screen.findByLabelText("Webpage address")
+    const address = "https://new.example.org/春/🌷/?private#secret"
+    await fireEvent.input(field, { target: { value: address } })
+    await fireEvent.submit(field.closest("form")!)
+    await screen.findByText("Almost there!")
+    const edited = address + "-edited"
+    if (scenario === "edited")
+      await fireEvent.input(field, { target: { value: edited } })
+    window.dispatchEvent(new Event("pagehide"))
+    request.mockImplementation(async url => {
+      if (scenario === "forbidden" && String(url).endsWith("/verify"))
+        return Response.json("Forbidden", { status: 403 })
+      throw new TypeError("network")
+    })
+    window.dispatchEvent(new Event("pageshow"))
+    await screen.findByText(/couldn’t verify your session/)
+    const retry = screen.getByText("Try again")
+    expect(screen.queryByLabelText("Webpage address")).toBeNull()
+    if (scenario === "expired")
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + 3601000)
+    const viewer = scenario === "another owner" ? "second" : "owner"
+    respond(claim(viewer))
+    respond(profile(3, viewer))
+    respond({ allowedOrigins: ["https://new.example.org"] })
+    respond({ items: [], hasMore: false })
+    await fireEvent.click(retry)
+    if (scenario === "checked" || scenario === "edited") {
+      const restored = await screen.findByLabelText("Webpage address")
+      await vi.dynamicImportSettled()
+      expect(restored).toHaveValue(scenario === "checked" ? address : edited)
+      expect(screen.getByRole("heading", { name: /figure out/ })).toHaveFocus()
+      expect(restored).not.toHaveFocus()
+      if (scenario === "checked")
+        await screen.findByText(/This domain has permission/)
+      else expect(screen.queryByText(/Almost there|has permission/)).toBeNull()
+    } else {
+      const add = await screen.findByText("I added the code")
+      respond({ items: [], hasMore: false })
+      await fireEvent.click(add)
+      expect(await screen.findByLabelText("Webpage address")).toHaveValue("")
+    }
+    expect(screen.getByText(/Waiting to hear/)).toBeVisible()
+    expect(JSON.stringify(request.mock.calls)).not.toContain("private")
+    expect(JSON.stringify([localStorage, sessionStorage])).not.toContain(
+      "private"
     )
   }
 )

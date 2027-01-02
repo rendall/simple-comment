@@ -1,12 +1,14 @@
 # Prepare a discussion before publication
 
-Sign in to Service Home as an administrator or owner. Open **Discussions** and select **Create discussion**. Enter a **Discussion title** and press Enter or select **Create discussion** to save.
+Sign in to Service Home as an administrator or owner. Choose **View discussions** and select **Create discussion**. Enter a **Discussion title** and press Enter or select **Create discussion** to save.
 
 Simple Comment assigns an identifier based on the title. For example, **Spring Festival 2027** becomes `spring-festival-2027`. Two discussions can share a title. If the identifier is taken, Simple Comment tries up to two alternatives with a short suffix. The original discussion stays unchanged. A title that produces an empty or very long identifier gets a short one such as `discussion-k7m2`.
 
 The new discussion opens with **Copy identifier** and **Use on website**. You can also find these controls later in the discussion’s management menu in **Discussions**. If creation could not be confirmed, check **Discussions** before trying again. The server may have saved the discussion even if the response did not arrive.
 
 ## Connect the webpage
+
+A prepared discussion already exists. Opening the page won’t trigger a new connection message in Service Home. Check that the intended discussion appears on your published page.
 
 Paste the standard embed from **Connect your website** into your HTML. Immediately after its module script, add the module from **Use on website**. Use the exact identifier shown for the saved discussion. For example, a second discussion named **Spring Festival 2027** might use this module.
 

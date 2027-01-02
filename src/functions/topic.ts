@@ -1,6 +1,8 @@
 import type { NetlifyRequest } from "../lib/backend-utilities"
 import {
   addHeaders,
+  permitsPrivateRead,
+  privateReadHeaders,
   getCookieWriteError,
   getAllowOriginHeaders,
   getTopicCreationSource,
@@ -12,14 +14,11 @@ import {
   toApiError,
   toDefinedHeaders,
 } from "../lib/backend-utilities"
-import type {
-  Discussion,
-  Error,
-  Success,
-  Topic,
-} from "../lib/simple-comment-types"
+import type { Error, Success, Topic } from "../lib/simple-comment-types"
 import {
   error400BadRequest,
+  error401UserNotAuthenticated,
+  error403Forbidden,
   error500InternalServerError,
   error404TopicNotFound,
   error405MethodNotAllowed,
@@ -27,7 +26,14 @@ import {
 } from "./../lib/messages"
 import { MongodbService } from "../lib/MongodbService"
 import { getBackendEnv } from "../lib/env"
-import { parseTopicQuery, type TopicPage } from "../lib/topic-query"
+import {
+  parseTopicQuery,
+  parseDetailFields,
+  privateTopicQuery,
+  type TopicPage,
+  type TopicSummary,
+  type SelectedDiscussion,
+} from "../lib/topic-query"
 
 const { dbConnectionString, databaseName } = getBackendEnv()
 
@@ -43,27 +49,50 @@ const getAllowHeaders = (event: NetlifyRequest) => ({
 })
 
 export const handler = async (event: NetlifyRequest) => {
-  const headers = {
-    ...getAllowHeaders(event),
-    ...(event.httpMethod === "GET" && { "Cache-Control": "private, no-store" }),
-  }
+  const isPrivate =
+    (event.httpMethod === "GET" || event.httpMethod === "OPTIONS") &&
+    privateTopicQuery(event)
+  const headers = isPrivate
+    ? privateReadHeaders
+    : {
+        ...getAllowHeaders(event),
+        ...(event.httpMethod === "GET" && {
+          "Cache-Control": "private, no-store",
+        }),
+      }
 
   const eventHeaders = toDefinedHeaders(event.headers)
   const blocked = getCookieWriteError(event, eventHeaders)
   if (blocked) return addHeaders(blocked, headers)
   const authUserId = getUserId(event, eventHeaders) ?? undefined
 
+  if (isPrivate) {
+    if (event.httpMethod !== "GET")
+      return addHeaders(error405MethodNotAllowed, headers)
+    if (!authUserId) return addHeaders(error401UserNotAuthenticated, headers)
+    if (!permitsPrivateRead(event, eventHeaders))
+      return addHeaders(error403Forbidden, headers)
+  }
+
   const handleMethod = (
     method: NetlifyRequest["httpMethod"]
   ): Promise<
-    Success | Success<Discussion> | Success<Topic[] | TopicPage> | Error
+    | Success
+    | Success<SelectedDiscussion>
+    | Success<Topic[] | TopicPage<Partial<TopicSummary>>>
+    | Error
   > => {
     const { id: targetId } = getDiscussionRoute(event.path, "topic")
     if (!targetId && (method === "PUT" || method === "DELETE"))
       return Promise.resolve(error405MethodNotAllowed)
     switch (method) {
       case "GET": {
-        if (targetId) return service.topicGET(targetId, authUserId)
+        if (targetId)
+          return service.topicGET(
+            targetId,
+            authUserId,
+            parseDetailFields(event)
+          )
         const query = parseTopicQuery(event)
         return query
           ? service.topicPageGET(query, authUserId)
@@ -87,7 +116,7 @@ export const handler = async (event: NetlifyRequest) => {
           return Promise.resolve(error400BadRequest)
 
         return service.topicPOST(
-          getNewTopicInfo(event.body),
+          getNewTopicInfo(event.body, manual || values ? undefined : event),
           authUserId,
           manual || values
             ? "manual"

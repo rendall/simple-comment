@@ -1,10 +1,12 @@
 import { afterEach, expect, jest, test } from "@jest/globals"
+import { currentWebpage } from "../../lib/webpage"
 import { destinations, entryOrigin } from "./api-destinations"
 
 afterEach(() => {
   jest.restoreAllMocks()
   jest.resetModules()
   Reflect.deleteProperty(globalThis, "window")
+  Reflect.deleteProperty(globalThis, "document")
 })
 
 test.each(destinations)(
@@ -71,6 +73,16 @@ test.each(destinations)(
       method: "POST",
       body: "discussionId=example&title=Example&isLocked=false",
     })
+    const page = { url: "https://example.org/a%2Fb/", title: "春 🌷" }
+    await check(
+      api.createNewTopic("example", "Example", false, page),
+      "/topic",
+      {
+        method: "POST",
+        body: "discussionId=example&title=Example&isLocked=false&webpageUrl=https%3A%2F%2Fexample.org%2Fa%252Fb%2F&webpageTitle=%E6%98%A5%20%F0%9F%8C%B7",
+        redirect: "error",
+      }
+    )
     for (const id of ["VWvscAzMyN19HcHO", "Km7pQ2nRx8Ld4sZa"]) {
       await check(api.postComment(id, "Reply"), "/comment/" + id, {
         method: "POST",
@@ -105,6 +117,57 @@ test.each(destinations)(
     expect(message.includes("trailing slash")).toBe(automatic)
     expect(request).toHaveBeenCalledTimes(1)
     expect(request.mock.calls[0][0]).toBe(url + "/comment/example")
+  }
+)
+
+test.each([2047, 2048, 2049])(
+  "creates from an international page with a %i-byte serialized URL",
+  async bytes => {
+    jest.replaceProperty(process, "env", {
+      ...process.env,
+      SIMPLE_COMMENT_API_URL: "/api",
+    })
+    const location = new URL(
+      "https://name:hidden@example.org:8443/春/🌷/a%2Fb/?private#secret"
+    )
+    location.pathname += "x".repeat(
+      bytes - location.origin.length - location.pathname.length
+    )
+    const url = location.origin + location.pathname
+    expect(Buffer.byteLength(url)).toBe(bytes)
+    const title = "🌷".repeat(256)
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { location },
+    })
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { title: "  " + title + "extra" },
+    })
+    const { createNewTopic } = await import("../../apiClient")
+    const request = jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json({}))
+    await createNewTopic(
+      location.pathname,
+      "Discussion",
+      false,
+      currentWebpage()
+    )
+    expect(request).toHaveBeenCalledTimes(1)
+    expect([
+      ...new URLSearchParams(String(request.mock.calls[0][1]?.body)),
+    ]).toEqual([
+      ["discussionId", location.pathname],
+      ["title", "Discussion"],
+      ["isLocked", "false"],
+      ...(bytes <= 2048
+        ? [
+            ["webpageUrl", url],
+            ["webpageTitle", title],
+          ]
+        : []),
+    ])
   }
 )
 

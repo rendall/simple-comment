@@ -289,3 +289,123 @@ test("an unrelated database conflict does not offer a nonexistent discussion", a
     await comments.dropIndex(index)
   }
 })
+
+const creationReport = (url: string, title = "Kevät 🌷", id = "spring") =>
+  "discussionId=" +
+  id +
+  "&title=Chosen&webpageUrl=" +
+  encodeURIComponent(url) +
+  "&webpageTitle=" +
+  encodeURIComponent(title)
+const savedTopic = async (discussionId = "spring") =>
+  (await service.getDb()).collection("comments").findOne({ discussionId })
+const spring = origin + encodeURI("/春/🌷/") + "%2F/%25/"
+
+test("only the winning creation reports a page, with no follow-up writes or title replacement", async () => {
+  const alternatives = [spring, origin + "/other/"]
+  const responses = await Promise.all(
+    alternatives.map(url => post(undefined, creationReport(url), null))
+  )
+  expect(responses.map(r => r.statusCode).sort()).toEqual([201, 409])
+  const winner = alternatives[responses.findIndex(r => r.statusCode === 201)]
+  const before = await savedTopic()
+  expect(before).toMatchObject({
+    title: "Chosen",
+    webpages: [{ url: winner, title: "Kevät 🌷" }],
+  })
+  for (const method of ["GET", "GET", "POST"]) {
+    const event: Partial<NetlifyRequest> = {
+      path: path + "/spring",
+      rawUrl: origin + path + "/spring",
+      headers: { Origin: origin },
+      httpMethod: method,
+      body: method === "POST" ? creationReport(spring, "replacement") : null,
+    }
+    const res = await handler(event as NetlifyRequest)
+    expect(res.statusCode).toBe(method === "GET" ? 200 : 404)
+    expect(res.body).not.toContain("webpages")
+  }
+  expect(await savedTopic()).toEqual(before)
+})
+test.each([2047, 2048, 2049])(
+  "creation with an international serialized address of %i bytes",
+  async size => {
+    const url = spring + "x".repeat(size - Buffer.byteLength(spring))
+    expect(Buffer.byteLength(url)).toBe(size)
+    expect(
+      (await post(undefined, creationReport(url, "🌷".repeat(260)), null))
+        .statusCode
+    ).toBe(201)
+    const topic = await savedTopic()
+    expect(topic?.webpages).toEqual(
+      size > 2048 ? undefined : [{ url, title: "🌷".repeat(256) }]
+    )
+    expect(
+      (await service.commentPOST(topic?.id, "Welcome", "member")).statusCode
+    ).toBe(201)
+  }
+)
+test.each(["?private=1", "#secret", "/../oops", "?", "#"])(
+  "unsafe report %s leaves an ordinary topic",
+  async suffix => {
+    expect(
+      (await post(undefined, creationReport(spring + suffix), null)).statusCode
+    ).toBe(201)
+    expect(await savedTopic()).not.toHaveProperty("webpages")
+  }
+)
+test("manual and API-only creation, incomplete reports and untrusted evidence leave no association", async () => {
+  const samples: [string, string | null, NetlifyRequest["headers"]][] = [
+    [creationReport(spring), "true", {}],
+    ["discussionId=spring", null, {}],
+    ["discussionId=spring&webpageTitle=Only", null, {}],
+    ["discussionId=spring&webpageUrl=" + encodeURIComponent(spring), null, {}],
+    [creationReport("https://user:pass@comments.example.test/"), null, {}],
+    [creationReport("https://other.invalid/"), null, {}],
+    [
+      creationReport(spring),
+      null,
+      { Origin: undefined, Referer: origin + "/" },
+    ],
+    [creationReport(spring), null, { Referer: "https://other.invalid/" }],
+    [creationReport(spring), null, { origin }],
+    [
+      creationReport("https://other.invalid/"),
+      null,
+      { Origin: "https://other.invalid" },
+    ],
+  ]
+  for (const [body, manual, headers] of samples) {
+    expect((await post(owner, body, manual, headers)).statusCode).toBe(201)
+    expect(await savedTopic()).not.toHaveProperty("webpages")
+    await (await service.getDb()).collection("comments").deleteMany({})
+  }
+})
+test("a report never grants permission and malformed pairs reject before writing", async () => {
+  for (const extra of [
+    "&webpageUrl=other",
+    "&webpage%54itle=other",
+    "&unknown=%ZZ",
+  ])
+    expect(
+      (await post(undefined, creationReport(spring) + extra, null)).statusCode
+    ).toBe(400)
+  expect(
+    (
+      await post(undefined, creationReport(spring), null, {
+        Origin: "https://other.invalid",
+      })
+    ).statusCode
+  ).toBe(403)
+  policy.canFirstVisitCreateTopic = false
+  expect((await post(undefined, creationReport(spring), null)).statusCode).toBe(
+    401
+  )
+  expect(await savedTopic()).toBeNull()
+  expect(
+    (await post(owner, creationReport(spring, "   "), null)).statusCode
+  ).toBe(201)
+  expect((await savedTopic())?.webpages).toEqual([
+    { url: spring, title: spring },
+  ])
+})

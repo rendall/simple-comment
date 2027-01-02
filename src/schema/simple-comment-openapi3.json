@@ -2,7 +2,7 @@
   "openapi": "3.0.2",
   "info": {
     "title": "Simple Comment API",
-    "description": "A REST OpenAPI 3.0 Comment API. Cookie operations and cookie-authenticated writes require a trusted origin. Exact origins and bounded hostname matches in ALLOW_ORIGIN are trusted in both cookie modes. CORS varies by Origin. Explicit matches receive credentialed access, while a literal * only permits public CORS.",
+    "description": "A REST OpenAPI 3.0 Comment API. Cookie operations and cookie-authenticated writes require a trusted origin. Exact origins and bounded hostname matches in ALLOW_ORIGIN are trusted in both cookie modes. CORS varies by Origin. Explicit matches receive credentialed access, while a literal * only permits public CORS. These CORS grants exclude private configuration and saved webpage reads. Clients tolerate unfamiliar response properties.",
     "contact": {
       "name": "Rendall Koski",
       "url": "https://github.com/rendall/simple-comment/issues"
@@ -31,14 +31,14 @@
     "/topic": {
       "get": {
         "summary": "Discussion discovery",
-        "description": "Without parameters, lists topics. With view=summary, returns a bounded page of live discussions. Authentication is required when public discussion reads are disabled.",
+        "description": "Without parameters, lists topics. With view=summary, returns a bounded page of live discussions. Authentication is required when public discussion reads are disabled. Summary queries reject repeated and unknown keys. Apply selection per item and always retain items and hasMore. Private reads require an active owner. Cookies need positive same-origin evidence. Reject conflicting or cross-origin evidence, including trusted publishers. Non-browser clients can use an owner Bearer token without cookies or browser headers. Do not grant publisher CORS on private requests, including preflights and errors. Return Cache-Control: private, no-store and Vary: Origin.",
         "responses": {
           "200": {
             "description": "List available discussions",
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "type": "array",
                       "items": {
@@ -47,6 +47,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/TopicPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SelectedTopicPage"
                     }
                   ]
                 }
@@ -57,6 +60,12 @@
                 "schema": {
                   "type": "string",
                   "example": "private, no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "example": "Origin"
                 }
               }
             }
@@ -82,7 +91,17 @@
             }
           },
           "400": {
-            "description": "Invalid summary query.",
+            "description": "Invalid summary query. Invalid field or filter selections are also rejected.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owner access or request context is insufficient.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -158,6 +177,39 @@
               "minimum": 1,
               "maximum": 50,
               "default": 25
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "Requires view=summary. Omit for a full ordinary summary without webpages. Supply one comma-separated list of distinct, case-sensitive top-level names. Empty, repeated, padded, nested or unknown names return 400. Selecting a private field requires authorization for the whole request.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "id",
+                  "discussionId",
+                  "title",
+                  "isLocked",
+                  "commentCount",
+                  "dateCreated",
+                  "webpages"
+                ]
+              }
+            }
+          },
+          {
+            "name": "hasWebpages",
+            "in": "query",
+            "description": "Owner only with view=summary. Filter live topics with saved pages before pagination. Newest uses descending creation time then ascending permanent id in binary order. Omit to keep ordinary behavior.",
+            "schema": {
+              "type": "string",
+              "enum": ["true"]
             }
           }
         ]
@@ -239,18 +291,26 @@
           }
         ],
         "requestBody": {
-          "description": "Send discussionId and optional title and isLocked fields as ampersand-separated key=value pairs. Use a path starting with / or a name made of lowercase ASCII letters, digits and hyphens. Percent-encode each value separately, including slashes and existing percent signs. Encode spaces as %20 and literal plus signs as %2B. Supply each field once. The server assigns id.",
+          "description": "Send discussionId and optional title and isLocked fields as ampersand-separated key=value pairs. Use a path starting with / or a name made of lowercase ASCII letters, digits and hyphens. Percent-encode each value separately, including slashes and existing percent signs. Encode spaces as %20 and literal plus signs as %2B. Supply each field once. The server assigns id. Clients creating a topic for a webpage SHOULD include both webpageUrl (serialized HTTP(S) origin and pathname, up to 2,048 bytes) and webpageTitle (trimmed to 256 Unicode characters with a URL fallback). The reference widget MUST send both on automatic publisher creation unless the address is oversized or unsafe. Omit the report in that case. No truncation. No credentials, query or fragment.",
           "required": true,
           "content": {
             "text/plain": {
               "schema": {
                 "type": "string"
               },
-              "example": "discussionId=%2Fblog%2FSpring%2520Festival&title=Spring%20%26%20Summer&isLocked=false"
+              "examples": {
+                "standalone": {
+                  "value": "discussionId=%2Fblog%2FSpring%2520Festival&title=Spring%20%26%20Summer&isLocked=false"
+                },
+                "publisher": {
+                  "summary": "With Origin https://example.org:8443",
+                  "value": "discussionId=spring&title=Festival&isLocked=false&webpageUrl=https%3A%2F%2Fexample.org%3A8443%2Fspring%2F&webpageTitle=Kev%C3%A4t"
+                }
+              }
             }
           }
         },
-        "description": "Active administrators and the owner can create discussions directly. Other callers require canFirstVisitCreateTopic and a trusted source, including for anonymous and Bearer-only creation. TOPIC_CREATION_ALLOWED_PAGES can further restrict eligible pages. An explicit discussionId does not bypass these checks. With manual=true, an administrator or owner supplies a nonblank title and the discussion starts unlocked.",
+        "description": "Active administrators and the owner can create discussions directly. Other callers require canFirstVisitCreateTopic and a trusted source, including for anonymous and Bearer-only creation. TOPIC_CREATION_ALLOWED_PAGES can further restrict eligible pages. An explicit discussionId does not bypass these checks. With manual=true, an administrator or owner supplies a nonblank title and the discussion starts unlocked. Accept otherwise authorized requests without a webpage. Save the optional pair only at creation with one matching trusted Origin and consistent Referer if supplied. Ignore incomplete, unsafe, mismatched and manual-mode reports. A report grants no privileges. Duplicate fields or malformed encoding return 400. A 409 never updates an existing report.",
         "parameters": [
           {
             "name": "Referer",
@@ -279,6 +339,30 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/discussionId"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "Omit for ordinary detail without webpages. Selected replies retain viewer visibility. Supply one comma-separated list of distinct, case-sensitive top-level names. Empty, repeated, padded, nested or unknown names return 400. Selecting a private field requires authorization for the whole request.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "id",
+                  "discussionId",
+                  "title",
+                  "isLocked",
+                  "replies",
+                  "dateCreated",
+                  "webpages"
+                ]
+              }
+            }
           }
         ],
         "responses": {
@@ -287,13 +371,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Discussion"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Discussion"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SelectedDiscussion"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "private, no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "example": "Origin"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid discussionId or malformed percent encoding.",
+            "description": "Invalid discussionId or malformed percent encoding. Invalid field or filter selections are also rejected.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -331,6 +436,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Owner access or request context is insufficient.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -345,7 +460,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Returns the root with its permanent id, public discussionId and visible replies. Authentication is required when public discussion reads are disabled. Discussion replies are filtered for the viewer. Redacted ancestors preserve the structure of visible replies. Manually hidden comments appear as redacted placeholders even when they have no replies."
+        "description": "Returns the root with its permanent id, public discussionId and visible replies. Authentication is required when public discussion reads are disabled. Discussion replies are filtered for the viewer. Redacted ancestors preserve the structure of visible replies. Manually hidden comments appear as redacted placeholders even when they have no replies. Reading never records a webpage. Private reads require an active owner. Cookies need positive same-origin evidence. Reject conflicting or cross-origin evidence, including trusted publishers. Non-browser clients can use an owner Bearer token without cookies or browser headers. Do not grant publisher CORS on private requests, including preflights and errors. Return Cache-Control: private, no-store and Vary: Origin."
       },
       "put": {
         "summary": "Edit a topic",
@@ -426,7 +541,7 @@
           }
         ],
         "requestBody": {
-          "description": "Set title, isLocked (true or false), or both. Percent-encode the values separately. Omit id and discussionId.",
+          "description": "Set title, isLocked (true or false), or both. Percent-encode the values separately. Omit id and discussionId. At least one recognized change is required. Omitted properties are retained. Unknown companions are ignored.",
           "required": true,
           "content": {
             "text/plain": {
@@ -1968,6 +2083,129 @@
           }
         }
       }
+    },
+    "/configuration": {
+      "get": {
+        "summary": "Read effective installation configuration",
+        "description": "Return the allowed origins by default. Include only specified properties authorized for this caller. The operator can disable these reads. Private reads require an active owner. Cookies need positive same-origin evidence. Reject conflicting or cross-origin evidence, including trusted publishers. Non-browser clients can use an owner Bearer token without cookies or browser headers. Do not grant publisher CORS on private requests, including preflights and errors. Return Cache-Control: private, no-store and Vary: Origin.",
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "PartitionedCookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "Omit to receive the same array. Supply one comma-separated list of distinct, case-sensitive top-level names. Empty, repeated, padded, nested or unknown names return 400. Selecting a private field requires authorization for the whole request.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["allowedOrigins"]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Effective configuration available to this owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Configuration"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "private, no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "example": "Origin"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid field selection or unknown query parameter.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No active session.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owner access or request context is insufficient. Only a verified owner can receive the disabled code. Topic reads remain independent.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code"],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": ["configuration_read_disabled"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read only.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service unavailable.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2290,6 +2528,136 @@
         "minLength": 1,
         "description": "Exact public identifier of a discussion. Use a name made of lowercase ASCII letters, digits and hyphens or a path starting with / without a query, fragment, backslash or control characters. Case, trailing slashes, spaces and percent escapes are significant.",
         "example": "/blog/Spring%20Festival"
+      },
+      "Configuration": {
+        "type": "object",
+        "required": ["allowedOrigins"],
+        "properties": {
+          "allowedOrigins": {
+            "type": "array",
+            "description": "Effective trusted origins including the installation origin, exact ports and supported hostname patterns. Excludes the public CORS wildcard.",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "https://comments.example.org",
+              "https://blog.example.org:8443"
+            ]
+          }
+        }
+      },
+      "Webpage": {
+        "type": "object",
+        "required": ["url", "title"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Serialized HTTP(S) origin and full pathname, at most 2,048 ASCII bytes. No credentials, query or fragment."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "Reported page title, using the address if blank. Independent of the discussion title."
+          }
+        }
+      },
+      "SelectedTopicPage": {
+        "type": "object",
+        "required": ["items", "hasMore"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Permanent root ID. Use it as the parent of a top-level comment.",
+                  "example": "VWvscAzMyN19HcHO"
+                },
+                "discussionId": {
+                  "$ref": "#/components/schemas/DiscussionId"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "isLocked": {
+                  "type": "boolean"
+                },
+                "commentCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Published comments and replies at every depth, including published replies to held or deleted parents. The count excludes the root, held comments and deleted comments."
+                },
+                "dateCreated": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "webpages": {
+                  "type": "array",
+                  "description": "Explicit owner selection only. Empty for an unreported topic. Treat all values as untrusted.",
+                  "maxItems": 32,
+                  "items": {
+                    "$ref": "#/components/schemas/Webpage"
+                  }
+                }
+              },
+              "minProperties": 1
+            },
+            "maxItems": 50
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SelectedDiscussion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Permanent root ID. Use it as the parent of a top-level comment.",
+            "example": "VWvscAzMyN19HcHO"
+          },
+          "discussionId": {
+            "$ref": "#/components/schemas/DiscussionId"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "isLocked": {
+            "oneOf": [
+              {
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            }
+          },
+          "dateCreated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "webpages": {
+            "type": "array",
+            "description": "Explicit owner selection only. Empty for an unreported topic. Treat all values as untrusted.",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/Webpage"
+            }
+          }
+        },
+        "minProperties": 1
       }
     },
     "parameters": {

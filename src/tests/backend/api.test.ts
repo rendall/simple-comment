@@ -118,7 +118,9 @@ describe("Ensures API specs match controller service", () => {
     })
     for (const operation of [topic.get, topic.put, topic.delete]) {
       expect(operation).toMatchObject({
-        parameters: [{ $ref: "#/components/parameters/discussionId" }],
+        parameters: expect.arrayContaining([
+          { $ref: "#/components/parameters/discussionId" },
+        ]),
         responses: { 400: {}, 401: {}, 404: {} },
       })
     }
@@ -147,9 +149,21 @@ describe("Ensures API specs match controller service", () => {
   test("accepts the documented creation example and declares conflict and denial", () => {
     const post = apiSpecJSON.paths["/topic"].post
     const body = post.requestBody as {
-      content: { "text/plain": { example: string } }
+      content: { "text/plain": { examples: Record<string, { value: string }> } }
     }
-    const topic = getNewTopicInfo(body.content["text/plain"].example)
+    const { standalone, publisher } = body.content["text/plain"].examples
+    const topic = getNewTopicInfo(standalone.value)
+    const origin = "https://example.org:8443"
+    const request = {
+      rawUrl: origin + "/topic",
+      headers: { origin },
+    }
+    expect(getNewTopicInfo(publisher.value, request)).toEqual({
+      discussionId: "spring",
+      title: "Festival",
+      isLocked: false,
+      webpage: { url: origin + "/spring/", title: "Kevät" },
+    })
     expect(topic).toEqual({
       discussionId: "/blog/Spring%20Festival",
       title: "Spring & Summer",
@@ -166,6 +180,89 @@ describe("Ensures API specs match controller service", () => {
       403: {},
       409: {},
     })
+  })
+
+  test("limits configuration and webpage reads to explicit projections", () => {
+    const {
+      paths,
+      components: { schemas },
+    } = apiSpecJSON
+    const config = paths["/configuration"].get
+    expect(config.security).toEqual([
+      { CookieAuth: [] },
+      { PartitionedCookieAuth: [] },
+      { BearerAuth: [] },
+    ])
+    expect(config.responses).toMatchObject({
+      200: {
+        content: {
+          "application/json": {
+            schema: { $ref: "#/components/schemas/Configuration" },
+          },
+        },
+      },
+      400: {},
+      401: {},
+      403: {
+        content: {
+          "application/json": {
+            schema: {
+              properties: { code: { enum: ["configuration_read_disabled"] } },
+            },
+          },
+        },
+      },
+    })
+    expect(schemas.Configuration).toMatchObject({
+      required: ["allowedOrigins"],
+      properties: {
+        allowedOrigins: { type: "array", items: { type: "string" } },
+      },
+    })
+    const root = [
+      "id",
+      "discussionId",
+      "title",
+      "isLocked",
+      "dateCreated",
+      "webpages",
+    ]
+    for (const [operation, names] of [
+      [config, ["allowedOrigins"]],
+      [paths["/topic"].get, [...root, "commentCount"]],
+      [paths["/topic/{discussionId}"].get, [...root, "replies"]],
+    ] as const) {
+      const params = operation.parameters as {
+        name: string
+        schema: { items: { enum: string[] } }
+      }[]
+      const selection = params.find(p => p.name === "fields")
+      expect(selection).toMatchObject({
+        in: "query",
+        style: "form",
+        explode: false,
+        schema: { uniqueItems: true, minItems: 1 },
+      })
+      expect(selection?.schema.items.enum.slice().sort()).toEqual(
+        [...names].sort()
+      )
+    }
+    const webpages = {
+      type: "array",
+      maxItems: 32,
+      items: { $ref: "#/components/schemas/Webpage" },
+    }
+    expect(schemas.SelectedDiscussion).toMatchObject({
+      properties: { webpages },
+    })
+    expect(schemas.SelectedTopicPage).toMatchObject({
+      properties: { items: { items: { properties: { webpages } } } },
+    })
+    for (const name of ["Topic", "Discussion"])
+      expect(schemas[name]).not.toHaveProperty("properties.webpages")
+    expect(schemas.TopicPage).not.toHaveProperty(
+      "properties.items.items.properties.webpages"
+    )
   })
 
   test("documents moderation responses and viewer-dependent fields", () => {
@@ -321,6 +418,12 @@ describe("Ensures API specs match controller service", () => {
       throw "Error: not implemented"
     }
 
+    ownerReadError = async (
+      _authUserId?: UserId
+    ): Promise<Error | undefined> => {
+      throw "Error: not implemented"
+    }
+
     topicGET = async (
       _discussionId: string,
       _authUser?: UserId
@@ -400,6 +503,8 @@ describe("Ensures API specs match controller service", () => {
   const testService = new TestService()
 
   const expectedRouteToServiceMethodMap = [
+    // The configuration handler builds the result after this account check.
+    ["/configuration", "get", "ownerReadError"],
     ["/topic", "get", "topicListGET"],
     ["/topic", "post", "topicPOST"],
     ["/topic/{discussionId}", "get", "topicGET"],
