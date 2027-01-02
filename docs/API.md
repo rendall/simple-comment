@@ -1,8 +1,32 @@
 # API
 
-The API specification is described by the file [simple-comment-openapi3.json](../src/schema/simple-comment-openapi3.json) in Open API 3 format and is designed to be interchangeable with any backend, frontend and identification system
+The [OpenAPI definition](../src/schema/simple-comment-openapi3.json) describes the requests and responses. Clients should ignore additional response properties they do not recognize.
 
-This is an overview of the _Simple Comment API_ endpoints
+## `/configuration`
+
+An active owner can read effective settings with `GET /configuration` or `GET /configuration?fields=allowedOrigins`. Both return 200 with a JSON object such as
+
+```json
+{
+  "allowedOrigins": ["https://comments.example.org", "https://example.org:8443"]
+}
+```
+
+Include the service origin, exact trusted origins with their ports and supported [hostname patterns](CONFIGURATION.md#allowed-origins-and-new-discussions). Exclude a bare public CORS `*`. Build the result from an empty object, adding only documented properties authorized for the caller. Never select environment variables by name. Other query keys return 400.
+
+An operator can disable disclosure. Only an otherwise authorized owner receives 403 with `{"code":"configuration_read_disabled"}`. Keep topic access independent. Clients can omit the list and continue listening for a newly created discussion. A failed or disabled read says nothing about a particular website’s permission.
+
+### Private reads
+
+Configuration, the `webpages` selection and the `hasWebpages` filter require an active owner. Verify identity and current role on every request before reading the resource, even for an empty result. Missing, expired or inactive sessions receive 401. Wrong roles and disallowed browser contexts receive 403. A private selection protects the entire response, including ordinary fields requested with it.
+
+Session cookies take precedence over a Bearer token. Require affirmative same-origin evidence for cookies from `Sec-Fetch-Site: same-origin`, an exact API Origin or a matching Referer origin. Reject conflicting or ambiguous sources, including cross-origin requests from trusted publishers. A native client may use an owner Bearer token without cookies or browser headers.
+
+Keep publisher CORS off private responses, errors and preflights. Return `Cache-Control: private, no-store` and `Vary: Origin`. Clients must reject redirects on private reads. Keep configuration out of public assets.
+
+### Selecting fields
+
+Configuration, the paginated topic summary and topic detail accept one `fields` parameter. Use distinct, case-sensitive top-level names separated by commas. Empty, unknown, repeated, nested or whitespace-padded selections return 400. Omit `fields` for each operation’s ordinary response. Selections never grant access to restricted properties.
 
 ## `/comment`
 
@@ -34,7 +58,22 @@ Choose a name made of lowercase ASCII letters, digits and hyphens, or a path sta
 
 An invalid identifier or malformed outer encoding returns 400. Extra path segments or an unknown discussion return 404. `GET /topic` lists topics. Service Home uses [discussion summaries](topic-browser.md) from `GET /topic?view=summary` for sorting, pagination and search by title or public `discussionId`. Both lists include both IDs. Only the summary view includes `commentCount`, the total number of published comments and replies at every depth.
 
-Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. Sending either identifier in the body returns 400.
+Administrators and the owner use the same public path for `PUT` and `DELETE`. A `PUT` body sets `title`, `isLocked` (`true` or `false`), or both. At least one recognized edit is required. Omitted values remain unchanged. Sending either identifier in the body returns 400. Other unknown companions are ignored.
+
+### Webpages on discussions
+
+`GET /topic/spring?fields=id,webpages` can return
+
+```json
+{
+  "id": "ugAUIgJP6cv-oOfQ",
+  "webpages": [{ "url": "https://example.org:8443/spring/", "title": "Kevät" }]
+}
+```
+
+Both topic detail and [summaries](topic-browser.md) support `id,discussionId,title,isLocked,dateCreated,webpages`. Detail also supports `replies`, subject to ordinary visibility rules. Summaries support `commentCount` instead. Unpaged `GET /topic` does not support selection. Webpages require explicit owner selection even when the owner is signed in. Return `[]` for a topic with no report and at most 32 distinct addresses. Treat names as untrusted text, validate HTTP(S) links and suppress referrers.
+
+Topic reads never create or change an association. Clients looking for a new connection can compare the [newest reported discussions](topic-browser.md#listening-for-a-new-discussion) with an initial snapshot and request detail only for a new candidate.
 
 ### Create a discussion
 
@@ -51,6 +90,20 @@ Use `POST /topic?manual=true` with a nonblank title to prepare an unlocked discu
 Administrators and the owner may also create directly through `POST /topic`. The first-visit form defaults to an empty title and an unlocked discussion. When `canFirstVisitCreateTopic` is disabled, anonymous callers receive 401 and authenticated non-administrators receive 403.
 
 With first visits enabled, every non-administrator, including an anonymous or Bearer-only caller, needs trusted same-origin or configured origin evidence. A valid trusted Origin suffices by default. If Origin is absent a valid Referer can establish the source. Conflicting origins, repeated or malformed referrers and insufficient source evidence return 403. When `TOPIC_CREATION_ALLOWED_PAGES` is set, a matching Referer is also required. Origin-only referrers cannot satisfy a path rule. Neither an explicit discussion identifier nor request body fields override these checks. Existing discussions keep their ordinary permissions. See [policy](POLICY.md) and [page matching](CONFIGURATION.md#allowed-origins-and-new-discussions).
+
+### Optional webpage report
+
+When creating a discussion for a webpage, independent clients SHOULD include `webpageUrl` and `webpageTitle`. The reference widget MUST include them on automatic publisher creation within the limits below. The server MUST accept an otherwise valid and authorized request without either value. For a page on `https://example.org:8443`, a valid `text/plain` body is
+
+```text
+discussionId=spring&title=Festival&isLocked=false&webpageUrl=https%3A%2F%2Fexample.org%3A8443%2Fspring%2F&webpageTitle=Kev%C3%A4t
+```
+
+Use the browser’s serialized HTTP(S) origin and full pathname, preserving literal escapes, case and trailing slashes. Omit credentials, query and fragment. Encode each field once for transport. If the address is unsafe or exceeds 2,048 serialized bytes, omit both fields. Never shorten the link. Trim the page title and keep up to 256 Unicode characters, using the address for a blank title. The discussion title stays separate.
+
+The server checks creation permission independently. Saving a report additionally requires one trusted Origin matching the address and a consistent Referer if present. Ignore incomplete, oversized, unsafe, mismatched and manual-mode reports. Duplicate keys and malformed encoding still return 400. Save a valid pair in the original topic insert. A report grants no privileges and proves neither ownership nor rendering. Do not fetch the page or log the report.
+
+The widget first reads the selected discussion. Only the specific missing-topic 404 starts creation. After 201 or the known 409 creation conflict, read once more. Never replace the winner’s data or forward reports on redirects. A prepared or shared discussion works normally without a new report.
 
 ## `/user`
 

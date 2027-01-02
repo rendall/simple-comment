@@ -791,7 +791,7 @@ const topicFields = (body: string) => {
 
 export const getNewTopicInfo = (
   body: string,
-  publisher?: NetlifyRequest
+  publisher?: ProvenanceRequest & Pick<NetlifyRequest, "headers">
 ): NewTopic & { webpage?: Webpage } => {
   const fields = topicFields(body)
   const topic = toTopic(fields)

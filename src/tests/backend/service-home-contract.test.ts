@@ -49,10 +49,11 @@ test("review is a private read with explicit selection and bounded continuation"
 })
 test("summary pages coexist with the original topic list and explicit manual creation", () => {
   expect(
-    topics.get.responses[200].content["application/json"].schema.oneOf
+    topics.get.responses[200].content["application/json"].schema.anyOf
   ).toEqual([
     expect.objectContaining({ type: "array" }),
     { $ref: "#/components/schemas/TopicPage" },
+    { $ref: "#/components/schemas/SelectedTopicPage" },
   ])
   const summary = components.schemas.TopicPage.properties.items.items
   expect(summary.required).toContain("commentCount")

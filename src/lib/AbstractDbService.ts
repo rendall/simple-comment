@@ -173,6 +173,9 @@ export abstract class AbstractDbService {
     authUserId?: UserId
   ) => Promise<Success | Error>
 
+  /** Check the current owner before disclosing installation settings. */
+  abstract ownerReadError: (authUserId?: UserId) => Promise<Error | undefined>
+
   /**
    * Read specific discussion
    *
