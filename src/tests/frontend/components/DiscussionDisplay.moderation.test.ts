@@ -16,11 +16,13 @@ import {
   holdComment,
   postComment,
   putComment,
+  verifySelf,
 } from "../../../apiClient"
 import DiscussionDisplay from "../../../components/DiscussionDisplay.svelte"
 import SimpleComment from "../../../components/SimpleComment.svelte"
 import * as auth from "../../../lib/auth-service"
 import { ApiNetworkError } from "../../../lib/public-error"
+import type { Webpage } from "../../../lib/webpage"
 import type {
   Comment,
   Discussion,
@@ -105,9 +107,10 @@ const discussion = (...replies: Comment[]): ServerResponse<Discussion> =>
     replies,
   })
 
-const showDiscussion = (currentUser?: User) => {
+const showDiscussion = (currentUser?: User, webpage?: Webpage) => {
   const authService = auth.createAuthService({ initialUser: currentUser })
   return render(DiscussionDisplay, {
+    webpage,
     discussionId,
     title: "Moderation",
     authService,
@@ -811,7 +814,9 @@ test("loads a missing discussion after one successful creation", async () => {
     .mockResolvedValueOnce(discussion(comment))
   vi.mocked(createNewTopic).mockResolvedValueOnce(success("Topic created", 201))
 
-  showDiscussion()
+  const webpage = { url: "https://example.org/a%2Fb/", title: "Spring" }
+  vi.mocked(verifySelf).mockRejectedValueOnce({ status: 401 })
+  render(SimpleComment, { discussionId, title: "Moderation", webpage })
   const draft = screen.getByPlaceholderText("Your comment")
   await fireEvent.input(draft, { target: { value: "First visit" } })
   initial.reject(missingTopic)
@@ -819,7 +824,9 @@ test("loads a missing discussion after one successful creation", async () => {
   expect(draft).toHaveValue("First visit")
   expect(createNewTopic).toHaveBeenCalledExactlyOnceWith(
     discussionId,
-    "Moderation"
+    "Moderation",
+    false,
+    webpage
   )
   expect(vi.mocked(getOneDiscussion).mock.calls).toEqual([
     [discussionId],
@@ -839,7 +846,13 @@ test("two first visitors keep their drafts and post to the same permanent root",
   vi.mocked(createNewTopic)
     .mockResolvedValueOnce(success("Topic created", 201))
     .mockRejectedValueOnce(duplicateTopic)
-  const readers = reads.map(() => within(showDiscussion(author).container))
+  const pages = [
+    { url: "https://example.org/a/", title: "First" },
+    { url: "https://example.org/b/", title: "Second" },
+  ]
+  const readers = pages.map(page =>
+    within(showDiscussion(author, page).container)
+  )
   const drafts = ["First draft", "Second draft"]
   for (const [i, reader] of readers.entries()) {
     await fireEvent.input(reader.getByPlaceholderText("Your comment"), {
@@ -848,7 +861,9 @@ test("two first visitors keep their drafts and post to the same permanent root",
   }
   for (const read of reads) read.reject(missingTopic)
   await waitFor(() => expect(getOneDiscussion).toHaveBeenCalledTimes(4))
-  expect(createNewTopic).toHaveBeenCalledTimes(2)
+  expect(vi.mocked(createNewTopic).mock.calls).toEqual(
+    pages.map(page => [discussionId, "Moderation", false, page])
+  )
   expect(vi.mocked(getOneDiscussion).mock.calls).toEqual(
     Array(4).fill([discussionId])
   )
@@ -949,7 +964,9 @@ test.each([
       expect(getOneDiscussion).toHaveBeenCalledExactlyOnceWith(discussionId)
       expect(createNewTopic).toHaveBeenCalledExactlyOnceWith(
         discussionId,
-        "Moderation"
+        "Moderation",
+        false,
+        undefined
       )
       if (guidance !== "ALLOW_ORIGIN")
         expect(log).not.toHaveBeenCalledWith(

@@ -1,9 +1,11 @@
 <script lang="ts">
+  import type { Webpage } from "../lib/webpage"
   import { onDestroy, onMount } from "svelte"
   import { createAuthService } from "../lib/auth-service"
   import type { User } from "../lib/simple-comment-types"
   import DiscussionDisplay from "./DiscussionDisplay.svelte"
   import SelfDisplay from "./SelfDisplay.svelte"
+  export let webpage: Webpage | undefined = undefined
   export let discussionId
   export let title
   export let currentUser: User | undefined = undefined
@@ -38,6 +40,6 @@
 <section class="simple-comment">
   <SelfDisplay {authService} {currentUser} />
   {#key discussionId}
-    <DiscussionDisplay {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} {restoring} />
+    <DiscussionDisplay {webpage} {authService} {currentUser} {discussionId} {title} {viewerRevision} {getViewerRevision} {restoring} />
   {/key}
 </section>

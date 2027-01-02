@@ -222,6 +222,8 @@ describe("Production widget initialization", () => {
         ["discussionId", chosen],
         ["title", title],
         ["isLocked", "false"],
+        ["webpageUrl", new URL("/", Cypress.config("baseUrl")).href],
+        ["webpageTitle", "Host page"],
       ])
     })
     expectWidget("#custom", chosen)

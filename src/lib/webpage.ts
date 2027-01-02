@@ -10,6 +10,14 @@ export const pageTitle = (title: string) =>
     .join("")
     .replace(/[\uD800-\uDFFF]/gu, "\uFFFD")
 
+// Serialized HTTP(S) URLs are ASCII. Never send the search, hash or credentials.
+export const currentWebpage = (): Webpage | undefined => {
+  const { origin, pathname, protocol } = window.location
+  const url = origin + pathname
+  if (/^https?:$/.test(protocol) && url.length <= maxPageUrl)
+    return { url, title: pageTitle(document.title) }
+}
+
 // Only link to exactly the address reported. No credentials, query, hash,
 // alternate scheme, browser repairs or path traversal.
 export const webpageOrigin = (value: unknown) => {
