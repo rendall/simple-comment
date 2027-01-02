@@ -26,7 +26,14 @@ const service = new MongodbService(dbConnectionString, databaseName)
 export const handler = async (event: NetlifyRequest) => {
   const reply = (result: Parameters<typeof addHeaders>[0]) =>
     addHeaders(result, privateReadHeaders)
-  if (!event.path.endsWith("/configuration")) return reply(error404NotFound)
+  const segments = event.path.split("/")
+  if (
+    segments[0] !== "" ||
+    segments.length > 4 ||
+    segments.slice(1).includes("") ||
+    segments.indexOf("configuration") !== segments.length - 1
+  )
+    return reply(error404NotFound)
   if (event.httpMethod !== "GET") return reply(error405MethodNotAllowed)
   try {
     const headers = toDefinedHeaders(event.headers)

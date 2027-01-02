@@ -296,3 +296,15 @@ test("ordinary reads keep publisher CORS, including with an owner cookie, withou
     (await db.collection("comments").findOne({ id: "root" }))?.webpages[0]
   ).toMatchObject(saved)
 })
+
+test("the configuration resource has no subroutes", async () => {
+  for (const path of [
+    "/configuration/other",
+    "/configuration/configuration",
+    "/.netlify/functions/configuration/extra/configuration",
+  ]) {
+    const response = await call("configuration", {}, bearer(), { path })
+    expect(response.statusCode).toBe(404)
+    expect(response.headers).not.toHaveProperty("Access-Control-Allow-Origin")
+  }
+})
