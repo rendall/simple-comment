@@ -26,7 +26,7 @@ B01–B05 and T01 establish access and projection before storing webpage data.
 
 B06–B07 and T02 use slice 2’s disclosure protections.
 
-- [ ] B06 `[server]` **A3** Parse the optional pair in `backend-utilities.ts`’s `getNewTopicInfo`. Validate it separately from creation permission in `src/functions/topic.ts`. Attach it in `MongodbService.topicPOST`’s existing insert. Extend origin and manual-topic tests on disposable MongoDB for A3’s denial, omission and race cases. Verify one winning pair and no later writes.
+- [x] B06 `[server]` **A3** Parse the optional pair in `backend-utilities.ts`’s `getNewTopicInfo`. Validate it separately from creation permission in `src/functions/topic.ts`. Attach it in `MongodbService.topicPOST`’s existing insert. Extend origin and manual-topic tests on disposable MongoDB for A3’s denial, omission and race cases. Verify one winning pair and no later writes.
 - [ ] B07 `[widget]` **A3** Route `currentWebpage` from `src/lib/webpage.ts` through `src/simple-comment.ts` and `DiscussionDisplay.svelte`’s `creatingStateHandler` to `apiClient.createNewTopic`. Verify the specific 404, 201 and 409 flows, redirect protection, explicit and automatic IDs and read-only repeat visits with routing and widget tests.
 - [ ] T02 `[boundary]` **A3** Exercise both client and handler with international origin-plus-path values of 2,047, 2,048 and 2,049 serialized bytes. Check exact eligible URLs, privacy exclusions, escaped separators and title limits. Above the limit verify no truncated link, no confirmation and successful commenting.
 
@@ -67,5 +67,6 @@ D01–D02 and V01–V06 cover the complete change.
 
 - **S01 S02** Clean start at 06d128c. Fetched master 4c9ebae and checked draft 9e55669. Same manifest, lockfile, Vite and webpack inputs. Keep master’s GET. Exclude the draft connection handler and POST read. Reviewed the API rule against A6 and the existing separate approval sequence.
 - **B01 B02 B03 B04 B05 T01** The private-topic, topic-browser and held-comments suites passed with isolated MongoDB 7.0.24. Both cookie modes, mixed selections, filtered reads, stored metadata and ordinary responses covered. Verified primary lookup, skipped traversal and publisher CORS. Local 8.2.1 requires unavailable CPU topology files. Keep the pinned hosted run.
+- **B06** The manual-topic and topic-origin suites passed. Concurrent creation yielded one 201 and one 409, preserving the original title and one reported page. API and manual creation, conflicting evidence and permission failures were exercised.
 
 — Linnea, Technical Director

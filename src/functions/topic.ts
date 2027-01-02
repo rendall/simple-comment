@@ -116,7 +116,7 @@ export const handler = async (event: NetlifyRequest) => {
           return Promise.resolve(error400BadRequest)
 
         return service.topicPOST(
-          getNewTopicInfo(event.body),
+          getNewTopicInfo(event.body, manual || values ? undefined : event),
           authUserId,
           manual || values
             ? "manual"

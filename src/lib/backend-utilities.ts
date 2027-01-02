@@ -37,6 +37,7 @@ import {
   validateUserId,
 } from "./shared-utilities"
 import { getBackendEnv } from "./env"
+import { pageTitle, webpageOrigin, type Webpage } from "./webpage"
 import { isDiscussionId } from "./discussion-id"
 import {
   error400BadRequest,
@@ -572,18 +573,14 @@ export const getRequestProvenance = (
     : "untrusted"
 }
 
-// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
-export const getTopicCreationSource = (
-  event: ProvenanceRequest,
-  headers: Headers
-): "untrusted" | "restricted" | "allowed" => {
-  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+// Distinguish an absent Referer (undefined) from conflicting evidence (null).
+const consistentReferer = (event: ProvenanceRequest, headers: Headers) => {
   const referer = readProvenanceHeader(
     headers,
     event.multiValueHeaders,
     "referer"
   )
-  if (referer === null) return "untrusted"
+  if (referer === null) return null
   if (referer !== undefined) {
     const source = refererOrigin(referer)
     const origin = readProvenanceHeader(
@@ -591,8 +588,19 @@ export const getTopicCreationSource = (
       event.multiValueHeaders,
       "origin"
     )
-    if (!source || (origin && source !== origin)) return "untrusted"
+    if (!source || (origin && source !== origin)) return null
   }
+  return referer
+}
+
+// Page evidence is relevant only to new topics. Other writes keep Origin precedence.
+export const getTopicCreationSource = (
+  event: ProvenanceRequest,
+  headers: Headers
+): "untrusted" | "restricted" | "allowed" => {
+  if (getRequestProvenance(event, headers) !== "trusted") return "untrusted"
+  const referer = consistentReferer(event, headers)
+  if (referer === null) return "untrusted"
   return isTopicPageAllowed(referer, topicCreationAllowedPages)
     ? "allowed"
     : "restricted"
@@ -781,8 +789,36 @@ const topicFields = (body: string) => {
   return fields
 }
 
-export const getNewTopicInfo = (body: string): NewTopic =>
-  toTopic(topicFields(body))
+export const getNewTopicInfo = (
+  body: string,
+  publisher?: NetlifyRequest
+): NewTopic & { webpage?: Webpage } => {
+  const fields = topicFields(body)
+  const topic = toTopic(fields)
+  const url = fields.get("webpageUrl")
+  const title = fields.get("webpageTitle")
+  if (!publisher || !url || title === undefined) return topic
+
+  // Creation policy is independent. A report needs a single matching
+  // trusted Origin even when a privileged caller can create without one.
+  const headers = toDefinedHeaders(publisher.headers)
+  const origin = readProvenanceHeader(
+    headers,
+    publisher.multiValueHeaders,
+    "origin"
+  )
+  if (
+    !origin ||
+    webpageOrigin(url) !== origin ||
+    !matchesTrustedOrigin(origin, [
+      httpOrigin(publisher.rawUrl) ?? "",
+      ...getAllowedOrigins(),
+    ]) ||
+    consistentReferer(publisher, headers) === null
+  )
+    return topic
+  return { ...topic, webpage: { url, title: pageTitle(title.trim() || url) } }
+}
 
 export const toTopic = (fields: Map<string, string>): NewTopic => {
   const discussionId = fields.get("discussionId")

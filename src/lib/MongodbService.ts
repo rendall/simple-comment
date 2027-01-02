@@ -1,3 +1,4 @@
+import type { Webpage } from "./webpage"
 import { isDiscussionId } from "./discussion-id"
 import { isDeepStrictEqual } from "node:util"
 import type {
@@ -1443,7 +1444,7 @@ export class MongodbService extends AbstractDbService {
    * returns Success 201
    **/
   topicPOST = async (
-    newTopic: NewTopic,
+    newTopic: NewTopic & { webpage?: Webpage },
     authUserId?: UserId,
     source?: ReturnType<typeof getTopicCreationSource> | "manual"
   ): Promise<Success | Error> => {
@@ -1468,6 +1469,8 @@ export class MongodbService extends AbstractDbService {
       discussionId,
       title,
       isLocked: source === "manual" ? false : isLocked,
+      ...(source !== "manual" &&
+        newTopic.webpage && { webpages: [newTopic.webpage] }),
       dateCreated: new Date(),
     }
     const comments = (await this.getDb()).collection<Discussion | Comment>(
